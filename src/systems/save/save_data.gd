@@ -1,6 +1,7 @@
-## Data to be persistent, one resource per save slot
 class_name SaveData
 extends Resource
+
+## Data to be persistent, one resource per save slot
 
 @export var save_version: int = 2
 @export var slot_index: int = 0

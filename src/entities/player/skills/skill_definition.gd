@@ -1,6 +1,7 @@
-## Base resource for all skills
 class_name SkillDefinition
 extends Resource
+
+## Base resource for all skills
 
 @export_category("Core")
 ## Persisted in saves. Must be unique. Never change after saves exist

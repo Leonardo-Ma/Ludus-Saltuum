@@ -1,6 +1,7 @@
-## Displays third-party attribution and external origin and license links
 class_name CreditAssetView
 extends HBoxContainer
+
+## Displays third-party attribution and external origin and license links
 
 @onready var icon: TextureRect = %Icon
 @onready var asset_label_button: CreditLinkButton = %AssetLabelButton

@@ -1,6 +1,7 @@
-## Structure holding the result of a single detection check
 class_name DetectionResult
 extends RefCounted
+
+## Structure holding the result of a single detection check
 
 var is_detected: bool = false
 var confidence: float = 0.0

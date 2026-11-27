@@ -1,6 +1,7 @@
-## Drives engine and skid loops for a vehicle from speed and wheel slip
 class_name VehicleAudioController
 extends Node3D
+
+## Drives engine and skid loops for a vehicle from speed and wheel slip
 
 const SKID_INTENSITY_THRESHOLD: float = 0.15
 const SKID_RETRIGGER_COOLDOWN: float = 0.3

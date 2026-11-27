@@ -1,6 +1,7 @@
-## Contains all skills, order = display order, lower = left
 class_name SkillCatalogue
 extends Resource
+
+## Contains all skills, order = display order, lower = left
 
 @export var definitions: Array[SkillDefinition] = []
 

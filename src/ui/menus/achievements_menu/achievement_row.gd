@@ -1,6 +1,7 @@
-## Single achievement row, populated at runtime via setup()
 class_name AchievementRow
 extends MarginContainer
+
+## Single achievement row, populated at runtime via setup()
 
 var _id: AchievementDefinition.Id = AchievementDefinition.Id.UNDEFINED
 

@@ -1,6 +1,7 @@
 @icon("uid://bcle4jlufep4u") # joystick.png
-## Player related inputs. Specific UI input is handled in respective feature
 class_name InputController extends Node
+
+## Player related inputs. Specific UI input is handled in respective feature
 
 signal attack_pressed
 signal return_to_checkpoint_requested

@@ -1,5 +1,6 @@
-## Reusable icons const
 class_name Icons
+
+## Reusable icons const
 
 const CHARACTER_MOVEMENT: CompressedTexture2D = preload("uid://d4g1stey2kdtm")
 const ARROW_LEFT: CompressedTexture2D = preload("uid://btsgs5x0kxkfs")

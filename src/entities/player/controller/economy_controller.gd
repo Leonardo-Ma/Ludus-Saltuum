@@ -1,7 +1,8 @@
 @icon("uid://d18fwefho3cib") # usd.png
-## Score and gold
 class_name EconomyController
 extends Node
+
+## Score and gold
 
 signal score_changed(new_score: int)
 signal gold_changed(new_gold: int)

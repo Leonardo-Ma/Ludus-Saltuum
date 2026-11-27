@@ -1,6 +1,7 @@
-## Populates rebinding rows and manages keyboard capture for rebind
 class_name KeyBindingsPanel
 extends VBoxContainer
+
+## Populates rebinding rows and manages keyboard capture for rebind
 
 @export var _row_scene: PackedScene
 

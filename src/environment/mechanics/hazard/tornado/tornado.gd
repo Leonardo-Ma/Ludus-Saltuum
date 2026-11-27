@@ -1,6 +1,7 @@
-## Continuous directional wind push for bodies inside its area, push direction is local +Z
 class_name WindTube
 extends Area3D
+
+## Continuous directional wind push for bodies inside its area, push direction is local +Z
 
 @export_range(1.0, 100.0, 0.5, "suffix:m/s²") var wind_force: float = 20.0
 @export_range(1.0, 100.0, 0.5, "suffix:m/s") var max_wind_speed: float = 25.0

@@ -1,6 +1,7 @@
-## Presents ordered credits data inside scrollable predefined UI scenes
 class_name CreditsScreen
 extends Control
+
+## Presents ordered credits data inside scrollable predefined UI scenes
 
 @export var credits: CreditsData
 @export var section_scene: PackedScene

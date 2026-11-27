@@ -1,8 +1,9 @@
+class_name LoopingAudioEmitter
+extends AudioStreamPlayer3D
+
 ## Continuous 3D audio loop with intensity driven volume and pitch [br]
 ## Attach as child of Node3D (VehicleAudioController script) [br]
 ## call update_intensity() every physics frame
-class_name LoopingAudioEmitter
-extends AudioStreamPlayer3D
 
 ## Pitch at zero intensity
 @export var min_pitch: float = 0.8

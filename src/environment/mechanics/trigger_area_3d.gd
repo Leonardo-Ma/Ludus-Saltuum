@@ -1,6 +1,7 @@
-## Template for Area3D that requires collision shape to be defined on instances of this object instead of in parent scene
 @abstract class_name TriggerArea3D
 extends Area3D
+
+## Template for Area3D that requires collision shape to be defined on instances of this object instead of in parent scene
 
 var collision_shape_3d: CollisionShape3D
 

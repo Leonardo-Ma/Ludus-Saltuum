@@ -1,7 +1,8 @@
+extends Node
+
 ## View mediator; Shows/hides UI based on ApplicationStateManager signals
 ## Registers UIView and forwards ApplicationStateManager signals to it
 ## https://refactoring.guru/design-patterns/mediator
-extends Node
 
 signal hud_visibility_changed(visible: bool)
 

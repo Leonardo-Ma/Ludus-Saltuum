@@ -1,6 +1,7 @@
-## View model for each skill UI, managed by skills view
 class_name HUDSkillSlot
 extends VBoxContainer
+
+## View model for each skill UI, managed by skills view
 
 var _tracked_skill: BaseSkill
 var _connections: Array[Dictionary] = []

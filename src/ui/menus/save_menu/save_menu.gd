@@ -1,6 +1,7 @@
-## Populates and refreshes all save file item slots on open
 class_name SaveMenu
 extends MenuScreen
+
+## Populates and refreshes all save file item slots on open
 
 @onready var _slot_items: Array[Node] = %SaveSlotsContainer.get_children()
 

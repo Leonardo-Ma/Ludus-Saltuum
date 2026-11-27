@@ -1,6 +1,7 @@
-## Configuration data for visual perception processing
 class_name VisualConfig
 extends Resource
+
+## Configuration data for visual perception processing
 
 @export var visual_range: float = 30.0
 @export var field_of_view: float = 120.0

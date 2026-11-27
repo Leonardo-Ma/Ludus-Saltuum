@@ -1,6 +1,7 @@
+extends Node
+
 ## Grabs focus when parent becomes visible
 ## Attach to first focusable button in each menu
-extends Node
 
 @onready var button: BaseButton = get_parent()
 

@@ -1,6 +1,7 @@
-## Shows MenuScreen child registered for current application state, hides the rest
 class_name MenusView
 extends Control
+
+## Shows MenuScreen child registered for current application state, hides the rest
 
 var _screens: Dictionary[ApplicationStateManager.GameState, MenuScreen] = { }
 

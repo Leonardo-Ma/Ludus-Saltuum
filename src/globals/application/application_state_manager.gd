@@ -1,8 +1,9 @@
+extends Node
+
 ## Application state machine; Coordinates UI, pause, menus, and quit
 ## Handles high-level application states, not gameplay-specific modes
 ## Root states (MAIN_MENU, PLAYING, PAUSED) via request_*, overlay menus stack on top via request_open_menu, pop via request_close_menu
 ## Emits signals for state transitions
-extends Node
 
 signal state_changed(new_state: GameState, previous_state: GameState)
 signal main_menu_requested

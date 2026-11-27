@@ -1,6 +1,7 @@
+extends Node
+
 ## Detects active input device and switches between keyboard/mouse and gamepad brands
 ## Defaults to keyboard/mouse and only switches on first gamepad input event
-extends Node
 
 signal device_changed(device: Device)
 

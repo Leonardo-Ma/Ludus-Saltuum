@@ -1,6 +1,7 @@
-## Main system node that processes sensory modules to build known entity memory
 class_name PerceptionSystem
 extends Node
+
+## Main system node that processes sensory modules to build known entity memory
 
 signal perception_updated(detections: Array)
 

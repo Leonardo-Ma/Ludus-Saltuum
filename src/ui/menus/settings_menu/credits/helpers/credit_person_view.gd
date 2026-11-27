@@ -1,6 +1,7 @@
-## Displays one first-party contributor and their project roles
 class_name CreditPersonView
 extends VBoxContainer
+
+## Displays one first-party contributor and their project roles
 
 @export var role_scene: PackedScene
 

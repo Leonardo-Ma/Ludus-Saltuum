@@ -1,6 +1,7 @@
-## Owns runtime state for one active status effect instance
 class_name ActiveStatusEffect
 extends RefCounted
+
+## Owns runtime state for one active status effect instance
 
 signal expired(active_status: ActiveStatusEffect)
 

@@ -1,6 +1,7 @@
-## Template for all skills
 @abstract class_name BaseSkill
 extends Node
+
+## Template for all skills
 
 @warning_ignore("unused_signal")
 signal cooldown_started(duration: float)

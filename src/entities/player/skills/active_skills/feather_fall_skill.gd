@@ -1,6 +1,7 @@
-## Toggleable slow-fall
 class_name PlayerFeatherFallSkill
 extends BaseSkill
+
+## Toggleable slow-fall
 
 @export_range(0.01, 1.0, 0.01) var feather_fall_gravity_mult: float = 0.3
 

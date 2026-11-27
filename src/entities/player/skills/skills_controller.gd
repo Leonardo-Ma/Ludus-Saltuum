@@ -1,6 +1,7 @@
-## Manages unlocked skills and routes input actions to the correct skill
 class_name SkillsController
 extends Node
+
+## Manages unlocked skills and routes input actions to the correct skill
 
 signal skill_unlocked(definition: SkillDefinition)
 signal resetted_skills

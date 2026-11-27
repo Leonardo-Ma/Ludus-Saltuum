@@ -1,6 +1,7 @@
-## Interface for achievement unlock/query backends
 @abstract class_name AchievementBackend
 extends RefCounted
+
+## Interface for achievement unlock/query backends
 
 
 @abstract func is_available() -> bool

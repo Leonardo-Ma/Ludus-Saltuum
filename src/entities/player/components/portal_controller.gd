@@ -1,6 +1,7 @@
-## TODO Consider moving this to be instantiated by portal logic instead of being a player controller
 class_name PortalController
 extends Node
+
+## TODO Consider moving this to be instantiated by portal logic instead of being a player controller
 
 @onready var _portal_transitioning: bool = false
 

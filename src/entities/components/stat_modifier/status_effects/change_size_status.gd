@@ -1,6 +1,7 @@
-## Can be used for gigantify or shrink
 class_name ChangeSizeStatus
 extends StatusEffect
+
+## Can be used for gigantify or shrink
 
 @export_range(0.01, 100.0, 0.01) var scale_factor: float = 10.0
 

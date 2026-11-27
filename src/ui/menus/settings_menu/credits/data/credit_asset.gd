@@ -1,6 +1,7 @@
-## Third-party credit containing attribution and external license information
 class_name CreditAsset
 extends Resource
+
+## Third-party credit containing attribution and external license information
 
 @export var display_name: String
 @export var creator_name: String

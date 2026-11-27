@@ -1,5 +1,6 @@
-## Toggles HUD and HUD preview visibility
 extends CheckButton
+
+## Toggles HUD and HUD preview visibility
 
 @export var preview_hud: Control
 

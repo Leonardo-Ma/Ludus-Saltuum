@@ -1,8 +1,9 @@
+@abstract class_name GoapMemory
+extends Node
+
 ## Interface class
 ## This is attached to goap controller node
 ## Controls the npc specific blackboard
-@abstract class_name GoapMemory
-extends Node
 
 const MIN_SECONDS_BETWEEN_UPDATES: float = 0.17
 const MAX_SECONDS_BETWEEN_UPDATES: float = 0.33

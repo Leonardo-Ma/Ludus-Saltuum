@@ -1,8 +1,9 @@
-## Teleports player between linked portals after crossing portal plane
-## Uses a plane-based detection system and handles cooldowns to prevent teleport loops
 @tool
 class_name Portal
 extends Area3D
+
+## Teleports player between linked portals after crossing portal plane
+## Uses a plane-based detection system and handles cooldowns to prevent teleport loops
 
 const TELEPORT_SOUNDS: Array[AudioStream] = [
 	preload("uid://kw3i7ckrkmv8"), # teleport.wav

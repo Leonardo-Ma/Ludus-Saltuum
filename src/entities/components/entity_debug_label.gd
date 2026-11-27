@@ -1,5 +1,6 @@
-## This label is attached above entity that uses goap
 extends Label3D
+
+## This label is attached above entity that uses goap
 
 @onready var _animation_controller: AnimationController = %AnimationController
 

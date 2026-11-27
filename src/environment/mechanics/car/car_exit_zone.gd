@@ -1,6 +1,7 @@
-## Level trigger that returns control from a car back to player
 class_name CarExitZone
 extends TriggerArea3D
+
+## Level trigger that returns control from a car back to player
 
 
 func _child_ready() -> void:

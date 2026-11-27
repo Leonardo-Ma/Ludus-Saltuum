@@ -1,6 +1,7 @@
-## Derives chunk seeds and persistent identities for regenerated placements
 class_name ProceduralId
 extends RefCounted
+
+## Derives chunk seeds and persistent identities for regenerated placements
 
 
 static func chunk_seed(world_seed: int, chunk_key: int) -> int:

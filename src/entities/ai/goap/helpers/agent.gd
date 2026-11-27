@@ -1,6 +1,7 @@
-## This integrates the actor (NPC) with GOAP.
 class_name GoapAgent
 extends Node
+
+## This integrates the actor (NPC) with GOAP.
 
 const GOAL_SWITCH_DELAY: float = 0.1
 const MIN_REPLAN_DELAY: float = 0.1

@@ -1,7 +1,8 @@
-## Bridge script to communicate with GodotSteam addon
-## Exposes all project needed functions from GodotSteam's addon
 # TODO Double check if checks and warnings are still needed as they won't be loaded anymore using the SteamWorks facade wrapper bridge
 extends Node
+
+## Bridge script to communicate with GodotSteam addon
+## Exposes all project needed functions from GodotSteam's addon
 
 signal avatar_loaded(user_id: int, avatar_size: int, avatar_buffer: PackedByteArray)
 

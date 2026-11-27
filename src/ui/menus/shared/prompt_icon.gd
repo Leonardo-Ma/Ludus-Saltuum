@@ -1,6 +1,7 @@
-## Displays input prompt icon for given action, reacting to device switches and rebinds
 class_name PromptIcon
 extends TextureRect
+
+## Displays input prompt icon for given action, reacting to device switches and rebinds
 
 enum DeviceFilter {
 	ANY = 0,

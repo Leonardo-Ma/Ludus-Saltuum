@@ -1,5 +1,6 @@
-## Centralizes all Godot Group names
 class_name Groups
+
+## Centralizes all Godot Group names
 
 const PLAYERS: String = "players"
 const ENEMIES: String = "enemies"

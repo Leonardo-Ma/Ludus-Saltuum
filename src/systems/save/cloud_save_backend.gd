@@ -1,6 +1,7 @@
-## Interface for cloud save synchronization backends
 @abstract class_name CloudSaveBackend
 extends RefCounted
+
+## Interface for cloud save synchronization backends
 
 
 @abstract func is_available() -> bool

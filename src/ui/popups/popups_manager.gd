@@ -1,6 +1,7 @@
-## Coordinates popup exclusivity and cancel input
 class_name PopupsManager
 extends Control
+
+## Coordinates popup exclusivity and cancel input
 
 @onready var confirmation_popup: ConfirmationPopup = $ConfirmationPopup
 @onready var _save_name_popup: SaveNamePopup = %SaveNamePopup

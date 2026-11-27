@@ -1,6 +1,7 @@
-## Displays one credit role icon and name
 class_name CreditRoleView
 extends HBoxContainer
+
+## Displays one credit role icon and name
 
 @onready var icon: TextureRect = %Icon
 @onready var label: Label = %Label

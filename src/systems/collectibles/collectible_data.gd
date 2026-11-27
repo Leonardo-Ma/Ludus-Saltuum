@@ -1,6 +1,7 @@
-## Base data container for collectibles. Use specific subclasses like CounterCollectible, StatusCollectible, or HealthCollectible.
 @abstract class_name CollectibleData
 extends Resource
+
+## Base data container for collectibles. Use specific subclasses like CounterCollectible, StatusCollectible, or HealthCollectible.
 
 
 ## To override

@@ -1,8 +1,9 @@
 @icon("uid://bgcef2dg8bwf") # computer.png
-## Configuration resource for entity AI
-## Defines which actions and goals are available for a specific entity type
 class_name AIConfig
 extends Resource
+
+## Configuration resource for entity AI
+## Defines which actions and goals are available for a specific entity type
 
 @export_category("GOAP Actions")
 @export var available_actions: Array[Script] = []

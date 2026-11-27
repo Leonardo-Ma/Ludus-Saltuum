@@ -1,6 +1,7 @@
-## Helper definition to cache chunk layout data at startup without constantly instantiating
 class_name ChunkData
 extends RefCounted
+
+## Helper definition to cache chunk layout data at startup without constantly instantiating
 
 var scene_path: String
 ## Resource UID text, stable persistence key independent of _all_chunks ordering

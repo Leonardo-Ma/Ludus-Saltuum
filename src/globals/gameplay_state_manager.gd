@@ -1,7 +1,8 @@
+extends Node
+
 ## Gameplay state machine; Manages gameplay-specific modes like racing, maze, combat
 ## Works alongside ApplicationStateManager when in PLAYING state
 ## Emits signals for gameplay mode transitions
-extends Node
 
 signal gameplay_mode_changed(new_mode: GameplayMode, previous_mode: GameplayMode)
 

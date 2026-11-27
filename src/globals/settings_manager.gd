@@ -1,6 +1,7 @@
+extends Node
+
 ## Loads and applies settings on startup
 ## All read and write passes here
-extends Node
 
 signal gameplay_settings_changed
 signal audio_settings_changed

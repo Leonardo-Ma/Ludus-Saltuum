@@ -1,6 +1,7 @@
-## Unlocks a player skill
 class_name SkillCollectible
 extends CollectibleData
+
+## Unlocks a player skill
 
 @export_category("Skill")
 @export var definition: SkillDefinition

@@ -1,7 +1,8 @@
 @icon("uid://d4g1stey2kdtm") # character_move.pngd
-## Unified dash skill for both ground and air movement
 class_name PlayerDashSkill
 extends BaseSkill
+
+## Unified dash skill for both ground and air movement
 
 const DASH_SOUND: AudioStream = preload("uid://vo301kuo1mby") # whoosh_2.wav
 

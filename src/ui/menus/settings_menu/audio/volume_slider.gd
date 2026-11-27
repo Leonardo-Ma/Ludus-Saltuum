@@ -1,5 +1,6 @@
-## HSlider bound to AudioManager category bus. Set category in Inspector
 extends HSlider
+
+## HSlider bound to AudioManager category bus. Set category in Inspector
 
 @export_category("Audio")
 @export var bus: AudioManager.SoundBus = AudioManager.SoundBus.UNASSIGNED

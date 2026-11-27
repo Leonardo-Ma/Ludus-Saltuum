@@ -1,5 +1,6 @@
-## Template for brand gamepad icon maps
 @abstract class_name GamepadMap
+
+## Template for brand gamepad icon maps
 
 
 ## Returns icon for digital [JoyButton], or null if unmapped

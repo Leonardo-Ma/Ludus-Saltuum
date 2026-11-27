@@ -1,6 +1,7 @@
-## AI's memory of an entity it has perceived
 class_name KnownEntityData
 extends Resource
+
+## AI's memory of an entity it has perceived
 
 var entity: Node3D
 var last_known_position: Vector3

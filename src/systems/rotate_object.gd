@@ -1,7 +1,8 @@
-## Rotates platform through physics so bodies standing on it receive platform motion
 @tool
 class_name RotateObject
 extends AnimatableBody3D
+
+## Rotates platform through physics so bodies standing on it receive platform motion
 
 @export_category("Rotation")
 @export var should_rotate_x: bool = false

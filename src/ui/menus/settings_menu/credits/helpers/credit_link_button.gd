@@ -1,6 +1,7 @@
-## Opens configured external credit URL when pressed
 class_name CreditLinkButton
 extends UIButton
+
+## Opens configured external credit URL when pressed
 
 @export var url: String
 

@@ -1,5 +1,6 @@
-## Manages key rebinding and persists bindings
 extends Node
+
+## Manages key rebinding and persists bindings
 
 signal binding_changed(action: StringName)
 

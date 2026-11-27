@@ -1,6 +1,7 @@
 # TODO Change to extend an abstract popup class
-## Confirmation popup for skipping the current level chunk
 extends PopupTemplate
+
+## Confirmation popup for skipping the current level chunk
 
 @export var popups_view: PopupsManager
 

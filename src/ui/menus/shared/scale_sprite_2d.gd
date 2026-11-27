@@ -1,5 +1,6 @@
-## Stretches background texture to viewport while preserving parallax origin
 extends Sprite2D
+
+## Stretches background texture to viewport while preserving parallax origin
 
 
 func _ready() -> void:

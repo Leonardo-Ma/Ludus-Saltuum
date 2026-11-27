@@ -1,5 +1,6 @@
-## Base class for all procedural level chunks
 class_name LevelChunk extends Node3D
+
+## Base class for all procedural level chunks
 
 enum Difficulty {
 	EASY = 0,

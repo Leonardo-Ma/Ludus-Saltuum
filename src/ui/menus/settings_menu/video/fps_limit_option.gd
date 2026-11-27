@@ -1,6 +1,7 @@
+extends OptionButton
+
 ## FPS limit selector using common industry presets
 ## Unlimited label uses item ID 0
-extends OptionButton
 
 
 func _ready() -> void:

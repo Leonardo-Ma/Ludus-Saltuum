@@ -1,5 +1,6 @@
-## To a adjust display (brightness, contrast, saturation)
 extends HSlider
+
+## To a adjust display (brightness, contrast, saturation)
 
 enum DisplayProperty {
 	BRIGHTNESS = 0,

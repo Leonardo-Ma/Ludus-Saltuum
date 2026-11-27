@@ -1,6 +1,7 @@
-## Base texture button for animation, sfx and more
 @abstract class_name UIButton
 extends Button
+
+## Base texture button for animation, sfx and more
 
 const POP_SOUNDS: Array[AudioStream] = [
 	preload("uid://bmmjv51rywjed"), # pop_1.wav

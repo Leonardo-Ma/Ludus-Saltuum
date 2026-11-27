@@ -1,8 +1,9 @@
+class_name GamepadIconMap
+extends RefCounted
+
 ## Maps InputEvent to icon texture
 ## Listens to InputManager.device_changed to swap the active map
 ## Emits map_changed on device change
-class_name GamepadIconMap
-extends RefCounted
 
 signal map_changed
 

@@ -1,6 +1,7 @@
-## Icon row action label | clickable keyboard icon | read-only gamepad icon | per-row reset
 class_name RebindingRow
 extends PanelContainer
+
+## Icon row action label | clickable keyboard icon | read-only gamepad icon | per-row reset
 
 signal rebind_requested(action: StringName)
 signal reset_requested(action: StringName)

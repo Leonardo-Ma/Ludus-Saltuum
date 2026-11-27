@@ -1,6 +1,7 @@
-## Simple node to draw visual debug lines for the perception system
 class_name PerceptionDebug
 extends Node3D
+
+## Simple node to draw visual debug lines for the perception system
 
 var _immediate_mesh: ImmediateMesh
 var _mesh_instance: MeshInstance3D

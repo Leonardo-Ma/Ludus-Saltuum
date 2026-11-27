@@ -1,6 +1,7 @@
-## Tracks Easter eggs discovered
 class_name EasterEggController
 extends Node
+
+## Tracks Easter eggs discovered
 
 signal found(easter_egg_name: EasterEgg.Name)
 

@@ -1,6 +1,7 @@
-## Displays one ordered credits category and its entries
 class_name CreditSectionView
 extends VBoxContainer
+
+## Displays one ordered credits category and its entries
 
 @export var person_scene: PackedScene
 @export var asset_scene: PackedScene

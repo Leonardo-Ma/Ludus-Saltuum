@@ -1,6 +1,7 @@
 # TODO Change to use a centralized autoload that already identify player or anonymous
-## Handles feedback identity, analytics, and submission
 extends UIButton
+
+## Handles feedback identity, analytics, and submission
 
 const INTERNAL_FEEDBACK_CATEGORY: String = "feedback_form"
 
