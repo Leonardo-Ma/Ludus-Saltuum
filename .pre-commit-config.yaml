@@ -226,6 +226,35 @@ repos:
         # ----------------------------------------------------------
         # Style
         # ----------------------------------------------------------
+      - id: gdscript-doc-comment-order
+        name: place class documentation after class_name and extends with a blank line
+        language: pygrep
+        args: [--multiline]
+        entry: |
+          (?x)
+          \A
+          # Stay in the script header, before its first member.
+          (?:
+            (?: [ \t]*(?: \#(?!\#)[^\n]* )?
+                | (?: class_name\b | extends\b | @tool\b | @static_unload\b
+                      | @icon[ \t]*\([^)]*\)
+                      | @abstract(?=[ \t]*(?:class_name\b|extends\b|\#|\r?\n))
+                  )[^\n]*
+            )\r?\n
+          )*
+          (?:
+            # Documentation before a declaration or script annotation.
+            [ \t]*\#\#[^\n]*\n
+            (?: (?:[ \t]*|@abstract[ \t]*)(?:\#[^\n]*)?\r?\n )*
+            (?: (?:@abstract[ \t]+)?(?:class_name|extends)\b | @(?:tool|icon|static_unload)\b )
+            # Documentation after a declaration without a blank line.
+            | (?:@abstract[ \t]+)?(?:class_name|extends)\b[^\n]*\n
+              (?: [ \t]*\# (?!\#) [^\n]*\n )*
+              [ \t]*\#\#[^\n]*
+          )
+        files: ^src/.*\.gd$
+        exclude: (?:^|/)addons/
+
       - id: check-snake-case
         name: "check snake_case naming in gdscript | variables, functions, signals must be snake_case"
         language: pygrep
