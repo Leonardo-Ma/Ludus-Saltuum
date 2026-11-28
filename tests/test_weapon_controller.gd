@@ -4,7 +4,9 @@ extends ProjectTest
 
 const HUMANOID: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
 const BARBARIAN: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const AXE: WeaponAsset = preload("uid://bddhvg1ytve8r") # stone_axe.tres
 const CLUB: WeaponAsset = preload("uid://6m8vbwphmr1c") # stone_spiked_club.tres
+const KATANA: WeaponAsset = preload("uid://cr636gvdsdnu3") # stone_katana.tres
 const SWORD: WeaponAsset = preload("uid://bgdv4xkrfy3vg") # stone_sword.tres
 
 
@@ -30,12 +32,15 @@ func run_tests() -> void:
 		assert(controller.weapons.has(controller.equipped_weapon), "Weapon outside loadout in " + name)
 		assert(randomize_weapon or controller.equipped_weapon == SWORD, "Expected first weapon in " + name)
 
-		for weapon: WeaponAsset in [CLUB, SWORD, CLUB]:
+		for weapon: WeaponAsset in [CLUB, AXE, SWORD, KATANA, AXE, CLUB]:
 			controller.equip_weapon(weapon)
 			var base: Attack = npc.attack_component.attack
 			assert(npc.attack.damage == maxi(1, roundi(base.damage * weapon.damage_multiplier)), "Wrong melee damage in " + name)
 			assert(is_equal_approx(npc.attack.rate, base.rate / weapon.attack_speed_multiplier), "Wrong attack rate in " + name)
 			assert(npc.weapon_visual.socket.get_child_count() == 1, "Weapon meshes accumulated in " + name)
+			var mounted_weapon: Node3D = npc.weapon_visual.socket.get_child(0)
+			var grip_basis: Basis = Basis(Vector3.UP, PI) if weapon in [AXE, KATANA] else Basis.IDENTITY
+			assert(mounted_weapon.transform.is_equal_approx(Transform3D(grip_basis, Vector3.ZERO)), "Wrong weapon grip transform in " + name)
 		for apply_damage: bool in [false, true]:
 			for apply_rate: bool in [false, true]:
 				controller.apply_weapon_damage = apply_damage

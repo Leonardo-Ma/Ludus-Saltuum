@@ -31,6 +31,12 @@ enum WeaponMaterial {
 		weapon_scene = value
 		emit_changed()
 
+## Roll around weapon scene's local Y axis while held
+@export_range(-180.0, 180.0, 1.0, "degrees") var grip_roll_degrees: float = 0.0:
+	set(value):
+		grip_roll_degrees = value
+		emit_changed()
+
 @export_category("Category")
 @export var weapon_type: WeaponType = WeaponType.UNDEFINED
 @export var weapon_material: WeaponMaterial = WeaponMaterial.UNDEFINED

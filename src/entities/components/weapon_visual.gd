@@ -35,6 +35,7 @@ func replace_weapon_visual(weapon: WeaponAsset) -> void:
 	if weapon and weapon.weapon_scene:
 		_instance = weapon.weapon_scene.instantiate()
 		assert(_instance, "Weapon scene root must be Node3D in " + name)
+		_instance.rotate_object_local(Vector3.UP, deg_to_rad(weapon.grip_roll_degrees))
 		socket.add_child(_instance)
 
 	if not Engine.is_editor_hint():

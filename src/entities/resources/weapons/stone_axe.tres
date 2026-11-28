@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_i20rn")
 weapon_scene = ExtResource("2_i7y83")
+grip_roll_degrees = 180.0
 weapon_type = 3
 weapon_material = 2
 damage_multiplier = 1.2000000000000002
