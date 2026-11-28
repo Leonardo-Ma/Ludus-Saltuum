@@ -1,0 +1,103 @@
+extends ProjectTest
+
+## Verifies switch ordering, controller disconnects, and device presentation in HUD and Settings
+
+const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
+const TEST_JOYPAD: int = 15
+const OTHER_JOYPAD: int = 14
+
+
+func run_tests() -> void:
+	var keyboard_was_navigating: bool = InputManager._keyboard_navigating
+	await _test_detection()
+	InputManager._keyboard_navigating = keyboard_was_navigating
+	print("Input device detection test completed")
+
+
+func _test_ui() -> void:
+	var logical_key: InputEventKey = InputEventKey.new()
+	logical_key.keycode = KEY_Z
+	InputMap.action_add_event(&"jump", logical_key)
+
+	var ui: UIView = UI_SCENE.instantiate()
+	add_child(ui)
+	var hud: HUDView = ui.get_node(^"%HUD")
+	var jump: PromptIcon = hud.get_node(^"%JumpInstructions/PromptsPanel/JumpKey")
+	var playstation_icon: Texture2D = PlaystationMap.new().get_button_icon(JOY_BUTTON_A)
+	assert(jump.texture == playstation_icon, "New HUD did not show PlayStation glyph in " + name)
+
+	var menus: MenusView = ui.get_node(^"%Menus")
+	var settings: MenuScreen = menus.get_node(^"%SettingsMenu")
+	var tab: SettingsTabButton = settings.get_node(^"RootContainer/SettingsContainer/TabMarginContainer/TabContainer/KeyBindingsTab")
+	var panel: KeyBindingsPanel = tab.panel
+	var row: RebindingRow = panel._rows[&"jump"]
+	var icons: HBoxContainer = row.get_node(^"%GamepadIconsContainer")
+	var icon: TextureRect = icons.get_child(0)
+	var extra_icon: TextureRect = icons.get_child(1)
+	var key_button: Button = row.get_node(^"%KeyButton")
+	var reset_button: Button = row.get_node(^"%ResetButton")
+	ApplicationStateManager.request_open_menu(ApplicationStateManager.GameState.SETTINGS)
+	assert(icons.is_visible_in_tree() and icon.texture == playstation_icon, "Settings opened with incorrect controller glyph in " + name)
+	assert(not extra_icon.visible, "Gamepad column showed keyboard glyph in " + name)
+	key_button.pressed.emit()
+	assert(key_button.disabled and reset_button.disabled, "Rebinding did not start in " + name)
+	ApplicationStateManager.request_close_menu()
+	assert(not key_button.disabled and not reset_button.disabled, "Hidden settings retained rebinding capture in " + name)
+	await get_tree().process_frame
+	ui.free()
+	InputMap.action_erase_event(&"jump", logical_key)
+
+
+func _test_detection() -> void:
+	Input.joy_connection_changed.emit(TEST_JOYPAD, true)
+	InputManager._connected_gamepads[TEST_JOYPAD] = InputManager.Device.GAMEPAD_PLAYSTATION
+	Input.joy_connection_changed.emit(OTHER_JOYPAD, true)
+	_press_gamepad_button(TEST_JOYPAD)
+	_send_key(true)
+	_send_key(false)
+	await get_tree().create_timer(InputManager.DEVICE_SWITCH_DELAY).timeout
+	assert(InputManager.active_device == InputManager.Device.KEYBOARD_MOUSE, "Earlier queued gamepad input overrode newer keyboard input in " + name)
+
+	_press_gamepad_button(TEST_JOYPAD)
+	await get_tree().create_timer(InputManager.DEVICE_SWITCH_DELAY).timeout
+	assert(InputManager.active_device == InputManager.Device.GAMEPAD_PLAYSTATION, "Connected device was not detected in " + name)
+	await _test_ui()
+
+	_press_gamepad_button(OTHER_JOYPAD)
+	Input.joy_connection_changed.emit(OTHER_JOYPAD, false)
+	await get_tree().create_timer(InputManager.DEVICE_SWITCH_DELAY).timeout
+	assert(
+		InputManager.active_device == InputManager.Device.GAMEPAD_PLAYSTATION,
+		"Disconnected pending gamepad displaced connected device in " + name,
+	)
+
+	Input.joy_connection_changed.emit(OTHER_JOYPAD, true)
+	Input.joy_connection_changed.emit(TEST_JOYPAD, false)
+	assert(InputManager.active_device == InputManager.Device.KEYBOARD_MOUSE, "Active device stayed on unplugged controller in " + name)
+
+	_press_gamepad_button(OTHER_JOYPAD)
+	Input.joy_connection_changed.emit(OTHER_JOYPAD, false)
+	await get_tree().create_timer(InputManager.DEVICE_SWITCH_DELAY).timeout
+	assert(InputManager.active_device == InputManager.Device.KEYBOARD_MOUSE, "Queued detection restored disconnected device in " + name)
+
+
+func _send_key(pressed: bool) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = KEY_Z
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+func _press_gamepad_button(device_id: int) -> void:
+	_send_gamepad_button(device_id, true)
+	_send_gamepad_button(device_id, false)
+
+
+func _send_gamepad_button(device_id: int, pressed: bool) -> void:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.device = device_id
+	event.button_index = JOY_BUTTON_RIGHT_STICK
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()

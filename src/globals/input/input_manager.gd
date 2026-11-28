@@ -14,9 +14,11 @@ enum Device {
 
 const AXIS_DEAD_ZONE: float = 0.4
 const DEVICE_SWITCH_DELAY: float = 0.2
+const _KEYBOARD_MOUSE_ID: int = -1
 
 var active_device: Device = Device.KEYBOARD_MOUSE
-var _pending_device: Device = Device.KEYBOARD_MOUSE
+var _active_device_id: int = _KEYBOARD_MOUSE_ID
+var _pending_device_id: int = _KEYBOARD_MOUSE_ID
 var _switch_timer: SceneTreeTimer
 var _connected_gamepads: Dictionary[int, Device] = { }
 var _keyboard_navigating: bool = false
@@ -36,41 +38,36 @@ func _on_joy_connection_changed(device_id: int, connected: bool) -> void:
 		return
 
 	_connected_gamepads.erase(device_id)
-
-	if _connected_gamepads.is_empty() and active_device != Device.KEYBOARD_MOUSE:
-		active_device = Device.KEYBOARD_MOUSE
-		_apply_mouse_mode()
-		device_changed.emit(active_device)
-		print_debug("Last gamepad disconnected, switching to KEYBOARD_MOUSE")
+	if _pending_device_id == device_id:
+		_pending_device_id = _active_device_id if _active_device_id != device_id else _KEYBOARD_MOUSE_ID
+	if _active_device_id == device_id:
+		_set_active_device(_pending_device_id)
 
 	ApplicationStateManager.request_pause_if_playing()
-	push_warning("Game paused due to gamepad disconnect")
+	push_warning("Gamepad %d disconnected" % device_id)
 
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.is_pressed():
-		_keyboard_navigating = true
+	var device_id: int = _KEYBOARD_MOUSE_ID
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+		if event is InputEventJoypadMotion and absf(event.axis_value) < AXIS_DEAD_ZONE:
+			return
+		device_id = event.device
+		if not _connected_gamepads.has(device_id):
+			# First input can arrive before the deferred connection signal
+			if not Input.get_connected_joypads().has(device_id):
+				return
+			_connected_gamepads[device_id] = _get_gamepad_device_type(device_id)
+	elif event is InputEventKey:
+		if event.is_pressed():
+			_keyboard_navigating = true
 	elif event is InputEventMouseButton or event is InputEventMouseMotion:
 		_keyboard_navigating = false
-
-	var new_device: Device = active_device
-
-	if event is InputEventJoypadButton:
-		new_device = _connected_gamepads.get(event.device, Device.GAMEPAD_GENERIC)
-	elif event is InputEventJoypadMotion:
-		if absf(event.axis_value) < AXIS_DEAD_ZONE:
-			return
-		new_device = _connected_gamepads.get(event.device, Device.GAMEPAD_GENERIC)
-	elif event is InputEventKey or event is InputEventMouseButton or event is InputEventMouseMotion:
-		new_device = Device.KEYBOARD_MOUSE
 	else:
 		return
 
-	if new_device == active_device:
-		return
-
-	_pending_device = new_device
-	if _switch_timer != null:
+	_pending_device_id = device_id
+	if _pending_device_id == _active_device_id or _switch_timer != null:
 		return
 
 	_switch_timer = get_tree().create_timer(DEVICE_SWITCH_DELAY)
@@ -79,14 +76,7 @@ func _input(event: InputEvent) -> void:
 
 func _apply_device_switch() -> void:
 	_switch_timer = null
-
-	if _pending_device == active_device:
-		return
-
-	active_device = _pending_device
-	_apply_mouse_mode()
-	device_changed.emit(active_device)
-	print_debug("Device input changed to ", Device.keys()[active_device])
+	_set_active_device(_pending_device_id)
 
 
 func is_gamepad_active() -> bool:
@@ -106,6 +96,18 @@ func _get_gamepad_device_type(device_id: int) -> Device:
 	if "dualsense" in joy_name or "dualshock" in joy_name or "ps3" in joy_name or "ps4" in joy_name or "ps5" in joy_name or "playstation" in joy_name:
 		return Device.GAMEPAD_PLAYSTATION
 	return Device.GAMEPAD_GENERIC
+
+
+func _set_active_device(device_id: int) -> void:
+	_active_device_id = device_id
+	var device: Device = _connected_gamepads.get(device_id, Device.KEYBOARD_MOUSE)
+	if device == active_device:
+		return
+
+	active_device = device
+	_apply_mouse_mode()
+	device_changed.emit(active_device)
+	print_debug("Device input changed to ", Device.keys()[active_device])
 
 
 func _apply_mouse_mode() -> void:

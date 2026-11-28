@@ -27,12 +27,10 @@ var _gamepad_icon_map: GamepadIconMap = GamepadIconMap.new()
 
 
 func _ready() -> void:
-	assert(action != &"", "Action not assigned in " + name)
-	assert(InputMap.has_action(action), "Wrong action name/unexistent in " + name)
 	_gamepad_icon_map.map_changed.connect(refresh)
 	InputManager.device_changed.connect(_on_device_changed)
 	InputBindingManager.binding_changed.connect(_on_binding_changed)
-	refresh()
+	_on_device_changed(InputManager.active_device)
 
 
 func _on_binding_changed(changed_action: StringName) -> void:
@@ -59,7 +57,7 @@ func _is_device_allowed() -> bool:
 
 
 func _resolve() -> Texture2D:
-	if not _is_device_allowed():
+	if not InputMap.has_action(action) or not _is_device_allowed():
 		return null
 
 	var events: Array[InputEvent] = InputMap.action_get_events(action)

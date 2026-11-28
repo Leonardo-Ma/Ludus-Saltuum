@@ -66,5 +66,5 @@ func _stop_listening() -> void:
 
 
 func _on_visibility_changed() -> void:
-	if not visible:
+	if not is_visible_in_tree():
 		_stop_listening()

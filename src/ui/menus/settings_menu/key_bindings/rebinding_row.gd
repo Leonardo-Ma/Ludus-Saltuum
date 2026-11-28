@@ -6,7 +6,7 @@ extends PanelContainer
 signal rebind_requested(action: StringName)
 signal reset_requested(action: StringName)
 
-const _ACTION_ICON_SCENE: PackedScene = preload("uid://bnp3oyipkidl1")
+const _ACTION_ICON_SCENE: PackedScene = preload("uid://bnp3oyipkidl1") # action_icon.tscn
 
 var _action: StringName = &""
 var _listening: bool = false
@@ -23,7 +23,7 @@ var _gamepad_icon_map: GamepadIconMap = GamepadIconMap.new()
 
 func setup(action: StringName) -> void:
 	for action_icon: CompressedTexture2D in InputBindingManager.REBINDABLE_ACTIONS[action]:
-		var new_icon_scene: Node = _ACTION_ICON_SCENE.instantiate()
+		var new_icon_scene: TextureRect = _ACTION_ICON_SCENE.instantiate()
 		new_icon_scene.texture = action_icon
 
 		_actions_icons_container.add_child(new_icon_scene)
@@ -41,8 +41,7 @@ func setup(action: StringName) -> void:
 	InputBindingManager.binding_changed.connect(_on_binding_changed)
 	InputManager.device_changed.connect(_on_device_changed)
 	_refresh_icon()
-	_refresh_gamepad()
-	_update_gamepad_visibility()
+	_on_device_changed(InputManager.active_device)
 
 
 func set_listening(active: bool) -> void:
@@ -97,11 +96,12 @@ func _refresh_icon() -> void:
 
 
 func _refresh_gamepad() -> void:
-	var gamepad_events: Array[InputEvent] = []
+	var textures: Array[Texture2D] = []
 
 	for event: InputEvent in InputMap.action_get_events(_action):
-		if _gamepad_icon_map.get_icon_for_event(event) != null:
-			gamepad_events.append(event)
+		var texture: Texture2D = _gamepad_icon_map.get_icon_for_event(event)
+		if texture != null:
+			textures.append(texture)
 
 	var icons: Array[TextureRect] = []
 	for child: Node in _gamepad_icons.get_children():
@@ -112,10 +112,10 @@ func _refresh_gamepad() -> void:
 	for index: int in icons.size():
 		var icon: TextureRect = icons[index]
 
-		if index >= gamepad_events.size() or not InputManager.is_gamepad_active():
+		if index >= textures.size() or not InputManager.is_gamepad_active():
 			icon.visible = false
 			icon.texture = null
 			continue
 
 		icon.visible = true
-		icon.texture = _gamepad_icon_map.get_icon_for_event(gamepad_events[index])
+		icon.texture = textures[index]

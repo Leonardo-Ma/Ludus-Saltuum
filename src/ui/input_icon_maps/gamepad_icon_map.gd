@@ -1,8 +1,8 @@
 class_name GamepadIconMap
 extends RefCounted
 
-## Maps InputEvent to icon texture
-## Listens to InputManager.device_changed to swap the active map
+## Maps gamepad input events to icon textures
+## Views pass InputManager.device_changed values to swap the active map
 ## Emits map_changed on device change
 
 signal map_changed
@@ -12,10 +12,6 @@ var _gamepad_map: GamepadMap = XboxMap.new()
 
 ## Returns null for unmapped events, should fall back to text
 func get_icon_for_event(event: InputEvent) -> Texture2D:
-	if event is InputEventKey:
-		return KeyboardIconMap.get_keyboard_icon(event.keycode)
-	if event is InputEventMouseButton:
-		return KeyboardIconMap.get_mouse_icon(event.button_index)
 	if event is InputEventJoypadButton:
 		return _gamepad_map.get_button_icon(event.button_index)
 	if event is InputEventJoypadMotion:
