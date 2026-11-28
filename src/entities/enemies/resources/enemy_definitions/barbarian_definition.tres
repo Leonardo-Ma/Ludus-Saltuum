@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3 uid="uid://kve6fdd5jbes"]
+
+[ext_resource type="Resource" uid="uid://bpnc3ivm5a86w" path="res://src/entities/ai/resources/base_ai.tres" id="1_110cj"]
+[ext_resource type="Resource" uid="uid://cu1tai0bd0uic" path="res://src/entities/animation/resources/profiles/enemy_melee_animation_profile.tres" id="2_x0wc1"]
+[ext_resource type="Resource" uid="uid://cue70vb5xfvur" path="res://src/entities/enemies/resources/base_enemy_attack.tres" id="3_0kfkf"]
+[ext_resource type="Resource" uid="uid://c3n684po0joc4" path="res://src/entities/resources/characters/humans/barbarian.tres" id="4_0bg0f"]
+[ext_resource type="Script" uid="uid://njkofl5g11k7" path="res://src/entities/components/combat/health.gd" id="5_h5euh"]
+[ext_resource type="Script" uid="uid://dlbf4w8moqj2j" path="res://src/entities/components/movement.gd" id="6_gn30p"]
+[ext_resource type="Script" uid="uid://7vnaubt3c128" path="res://src/entities/enemies/enemy_definition.gd" id="7_b2hb8"]
+[ext_resource type="Script" uid="uid://cx0jguneos6kp" path="res://src/entities/data/weapon_asset.gd" id="8_oiguh"]
+[ext_resource type="Resource" uid="uid://6m8vbwphmr1c" path="res://src/entities/resources/weapons/stone_spiked_club.tres" id="9_vw7y4"]
+[ext_resource type="Resource" uid="uid://bgdv4xkrfy3vg" path="res://src/entities/resources/weapons/stone_sword.tres" id="10_v7x26"]
+[ext_resource type="Resource" uid="uid://bddhvg1ytve8r" path="res://src/entities/resources/weapons/stone_axe.tres" id="11_prkek"]
+[ext_resource type="Resource" uid="uid://b82wh7rxddy1b" path="res://src/entities/resources/weapons/gold_paladin_hammer.tres" id="12_rg7tr"]
+
+[sub_resource type="Resource" id="Resource_qu22f"]
+script = ExtResource("5_h5euh")
+max_health = 40
+metadata/_custom_type_script = "uid://njkofl5g11k7"
+
+[sub_resource type="Resource" id="Resource_njikp"]
+script = ExtResource("6_gn30p")
+speed = 3.5
+metadata/_custom_type_script = "uid://dlbf4w8moqj2j"
+
+[resource]
+script = ExtResource("7_b2hb8")
+character = ExtResource("4_0bg0f")
+ai_config = ExtResource("1_110cj")
+animation_profile = ExtResource("2_x0wc1")
+health = SubResource("Resource_qu22f")
+movement = SubResource("Resource_njikp")
+attack = ExtResource("3_0kfkf")
+weapons = Array[ExtResource("8_oiguh")]([ExtResource("9_vw7y4"), ExtResource("10_v7x26"), ExtResource("11_prkek"), ExtResource("12_rg7tr")])
+randomize_weapon = true

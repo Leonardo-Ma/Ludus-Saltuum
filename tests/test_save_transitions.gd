@@ -5,7 +5,8 @@ extends ProjectTest
 const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const NEW_GAME_BUTTON: GDScript = preload("uid://b8xklo3ubuprp") # new_game.gd
 const COIN_SCENE: PackedScene = preload("uid://be65x13d4tlnt") # gold_coin.tscn
-const MAGE_SCENE: PackedScene = preload("uid://bylcq0tsjv7o4") # skeleton_mage.tscn
+const HUMANOID_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
+const MAGE_DEFINITION: EnemyDefinition = preload("uid://bs2nf1swis8cm") # skeleton_mage_definition.tres
 const CHECKPOINT_SCENE: PackedScene = preload("uid://bhbjsqv8pu1x8") # checkpoint_flag.tscn
 const MANUAL_SLOT: int = SaveManager.MANUAL_SLOTS - 1
 const AUTOSAVE_SLOT: int = SaveManager.MANUAL_SLOTS
@@ -331,9 +332,13 @@ func _test_world_states(world: Node) -> void:
 	var second_coin: Collectible = COIN_SCENE.instantiate()
 	second_coin.placement_id = AuthoredEntityId.generate()
 	world.add_child(second_coin, true)
-	var mage: NPCEntity = MAGE_SCENE.instantiate()
+	var mage: HumanoidEnemy = HUMANOID_SCENE.instantiate()
+	mage.definition = MAGE_DEFINITION
 	mage.placement_id = AuthoredEntityId.generate()
 	world.add_child(mage, true)
+	var projectile: ProjectileAttackComponent = mage.projectile_attack_component
+	assert(projectile and projectile.projectile_attack, "Projectile configuration missing in " + name)
+	assert(projectile.projectile_attack != MAGE_DEFINITION.projectile_attack, "Projectile stats shared with definition in " + name)
 	assert(WorldSaveController.has_valid_entity_ids(), "Authored entities have invalid identities in " + name)
 	assert(coin.collectible_id != second_coin.collectible_id, "Two placements of one collectible shared an ID in " + name)
 

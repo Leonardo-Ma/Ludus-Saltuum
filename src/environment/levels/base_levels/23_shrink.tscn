@@ -13,58 +13,15 @@
 [ext_resource type="MeshLibrary" uid="uid://b73gxi8hvl7se" path="res://src/environment/assets/dungeon_assets/mesh_library/tiles.meshlib" id="9_wwser"]
 [ext_resource type="MeshLibrary" uid="uid://dm2e2ulk02vhj" path="res://src/environment/assets/dungeon_assets/mesh_library/dungeon.meshlib" id="10_p81wl"]
 [ext_resource type="PackedScene" uid="uid://c6on7cp5w028m" path="res://src/environment/mechanics/traps/spikes/spikes.tscn" id="11_p81wl"]
-[ext_resource type="PackedScene" uid="uid://nd1uo24vt6d5" path="res://src/entities/enemies/barbarian/barbarian.tscn" id="11_ylwg8"]
-[ext_resource type="Script" uid="uid://cxqsapbic2imr" path="res://src/entities/components/combat/attack.gd" id="12_pxg4a"]
-[ext_resource type="Script" uid="uid://njkofl5g11k7" path="res://src/entities/components/combat/health.gd" id="13_i38cn"]
+[ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="11_ylwg8"]
 [ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="15_e2frn"]
 [ext_resource type="PackedScene" uid="uid://bmhb7wjnaqbtx" path="res://src/environment/mechanics/spring/spring.tscn" id="17_pxg4a"]
 [ext_resource type="PackedScene" uid="uid://bmhyh5jq7bbnk" path="res://src/environment/assets/dungeon_assets/individual_assets/alternating_floor.tscn" id="18_i38cn"]
+[ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/resources/enemy_definitions/barbarian_definition.tres" id="barbarian_definition"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_xrfg7"]
 vertices = PackedVector3Array(-3.5530949, -1.6221902, 4.446905, -3.5530949, -1.6221902, 29.446905, 1.4469051, -1.6221902, 29.446905, 1.4469051, -1.6221902, 4.446905, 1.4469051, 0.37780976, 6.446905, 0.19690514, 0.37780976, 6.446905, -0.053094864, 0.37780976, 8.446905, 1.4469051, 0.37780976, 29.446905, -2.0530949, 0.37780976, 8.446905, -2.3030949, 0.37780976, 6.446905, -3.5530949, 0.37780976, 6.446905, -3.5530949, 0.37780976, 29.446905)
 polygons = [PackedInt32Array(3, 2, 0), PackedInt32Array(0, 2, 1), PackedInt32Array(5, 4, 6), PackedInt32Array(6, 4, 7), PackedInt32Array(9, 8, 10), PackedInt32Array(10, 8, 11), PackedInt32Array(8, 6, 11), PackedInt32Array(11, 6, 7)]
-
-[sub_resource type="Resource" id="Resource_i38cn"]
-resource_local_to_scene = true
-script = ExtResource("12_pxg4a")
-type = 1
-damage = 20
-metadata/_custom_type_script = "uid://cxqsapbic2imr"
-
-[sub_resource type="Resource" id="Resource_4dvnr"]
-resource_local_to_scene = true
-script = ExtResource("13_i38cn")
-max_health = 21
-health_regen = 2.0
-metadata/_custom_type_script = "uid://njkofl5g11k7"
-
-[sub_resource type="Resource" id="Resource_2m2o3"]
-resource_local_to_scene = true
-script = ExtResource("12_pxg4a")
-type = 1
-damage = 20
-metadata/_custom_type_script = "uid://cxqsapbic2imr"
-
-[sub_resource type="Resource" id="Resource_254t8"]
-resource_local_to_scene = true
-script = ExtResource("13_i38cn")
-max_health = 21
-health_regen = 2.0
-metadata/_custom_type_script = "uid://njkofl5g11k7"
-
-[sub_resource type="Resource" id="Resource_7g0i4"]
-resource_local_to_scene = true
-script = ExtResource("12_pxg4a")
-type = 1
-damage = 20
-metadata/_custom_type_script = "uid://cxqsapbic2imr"
-
-[sub_resource type="Resource" id="Resource_ivqjc"]
-resource_local_to_scene = true
-script = ExtResource("13_i38cn")
-max_health = 21
-health_regen = 2.0
-metadata/_custom_type_script = "uid://njkofl5g11k7"
 
 [node name="23Shrink" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_m56pa")
@@ -166,22 +123,19 @@ affect_navigation_mesh = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.608631)
 
 [node name="Barbarian" parent="Terrain/HiddenPassage/Underground/Enemies" unique_id=280064195 instance=ExtResource("11_ylwg8")]
-placement_id = &"392e66a113201722bac351d23a8e580c"
 transform = Transform3D(-0.5, 0, 4.371139e-08, 0, 0.5, 0, -4.371139e-08, 0, -0.5, 1, -1.8998601, 19)
-attack = SubResource("Resource_i38cn")
-health = SubResource("Resource_4dvnr")
+definition = ExtResource("barbarian_definition")
+placement_id = &"392e66a113201722bac351d23a8e580c"
 
 [node name="Barbarian2" parent="Terrain/HiddenPassage/Underground/Enemies" unique_id=1834568319 instance=ExtResource("11_ylwg8")]
-placement_id = &"b3b279bf8cd417ead3908576c512f219"
 transform = Transform3D(-0.5, 0, 4.371139e-08, 0, 0.5, 0, -4.371139e-08, 0, -0.5, -2, -1.8998601, 19)
-attack = SubResource("Resource_2m2o3")
-health = SubResource("Resource_254t8")
+definition = ExtResource("barbarian_definition")
+placement_id = &"b3b279bf8cd417ead3908576c512f219"
 
 [node name="Barbarian3" parent="Terrain/HiddenPassage/Underground/Enemies" unique_id=2068789491 instance=ExtResource("11_ylwg8")]
-placement_id = &"a57610e25caf0ddcf399709804b3474a"
 transform = Transform3D(-0.5, 0, 4.371139e-08, 0, 0.5, 0, -4.371139e-08, 0, -0.5, -2, -1.8998601, 21.5)
-attack = SubResource("Resource_7g0i4")
-health = SubResource("Resource_ivqjc")
+definition = ExtResource("barbarian_definition")
+placement_id = &"a57610e25caf0ddcf399709804b3474a"
 
 [node name="Traps" type="Node3D" parent="Terrain/HiddenPassage/Underground" unique_id=1102899370]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04268217, -1.8164747)
@@ -201,21 +155,21 @@ transform = Transform3D(100, 0, 0, 0, -4.3711384e-06, 99.99999, 0, -99.99999, -4
 [node name="Coins" type="Node3D" parent="Terrain/HiddenPassage/Underground" unique_id=1858988925]
 
 [node name="GoldCoin" parent="Terrain/HiddenPassage/Underground/Coins" unique_id=1971537253 instance=ExtResource("15_e2frn")]
-placement_id = &"63c076552ffa7838815e3777a4f17af6"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -1.5, 6)
+placement_id = &"63c076552ffa7838815e3777a4f17af6"
 
 [node name="GoldCoin2" parent="Terrain/HiddenPassage/Underground/Coins" unique_id=1945480528 instance=ExtResource("15_e2frn")]
-placement_id = &"d7587dd3fee8baf7ec1db91598a875cb"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, -1.5, 6)
+placement_id = &"d7587dd3fee8baf7ec1db91598a875cb"
 
 [node name="GoldCoin3" parent="Terrain/HiddenPassage/Underground/Coins" unique_id=1483069778 instance=ExtResource("15_e2frn")]
-placement_id = &"d4826a351362ac73855cd6458557ad86"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -1.5, 6)
+placement_id = &"d4826a351362ac73855cd6458557ad86"
 
 [node name="Shrink" parent="Terrain/HiddenPassage/Underground" unique_id=826481617 instance=ExtResource("7_sjtls")]
-placement_id = &"423a3706344a6d5dad46768f7a76ada5"
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0.12525594, -1.5, 27.521336)
 respawn_delay = 4.0
+placement_id = &"423a3706344a6d5dad46768f7a76ada5"
 
 [node name="Spring" parent="Terrain/HiddenPassage/Underground" unique_id=2127770289 instance=ExtResource("17_pxg4a")]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, -0.6675185, -1.8903395, 28.065483)
@@ -236,8 +190,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9182394, -0.0025641918, 6.
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4344331, -0.0025641918, 6.9493313)
 
 [node name="Shrink" parent="." unique_id=1631227528 instance=ExtResource("7_sjtls")]
-placement_id = &"aa68c0a3c9f6e733443a8cb289cc7b48"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2, 15)
+placement_id = &"aa68c0a3c9f6e733443a8cb289cc7b48"
 
 [node name="Props" type="Node3D" parent="." unique_id=1283562426]
 

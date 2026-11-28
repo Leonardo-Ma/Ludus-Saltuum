@@ -8,7 +8,8 @@
 [ext_resource type="PackedScene" uid="uid://bhvmo3w7rkqa3" path="res://src/environment/levels/assets/props/box.tscn" id="7_ib8ht"]
 [ext_resource type="PackedScene" uid="uid://dwxbechemu2kl" path="res://src/entities/player/player.tscn" id="7_ss67u"]
 [ext_resource type="PackedScene" uid="uid://db7v7h36s030i" path="res://src/environment/levels/assets/platforms/static_platforms/snow_platform.tscn" id="8_43aqp"]
-[ext_resource type="PackedScene" uid="uid://nd1uo24vt6d5" path="res://src/entities/enemies/barbarian/barbarian.tscn" id="9_ocmcv"]
+[ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="9_ocmcv"]
+[ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/barbarian/barbarian_definition.tres" id="barbarian_definition"]
 [ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="12_lovvn"]
 [ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="13_jitvu"]
 [ext_resource type="PackedScene" uid="uid://ddkudu1a3wgd7" path="res://src/shader_precompilation/shader_warmup.tscn" id="16_e7lu8"]
@@ -89,6 +90,7 @@ navigation_mesh = SubResource("NavigationMesh_mi8ch")
 [node name="GrassPlatform3" parent="Map/Platforms/NavigationRegion3D" unique_id=1176620490 instance=ExtResource("6_d7bab")]
 
 [node name="Barbarian" parent="Map/Platforms/NavigationRegion3D/GrassPlatform3" unique_id=280064195 instance=ExtResource("9_ocmcv")]
+definition = ExtResource("barbarian_definition")
 placement_id = &"58570dd60d577dcbf31aca765f706d1f"
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 4.017614, 0)
 

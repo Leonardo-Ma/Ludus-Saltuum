@@ -17,32 +17,25 @@ const _WEAPON_ATTACHMENT_BONES: Array[StringName] = [&"handslot.r"]
 		_initial_character = value
 
 		if Engine.is_editor_hint() and is_node_ready():
-			_refresh_editor_preview()
+			preview_character(_initial_character)
+
+var _preview_character: CharacterEntityAsset
 
 @onready var _skeleton: Skeleton3D = %Skeleton3D
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
-		_refresh_editor_preview()
+		preview_character(_initial_character)
 	else:
 		assert(_initial_character, "Initial character missing in " + name)
 		replace_character_visual(_initial_character.character_mesh)
 
 
-func _refresh_editor_preview() -> void:
-	_clear_editor_preview()
-
-	if _initial_character == null or _initial_character.character_mesh == null:
-		return
-
-	_replace_character_visual(_initial_character.character_mesh, true)
-
-
-func _clear_editor_preview() -> void:
-	for child: Node in _skeleton.get_children():
-		if child is MeshInstance3D and child.has_meta(_EDITOR_PREVIEW_META):
-			_remove_skeleton_child(child, true)
+#region Mesh Replacement
+## Configures character before visual enters tree
+func set_initial_character(character: CharacterEntityAsset) -> void:
+	_initial_character = character
 
 
 func replace_character_visual(character_scene: PackedScene) -> void:
@@ -218,3 +211,26 @@ func _clear_owner(node: Node) -> void:
 
 	for child: Node in node.get_children():
 		_clear_owner(child)
+#endregion
+
+
+#region Editor Preview
+## Displays a character without changing serialized asset assignment
+func preview_character(character: CharacterEntityAsset) -> void:
+	if _preview_character == character:
+		return
+	if _preview_character:
+		_preview_character.changed.disconnect(_refresh_editor_preview)
+	_preview_character = character
+	if _preview_character:
+		_preview_character.changed.connect(_refresh_editor_preview)
+	_refresh_editor_preview()
+
+
+func _refresh_editor_preview() -> void:
+	if _preview_character and _preview_character.character_mesh:
+		_replace_character_visual(_preview_character.character_mesh, true)
+	else:
+		_remove_previous_attachments(true)
+		_remove_previous_meshes(true)
+#endregion

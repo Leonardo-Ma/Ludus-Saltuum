@@ -42,6 +42,10 @@ func _push_rigid_body(collision: KinematicCollision3D, push_force: float) -> voi
 
 ## Children should override _child_ready instead of this
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		set_physics_process(false)
+		return
+
 	assert(collision_shape.shape, "CollisionShape missing in " + name)
 	assert(hitbox and hitbox.animated_shape, "Melee hitbox incorrect for " + name)
 	assert(hurtbox, "Hurtbox incorrect for " + name)

@@ -1,27 +1,20 @@
 [gd_scene format=3 uid="uid://cq301lp0jblvc"]
 
-[ext_resource type="Script" uid="uid://dkh5m525rjidn" path="res://src/entities/components/npc_entity.gd" id="1_cqc8c"]
+[ext_resource type="Script" uid="uid://dw56n0m2e2ar1" path="res://src/entities/enemies/humanoid_enemy.gd" id="1_cqc8c"]
 [ext_resource type="AnimationNodeBlendTree" uid="uid://basam7g1dbev2" path="res://src/entities/animation/libraries/base_medium_animation_blend_tree.tres" id="2_animation_graph"]
+[ext_resource type="AnimationLibrary" uid="uid://d0b53v2ggy8ma" path="res://src/entities/animation/libraries/magic.res" id="4_lmes7"]
+[ext_resource type="AnimationLibrary" uid="uid://dsv4x78ecrm6t" path="res://src/entities/animation/libraries/combat.res" id="5_0ifyg"]
 [ext_resource type="Script" uid="uid://bqys3jbut4h6" path="res://src/entities/ai/perception/perception_config.gd" id="6_iieoc"]
+[ext_resource type="AnimationLibrary" uid="uid://qw3lmf4rabqb" path="res://src/entities/animation/libraries/general.res" id="6_q7dfg"]
+[ext_resource type="AnimationLibrary" uid="uid://dfypubq6ngr7a" path="res://src/entities/animation/libraries/movement.res" id="7_0ektb"]
 [ext_resource type="Script" uid="uid://cuwnfmbuuro3s" path="res://src/entities/ai/perception/visual_config.gd" id="7_djwp5"]
-[ext_resource type="Script" uid="uid://dycviide8g017" path="res://src/entities/ai/goap/actions/chase_enemy.gd" id="9_i57bl"]
-[ext_resource type="Script" uid="uid://8sv6xwujwxyk" path="res://src/entities/ai/goap/actions/melee_attack.gd" id="10_2ajce"]
-[ext_resource type="Script" uid="uid://v5kimqljxjc2" path="res://src/entities/ai/goap/actions/flee_from_enemy.gd" id="10_d3c46"]
-[ext_resource type="Script" uid="uid://djjmno7kihjpr" path="res://src/entities/ai/goap/actions/wander.gd" id="11_lrta4"]
-[ext_resource type="Script" uid="uid://c5rs5bpioolo8" path="res://src/entities/ai/goap/goals/reach_melee_range_goal.gd" id="13_hwngx"]
-[ext_resource type="Script" uid="uid://b7v4ao8jga5rg" path="res://src/entities/ai/goap/goals/flee_goal.gd" id="14_ejhyg"]
-[ext_resource type="Script" uid="uid://o8dqx6i7woqt" path="res://src/entities/ai/goap/goals/kill_enemy_goal.gd" id="14_ia32q"]
-[ext_resource type="Script" uid="uid://njkofl5g11k7" path="res://src/entities/components/combat/health.gd" id="14_n1si8"]
 [ext_resource type="PackedScene" uid="uid://vimkn28kx0tr" path="res://src/entities/base_humanoid_character_rig.tscn" id="14_qurdx"]
-[ext_resource type="Script" uid="uid://dlbf4w8moqj2j" path="res://src/entities/components/movement.gd" id="15_8icye"]
 [ext_resource type="Script" uid="uid://brwdwpotcaxaj" path="res://src/entities/components/weapon_visual.gd" id="15_to0xg"]
-[ext_resource type="Script" uid="uid://8ib48sr624k3" path="res://src/entities/ai/goap/goals/wander_goal.gd" id="15_tur1j"]
-[ext_resource type="Script" uid="uid://bvvk88q345vy4" path="res://src/entities/ai/goap/helpers/ai_config.gd" id="16_iqbar"]
 [ext_resource type="Script" uid="uid://p7nksncfrnax" path="res://src/entities/components/combat/health_component.gd" id="17_8icye"]
 [ext_resource type="Script" uid="uid://cuefrffw4m4jh" path="res://src/entities/components/animation_controller.gd" id="17_ejhyg"]
-[ext_resource type="Script" uid="uid://cxqsapbic2imr" path="res://src/entities/components/combat/attack.gd" id="17_qurdx"]
 [ext_resource type="Script" uid="uid://cjc0pv560qqv1" path="res://src/entities/ai/goap/memories/base_memory.gd" id="18_h6n62"]
 [ext_resource type="Script" uid="uid://cym217h6pegvg" path="res://src/entities/components/combat/attack_component.gd" id="18_qurdx"]
+[ext_resource type="AnimationLibrary" uid="uid://cm5ywohf8f74k" path="res://src/entities/animation/libraries/movement_advanced.res" id="19_2rf2y"]
 [ext_resource type="Script" uid="uid://bccasf1g707qk" path="res://src/entities/components/npc_movement_controller.gd" id="19_nw04b"]
 [ext_resource type="Script" uid="uid://r2b3ysikxov0" path="res://src/entities/ai/perception/perception_system.gd" id="20_tbbw0"]
 [ext_resource type="Script" uid="uid://btuyxkleak0qc" path="res://src/entities/components/entity_lifecycle_controller.gd" id="21_5h4r3"]
@@ -33,8 +26,8 @@
 [ext_resource type="Script" uid="uid://wqopxvagomo6" path="res://src/entities/components/combat/hurtbox.gd" id="25_ljr68"]
 [ext_resource type="Script" uid="uid://cpnmaicmyhwd6" path="res://src/entities/components/entity_debug_label.gd" id="26_5e42j"]
 [ext_resource type="Script" uid="uid://b25o16tsbfvax" path="res://src/entities/animation/helpers/npc_animation_bridge.gd" id="26_qurdx"]
-[ext_resource type="Script" uid="uid://dk5rrcj4pm04l" path="res://src/entities/ai/goap/actions/investigate.gd" id="investigate_action"]
-[ext_resource type="Script" uid="uid://bpwcjpy6x10hk" path="res://src/entities/ai/goap/goals/investigate_goal.gd" id="investigate_goal"]
+[ext_resource type="AnimationLibrary" uid="uid://c5s2jk0ej5ris" path="res://src/entities/animation/libraries/resources/enemy_reset_library.tres" id="enemy_reset"]
+[ext_resource type="Script" uid="uid://dm8nwmbpvtayk" path="res://src/entities/components/combat/projectile_attack_component.gd" id="projectile_attack"]
 [ext_resource type="Script" uid="uid://0qabyveq1ul1" path="res://src/entities/components/weapon_controller.gd" id="weapon_controller"]
 
 [sub_resource type="Resource" id="Resource_kcsny"]
@@ -46,28 +39,9 @@ script = ExtResource("6_iieoc")
 visual = SubResource("Resource_kcsny")
 metadata/_custom_type_script = "uid://bqys3jbut4h6"
 
-[sub_resource type="Resource" id="Resource_f7hab"]
-script = ExtResource("16_iqbar")
-available_actions = Array[Script]([ExtResource("9_i57bl"), ExtResource("10_2ajce"), ExtResource("11_lrta4"), ExtResource("10_d3c46"), ExtResource("investigate_action")])
-available_goals = Array[Script]([ExtResource("13_hwngx"), ExtResource("14_ia32q"), ExtResource("15_tur1j"), ExtResource("14_ejhyg"), ExtResource("investigate_goal")])
-
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_qurdx"]
 height = 1.0117772
 radius = 0.24023438
-
-[sub_resource type="Resource" id="Resource_n1si8"]
-script = ExtResource("14_n1si8")
-metadata/_custom_type_script = "uid://njkofl5g11k7"
-
-[sub_resource type="Resource" id="Resource_hvei5"]
-script = ExtResource("17_qurdx")
-type = 1
-damage = 20
-metadata/_custom_type_script = "uid://cxqsapbic2imr"
-
-[sub_resource type="Resource" id="Resource_7vsgj"]
-script = ExtResource("15_8icye")
-metadata/_custom_type_script = "uid://dlbf4w8moqj2j"
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_to0xg"]
 size = Vector3(1, 1.083667, 0.562427)
@@ -76,34 +50,45 @@ size = Vector3(1, 1.083667, 0.562427)
 height = 1.2686714
 radius = 0.24023438
 
-[node name="AggressiveEntity" type="CharacterBody3D" unique_id=280064195]
+[node name="HumanoidEnemy" type="CharacterBody3D" unique_id=280064195]
 collision_layer = 4
 collision_mask = 15
 script = ExtResource("1_cqc8c")
 perception_config = SubResource("Resource_k6n52")
-ai_config = SubResource("Resource_f7hab")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2093385500]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.542, 0)
 shape = SubResource("CylinderShape3D_qurdx")
 
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=341113318]
+unique_name_in_owner = true
+root_node = NodePath("../Visual")
+libraries/ = ExtResource("enemy_reset")
+libraries/1h_combat = ExtResource("5_0ifyg")
+libraries/general = ExtResource("6_q7dfg")
+libraries/magic = ExtResource("4_lmes7")
+libraries/movement = ExtResource("7_0ektb")
+libraries/movement_advanced = ExtResource("19_2rf2y")
+
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=905057315]
 unique_name_in_owner = true
 deterministic = false
+root_node = NodePath("%Visual")
 tree_root = ExtResource("2_animation_graph")
+anim_player = NodePath("../AnimationPlayer")
 parameters/body/conditions/crouching = false
 parameters/body/conditions/standing = true
 parameters/body/crouching/blend_position = Vector2(0, 0)
 parameters/body/crouching/observer = null
 parameters/body/dead/death_select/current_state = ""
-parameters/body/dead/death_select/transition_request = ""
+parameters/body/dead/death_select/transition_request = "death_a"
 parameters/body/dead/death_select/current_index = -1
 parameters/body/dead/death_select/observer = null
 parameters/body/standing/blend_position = Vector2(0, 0)
 parameters/body/standing/observer = null
 parameters/full_body_select/current_state = ""
-parameters/full_body_select/transition_request = ""
+parameters/full_body_select/transition_request = "slice_diagonal"
 parameters/full_body_select/current_index = -1
 parameters/full_body_select/observer = null
 parameters/full_body_speed/scale = 1.0
@@ -112,7 +97,7 @@ parameters/full_body/internal_active = false
 parameters/full_body/request = 0
 parameters/full_body/observer = null
 parameters/reaction_select/current_state = ""
-parameters/reaction_select/transition_request = ""
+parameters/reaction_select/transition_request = "hit_a"
 parameters/reaction_select/current_index = -1
 parameters/reaction_select/observer = null
 parameters/reaction/active = false
@@ -122,6 +107,59 @@ parameters/reaction/observer = null
 
 [node name="Visual" parent="." unique_id=1937025669 instance=ExtResource("14_qurdx")]
 unique_name_in_owner = true
+
+[node name="Skeleton3D" parent="Visual/Rig_Medium" parent_id_path=PackedInt32Array(1937025669, 1442776854) index="0" unique_id=1917000187]
+bones/1/position = Vector3(0, 0.40566343, 0)
+bones/1/rotation = Quaternion(0, -1.19209275e-07, 0, 1)
+bones/1/scale = Vector3(1, 1, 1)
+bones/2/rotation = Quaternion(0, 7.1054274e-15, 0, 1)
+bones/2/scale = Vector3(1, 1, 1)
+bones/3/rotation = Quaternion(0, -8.4703295e-22, 0, 1)
+bones/3/scale = Vector3(1, 0.99999994, 1)
+bones/4/position = Vector3(0.21200737, 0.13413215, 8.402462e-08)
+bones/4/rotation = Quaternion(-0.5141216, -0.48546767, -0.48546773, 0.5141217)
+bones/4/scale = Vector3(0.99999934, 0.99999934, 0.99999976)
+bones/5/rotation = Quaternion(1.4942605e-09, -6.228117e-08, -0.055285532, 0.99847066)
+bones/5/scale = Vector3(1.0000001, 0.9999998, 0.99999994)
+bones/6/rotation = Quaternion(5.1184355e-11, -3.077425e-10, 0.026658095, 0.99964464)
+bones/6/scale = Vector3(0.99999994, 0.99999994, 0.99999994)
+bones/7/rotation = Quaternion(1.2001637e-09, 1.3589292e-07, -5.4551956e-06, 1)
+bones/7/scale = Vector3(1, 0.99999994, 0.99999994)
+bones/8/position = Vector3(5.1389204e-10, 0.09612507, -0.057500124)
+bones/8/rotation = Quaternion(1.6806122e-09, 1.680612e-09, -0.7071068, 0.7071067)
+bones/8/scale = Vector3(0.99999994, 1, 0.99999994)
+bones/9/position = Vector3(-0.21200737, 0.13413215, 8.402462e-08)
+bones/9/rotation = Quaternion(-0.51412165, 0.48546773, 0.48546776, 0.5141218)
+bones/9/scale = Vector3(0.99999934, 0.99999934, 0.99999976)
+bones/10/rotation = Quaternion(1.49426e-09, 6.228117e-08, 0.055285532, 0.99847066)
+bones/10/scale = Vector3(1.0000001, 0.9999998, 0.99999994)
+bones/11/rotation = Quaternion(5.1184217e-11, 3.0773717e-10, -0.026658095, 0.99964464)
+bones/11/scale = Vector3(0.99999994, 0.99999994, 0.99999994)
+bones/12/rotation = Quaternion(1.1999162e-09, -9.210969e-08, 5.4551956e-06, 1)
+bones/12/scale = Vector3(1, 0.99999994, 0.99999994)
+bones/13/position = Vector3(-5.1389204e-10, 0.09612507, -0.057500124)
+bones/13/rotation = Quaternion(1.6805921e-09, -1.6805919e-09, 0.7071068, 0.7071067)
+bones/13/scale = Vector3(0.99999994, 1, 0.99999994)
+bones/14/rotation = Quaternion(0, 4.2351647e-22, 0, 1)
+bones/14/scale = Vector3(1, 1, 1)
+bones/15/position = Vector3(-0.17094506, 0.11358726, 1.3923272e-08)
+bones/15/rotation = Quaternion(0.9998491, 7.426558e-08, -3.1726263e-08, 0.017373193)
+bones/15/scale = Vector3(1, 0.9999998, 1.0000012)
+bones/16/rotation = Quaternion(0.10622513, -6.865223e-08, 7.376966e-08, 0.99434215)
+bones/16/scale = Vector3(1, 1.0000004, 1.0000001)
+bones/17/rotation = Quaternion(-0.45523903, 1.6598169e-07, 2.2507123e-09, 0.8903693)
+bones/17/scale = Vector3(1, 1.0000008, 0.99999875)
+bones/18/rotation = Quaternion(2.1219835e-08, 0.92035496, -0.3910841, 6.450607e-08)
+bones/18/scale = Vector3(1, 0.9999966, 1.0000037)
+bones/19/position = Vector3(0.17094506, 0.11358726, 1.3923272e-08)
+bones/19/rotation = Quaternion(0.9998491, -7.13275e-08, -1.20427455e-08, 0.017373193)
+bones/19/scale = Vector3(1, 0.9999998, 1.0000012)
+bones/20/rotation = Quaternion(0.10622513, 6.8652206e-08, -7.376967e-08, 0.99434215)
+bones/20/scale = Vector3(1, 1.0000004, 1.0000001)
+bones/21/rotation = Quaternion(-0.45523903, 1.619773e-08, -3.435674e-08, 0.8903693)
+bones/21/scale = Vector3(1, 1.0000008, 0.99999875)
+bones/22/rotation = Quaternion(4.775981e-08, 0.92035496, -0.3910841, 5.8015768e-08)
+bones/22/scale = Vector3(1, 0.9999966, 1.0000037)
 
 [node name="WeaponVisual" type="Node3D" parent="Visual" unique_id=1415001676 node_paths=PackedStringArray("socket", "swing_trail")]
 unique_name_in_owner = true
@@ -134,17 +172,18 @@ swing_trail = NodePath("../Rig_Medium/Skeleton3D/RightHandAttachment/WeaponSwing
 [node name="HealthComponent" type="Node" parent="Components" unique_id=97775302]
 unique_name_in_owner = true
 script = ExtResource("17_8icye")
-health = SubResource("Resource_n1si8")
 
 [node name="AttackComponent" type="Node" parent="Components" unique_id=1093069409]
 unique_name_in_owner = true
 script = ExtResource("18_qurdx")
-attack = SubResource("Resource_hvei5")
+
+[node name="ProjectileAttackComponent" type="Node" parent="Components" unique_id=1030829192]
+unique_name_in_owner = true
+script = ExtResource("projectile_attack")
 
 [node name="NPCMovementController" type="Node3D" parent="Components" unique_id=1768493993]
 unique_name_in_owner = true
 script = ExtResource("19_nw04b")
-movement = SubResource("Resource_7vsgj")
 
 [node name="WeaponController" type="Node" parent="Components" unique_id=1903887241]
 unique_name_in_owner = true

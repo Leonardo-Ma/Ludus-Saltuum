@@ -11,6 +11,7 @@ const TURN_SPEED: float = 10.0
 @export var debug_perception: bool = false
 
 @export_category("AI System")
+## Optional placement override when an EnemyDefinition supplies default AI
 @export var ai_config: AIConfig
 
 ## Unique across authored and procedural placements
@@ -26,7 +27,7 @@ var _is_procedurally_spawned: bool = false
 @onready var perception_system: PerceptionSystem = %PerceptionSystem
 
 # TODO Decouple from here, GOAP requires a reference from entity
-@export var projectile_attack_component: ProjectileAttackComponent
+var projectile_attack_component: ProjectileAttackComponent
 
 ## Editor-assigned placement ID saved with scene for runtime use
 ## Storage keeps it out of Inspector

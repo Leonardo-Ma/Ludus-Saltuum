@@ -8,7 +8,10 @@ enum CharacterType {
 	ENEMY = 2,
 }
 
-@export var character_mesh: PackedScene
+@export var character_mesh: PackedScene:
+	set(value):
+		character_mesh = value
+		emit_changed()
 @export var character_type: CharacterType = CharacterType.PLAYER
 
 

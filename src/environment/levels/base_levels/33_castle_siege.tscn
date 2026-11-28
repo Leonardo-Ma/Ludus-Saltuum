@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
 [ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="4_arrow"]
 [ext_resource type="PackedScene" uid="uid://7ugwdowsimwr" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_stone.tscn" id="5_stone"]
-[ext_resource type="PackedScene" uid="uid://bylcq0tsjv7o4" path="res://src/entities/enemies/skeleton_mage/skeleton_mage.tscn" id="6_mage"]
 [ext_resource type="Script" uid="uid://cd8isclluq4nq" path="res://src/entities/ai/goap/actions/magic_attack.gd" id="7_magic"]
 [ext_resource type="Script" uid="uid://o8dqx6i7woqt" path="res://src/entities/ai/goap/goals/kill_enemy_goal.gd" id="8_kill"]
 [ext_resource type="Script" uid="uid://bj2xml7lbt3ld" path="res://src/entities/ai/goap/goals/reach_ranged_attack_range_goal.gd" id="9_range"]
@@ -13,9 +12,11 @@
 [ext_resource type="PackedScene" uid="uid://bq40gaxcv13ml" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/wall_straight_gate.tscn" id="11_gate"]
 [ext_resource type="PackedScene" uid="uid://b1ng4j32ylvr1" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/wall_straight.tscn" id="12_wall"]
 [ext_resource type="PackedScene" uid="uid://cib5fxanrxerk" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/building_tower_base_blue.tscn" id="13_tower"]
-[ext_resource type="PackedScene" uid="uid://nd1uo24vt6d5" path="res://src/entities/enemies/barbarian/barbarian.tscn" id="14_barbarian"]
+[ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="14_humanoid"]
 [ext_resource type="PackedScene" uid="uid://b445q8f3p7y7j" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/building_home_a_blue.tscn" id="15_house"]
 [ext_resource type="PackedScene" uid="uid://dn17us3ngw2ee" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/cannon.tscn" id="16_cannon"]
+[ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/resources/enemy_definitions/barbarian_definition.tres" id="barbarian_definition"]
+[ext_resource type="Resource" uid="uid://bs2nf1swis8cm" path="res://src/entities/enemies/resources/enemy_definitions/skeleton_mage_definition.tres" id="mage_definition"]
 
 [sub_resource type="Gradient" id="Gradient_stone"]
 colors = PackedColorArray(0.31, 0.33, 0.37, 1, 0.46, 0.49, 0.53, 1)
@@ -215,8 +216,9 @@ mesh = SubResource("BoxMesh_tower_deck")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="MageCourtyard/WestWatchtower/CasterDeck" unique_id=1065078049]
 shape = SubResource("BoxShape3D_tower_deck")
 
-[node name="WestWatchtowerMage" parent="MageCourtyard" unique_id=1652607855 instance=ExtResource("6_mage")]
+[node name="WestWatchtowerMage" parent="MageCourtyard" unique_id=1652607855 instance=ExtResource("14_humanoid")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 6.68, 22)
+definition = ExtResource("mage_definition")
 ai_config = SubResource("Resource_tower_mage")
 placement_id = &"3a7d17c8150d2c33cbd327e61c5b565e"
 
@@ -233,8 +235,9 @@ mesh = SubResource("BoxMesh_tower_deck")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="MageCourtyard/EastWatchtower/CasterDeck" unique_id=1194408080]
 shape = SubResource("BoxShape3D_tower_deck")
 
-[node name="EastWatchtowerMage" parent="MageCourtyard" unique_id=894709997 instance=ExtResource("6_mage")]
+[node name="EastWatchtowerMage" parent="MageCourtyard" unique_id=894709997 instance=ExtResource("14_humanoid")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 6.68, 27)
+definition = ExtResource("mage_definition")
 ai_config = SubResource("Resource_tower_mage")
 placement_id = &"14acb9e0b7039de6a5d835e8bd711313"
 
@@ -251,8 +254,9 @@ mesh = SubResource("BoxMesh_tower_deck")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="MageCourtyard/WestKeepTower/CasterDeck" unique_id=1882547563]
 shape = SubResource("BoxShape3D_tower_deck")
 
-[node name="WestKeepTowerMage" parent="MageCourtyard" unique_id=1549572699 instance=ExtResource("6_mage")]
+[node name="WestKeepTowerMage" parent="MageCourtyard" unique_id=1549572699 instance=ExtResource("14_humanoid")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 6.68, 34)
+definition = ExtResource("mage_definition")
 ai_config = SubResource("Resource_tower_mage")
 placement_id = &"dc3bcf745426a5e68a60e4ec6ffac2fc"
 
@@ -269,8 +273,9 @@ mesh = SubResource("BoxMesh_tower_deck")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="MageCourtyard/EastKeepTower/CasterDeck" unique_id=2021504282]
 shape = SubResource("BoxShape3D_tower_deck")
 
-[node name="EastKeepTowerMage" parent="MageCourtyard" unique_id=1349181949 instance=ExtResource("6_mage")]
+[node name="EastKeepTowerMage" parent="MageCourtyard" unique_id=1349181949 instance=ExtResource("14_humanoid")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 6.68, 39)
+definition = ExtResource("mage_definition")
 ai_config = SubResource("Resource_tower_mage")
 placement_id = &"40516bc6f924e7c78495283b84ac7199"
 
@@ -284,23 +289,27 @@ transform = Transform3D(-0.85, 0, 0, 0, 0.85, 0, 0, 0, -0.85, 13.5, 2.09, 53)
 navigation_mesh = SubResource("NavigationMesh_barbarian_court")
 
 [node name="WestBarracks" parent="BarbarianCourtyard" unique_id=733852496 instance=ExtResource("15_house")]
-transform = Transform3D(0, 0, 5, 0, 5, 0, -5, 0, 0, -14.25, 2.09, 77)
+transform = Transform3D(0, 0, 5, 0, 5, 0, -5, 0, 0, -11.896159, 2.09, 77)
 
 [node name="EastBarracks" parent="BarbarianCourtyard" unique_id=844993214 instance=ExtResource("15_house")]
-transform = Transform3D(0, 0, -5, 0, 5, 0, 5, 0, 0, 14.25, 2.09, 97)
+transform = Transform3D(0, 0, -5, 0, 5, 0, 5, 0, 0, 10.849015, 2.09, 97)
 
-[node name="Barbarian1" parent="BarbarianCourtyard" unique_id=524757061 instance=ExtResource("14_barbarian")]
+[node name="Barbarian1" parent="BarbarianCourtyard" unique_id=524757061 instance=ExtResource("14_humanoid")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 2.09, 82)
+definition = ExtResource("barbarian_definition")
 placement_id = &"72878b64f0eb2fce64c0d079d58e9cd8"
 
-[node name="Barbarian2" parent="BarbarianCourtyard" unique_id=1067425846 instance=ExtResource("14_barbarian")]
+[node name="Barbarian2" parent="BarbarianCourtyard" unique_id=1067425846 instance=ExtResource("14_humanoid")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5, 2.09, 87)
+definition = ExtResource("barbarian_definition")
 placement_id = &"3df1e81cc1467b458f6b47df1057d402"
 
-[node name="Barbarian3" parent="BarbarianCourtyard" unique_id=952127410 instance=ExtResource("14_barbarian")]
+[node name="Barbarian3" parent="BarbarianCourtyard" unique_id=952127410 instance=ExtResource("14_humanoid")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3, 2.09, 96)
+definition = ExtResource("barbarian_definition")
 placement_id = &"002ce9b8816782603780fa5548d589a3"
 
-[node name="Barbarian4" parent="BarbarianCourtyard" unique_id=1041774958 instance=ExtResource("14_barbarian")]
+[node name="Barbarian4" parent="BarbarianCourtyard" unique_id=1041774958 instance=ExtResource("14_humanoid")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 2.09, 102)
+definition = ExtResource("barbarian_definition")
 placement_id = &"d40400b18b9c2f052aeb2ed20281df8b"

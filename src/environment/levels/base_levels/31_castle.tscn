@@ -8,10 +8,11 @@
 [ext_resource type="PackedScene" uid="uid://dn17us3ngw2ee" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/cannon.tscn" id="6_rdqyk"]
 [ext_resource type="PackedScene" uid="uid://7ugwdowsimwr" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_stone.tscn" id="7_6t31w"]
 [ext_resource type="PackedScene" uid="uid://bq40gaxcv13ml" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/wall_straight_gate.tscn" id="8_u8gj6"]
-[ext_resource type="PackedScene" uid="uid://nd1uo24vt6d5" path="res://src/entities/enemies/barbarian/barbarian.tscn" id="9_ges4v"]
+[ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="9_ges4v"]
 [ext_resource type="PackedScene" uid="uid://cjkyc4rcai1hp" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/wall_corner_a_outside.tscn" id="10_vi7jf"]
 [ext_resource type="PackedScene" uid="uid://b1ng4j32ylvr1" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/wall_straight.tscn" id="11_ges4v"]
 [ext_resource type="PackedScene" uid="uid://b445q8f3p7y7j" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/building_home_a_blue.tscn" id="12_vi7jf"]
+[ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/resources/enemy_definitions/barbarian_definition.tres" id="barbarian_definition"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_ml213"]
 vertices = PackedVector3Array(-77.91999, 1.9234009, 104.81836, -77.41999, 1.9234009, 106.81836, -66.41999, 1.9234009, 120.06836, -65.66999, 1.9234009, 121.56836, -50.66999, 1.9234009, 139.81836, -49.91999, 1.9234009, 141.31836, -34.91999, 1.9234009, 160.06836, 34.83001, 1.9234009, 160.06836, -62.66999, 1.9234009, 38.06836, 0.33000946, 1.9234009, 8.068359, -4.6699905, 1.9234009, 10.068359, 77.83001, 1.9234009, 106.31836, 77.58001, 1.9234009, 103.31836, 62.58001, 1.9234009, 38.06836)
@@ -47,8 +48,9 @@ transform = Transform3D(12, 0, 0, 0, 12, 0, 0, 0, 12, 0, -2.8508797, 72)
 transform = Transform3D(-10, 0, 8.742278e-07, 0, 10, 0, -8.742278e-07, 0, -10, 0.5842614, 1.4292545, 18.978577)
 
 [node name="Barbarian" parent="." unique_id=280064195 instance=ExtResource("9_ges4v")]
-placement_id = &"729ed79e9c6a7e6edfb2ca57aeb88407"
 transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 0.5842614, 1.4292545, 50.978577)
+definition = ExtResource("barbarian_definition")
+placement_id = &"729ed79e9c6a7e6edfb2ca57aeb88407"
 
 [node name="WallACornerOutside" parent="." unique_id=261074094 instance=ExtResource("10_vi7jf")]
 transform = Transform3D(-10, 0, 2.6226044e-06, 0, 10, 0, -2.6226044e-06, 0, -10, -18.64619, 1.4165831, 18.976078)
@@ -78,28 +80,34 @@ transform = Transform3D(-4.999995, 0, 8.660257, 0, 10.000001, 0, -8.660257, 0, -
 transform = Transform3D(10, 0, -1.7484556e-06, 0, 10, 0, 1.7484556e-06, 0, 10, 0.091784835, 1.4292545, 120.71013)
 
 [node name="Barbarian2" parent="." unique_id=687706129 instance=ExtResource("9_ges4v")]
-placement_id = &"6a63e2d9e892e30da28365065d673850"
 transform = Transform3D(1, 0, -2.3841858e-07, 0, 1, 0, 2.3841858e-07, 0, 1, 0.09178758, 1.4292545, 88.71013)
+definition = ExtResource("barbarian_definition")
+placement_id = &"6a63e2d9e892e30da28365065d673850"
 
 [node name="Barbarian4" parent="." unique_id=959085549 instance=ExtResource("9_ges4v")]
-placement_id = &"92371d5bf139f0be61153c302c939409"
 transform = Transform3D(1, 0, -2.3841858e-07, 0, 1, 0, 2.3841858e-07, 0, 1, -12.908213, 1.4292545, 88.71013)
+definition = ExtResource("barbarian_definition")
+placement_id = &"92371d5bf139f0be61153c302c939409"
 
 [node name="Barbarian5" parent="." unique_id=1007478692 instance=ExtResource("9_ges4v")]
-placement_id = &"78e2328ff74ea075febe391d48f952ce"
 transform = Transform3D(1, 0, -2.3841858e-07, 0, 1, 0, 2.3841858e-07, 0, 1, -1.9082127, 1.4292545, 104.71013)
+definition = ExtResource("barbarian_definition")
+placement_id = &"78e2328ff74ea075febe391d48f952ce"
 
 [node name="Barbarian6" parent="." unique_id=2115097899 instance=ExtResource("9_ges4v")]
-placement_id = &"cf4ec6696ea425ec095cbfedfd4e2d73"
 transform = Transform3D(1, 0, -2.3841858e-07, 0, 1, 0, 2.3841858e-07, 0, 1, -29.908213, 1.4292545, 67.71013)
+definition = ExtResource("barbarian_definition")
+placement_id = &"cf4ec6696ea425ec095cbfedfd4e2d73"
 
 [node name="Barbarian7" parent="." unique_id=920517401 instance=ExtResource("9_ges4v")]
-placement_id = &"b84b084cacacc97197a4f7e1031928f3"
 transform = Transform3D(1, 0, -2.3841858e-07, 0, 1, 0, 2.3841858e-07, 0, 1, -29.908213, 1.4292545, 83.71013)
+definition = ExtResource("barbarian_definition")
+placement_id = &"b84b084cacacc97197a4f7e1031928f3"
 
 [node name="Barbarian3" parent="." unique_id=1562372259 instance=ExtResource("9_ges4v")]
-placement_id = &"2f2f36ca7394392e5c4e7434580d3472"
 transform = Transform3D(1, 0, -2.3841858e-07, 0, 1, 0, 2.3841858e-07, 0, 1, 16.206335, 1.4292545, 76.71013)
+definition = ExtResource("barbarian_definition")
+placement_id = &"2f2f36ca7394392e5c4e7434580d3472"
 
 [node name="WallACornerOutside3" parent="." unique_id=611723552 instance=ExtResource("10_vi7jf")]
 transform = Transform3D(10, 0, -3.496832e-06, 0, 10, 0, 3.496832e-06, 0, 10, 19.322237, 1.4165831, 120.71263)

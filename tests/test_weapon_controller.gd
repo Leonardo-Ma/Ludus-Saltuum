@@ -1,18 +1,23 @@
 extends ProjectTest
 
-## Exercises loadout selection and repeated equipment changes on inherited NPC scene
+## Exercises shared enemy definitions, loadout selection and repeated equipment changes
 
-const BARBARIAN: PackedScene = preload("uid://nd1uo24vt6d5") # barbarian.tscn
+const HUMANOID: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
+const BARBARIAN: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 const CLUB: WeaponAsset = preload("uid://6m8vbwphmr1c") # stone_spiked_club.tres
 const SWORD: WeaponAsset = preload("uid://bgdv4xkrfy3vg") # stone_sword.tres
 
 
 func run_tests() -> void:
+	_test_shared_definition()
+
 	for randomize_weapon: bool in [false, true]:
-		var npc: NPCEntity = BARBARIAN.instantiate()
+		var npc: HumanoidEnemy = HUMANOID.instantiate()
+		var definition: EnemyDefinition = BARBARIAN.duplicate()
+		definition.weapons = [SWORD, CLUB]
+		definition.randomize_weapon = randomize_weapon
+		npc.definition = definition
 		var controller: WeaponController = npc.get_node("%WeaponController")
-		controller.weapons = [SWORD, CLUB]
-		controller.randomize_weapon = randomize_weapon
 		controller.apply_weapon_damage = true
 		controller.apply_weapon_attack_rate = true
 		add_child(npc)
@@ -42,3 +47,24 @@ func run_tests() -> void:
 				assert(npc.attack.damage == damage and is_equal_approx(npc.attack.rate, rate), "Wrong weapon modifiers in " + name)
 		npc.free()
 	print("Weapon controller test completed")
+
+
+func _test_shared_definition() -> void:
+	var first: HumanoidEnemy = HUMANOID.instantiate()
+	var second: HumanoidEnemy = HUMANOID.instantiate()
+	first.definition = BARBARIAN
+	second.definition = BARBARIAN
+	add_child(first)
+	add_child(second)
+
+	assert(first.health.current_health == BARBARIAN.health.max_health, "Definition health applied too late in " + name)
+	assert(first.npc_movement_controller.get_speed() == BARBARIAN.movement.speed, "Definition movement missing in " + name)
+	assert(first.ai_config == BARBARIAN.ai_config and first.goap_agent != second.goap_agent, "GOAP setup incorrect in " + name)
+	assert(first.projectile_attack_component == null and second.projectile_attack_component == null, "Melee variant has ranged capability in " + name)
+	first.health.take_damage(first.attack)
+	first.attack_component.start_cooldown(first.attack.rate)
+	assert(first.health.current_health < second.health.current_health, "Enemy damage was shared in " + name)
+	assert(not first.attack_component.can_attack() and second.attack_component.can_attack(), "Enemy cooldown was shared in " + name)
+	assert(first.attack_component.attack != second.attack_component.attack, "Enemy attack stats were shared in " + name)
+	first.free()
+	second.free()

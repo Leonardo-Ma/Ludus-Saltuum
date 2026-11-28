@@ -8,56 +8,13 @@
 [ext_resource type="PackedScene" uid="uid://c32lde0fr367t" path="res://src/environment/mechanics/portal/portal.tscn" id="6_3p00d"]
 [ext_resource type="PackedScene" uid="uid://bb1l6ibw3ab5y" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_grass.tscn" id="7_5duc8"]
 [ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="8_j5615"]
-[ext_resource type="PackedScene" uid="uid://nd1uo24vt6d5" path="res://src/entities/enemies/barbarian/barbarian.tscn" id="9_5vwvj"]
+[ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="9_5vwvj"]
 [ext_resource type="PackedScene" uid="uid://7ugwdowsimwr" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_stone.tscn" id="9_fnf3c"]
-[ext_resource type="Script" uid="uid://cxqsapbic2imr" path="res://src/entities/components/combat/attack.gd" id="10_ksgtg"]
-[ext_resource type="Script" uid="uid://njkofl5g11k7" path="res://src/entities/components/combat/health.gd" id="11_36gyj"]
+[ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/resources/enemy_definitions/barbarian_definition.tres" id="barbarian_definition"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_4hukf"]
 vertices = PackedVector3Array(90.00639, 5.8, 68.79587, 91.25639, 5.8, 68.79587, 95.25639, 5.8, 67.29587, 97.25639, 5.8, 63.045864, 95.50639, 5.8, 59.045864, 94.00639, 5.8, 57.795864, 89.50639, 5.8, 57.295864, 85.75639, 5.8, 60.795864, 86.25639, 5.8, 66.04587)
 polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(5, 4, 3), PackedInt32Array(7, 6, 5), PackedInt32Array(8, 7, 0), PackedInt32Array(0, 7, 2), PackedInt32Array(2, 7, 3), PackedInt32Array(3, 7, 5)]
-
-[sub_resource type="Resource" id="Resource_5vwvj"]
-resource_local_to_scene = true
-script = ExtResource("10_ksgtg")
-type = 1
-damage = 20
-metadata/_custom_type_script = "uid://cxqsapbic2imr"
-
-[sub_resource type="Resource" id="Resource_ksgtg"]
-resource_local_to_scene = true
-script = ExtResource("11_36gyj")
-max_health = 20
-health_regen = 2.0
-metadata/_custom_type_script = "uid://njkofl5g11k7"
-
-[sub_resource type="Resource" id="Resource_36gyj"]
-resource_local_to_scene = true
-script = ExtResource("10_ksgtg")
-type = 1
-damage = 20
-metadata/_custom_type_script = "uid://cxqsapbic2imr"
-
-[sub_resource type="Resource" id="Resource_6si2x"]
-resource_local_to_scene = true
-script = ExtResource("11_36gyj")
-max_health = 20
-health_regen = 2.0
-metadata/_custom_type_script = "uid://njkofl5g11k7"
-
-[sub_resource type="Resource" id="Resource_hsnq6"]
-resource_local_to_scene = true
-script = ExtResource("10_ksgtg")
-type = 1
-damage = 20
-metadata/_custom_type_script = "uid://cxqsapbic2imr"
-
-[sub_resource type="Resource" id="Resource_k1gv0"]
-resource_local_to_scene = true
-script = ExtResource("11_36gyj")
-max_health = 20
-health_regen = 2.0
-metadata/_custom_type_script = "uid://njkofl5g11k7"
 
 [node name="18Portal" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_byynh")
@@ -122,8 +79,8 @@ transform = Transform3D(-0.50000006, 0, 0.8660253, 0, 1, 0, -0.8660253, 0, -0.50
 transform = Transform3D(-0.50000006, 0, 0.8660253, 0, 1, 0, -0.8660253, 0, -0.50000006, 78, 1, 63)
 
 [node name="GoldCoin" parent="LeftPath/HexagonGrassPlatform10" unique_id=1135140376 instance=ExtResource("8_j5615")]
-placement_id = &"f2a74e6a001a1fbd03d08de71685b47d"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+placement_id = &"f2a74e6a001a1fbd03d08de71685b47d"
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="LeftPath" unique_id=1518766558]
 navigation_mesh = SubResource("NavigationMesh_4hukf")
@@ -132,26 +89,23 @@ navigation_mesh = SubResource("NavigationMesh_4hukf")
 transform = Transform3D(-0.50000006, 0, 0.8660253, 0, 1, 0, -0.8660253, 0, -0.50000006, 91.30023, 1, 63)
 
 [node name="Barbarian" parent="LeftPath/NavigationRegion3D/HexagonGrassPlatform11" unique_id=280064195 instance=ExtResource("9_5vwvj")]
-placement_id = &"ed59cda3674740e25c897a5562435799"
 transform = Transform3D(0.5000001, 0, 1.4901161e-08, 0, 0.5, 0, -1.4901161e-08, 0, 0.5000001, -2.0164337, 4.413416, 3.492588)
-attack = SubResource("Resource_5vwvj")
-health = SubResource("Resource_ksgtg")
+definition = ExtResource("barbarian_definition")
+placement_id = &"ed59cda3674740e25c897a5562435799"
 
 [node name="Barbarian2" parent="LeftPath/NavigationRegion3D/HexagonGrassPlatform11" unique_id=1199116761 instance=ExtResource("9_5vwvj")]
-placement_id = &"37a394019e079466e2ee9b26319c17a2"
 transform = Transform3D(0.5000001, 0, 1.4901161e-08, 0, 0.5, 0, -1.4901161e-08, 0, 0.5000001, -2.614502, 4.413416, -1.4715233)
-attack = SubResource("Resource_36gyj")
-health = SubResource("Resource_6si2x")
+definition = ExtResource("barbarian_definition")
+placement_id = &"37a394019e079466e2ee9b26319c17a2"
 
 [node name="Barbarian3" parent="LeftPath/NavigationRegion3D/HexagonGrassPlatform11" unique_id=528371196 instance=ExtResource("9_5vwvj")]
-placement_id = &"dd0071bca091b4c7381d90301775b794"
 transform = Transform3D(0.5000001, 0, 1.4901161e-08, 0, 0.5, 0, -1.4901161e-08, 0, 0.5000001, 3.4476776, 4.413416, 2.0284767)
-attack = SubResource("Resource_hsnq6")
-health = SubResource("Resource_k1gv0")
+definition = ExtResource("barbarian_definition")
+placement_id = &"dd0071bca091b4c7381d90301775b794"
 
 [node name="GoldCoin" parent="LeftPath/NavigationRegion3D/HexagonGrassPlatform11" unique_id=1971537253 instance=ExtResource("8_j5615")]
-placement_id = &"010f6836f3e70e6be54a531494ae6538"
 transform = Transform3D(1.0000002, 0, 0, 0, 1, 0, 0, 0, 1.0000002, -2.5, 4.9815874, 4.3301315)
+placement_id = &"010f6836f3e70e6be54a531494ae6538"
 
 [node name="HexagonGrassPlatform12" parent="LeftPath" unique_id=973807689 instance=ExtResource("7_5duc8")]
 transform = Transform3D(-0.50000006, 0, 0.8660253, 0, 1, 0, -0.8660253, 0, -0.50000006, 104.30023, 1, 63)
@@ -190,8 +144,8 @@ transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -38, 30,
 transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -38, 31, 84)
 
 [node name="GoldCoin" parent="RightPath/HexagonGrassPlatform9" unique_id=643531628 instance=ExtResource("8_j5615")]
-placement_id = &"5aae35e1735234aff4b220e615bd5bc9"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+placement_id = &"5aae35e1735234aff4b220e615bd5bc9"
 
 [node name="Portal7" parent="RightPath/HexagonGrassPlatform9" unique_id=2017359342 node_paths=PackedStringArray("linked_portal") instance=ExtResource("6_3p00d")]
 transform = Transform3D(-0.86602545, 0, 0.50000024, 0, 1, 0, -0.50000024, 0, -0.86602545, -1.5, 0.2937889, 2.5980759)
@@ -216,8 +170,8 @@ transform = Transform3D(0.8307605, 0, 0.5566299, 0, 1, 0, -0.5566299, 0, 0.83076
 transform = Transform3D(0.95259106, 0, 0.30425328, 0, 1, 0, -0.30425328, 0, 0.95259106, -63, 40, 117.8182)
 
 [node name="GoldCoin" parent="RightPath/HexagonGrassPlatform13" unique_id=214456465 instance=ExtResource("8_j5615")]
-placement_id = &"655c08bf07f23a4ffc2274cb277f10f4"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.187088, 0)
+placement_id = &"655c08bf07f23a4ffc2274cb277f10f4"
 
 [node name="Portal9" parent="RightPath/HexagonGrassPlatform13" unique_id=480592937 node_paths=PackedStringArray("linked_portal") instance=ExtResource("6_3p00d")]
 transform = Transform3D(-0.96592593, 0, 0.25881907, 0, 1, 0, -0.25881907, 0, -0.96592593, -1.4399414, 0.7012558, 3.7391586)
@@ -228,8 +182,8 @@ portal_color = Color(0.6862745, 1, 0.6, 1)
 transform = Transform3D(-0.95259106, 0, -0.3042532, 0, 1, 0, 0.3042532, 0, -0.95259106, -13, 6, 137.8182)
 
 [node name="GoldCoin" parent="RightPath/HexagonGrassPlatform14" unique_id=960457945 instance=ExtResource("8_j5615")]
-placement_id = &"07b2c0723987b289e5569480308edf35"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.187088, 0)
+placement_id = &"07b2c0723987b289e5569480308edf35"
 
 [node name="Portal10" parent="RightPath/HexagonGrassPlatform14" unique_id=1656741055 node_paths=PackedStringArray("linked_portal") instance=ExtResource("6_3p00d")]
 transform = Transform3D(-0.25881916, 0, -0.96592575, 0, 1, 0, 0.96592575, 0, -0.25881916, 3.5874329, 0, 1.145813)

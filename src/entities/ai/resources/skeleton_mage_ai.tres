@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AIConfig" format=3 uid="uid://o6k2vm4f0uxp"]
+
+[ext_resource type="Script" uid="uid://cd8isclluq4nq" path="res://src/entities/ai/goap/actions/magic_attack.gd" id="6_jikcy"]
+[ext_resource type="Script" uid="uid://dycviide8g017" path="res://src/entities/ai/goap/actions/chase_enemy.gd" id="7_kpxjl"]
+[ext_resource type="Script" uid="uid://b83mgqwni7j8x" path="res://src/entities/ai/goap/actions/approach_enemy.gd" id="7_njikp"]
+[ext_resource type="Script" uid="uid://djjmno7kihjpr" path="res://src/entities/ai/goap/actions/wander.gd" id="9_ug76y"]
+[ext_resource type="Script" uid="uid://v5kimqljxjc2" path="res://src/entities/ai/goap/actions/flee_from_enemy.gd" id="10_8y3hd"]
+[ext_resource type="Script" uid="uid://bj2xml7lbt3ld" path="res://src/entities/ai/goap/goals/reach_ranged_attack_range_goal.gd" id="10_sss5e"]
+[ext_resource type="Script" uid="uid://o8dqx6i7woqt" path="res://src/entities/ai/goap/goals/kill_enemy_goal.gd" id="12_q3avm"]
+[ext_resource type="Script" uid="uid://8ib48sr624k3" path="res://src/entities/ai/goap/goals/wander_goal.gd" id="13_ai8h2"]
+[ext_resource type="Script" uid="uid://b7v4ao8jga5rg" path="res://src/entities/ai/goap/goals/flee_goal.gd" id="14_wex8l"]
+[ext_resource type="Script" uid="uid://bvvk88q345vy4" path="res://src/entities/ai/goap/helpers/ai_config.gd" id="15_xccq2"]
+[ext_resource type="Script" uid="uid://dk5rrcj4pm04l" path="res://src/entities/ai/goap/actions/investigate.gd" id="investigate_action"]
+[ext_resource type="Script" uid="uid://bpwcjpy6x10hk" path="res://src/entities/ai/goap/goals/investigate_goal.gd" id="investigate_goal"]
+
+[resource]
+script = ExtResource("15_xccq2")
+available_actions = Array[Script]([ExtResource("7_kpxjl"), ExtResource("7_njikp"), ExtResource("6_jikcy"), ExtResource("9_ug76y"), ExtResource("10_8y3hd"), ExtResource("investigate_action")])
+available_goals = Array[Script]([ExtResource("12_q3avm"), ExtResource("13_ai8h2"), ExtResource("14_wex8l"), ExtResource("10_sss5e"), ExtResource("investigate_goal")])

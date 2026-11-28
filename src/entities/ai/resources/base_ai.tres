@@ -9,8 +9,10 @@
 [ext_resource type="Script" uid="uid://dycviide8g017" path="res://src/entities/ai/goap/actions/chase_enemy.gd" id="7_stu901"]
 [ext_resource type="Script" uid="uid://8sv6xwujwxyk" path="res://src/entities/ai/goap/actions/melee_attack.gd" id="8_vwx234"]
 [ext_resource type="Script" uid="uid://djjmno7kihjpr" path="res://src/entities/ai/goap/actions/wander.gd" id="9_yza567"]
+[ext_resource type="Script" uid="uid://dk5rrcj4pm04l" path="res://src/entities/ai/goap/actions/investigate.gd" id="investigate_action"]
+[ext_resource type="Script" uid="uid://bpwcjpy6x10hk" path="res://src/entities/ai/goap/goals/investigate_goal.gd" id="investigate_goal"]
 
 [resource]
 script = ExtResource("1_abc123")
-available_actions = Array[Script]([ExtResource("6_pqr678"), ExtResource("7_stu901"), ExtResource("8_vwx234"), ExtResource("9_yza567")])
-available_goals = Array[Script]([ExtResource("2_def456"), ExtResource("3_ghi789"), ExtResource("4_jkl012"), ExtResource("5_mno345")])
+available_actions = Array[Script]([ExtResource("7_stu901"), ExtResource("8_vwx234"), ExtResource("9_yza567"), ExtResource("6_pqr678"), ExtResource("investigate_action")])
+available_goals = Array[Script]([ExtResource("3_ghi789"), ExtResource("4_jkl012"), ExtResource("5_mno345"), ExtResource("2_def456"), ExtResource("investigate_goal")])

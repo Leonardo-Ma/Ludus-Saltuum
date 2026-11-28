@@ -9,7 +9,7 @@ extends Node
 	set(value):
 		weapons = value
 		if Engine.is_editor_hint() and is_node_ready():
-			_refresh_preview()
+			preview_loadout(weapons)
 @export var randomize_weapon: bool = false
 
 @export_category("Attack Modifiers")
@@ -26,7 +26,7 @@ var _preview_weapon: WeaponAsset
 func _ready() -> void:
 	assert(_visual, "WeaponVisual missing in " + name)
 	if Engine.is_editor_hint():
-		_refresh_preview()
+		preview_loadout(weapons)
 		return
 
 	assert(_attack, "AttackComponent missing in " + name)
@@ -36,6 +36,7 @@ func _ready() -> void:
 		equip_weapon(weapons.pick_random() if randomize_weapon else weapons[0])
 
 
+#region Equipment
 ## Visual and attack modifiers together
 func equip_weapon(weapon: WeaponAsset) -> void:
 	assert(weapon, "Weapon missing in " + name)
@@ -45,12 +46,23 @@ func equip_weapon(weapon: WeaponAsset) -> void:
 	var speed_multiplier: float = weapon.attack_speed_multiplier if apply_weapon_attack_rate else 1.0
 	_attack.set_multipliers(damage_multiplier, speed_multiplier)
 	_visual.replace_weapon_visual(weapon)
+#endregion
+
+
+#region Editor Preview
+## Displays first weapon without changing serialized loadout
+func preview_loadout(loadout: Array[WeaponAsset]) -> void:
+	var weapon: WeaponAsset = null if loadout.is_empty() else loadout[0]
+	if _preview_weapon == weapon:
+		return
+	if _preview_weapon:
+		_preview_weapon.changed.disconnect(_refresh_preview)
+	_preview_weapon = weapon
+	if _preview_weapon:
+		_preview_weapon.changed.connect(_refresh_preview)
+	_refresh_preview()
 
 
 func _refresh_preview() -> void:
-	if _preview_weapon:
-		_preview_weapon.changed.disconnect(_refresh_preview)
-	_preview_weapon = null if weapons.is_empty() else weapons[0]
-	if _preview_weapon:
-		_preview_weapon.changed.connect(_refresh_preview)
 	_visual.replace_weapon_visual(_preview_weapon)
+#endregion

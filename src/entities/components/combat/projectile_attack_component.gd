@@ -11,7 +11,7 @@ func fire(target_position: Vector3, shooter: AggressiveEntity) -> void:
 
 
 func fire_direction(direction: Vector3, shooter: AggressiveEntity) -> void:
-	assert(projectile_attack.projectile_scene, "Projectile scene missing in " + name)
+	assert(projectile_attack and projectile_attack.projectile_scene, "Projectile scene missing in " + name)
 
 	var projectile: Projectile = projectile_attack.projectile_scene.instantiate() as Projectile
 	assert(projectile, "projectile_scene root must be Projectile in " + name)
