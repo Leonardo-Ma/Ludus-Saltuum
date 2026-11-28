@@ -67,10 +67,10 @@ func apply_gameplay() -> void:
 
 
 func apply_audio() -> void:
-	AudioManager.set_bus_volume_linear(AudioManager.SoundBus.MASTER, settings.audio.volume_master)
-	AudioManager.set_bus_volume_linear(AudioManager.SoundBus.MUSIC, settings.audio.volume_music)
-	AudioManager.set_bus_volume_linear(AudioManager.SoundBus.SFX, settings.audio.volume_effects)
-	AudioManager.set_bus_volume_linear(AudioManager.SoundBus.UI, settings.audio.volume_ui)
+	AudioManager.set_bus_volume_from_slider(AudioManager.SoundBus.MASTER, settings.audio.volume_master)
+	AudioManager.set_bus_volume_from_slider(AudioManager.SoundBus.MUSIC, settings.audio.volume_music)
+	AudioManager.set_bus_volume_from_slider(AudioManager.SoundBus.SFX, settings.audio.volume_effects)
+	AudioManager.set_bus_volume_from_slider(AudioManager.SoundBus.UI, settings.audio.volume_ui)
 
 	audio_settings_changed.emit()
 
@@ -141,6 +141,27 @@ func reset_to_default(section: SettingsSection = SettingsSection.NONE) -> void:
 
 	settings_reset.emit()
 	save()
+#endregion
+
+
+#region Audio
+func set_audio_volume(bus: AudioManager.SoundBus, volume: float) -> void:
+	assert(AudioManager.BUS_NAMES.has(bus), "Invalid audio bus in " + name)
+	assert(settings.audio != null, "Missing audio settings in " + name)
+	AudioManager.set_bus_volume_from_slider(bus, volume)
+
+	match bus:
+		AudioManager.SoundBus.MASTER:
+			settings.audio.volume_master = volume
+		AudioManager.SoundBus.MUSIC:
+			settings.audio.volume_music = volume
+		AudioManager.SoundBus.SFX:
+			settings.audio.volume_effects = volume
+		AudioManager.SoundBus.UI:
+			settings.audio.volume_ui = volume
+
+	save()
+	audio_settings_changed.emit()
 #endregion
 
 

@@ -7,55 +7,35 @@ extends HSlider
 
 
 func _ready() -> void:
-	assert(bus != AudioManager.SoundBus.UNASSIGNED, "VolumeSlider: category not set in " + name)
-	assert(bus < AudioManager.SoundBus.size(), "VolumeSlider: category wrong in " + name)
+	if not AudioManager.BUS_NAMES.has(bus):
+		editable = false
 
-	value = _get_saved_volume()
-
+	_sync_volume()
 	value_changed.connect(_on_volume_changed)
-	SettingsManager.settings_reset.connect(_on_settings_reset)
+	SettingsManager.audio_settings_changed.connect(_sync_volume)
 
 
 func _on_volume_changed(new_value: float) -> void:
-	AudioManager.set_bus_volume_linear(bus, new_value)
-	_write_to_manager(new_value)
+	SettingsManager.set_audio_volume(bus, new_value)
+
+
+func _sync_volume() -> void:
+	set_value_no_signal(_get_saved_volume())
 
 
 func _get_saved_volume() -> float:
+	var audio: AudioSettings = SettingsManager.settings.audio
+	if audio == null:
+		return AudioSettings.DEFAULT_VOLUME
+
 	match bus:
 		AudioManager.SoundBus.MASTER:
-			return SettingsManager.settings.audio.volume_master
+			return audio.volume_master
 		AudioManager.SoundBus.MUSIC:
-			return SettingsManager.settings.audio.volume_music
+			return audio.volume_music
 		AudioManager.SoundBus.SFX:
-			return SettingsManager.settings.audio.volume_effects
+			return audio.volume_effects
 		AudioManager.SoundBus.UI:
-			return SettingsManager.settings.audio.volume_ui
+			return audio.volume_ui
 		_:
-			return 1.0
-
-
-func _write_to_manager(new_value: float) -> void:
-	match bus:
-		AudioManager.SoundBus.MASTER:
-			SettingsManager.settings.audio.volume_master = new_value
-		AudioManager.SoundBus.MUSIC:
-			SettingsManager.settings.audio.volume_music = new_value
-		AudioManager.SoundBus.SFX:
-			SettingsManager.settings.audio.volume_effects = new_value
-		AudioManager.SoundBus.UI:
-			SettingsManager.settings.audio.volume_ui = new_value
-
-	SettingsManager.save()
-
-
-func _on_settings_reset() -> void:
-	match bus:
-		AudioManager.SoundBus.MASTER:
-			value = SettingsManager.settings.audio.volume_master
-		AudioManager.SoundBus.MUSIC:
-			value = SettingsManager.settings.audio.volume_music
-		AudioManager.SoundBus.SFX:
-			value = SettingsManager.settings.audio.volume_effects
-		AudioManager.SoundBus.UI:
-			value = SettingsManager.settings.audio.volume_ui
+			return AudioSettings.DEFAULT_VOLUME
