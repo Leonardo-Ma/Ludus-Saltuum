@@ -5,11 +5,17 @@ extends Node
 ## Exposes all project needed functions from GodotSteam's addon
 
 signal avatar_loaded(user_id: int, avatar_size: int, avatar_buffer: PackedByteArray)
+signal text_keyboard_dismissed
 
 const DEMO_APP_ID: int = 5131920
 const FULL_GAME_APP_ID: int = 4832410
 
 var steam_enabled: bool = false
+var _text_keyboard_open: bool = false
+
+
+func _ready() -> void:
+	set_process(false)
 
 
 func initialize() -> bool:
@@ -45,14 +51,17 @@ func initialize() -> bool:
 
 	Steam.overlay_toggled.connect(_on_overlay_toggled)
 	Steam.avatar_loaded.connect(_on_avatar_loaded)
+	Steam.floating_gamepad_text_input_dismissed.connect(_on_text_keyboard_dismissed)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process(true)
 
 	print("Username: ", Steam.getPersonaName(), "\n")
 	return true
 
 
 func _process(_delta: float) -> void:
-	if steam_enabled:
-		Steam.run_callbacks()
+	assert(steam_enabled, "Steam callback processing requires initialization in " + name)
+	Steam.run_callbacks()
 
 
 func get_persona_name() -> String:
@@ -65,6 +74,26 @@ func request_small_avatar() -> void:
 
 func activate_overlay_to_web_page(url: String) -> void:
 	Steam.activateGameOverlayToWebPage(url)
+
+
+func show_text_keyboard(multiline: bool, field_rect: Rect2i) -> bool:
+	if _text_keyboard_open or not field_rect.has_area():
+		return false
+
+	var mode: int = Steam.FLOATING_GAMEPAD_TEXT_INPUT_MODE_MULTIPLE_LINES if multiline else Steam.FLOATING_GAMEPAD_TEXT_INPUT_MODE_SINGLE_LINE
+	_text_keyboard_open = Steam.showFloatingGamepadTextInput(mode, field_rect.position.x, field_rect.position.y, field_rect.size.x, field_rect.size.y)
+	return _text_keyboard_open
+
+
+func dismiss_text_keyboard() -> void:
+	if _text_keyboard_open:
+		Steam.dismissFloatingGamepadTextInput()
+
+
+func _on_text_keyboard_dismissed() -> void:
+	if _text_keyboard_open:
+		_text_keyboard_open = false
+		text_keyboard_dismissed.emit()
 
 
 func _on_avatar_loaded(user_id: int, avatar_size: int, avatar_buffer: PackedByteArray) -> void:

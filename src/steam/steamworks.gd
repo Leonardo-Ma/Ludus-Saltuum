@@ -5,6 +5,7 @@ extends Node
 ## The steam princess is at steamworks_desktop
 
 signal avatar_loaded(user_id: int, avatar_size: int, avatar_buffer: PackedByteArray)
+signal text_keyboard_dismissed
 
 var steam_enabled: bool = false
 
@@ -22,6 +23,7 @@ func _ready() -> void:
 	add_child(_provider)
 
 	_provider.avatar_loaded.connect(_on_avatar_loaded)
+	_provider.text_keyboard_dismissed.connect(text_keyboard_dismissed.emit)
 	steam_enabled = _provider.initialize()
 
 
@@ -40,6 +42,16 @@ func request_small_avatar() -> void:
 func activate_overlay_to_web_page(url: String) -> void:
 	if steam_enabled:
 		_provider.activate_overlay_to_web_page(url)
+
+
+## Opens Steam's floating keyboard for a field measured in game-window pixels
+func show_text_keyboard(multiline: bool, field_rect: Rect2i) -> bool:
+	return steam_enabled and _provider.show_text_keyboard(multiline, field_rect)
+
+
+func dismiss_text_keyboard() -> void:
+	if steam_enabled:
+		_provider.dismiss_text_keyboard()
 
 
 func _on_avatar_loaded(user_id: int, avatar_size: int, avatar_buffer: PackedByteArray) -> void:

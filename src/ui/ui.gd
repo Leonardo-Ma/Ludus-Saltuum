@@ -12,6 +12,7 @@ var _player: PlayerEntity
 @onready var _overlays: OverlaysView = %Overlays
 @onready var _popups: PopupsManager = %Popups
 @onready var _debug: DebugView = %DebugInterface
+@onready var _text_keyboard: TextKeyboard = %TextKeyboard
 
 
 func _ready() -> void:
@@ -59,8 +60,16 @@ func request_confirmation(icons: Array[CompressedTexture2D]) -> bool:
 	return confirmed
 
 
-func open_save_name_editor(slot_index: int, current_name: String, submit: Callable) -> void:
-	_popups.open_save_name_editor(slot_index, current_name, submit)
+func open_save_name_editor(slot_index: int, current_name: String, submit: Callable, show_keyboard: bool = false) -> void:
+	_popups.open_save_name_editor(slot_index, current_name, submit, show_keyboard)
+
+
+func open_text_keyboard(field: Control, placement_anchor: Control) -> bool:
+	return _text_keyboard.open_for(field, placement_anchor)
+
+
+func is_text_keyboard_open() -> bool:
+	return _text_keyboard.is_open()
 
 
 func set_hud_visible(_hud_visible: bool) -> void:

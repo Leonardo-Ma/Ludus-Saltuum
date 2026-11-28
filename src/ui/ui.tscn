@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://ck2xnsf2rcgoi" path="res://src/ui/popups/popups.tscn" id="8_cx7gx"]
 [ext_resource type="Theme" uid="uid://cikfldg8du084" path="res://src/ui/themes/base_theme.tres" id="8_t30i7"]
 [ext_resource type="PackedScene" uid="uid://bq1ecmltuj6nk" path="res://src/ui/menus/shared/version_label.tscn" id="9_t30i7"]
+[ext_resource type="PackedScene" uid="uid://b8ux3yjnq5qng" path="res://src/ui/text_keyboard/text_keyboard.tscn" id="10_keyboard"]
 
 [node name="UI" type="CanvasLayer" unique_id=670172270]
 process_mode = 3
@@ -59,3 +60,7 @@ script = ExtResource("7_gucsq")
 
 [node name="VersionLabel" parent="." unique_id=854464690 instance=ExtResource("9_t30i7")]
 z_index = 200
+
+[node name="TextKeyboard" parent="." instance=ExtResource("10_keyboard")]
+unique_name_in_owner = true
+z_index = 201

@@ -1,0 +1,154 @@
+[gd_scene format=3 uid="uid://b8ux3yjnq5qng"]
+
+[ext_resource type="Script" uid="uid://ccg6rxw1pdy2s" path="res://src/ui/text_keyboard/text_keyboard.gd" id="1_keyboard"]
+[ext_resource type="Theme" uid="uid://cikfldg8du084" path="res://src/ui/themes/base_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://cr3m67uwpmna6" path="res://src/ui/text_keyboard/text_keyboard_row.tscn" id="3_row"]
+[ext_resource type="Texture2D" uid="uid://7p2j8n842i0a" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/cross.png" id="4_close"]
+[ext_resource type="Texture2D" uid="uid://r8ac5it4c01m" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/tick.png" id="5_confirm"]
+[ext_resource type="Texture2D" uid="uid://de308rriw58px" path="res://src/ui/assets/kenney_input-prompts/keyboard_and_mouse_double/arrow_keys/keyboard_arrow_up_outline.png" id="6_shift"]
+[ext_resource type="Texture2D" uid="uid://c8hmnvosvyqyc" path="res://src/ui/assets/kenney_input-prompts/keyboard_and_mouse_double/arrow_keys/keyboard_arrow_left_outline.png" id="7_backspace"]
+[ext_resource type="Texture2D" uid="uid://d18fwefho3cib" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/11_symbols/usd.png" id="8_symbols"]
+
+[sub_resource type="DPITexture" id="DPITexture_return"]
+_source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><path d=\"M26 7v12H7m6-6-6 6 6 6\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+
+[sub_resource type="DPITexture" id="DPITexture_space"]
+_source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"32\" height=\"32\" viewBox=\"0 0 32 32\"><path d=\"M4 12v8h24v-8\" fill=\"none\" stroke=\"white\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>"
+
+[node name="TextKeyboard" type="Control"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+focus_behavior_recursive = 1
+theme = ExtResource("2_theme")
+script = ExtResource("1_keyboard")
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 0
+
+[node name="Padding" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="Content" type="VBoxContainer" parent="Panel/Padding"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Panel/Padding/Content"]
+layout_mode = 2
+alignment = 2
+
+[node name="Close" type="Button" parent="Panel/Padding/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"DangerIconButton"
+icon = ExtResource("4_close")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Keys" type="VBoxContainer" parent="Panel/Padding/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="NumberRow" parent="Panel/Padding/Content/Keys" instance=ExtResource("3_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="TopRow" parent="Panel/Padding/Content/Keys" instance=ExtResource("3_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MiddleRow" parent="Panel/Padding/Content/Keys" instance=ExtResource("3_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="BottomRow" parent="Panel/Padding/Content/Keys" instance=ExtResource("3_row")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="Panel/Padding/Content"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="VirtualActions" type="HBoxContainer" parent="Panel/Padding/Content/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Shift" type="Button" parent="Panel/Padding/Content/Actions/VirtualActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"GenericIconButton"
+theme_override_constants/icon_max_width = 32
+toggle_mode = true
+icon = ExtResource("6_shift")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Symbols" type="Button" parent="Panel/Padding/Content/Actions/VirtualActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"GenericIconButton"
+theme_override_constants/icon_max_width = 32
+toggle_mode = true
+icon = ExtResource("8_symbols")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Space" type="Button" parent="Panel/Padding/Content/Actions/VirtualActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"GenericIconButton"
+theme_override_constants/icon_max_width = 32
+icon = SubResource("DPITexture_space")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Backspace" type="Button" parent="Panel/Padding/Content/Actions/VirtualActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"GenericIconButton"
+theme_override_constants/icon_max_width = 32
+icon = ExtResource("7_backspace")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Newline" type="Button" parent="Panel/Padding/Content/Actions/VirtualActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"GenericIconButton"
+theme_override_constants/icon_max_width = 32
+icon = SubResource("DPITexture_return")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Confirm" type="Button" parent="Panel/Padding/Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+theme_type_variation = &"PrimaryIconButton"
+icon = ExtResource("5_confirm")
+icon_alignment = 1
+expand_icon = true

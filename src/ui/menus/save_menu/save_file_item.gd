@@ -6,7 +6,7 @@ extends AspectRatioContainer
 
 signal play_requested(slot_index: int)
 signal delete_requested(slot_index: int)
-signal rename_requested(slot_index: int)
+signal rename_requested(slot_index: int, show_keyboard: bool)
 
 @export var automatic_save_icon: Texture2D
 @export var empty_slot_action_icon: Texture2D
@@ -16,6 +16,7 @@ var is_quick: bool
 
 var _slot_index: int = -1
 var _has_data: bool = false
+var _rename_with_keyboard: bool = false
 
 @onready var _slot_number_label: Label = %SlotNumberLabel
 @onready var _save_name_label: Label = %SaveNameValueLabel
@@ -37,6 +38,7 @@ var _has_data: bool = false
 func _ready() -> void:
 	_play_button.pressed.connect(_on_play_pressed)
 	_delete_button.pressed.connect(_on_delete_pressed)
+	_rename_button.gui_input.connect(_on_rename_gui_input)
 	_rename_button.pressed.connect(_on_rename_pressed)
 
 
@@ -84,8 +86,15 @@ func _on_delete_pressed() -> void:
 	delete_requested.emit(_slot_index)
 
 
+func _on_rename_gui_input(event: InputEvent) -> void:
+	if event.is_action(&"ui_accept", true) or event is InputEventMouseButton or event is InputEventScreenTouch:
+		_rename_with_keyboard = event is InputEventKey or event is InputEventJoypadButton
+
+
 func _on_rename_pressed() -> void:
-	rename_requested.emit(_slot_index)
+	var show_keyboard: bool = _rename_with_keyboard
+	_rename_with_keyboard = false
+	rename_requested.emit(_slot_index, show_keyboard)
 
 
 func _format_save_date(unix_time: int) -> String:

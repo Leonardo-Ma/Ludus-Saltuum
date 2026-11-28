@@ -56,7 +56,7 @@ func _on_save_file_item_delete_requested(slot_index: int) -> void:
 		SaveManager.delete_slot(slot_index)
 
 
-func _on_save_file_item_rename_requested(slot_index: int) -> void:
+func _on_save_file_item_rename_requested(slot_index: int, show_keyboard: bool) -> void:
 	var data: SaveData = SaveManager.get_slot_data(slot_index)
 	if data == null:
 		return
@@ -66,4 +66,5 @@ func _on_save_file_item_rename_requested(slot_index: int) -> void:
 		data.display_name,
 		func(display_name: String) -> bool:
 			return SaveManager.rename_slot(slot_index, display_name),
+		show_keyboard,
 	)

@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://r8ac5it4c01m" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/tick.png" id="4_confirm"]
 [ext_resource type="Texture2D" uid="uid://c2khjby7me4bp" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/exclamation_02.png" id="5_error"]
 [ext_resource type="Texture2D" uid="uid://dj6mk6ic8le0p" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/save.png" id="6_save"]
+[ext_resource type="Script" uid="uid://bvb3mqjuyfkp7" path="res://src/ui/text_keyboard/text_keyboard_trigger.gd" id="7_keyboard"]
 
 [node name="SaveNamePopup" type="Control"]
 process_mode = 3
@@ -83,6 +84,7 @@ focus_neighbor_bottom = NodePath("%ConfirmButton")
 focus_next = NodePath("%CancelButton")
 focus_previous = NodePath("%ConfirmButton")
 theme_override_font_sizes/font_size = 22
+caret_blink = true
 keep_editing_on_text_submit = true
 
 [node name="ErrorIcon" type="TextureRect" parent="Panel/Padding/Content/Field"]
@@ -130,3 +132,9 @@ theme_type_variation = &"PrimaryIconButton"
 icon = ExtResource("4_confirm")
 icon_alignment = 1
 expand_icon = true
+
+[node name="TextKeyboardTrigger" type="Node" parent="." node_paths=PackedStringArray("field", "placement_anchor")]
+unique_name_in_owner = true
+script = ExtResource("7_keyboard")
+field = NodePath("%NameInput")
+placement_anchor = NodePath("../Panel")

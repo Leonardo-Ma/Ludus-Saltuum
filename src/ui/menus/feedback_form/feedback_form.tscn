@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://b5ljlfb6157of" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/mail.png" id="9_l1tmm"]
 [ext_resource type="Script" uid="uid://c1v7f77nx1e87" path="res://src/ui/menus/feedback_form/send_feedback_button.gd" id="10_k80lp"]
 [ext_resource type="Texture2D" uid="uid://c4mcvjsf2mg5j" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/11_symbols/emoji-19.png" id="11_22jhf"]
+[ext_resource type="Script" uid="uid://bvb3mqjuyfkp7" path="res://src/ui/text_keyboard/text_keyboard_trigger.gd" id="12_keyboard"]
 
 [node name="FeedbackForm" type="MarginContainer" unique_id=362427336]
 offset_right = 138.0
@@ -69,6 +70,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 100)
 layout_mode = 2
 wrap_mode = 1
+caret_blink = true
 tab_input_mode = false
 
 [node name="HBoxContainer2" type="VBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=892291365]
@@ -127,3 +129,8 @@ stretch_mode = 5
 unique_name_in_owner = true
 wait_time = 10.0
 one_shot = true
+
+[node name="TextKeyboardTrigger" type="Node" parent="." node_paths=PackedStringArray("field", "placement_anchor")]
+script = ExtResource("12_keyboard")
+field = NodePath("%FeedbackTextInput")
+placement_anchor = NodePath("../PanelContainer")
