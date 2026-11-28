@@ -1,0 +1,1043 @@
+[gd_scene format=3 uid="uid://jgb4vsl14thq"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="4_arrow"]
+[ext_resource type="PackedScene" uid="uid://7ugwdowsimwr" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_stone.tscn" id="5_stone"]
+[ext_resource type="PackedScene" uid="uid://bq40gaxcv13ml" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/wall_straight_gate.tscn" id="6_gate"]
+[ext_resource type="PackedScene" uid="uid://b1ng4j32ylvr1" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/wall_straight.tscn" id="7_wall"]
+[ext_resource type="PackedScene" uid="uid://cib5fxanrxerk" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/building_tower_base_blue.tscn" id="8_tower"]
+[ext_resource type="PackedScene" uid="uid://c6on7cp5w028m" path="res://src/environment/mechanics/traps/spikes/spikes.tscn" id="9_spikes"]
+[ext_resource type="PackedScene" uid="uid://dy7goxhejncoa" path="res://src/environment/levels/assets/props/torch.tscn" id="10_torch"]
+[ext_resource type="PackedScene" uid="uid://bac4iokysa58j" path="res://src/environment/levels/assets/props/barrel.tscn" id="11_barrel"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="12_coin"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="13_checkpoint"]
+[ext_resource type="Material" uid="uid://8e3vjwwj2c70" path="res://src/environment/levels/assets/castle/castle_paving.tres" id="14_paving"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exit_trigger"]
+size = Vector3(7.4, 7, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_foundation"]
+material = ExtResource("14_paving")
+size = Vector3(42, 3, 97.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_foundation"]
+size = Vector3(42, 3, 97.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exit_bridge"]
+material = ExtResource("14_paving")
+size = Vector3(9.5, 1.2, 9.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exit_bridge"]
+size = Vector3(9.5, 1.2, 9.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate_overwall"]
+material = ExtResource("14_paving")
+size = Vector3(12, 8.2, 6.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gate_overwall"]
+size = Vector3(12, 8.2, 6.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1_5x6_6x98"]
+material = ExtResource("14_paving")
+size = Vector3(1.5, 6.6, 98)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1_5x6_6x98"]
+size = Vector3(1.5, 6.6, 98)
+
+[sub_resource type="BoxMesh" id="BoxMesh_17_3x6_6x1_8"]
+material = ExtResource("14_paving")
+size = Vector3(17.3, 6.6, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_17_3x6_6x1_8"]
+size = Vector3(17.3, 6.6, 1.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_42x7_05x97_1"]
+material = ExtResource("14_paving")
+size = Vector3(42, 7.05, 97.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_42x7_05x97_1"]
+size = Vector3(42, 7.05, 97.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_10_2x7_1x9_8"]
+material = ExtResource("14_paving")
+size = Vector3(10.2, 7.1, 9.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_10_2x7_1x9_8"]
+size = Vector3(10.2, 7.1, 9.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1_5x6_6x9_8"]
+material = ExtResource("14_paving")
+size = Vector3(1.5, 6.6, 9.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1_5x6_6x9_8"]
+size = Vector3(1.5, 6.6, 9.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_25_5x6_6x1_5"]
+material = ExtResource("14_paving")
+size = Vector3(25.5, 6.6, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_25_5x6_6x1_5"]
+size = Vector3(25.5, 6.6, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_33_5x6_6x1_5"]
+material = ExtResource("14_paving")
+size = Vector3(33.5, 6.6, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_33_5x6_6x1_5"]
+size = Vector3(33.5, 6.6, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_17_5x6_6x1_5"]
+material = ExtResource("14_paving")
+size = Vector3(17.5, 6.6, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_17_5x6_6x1_5"]
+size = Vector3(17.5, 6.6, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_9_5x6_6x1_5"]
+material = ExtResource("14_paving")
+size = Vector3(9.5, 6.6, 1.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9_5x6_6x1_5"]
+size = Vector3(9.5, 6.6, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1_5x6_6x8"]
+material = ExtResource("14_paving")
+size = Vector3(1.5, 6.6, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1_5x6_6x8"]
+size = Vector3(1.5, 6.6, 8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1_5x6_6x8_75"]
+material = ExtResource("14_paving")
+size = Vector3(1.5, 6.6, 8.75)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1_5x6_6x8_75"]
+size = Vector3(1.5, 6.6, 8.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bend_pier"]
+material = ExtResource("14_paving")
+size = Vector3(2.7, 6.6, 2.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bend_pier"]
+size = Vector3(2.7, 6.6, 2.7)
+
+[node name="34CastleMaze" type="Node3D" unique_id=340000001]
+script = ExtResource("1_chunk")
+min_score = 250
+difficulty = 2
+score_multiplier = 1.5
+features = Array[int]([4, 10])
+
+[node name="EntranceTrigger" parent="." unique_id=340000002 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+
+[node name="ExitTrigger" parent="." unique_id=340000003 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 120)
+
+[node name="CollisionShape3D" parent="ExitTrigger" index="0" unique_id=746214822]
+shape = SubResource("BoxShape3D_exit_trigger")
+
+[node name="ApproachPlatform" parent="." unique_id=340000004 instance=ExtResource("5_stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.726, 2.4683769)
+
+[node name="ArrowSign" parent="ApproachPlatform" unique_id=340000005 instance=ExtResource("4_arrow")]
+transform = Transform3D(0, 0, -2, 0, 2, 0, 2, 0, 0, 3, 0.32826352, -0.46837687)
+
+[node name="GateApproach" parent="." unique_id=340000006 instance=ExtResource("5_stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.724, 10.468)
+
+[node name="CourtyardFoundation" type="StaticBody3D" parent="." unique_id=340000007]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.59, 61.95)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CourtyardFoundation" unique_id=340000008]
+mesh = SubResource("BoxMesh_foundation")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CourtyardFoundation" unique_id=340000009]
+shape = SubResource("BoxShape3D_foundation")
+
+[node name="ExitBridge" type="StaticBody3D" parent="." unique_id=340000010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.47, 115.375)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExitBridge" unique_id=340000011]
+mesh = SubResource("BoxMesh_exit_bridge")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExitBridge" unique_id=340000012]
+shape = SubResource("BoxShape3D_exit_bridge")
+
+[node name="CastleWalls" type="Node3D" parent="." unique_id=340000013]
+
+[node name="EntranceGate" parent="CastleWalls" unique_id=340000014 instance=ExtResource("6_gate")]
+transform = Transform3D(-6, 0, 0, 0, 6, 0, 0, 0, -6, 0, 2.09, 14)
+
+[node name="EntranceGateUpperWall" type="StaticBody3D" parent="CastleWalls" unique_id=340000015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.19, 14)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/EntranceGateUpperWall" unique_id=340000016]
+mesh = SubResource("BoxMesh_gate_overwall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/EntranceGateUpperWall" unique_id=340000017]
+shape = SubResource("BoxShape3D_gate_overwall")
+
+[node name="EntranceWestWall" parent="CastleWalls" unique_id=340000018 instance=ExtResource("7_wall")]
+transform = Transform3D(-12, 0, 0, 0, 12, 0, 0, 0, -12, -18, 2.09, 14)
+
+[node name="EntranceEastWall" parent="CastleWalls" unique_id=340000019 instance=ExtResource("7_wall")]
+transform = Transform3D(-12, 0, 0, 0, 12, 0, 0, 0, -12, 18, 2.09, 14)
+
+[node name="ExitGate" parent="CastleWalls" unique_id=340000020 instance=ExtResource("6_gate")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 2.09, 110)
+
+[node name="ExitGateUpperWall" type="StaticBody3D" parent="CastleWalls" unique_id=340000021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.19, 110)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/ExitGateUpperWall" unique_id=340000022]
+mesh = SubResource("BoxMesh_gate_overwall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/ExitGateUpperWall" unique_id=340000023]
+shape = SubResource("BoxShape3D_gate_overwall")
+
+[node name="ExitWestWall" parent="CastleWalls" unique_id=340000024 instance=ExtResource("7_wall")]
+transform = Transform3D(12, 0, 0, 0, 12, 0, 0, 0, 12, -18, 2.09, 110)
+
+[node name="ExitEastWall" parent="CastleWalls" unique_id=340000025 instance=ExtResource("7_wall")]
+transform = Transform3D(12, 0, 0, 0, 12, 0, 0, 0, 12, 18, 2.09, 110)
+
+[node name="WestWall1" parent="CastleWalls" unique_id=340000026 instance=ExtResource("7_wall")]
+transform = Transform3D(0, 0, -12, 0, 12, 0, 12, 0, 0, -24, 2.09, 26)
+
+[node name="WestWall2" parent="CastleWalls" unique_id=340000027 instance=ExtResource("7_wall")]
+transform = Transform3D(0, 0, -12, 0, 12, 0, 12, 0, 0, -24, 2.09, 50)
+
+[node name="WestWall3" parent="CastleWalls" unique_id=340000028 instance=ExtResource("7_wall")]
+transform = Transform3D(0, 0, -12, 0, 12, 0, 12, 0, 0, -24, 2.09, 74)
+
+[node name="WestWall4" parent="CastleWalls" unique_id=340000029 instance=ExtResource("7_wall")]
+transform = Transform3D(0, 0, -12, 0, 12, 0, 12, 0, 0, -24, 2.09, 98)
+
+[node name="EastWall1" parent="CastleWalls" unique_id=340000030 instance=ExtResource("7_wall")]
+transform = Transform3D(0, 0, 12, 0, 12, 0, -12, 0, 0, 24, 2.09, 26)
+
+[node name="EastWall2" parent="CastleWalls" unique_id=340000031 instance=ExtResource("7_wall")]
+transform = Transform3D(0, 0, 12, 0, 12, 0, -12, 0, 0, 24, 2.09, 50)
+
+[node name="EastWall3" parent="CastleWalls" unique_id=340000032 instance=ExtResource("7_wall")]
+transform = Transform3D(0, 0, 12, 0, 12, 0, -12, 0, 0, 24, 2.09, 74)
+
+[node name="EastWall4" parent="CastleWalls" unique_id=340000033 instance=ExtResource("7_wall")]
+transform = Transform3D(0, 0, 12, 0, 12, 0, -12, 0, 0, 24, 2.09, 98)
+
+[node name="EntranceWestTower" parent="CastleWalls" unique_id=340000034 instance=ExtResource("8_tower")]
+transform = Transform3D(-12, 0, 0, 0, 12, 0, 0, 0, -12, -24, 2.09, 14.5)
+
+[node name="EntranceEastTower" parent="CastleWalls" unique_id=340000035 instance=ExtResource("8_tower")]
+transform = Transform3D(-12, 0, 0, 0, 12, 0, 0, 0, -12, 24, 2.09, 14.5)
+
+[node name="ExitWestTower" parent="CastleWalls" unique_id=340000036 instance=ExtResource("8_tower")]
+transform = Transform3D(12, 0, 0, 0, 12, 0, 0, 0, 12, -24, 2.09, 109.5)
+
+[node name="ExitEastTower" parent="CastleWalls" unique_id=340000037 instance=ExtResource("8_tower")]
+transform = Transform3D(12, 0, 0, 0, 12, 0, 0, 0, 12, 24, 2.09, 109.5)
+
+[node name="WestCurtainBacking" type="StaticBody3D" parent="CastleWalls" unique_id=340000172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 5.2, 62)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/WestCurtainBacking" unique_id=340000173]
+mesh = SubResource("BoxMesh_1_5x6_6x98")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/WestCurtainBacking" unique_id=340000174]
+shape = SubResource("BoxShape3D_1_5x6_6x98")
+
+[node name="EastCurtainBacking" type="StaticBody3D" parent="CastleWalls" unique_id=340000175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 5.2, 62)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/EastCurtainBacking" unique_id=340000176]
+mesh = SubResource("BoxMesh_1_5x6_6x98")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/EastCurtainBacking" unique_id=340000177]
+shape = SubResource("BoxShape3D_1_5x6_6x98")
+
+[node name="EntranceWestGateBacking" type="StaticBody3D" parent="CastleWalls" unique_id=340000178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 5.2, 14)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/EntranceWestGateBacking" unique_id=340000179]
+mesh = SubResource("BoxMesh_17_3x6_6x1_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/EntranceWestGateBacking" unique_id=340000180]
+shape = SubResource("BoxShape3D_17_3x6_6x1_8")
+
+[node name="EntranceEastGateBacking" type="StaticBody3D" parent="CastleWalls" unique_id=340000181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 5.2, 14)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/EntranceEastGateBacking" unique_id=340000182]
+mesh = SubResource("BoxMesh_17_3x6_6x1_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/EntranceEastGateBacking" unique_id=340000183]
+shape = SubResource("BoxShape3D_17_3x6_6x1_8")
+
+[node name="ExitWestGateBacking" type="StaticBody3D" parent="CastleWalls" unique_id=340000184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, 5.2, 110)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/ExitWestGateBacking" unique_id=340000185]
+mesh = SubResource("BoxMesh_17_3x6_6x1_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/ExitWestGateBacking" unique_id=340000186]
+shape = SubResource("BoxShape3D_17_3x6_6x1_8")
+
+[node name="ExitEastGateBacking" type="StaticBody3D" parent="CastleWalls" unique_id=340000187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 5.2, 110)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/ExitEastGateBacking" unique_id=340000188]
+mesh = SubResource("BoxMesh_17_3x6_6x1_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/ExitEastGateBacking" unique_id=340000189]
+shape = SubResource("BoxShape3D_17_3x6_6x1_8")
+
+[node name="MazeCeiling" type="StaticBody3D" parent="CastleWalls" unique_id=340000190]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.925, 61.95)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/MazeCeiling" unique_id=340000191]
+mesh = SubResource("BoxMesh_42x7_05x97_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/MazeCeiling" unique_id=340000192]
+shape = SubResource("BoxShape3D_42x7_05x97_1")
+
+[node name="ExitPassageCeiling" type="StaticBody3D" parent="CastleWalls" unique_id=340000193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.925, 115.35)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/ExitPassageCeiling" unique_id=340000194]
+mesh = SubResource("BoxMesh_10_2x7_1x9_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/ExitPassageCeiling" unique_id=340000195]
+shape = SubResource("BoxShape3D_10_2x7_1x9_8")
+
+[node name="ExitPassageWestWall" type="StaticBody3D" parent="CastleWalls" unique_id=340000196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 5.2, 115)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/ExitPassageWestWall" unique_id=340000197]
+mesh = SubResource("BoxMesh_1_5x6_6x9_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/ExitPassageWestWall" unique_id=340000198]
+shape = SubResource("BoxShape3D_1_5x6_6x9_8")
+
+[node name="ExitPassageEastWall" type="StaticBody3D" parent="CastleWalls" unique_id=340000199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 5.2, 115)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CastleWalls/ExitPassageEastWall" unique_id=340000200]
+mesh = SubResource("BoxMesh_1_5x6_6x9_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CastleWalls/ExitPassageEastWall" unique_id=340000201]
+shape = SubResource("BoxShape3D_1_5x6_6x9_8")
+
+[node name="MazeWalls" type="Node3D" parent="." unique_id=340000038]
+
+[node name="CrossWall_Z22_2To4" type="StaticBody3D" parent="MazeWalls" unique_id=340000039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 22)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z22_2To4" unique_id=340000040]
+mesh = SubResource("BoxMesh_25_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z22_2To4" unique_id=340000041]
+shape = SubResource("BoxShape3D_25_5x6_6x1_5")
+
+[node name="CrossWall_Z30_1To4" type="StaticBody3D" parent="MazeWalls" unique_id=340000042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.2, 30)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z30_1To4" unique_id=340000043]
+mesh = SubResource("BoxMesh_33_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z30_1To4" unique_id=340000044]
+shape = SubResource("BoxShape3D_33_5x6_6x1_5")
+
+[node name="CrossWall_Z38_2To3" type="StaticBody3D" parent="MazeWalls" unique_id=340000045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.2, 38)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z38_2To3" unique_id=340000046]
+mesh = SubResource("BoxMesh_17_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z38_2To3" unique_id=340000047]
+shape = SubResource("BoxShape3D_17_5x6_6x1_5")
+
+[node name="CrossWall_Z38_5To5" type="StaticBody3D" parent="MazeWalls" unique_id=340000048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 5.2, 38)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z38_5To5" unique_id=340000049]
+mesh = SubResource("BoxMesh_9_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z38_5To5" unique_id=340000050]
+shape = SubResource("BoxShape3D_9_5x6_6x1_5")
+
+[node name="CrossWall_Z46_2To4" type="StaticBody3D" parent="MazeWalls" unique_id=340000051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 46)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z46_2To4" unique_id=340000052]
+mesh = SubResource("BoxMesh_25_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z46_2To4" unique_id=340000053]
+shape = SubResource("BoxShape3D_25_5x6_6x1_5")
+
+[node name="CrossWall_Z54_1To1" type="StaticBody3D" parent="MazeWalls" unique_id=340000054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 5.2, 54)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z54_1To1" unique_id=340000055]
+mesh = SubResource("BoxMesh_9_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z54_1To1" unique_id=340000056]
+shape = SubResource("BoxShape3D_9_5x6_6x1_5")
+
+[node name="CrossWall_Z54_3To3" type="StaticBody3D" parent="MazeWalls" unique_id=340000057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 54)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z54_3To3" unique_id=340000058]
+mesh = SubResource("BoxMesh_9_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z54_3To3" unique_id=340000059]
+shape = SubResource("BoxShape3D_9_5x6_6x1_5")
+
+[node name="CrossWall_Z54_5To5" type="StaticBody3D" parent="MazeWalls" unique_id=340000060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 5.2, 54)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z54_5To5" unique_id=340000061]
+mesh = SubResource("BoxMesh_9_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z54_5To5" unique_id=340000062]
+shape = SubResource("BoxShape3D_9_5x6_6x1_5")
+
+[node name="CrossWall_Z62_2To2" type="StaticBody3D" parent="MazeWalls" unique_id=340000063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 5.2, 62)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z62_2To2" unique_id=340000064]
+mesh = SubResource("BoxMesh_9_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z62_2To2" unique_id=340000065]
+shape = SubResource("BoxShape3D_9_5x6_6x1_5")
+
+[node name="CrossWall_Z62_4To4" type="StaticBody3D" parent="MazeWalls" unique_id=340000066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 5.2, 62)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z62_4To4" unique_id=340000067]
+mesh = SubResource("BoxMesh_9_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z62_4To4" unique_id=340000068]
+shape = SubResource("BoxShape3D_9_5x6_6x1_5")
+
+[node name="CrossWall_Z70_3To3" type="StaticBody3D" parent="MazeWalls" unique_id=340000069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 70)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z70_3To3" unique_id=340000070]
+mesh = SubResource("BoxMesh_9_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z70_3To3" unique_id=340000071]
+shape = SubResource("BoxShape3D_9_5x6_6x1_5")
+
+[node name="CrossWall_Z78_2To4" type="StaticBody3D" parent="MazeWalls" unique_id=340000072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.2, 78)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z78_2To4" unique_id=340000073]
+mesh = SubResource("BoxMesh_25_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z78_2To4" unique_id=340000074]
+shape = SubResource("BoxShape3D_25_5x6_6x1_5")
+
+[node name="CrossWall_Z86_2To3" type="StaticBody3D" parent="MazeWalls" unique_id=340000075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.2, 86)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z86_2To3" unique_id=340000076]
+mesh = SubResource("BoxMesh_17_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z86_2To3" unique_id=340000077]
+shape = SubResource("BoxShape3D_17_5x6_6x1_5")
+
+[node name="CrossWall_Z94_2To2" type="StaticBody3D" parent="MazeWalls" unique_id=340000078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 5.2, 94)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z94_2To2" unique_id=340000079]
+mesh = SubResource("BoxMesh_9_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z94_2To2" unique_id=340000080]
+shape = SubResource("BoxShape3D_9_5x6_6x1_5")
+
+[node name="CrossWall_Z94_4To5" type="StaticBody3D" parent="MazeWalls" unique_id=340000081]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5.2, 94)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z94_4To5" unique_id=340000082]
+mesh = SubResource("BoxMesh_17_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z94_4To5" unique_id=340000083]
+shape = SubResource("BoxShape3D_17_5x6_6x1_5")
+
+[node name="CrossWall_Z102_1To3" type="StaticBody3D" parent="MazeWalls" unique_id=340000084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 5.2, 102)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/CrossWall_Z102_1To3" unique_id=340000085]
+mesh = SubResource("BoxMesh_25_5x6_6x1_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/CrossWall_Z102_1To3" unique_id=340000086]
+shape = SubResource("BoxShape3D_25_5x6_6x1_5")
+
+[node name="LengthwiseWall_West12_6To6" type="StaticBody3D" parent="MazeWalls" unique_id=340000087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 5.2, 58)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_West12_6To6" unique_id=340000088]
+mesh = SubResource("BoxMesh_1_5x6_6x8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_West12_6To6" unique_id=340000089]
+shape = SubResource("BoxShape3D_1_5x6_6x8")
+
+[node name="LengthwiseWall_West12_8To8" type="StaticBody3D" parent="MazeWalls" unique_id=340000090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 5.2, 73.625)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_West12_8To8" unique_id=340000091]
+mesh = SubResource("BoxMesh_1_5x6_6x8_75")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_West12_8To8" unique_id=340000092]
+shape = SubResource("BoxShape3D_1_5x6_6x8_75")
+
+[node name="LengthwiseWall_West12_10To10" type="StaticBody3D" parent="MazeWalls" unique_id=340000093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 5.2, 90)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_West12_10To10" unique_id=340000094]
+mesh = SubResource("BoxMesh_1_5x6_6x8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_West12_10To10" unique_id=340000095]
+shape = SubResource("BoxShape3D_1_5x6_6x8")
+
+[node name="LengthwiseWall_West4_5To5" type="StaticBody3D" parent="MazeWalls" unique_id=340000096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.2, 50)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_West4_5To5" unique_id=340000097]
+mesh = SubResource("BoxMesh_1_5x6_6x8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_West4_5To5" unique_id=340000098]
+shape = SubResource("BoxShape3D_1_5x6_6x8")
+
+[node name="LengthwiseWall_West4_7To7" type="StaticBody3D" parent="MazeWalls" unique_id=340000099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 5.2, 66)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_West4_7To7" unique_id=340000100]
+mesh = SubResource("BoxMesh_1_5x6_6x8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_West4_7To7" unique_id=340000101]
+shape = SubResource("BoxShape3D_1_5x6_6x8")
+
+[node name="LengthwiseWall_East4_1To1" type="StaticBody3D" parent="MazeWalls" unique_id=340000102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.2, 18)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_East4_1To1" unique_id=340000103]
+mesh = SubResource("BoxMesh_1_5x6_6x8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_East4_1To1" unique_id=340000104]
+shape = SubResource("BoxShape3D_1_5x6_6x8")
+
+[node name="LengthwiseWall_East4_3To3" type="StaticBody3D" parent="MazeWalls" unique_id=340000105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.2, 34)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_East4_3To3" unique_id=340000106]
+mesh = SubResource("BoxMesh_1_5x6_6x8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_East4_3To3" unique_id=340000107]
+shape = SubResource("BoxShape3D_1_5x6_6x8")
+
+[node name="LengthwiseWall_East4_6To6" type="StaticBody3D" parent="MazeWalls" unique_id=340000108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.2, 58)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_East4_6To6" unique_id=340000109]
+mesh = SubResource("BoxMesh_1_5x6_6x8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_East4_6To6" unique_id=340000110]
+shape = SubResource("BoxShape3D_1_5x6_6x8")
+
+[node name="LengthwiseWall_East4_8To8" type="StaticBody3D" parent="MazeWalls" unique_id=340000202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.2, 74)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_East4_8To8" unique_id=340000203]
+mesh = SubResource("BoxMesh_1_5x6_6x8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_East4_8To8" unique_id=340000204]
+shape = SubResource("BoxShape3D_1_5x6_6x8")
+
+[node name="LengthwiseWall_East4_10To10" type="StaticBody3D" parent="MazeWalls" unique_id=340000205]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5.2, 90)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_East4_10To10" unique_id=340000206]
+mesh = SubResource("BoxMesh_1_5x6_6x8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_East4_10To10" unique_id=340000207]
+shape = SubResource("BoxShape3D_1_5x6_6x8")
+
+[node name="LengthwiseWall_East12_4To4" type="StaticBody3D" parent="MazeWalls" unique_id=340000208]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5.2, 42)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_East12_4To4" unique_id=340000209]
+mesh = SubResource("BoxMesh_1_5x6_6x8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_East12_4To4" unique_id=340000210]
+shape = SubResource("BoxShape3D_1_5x6_6x8")
+
+[node name="LengthwiseWall_East12_7To7" type="StaticBody3D" parent="MazeWalls" unique_id=340000211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5.2, 66.375)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_East12_7To7" unique_id=340000212]
+mesh = SubResource("BoxMesh_1_5x6_6x8_75")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_East12_7To7" unique_id=340000213]
+shape = SubResource("BoxShape3D_1_5x6_6x8_75")
+
+[node name="LengthwiseWall_East12_9To9" type="StaticBody3D" parent="MazeWalls" unique_id=340000214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5.2, 82.375)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_East12_9To9" unique_id=340000215]
+mesh = SubResource("BoxMesh_1_5x6_6x8_75")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_East12_9To9" unique_id=340000216]
+shape = SubResource("BoxShape3D_1_5x6_6x8_75")
+
+[node name="LengthwiseWall_East12_11To11" type="StaticBody3D" parent="MazeWalls" unique_id=340000217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5.2, 98.375)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/LengthwiseWall_East12_11To11" unique_id=340000218]
+mesh = SubResource("BoxMesh_1_5x6_6x8_75")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/LengthwiseWall_East12_11To11" unique_id=340000219]
+shape = SubResource("BoxShape3D_1_5x6_6x8_75")
+
+[node name="BendPier_West13_3_Z20_7" type="StaticBody3D" parent="MazeWalls" unique_id=340000240]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 5.2, 20.7)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_West13_3_Z20_7" unique_id=340000241]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_West13_3_Z20_7" unique_id=340000242]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_West13_3_Z23_3" type="StaticBody3D" parent="MazeWalls" unique_id=340000243]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 5.2, 23.3)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_West13_3_Z23_3" unique_id=340000244]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_West13_3_Z23_3" unique_id=340000245]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_East13_3_Z28_7" type="StaticBody3D" parent="MazeWalls" unique_id=340000246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, 5.2, 28.7)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_East13_3_Z28_7" unique_id=340000247]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_East13_3_Z28_7" unique_id=340000248]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_East10_7_Z36_7" type="StaticBody3D" parent="MazeWalls" unique_id=340000249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.7, 5.2, 36.7)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_East10_7_Z36_7" unique_id=340000250]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_East10_7_Z36_7" unique_id=340000251]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_East5_3_Z39_3" type="StaticBody3D" parent="MazeWalls" unique_id=340000252]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 5.2, 39.3)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_East5_3_Z39_3" unique_id=340000253]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_East5_3_Z39_3" unique_id=340000254]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_West13_3_Z44_7" type="StaticBody3D" parent="MazeWalls" unique_id=340000255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 5.2, 44.7)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_West13_3_Z44_7" unique_id=340000256]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_West13_3_Z44_7" unique_id=340000257]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_West10_7_Z52_7" type="StaticBody3D" parent="MazeWalls" unique_id=340000258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.7, 5.2, 52.7)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_West10_7_Z52_7" unique_id=340000259]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_West10_7_Z52_7" unique_id=340000260]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_East5_3_Z68_7" type="StaticBody3D" parent="MazeWalls" unique_id=340000261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 5.2, 68.7)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_East5_3_Z68_7" unique_id=340000262]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_East5_3_Z68_7" unique_id=340000263]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_East13_3_Z76_7" type="StaticBody3D" parent="MazeWalls" unique_id=340000264]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, 5.2, 76.7)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_East13_3_Z76_7" unique_id=340000265]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_East13_3_Z76_7" unique_id=340000266]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_East13_3_Z87_3" type="StaticBody3D" parent="MazeWalls" unique_id=340000267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.3, 5.2, 87.3)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_East13_3_Z87_3" unique_id=340000268]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_East13_3_Z87_3" unique_id=340000269]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_East5_3_Z84_7" type="StaticBody3D" parent="MazeWalls" unique_id=340000270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 5.2, 84.7)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_East5_3_Z84_7" unique_id=340000271]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_East5_3_Z84_7" unique_id=340000272]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_West13_3_Z84_7" type="StaticBody3D" parent="MazeWalls" unique_id=340000273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 5.2, 84.7)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_West13_3_Z84_7" unique_id=340000274]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_West13_3_Z84_7" unique_id=340000275]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_West13_3_Z95_3" type="StaticBody3D" parent="MazeWalls" unique_id=340000276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.3, 5.2, 95.3)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_West13_3_Z95_3" unique_id=340000277]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_West13_3_Z95_3" unique_id=340000278]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="BendPier_East5_3_Z103_3" type="StaticBody3D" parent="MazeWalls" unique_id=340000279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 5.2, 103.3)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MazeWalls/BendPier_East5_3_Z103_3" unique_id=340000280]
+mesh = SubResource("BoxMesh_bend_pier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MazeWalls/BendPier_East5_3_Z103_3" unique_id=340000281]
+shape = SubResource("BoxShape3D_bend_pier")
+
+[node name="Spikes" type="Node3D" parent="." unique_id=340000111]
+
+[node name="SpikeRow01_1" parent="Spikes" unique_id=340000112 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 15.8)
+
+[node name="SpikeRow01_2" parent="Spikes" unique_id=340000113 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 18)
+
+[node name="SpikeRow01_3" parent="Spikes" unique_id=340000114 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 20.2)
+
+[node name="SpikeRow02_1" parent="Spikes" unique_id=340000115 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 23.8)
+
+[node name="SpikeRow02_2" parent="Spikes" unique_id=340000116 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 26)
+
+[node name="SpikeRow02_3" parent="Spikes" unique_id=340000117 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 28.2)
+
+[node name="SpikeRow03_1" parent="Spikes" unique_id=340000118 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 0, 2.04, 23.8)
+
+[node name="SpikeRow03_2" parent="Spikes" unique_id=340000119 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 0, 2.04, 26)
+
+[node name="SpikeRow03_3" parent="Spikes" unique_id=340000120 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 0, 2.04, 28.2)
+
+[node name="SpikeRow04_1" parent="Spikes" unique_id=340000121 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 8, 2.04, 23.8)
+
+[node name="SpikeRow04_2" parent="Spikes" unique_id=340000122 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 8, 2.04, 26)
+
+[node name="SpikeRow04_3" parent="Spikes" unique_id=340000123 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 8, 2.04, 28.2)
+
+[node name="SpikeRow05_1" parent="Spikes" unique_id=340000124 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 0, 2.04, 39.8)
+
+[node name="SpikeRow05_2" parent="Spikes" unique_id=340000125 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 0, 2.04, 42)
+
+[node name="SpikeRow05_3" parent="Spikes" unique_id=340000126 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 0, 2.04, 44.2)
+
+[node name="SpikeRow06_1" parent="Spikes" unique_id=340000127 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 39.8)
+
+[node name="SpikeRow06_2" parent="Spikes" unique_id=340000128 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 42)
+
+[node name="SpikeRow06_3" parent="Spikes" unique_id=340000129 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 44.2)
+
+[node name="SpikeRow07_1" parent="Spikes" unique_id=340000130 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 13.8, 2.04, 82)
+
+[node name="SpikeRow07_2" parent="Spikes" unique_id=340000131 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 16, 2.04, 82)
+
+[node name="SpikeRow07_3" parent="Spikes" unique_id=340000132 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 18.2, 2.04, 82)
+
+[node name="SpikeRow08_1" parent="Spikes" unique_id=340000133 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 0, 2.04, 79.8)
+
+[node name="SpikeRow08_2" parent="Spikes" unique_id=340000134 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 0, 2.04, 82)
+
+[node name="SpikeRow08_3" parent="Spikes" unique_id=340000135 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, 0, 2.04, 84.2)
+
+[node name="SpikeRow09_1" parent="Spikes" unique_id=340000136 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 79.8)
+
+[node name="SpikeRow09_2" parent="Spikes" unique_id=340000137 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 82)
+
+[node name="SpikeRow09_3" parent="Spikes" unique_id=340000138 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 84.2)
+
+[node name="SpikeRow10_1" parent="Spikes" unique_id=340000139 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -18.2, 2.04, 90)
+
+[node name="SpikeRow10_2" parent="Spikes" unique_id=340000140 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -16, 2.04, 90)
+
+[node name="SpikeRow10_3" parent="Spikes" unique_id=340000141 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -13.8, 2.04, 90)
+
+[node name="SpikeRow11_1" parent="Spikes" unique_id=340000142 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 95.8)
+
+[node name="SpikeRow11_2" parent="Spikes" unique_id=340000143 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 98)
+
+[node name="SpikeRow11_3" parent="Spikes" unique_id=340000144 instance=ExtResource("9_spikes")]
+transform = Transform3D(110, 0, 0, 0, 0, 110, 0, -110, 0, -8, 2.04, 100.2)
+
+[node name="Props" type="Node3D" parent="." unique_id=340000145]
+
+[node name="Torch_Entrance" parent="Props" unique_id=340000146 instance=ExtResource("10_torch")]
+transform = Transform3D(-120, 0, 0, 0, 0, 120, 0, 120, 0, 0, 4.2, 21.13)
+
+[node name="Torch_EntranceTurn" parent="Props" unique_id=340000147 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -120, 0, 0, 0, 120, -120, 0, 0, -19.13, 4.2, 18)
+
+[node name="Torch_SouthGallery" parent="Props" unique_id=340000148 instance=ExtResource("10_torch")]
+transform = Transform3D(-120, 0, 0, 0, 0, 120, 0, 120, 0, -8, 4.2, 29.13)
+
+[node name="Torch_EastJunction" parent="Props" unique_id=340000149 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 120, 0, 0, 0, 120, 120, 0, 0, 19.13, 4.2, 26)
+
+[node name="Torch_EastAlcove" parent="Props" unique_id=340000150 instance=ExtResource("10_torch")]
+transform = Transform3D(120, 0, 0, 0, 0, 120, 0, -120, 0, 8, 4.2, 15.02)
+
+[node name="Torch_EastTurn" parent="Props" unique_id=340000151 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 120, 0, 0, 0, 120, 120, 0, 0, 19.13, 4.2, 34)
+
+[node name="Torch_SecondGallery" parent="Props" unique_id=340000152 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 120, 0, 0, 0, 120, 120, 0, 0, 11.13, 4.2, 42)
+
+[node name="Torch_WestGallery" parent="Props" unique_id=340000153 instance=ExtResource("10_torch")]
+transform = Transform3D(120, 0, 0, 0, 0, 120, 0, -120, 0, 0, 4.2, 38.87)
+
+[node name="Torch_WestJunction" parent="Props" unique_id=340000220 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -120, 0, 0, 0, 120, -120, 0, 0, -19.13, 4.2, 42)
+
+[node name="Torch_WestAlcove" parent="Props" unique_id=340000221 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 120, 0, 0, 0, 120, 120, 0, 0, 3.13, 4.2, 34)
+
+[node name="Torch_CheckpointApproach" parent="Props" unique_id=340000222 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 120, 0, 0, 0, 120, 120, 0, 0, -4.87, 4.2, 50)
+
+[node name="Torch_CheckpointSouth" parent="Props" unique_id=340000223 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 120, 0, 0, 0, 120, 120, 0, 0, 3.13, 4.2, 58)
+
+[node name="Torch_CheckpointNorth" parent="Props" unique_id=340000224 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -120, 0, 0, 0, 120, -120, 0, 0, -3.13, 4.2, 66)
+
+[node name="Torch_MiddleEastTurn" parent="Props" unique_id=340000225 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -120, 0, 0, 0, 120, -120, 0, 0, 4.87, 4.2, 74)
+
+[node name="Torch_EastCrossing" parent="Props" unique_id=340000226 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 120, 0, 0, 0, 120, 120, 0, 0, 19.13, 4.2, 74)
+
+[node name="Torch_MiddleAlcove" parent="Props" unique_id=340000227 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -120, 0, 0, 0, 120, -120, 0, 0, 4.87, 4.2, 58)
+
+[node name="Torch_DeepAlcove" parent="Props" unique_id=340000228 instance=ExtResource("10_torch")]
+transform = Transform3D(120, 0, 0, 0, 0, 120, 0, -120, 0, 8, 4.2, 46.87)
+
+[node name="Torch_EastGallery" parent="Props" unique_id=340000229 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 120, 0, 0, 0, 120, 120, 0, 0, 19.13, 4.2, 82)
+
+[node name="Torch_NorthGalleryTurn" parent="Props" unique_id=340000230 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -120, 0, 0, 0, 120, -120, 0, 0, 4.87, 4.2, 90)
+
+[node name="Torch_NorthGallery" parent="Props" unique_id=340000231 instance=ExtResource("10_torch")]
+transform = Transform3D(120, 0, 0, 0, 0, 120, 0, -120, 0, -8, 4.2, 78.87)
+
+[node name="Torch_NorthWestJunction" parent="Props" unique_id=340000232 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -120, 0, 0, 0, 120, -120, 0, 0, -19.13, 4.2, 82)
+
+[node name="Torch_WestWing" parent="Props" unique_id=340000233 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -120, 0, 0, 0, 120, -120, 0, 0, -19.13, 4.2, 66)
+
+[node name="Torch_FinalGalleryTurn" parent="Props" unique_id=340000234 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -120, 0, 0, 0, 120, -120, 0, 0, -19.13, 4.2, 98)
+
+[node name="Torch_FinalJunction" parent="Props" unique_id=340000235 instance=ExtResource("10_torch")]
+transform = Transform3D(-120, 0, 0, 0, 0, 120, 0, 120, 0, 0, 4.2, 101.13)
+
+[node name="Torch_FinalAlcove" parent="Props" unique_id=340000236 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -120, 0, 0, 0, 120, -120, 0, 0, -11.13, 4.2, 90)
+
+[node name="Torch_NorthEastAlcove" parent="Props" unique_id=340000237 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 120, 0, 0, 0, 120, 120, 0, 0, 19.13, 4.2, 98)
+
+[node name="Torch_ExitTurn" parent="Props" unique_id=340000238 instance=ExtResource("10_torch")]
+transform = Transform3D(-120, 0, 0, 0, 0, 120, 0, 120, 0, 8, 4.2, 108.98)
+
+[node name="Torch_NorthWestAlcove" parent="Props" unique_id=340000239 instance=ExtResource("10_torch")]
+transform = Transform3D(-120, 0, 0, 0, 0, 120, 0, 120, 0, -16, 4.2, 108.98)
+
+[node name="Barrel_EastAlcove" parent="Props" unique_id=340000154 instance=ExtResource("11_barrel")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 6.4, 2.83, 16.4)
+
+[node name="Barrel_WestAlcove" parent="Props" unique_id=340000155 instance=ExtResource("11_barrel")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1.9, 2.83, 35.6)
+
+[node name="Barrel_WestWing" parent="Props" unique_id=340000156 instance=ExtResource("11_barrel")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -17.8, 2.83, 64)
+
+[node name="Barrel_ExitAlcove" parent="Props" unique_id=340000157 instance=ExtResource("11_barrel")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -18, 2.83, 104.8)
+
+[node name="Checkpoint" parent="." unique_id=340000158 instance=ExtResource("13_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.09, 62)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=340000159]
+
+[node name="Coin_WestAlcove1" parent="Collectibles" unique_id=340000160 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 2.89, 34)
+placement_id = &"a1000000000000000000000000000001"
+
+[node name="Coin_WestAlcove2" parent="Collectibles" unique_id=340000161 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.89, 34)
+placement_id = &"a1000000000000000000000000000002"
+
+[node name="Coin_WestAlcove3" parent="Collectibles" unique_id=340000162 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 2.89, 34)
+placement_id = &"a1000000000000000000000000000003"
+
+[node name="Coin_EastAlcove1" parent="Collectibles" unique_id=340000163 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.4, 2.89, 18)
+placement_id = &"a1000000000000000000000000000004"
+
+[node name="Coin_EastAlcove2" parent="Collectibles" unique_id=340000164 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.1, 2.89, 18)
+placement_id = &"a1000000000000000000000000000005"
+
+[node name="Coin_EastAlcove3" parent="Collectibles" unique_id=340000165 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.8, 2.89, 18)
+placement_id = &"a1000000000000000000000000000006"
+
+[node name="Coin_CheckpointApproach" parent="Collectibles" unique_id=340000166 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.89, 59.5)
+placement_id = &"a1000000000000000000000000000007"
+
+[node name="Coin_CheckpointDeparture" parent="Collectibles" unique_id=340000167 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.89, 64.5)
+placement_id = &"a1000000000000000000000000000008"
+
+[node name="Coin_NorthWestAlcove1" parent="Collectibles" unique_id=340000168 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 2.89, 106)
+placement_id = &"a1000000000000000000000000000009"
+
+[node name="Coin_NorthWestAlcove2" parent="Collectibles" unique_id=340000169 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.89, 106)
+placement_id = &"a100000000000000000000000000000a"
+
+[node name="Coin_NorthEastAlcove1" parent="Collectibles" unique_id=340000170 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.89, 102)
+placement_id = &"a100000000000000000000000000000b"
+
+[node name="Coin_NorthEastAlcove2" parent="Collectibles" unique_id=340000171 instance=ExtResource("12_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.89, 99.5)
+placement_id = &"a100000000000000000000000000000c"
+
+[editable path="ExitTrigger"]
