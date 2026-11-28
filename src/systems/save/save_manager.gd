@@ -323,7 +323,7 @@ func _build_save_data(slot_index: int, is_auto: bool) -> SaveData:
 	data.is_auto_save = is_auto
 	data.manual_slot_index = _active_manual_slot
 	data.save_timestamp = int(Time.get_unix_time_from_system())
-	data.play_time_seconds = GameplayStateManager.get_play_time()
+	data.play_time_seconds = ApplicationStateManager.get_play_time()
 
 	save_requested.emit(data)
 

@@ -26,11 +26,7 @@ func _ready() -> void:
 
 	present(ApplicationStateManager.get_current_state())
 	ControlledEntityEvents.controlled_entity_changed.connect(_on_controlled_entity_changed)
-	var controlled_entity: Node3D = ControlledEntityEvents.controlled_entity
-	if is_instance_valid(controlled_entity) and controlled_entity is PlayerEntity:
-		bind_player(controlled_entity)
-	else:
-		_clear_player_features()
+	bind_player(ControlledEntityEvents.get_controlled_player())
 
 
 #region Presentation
@@ -78,11 +74,10 @@ func set_hud_visible(_hud_visible: bool) -> void:
 
 
 #region Player binding
-func _on_controlled_entity_changed(entity: Node3D) -> void:
-	if entity is PlayerEntity and entity != _player:
-		bind_player(entity)
-	elif entity == null and _player != null:
-		bind_player(null)
+func _on_controlled_entity_changed(_entity: Node3D) -> void:
+	var player: PlayerEntity = ControlledEntityEvents.get_controlled_player()
+	if player != _player:
+		bind_player(player)
 
 
 ## Assigns this view's gameplay data source after its children are ready

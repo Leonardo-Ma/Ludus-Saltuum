@@ -32,6 +32,7 @@ const REENTER_CAR_DELAY: int = 10
 @export var health: Health
 
 @export_category("Gameplay State")
+## Overrides overlapping gameplay zones while this car is controlled
 @export var driving_gameplay_mode: GameplayStateManager.GameplayMode = GameplayStateManager.GameplayMode.RACING
 
 var is_driven: bool = false
@@ -76,13 +77,12 @@ func _ready() -> void:
 
 	set_physics_process(false)
 
-	driving_started.connect(_on_driving_started)
-	driving_stopped.connect(_on_driving_stopped)
 	ApplicationStateManager.main_menu_requested.connect(_cancel_recovery)
 
 
 func _exit_tree() -> void:
 	_cancel_recovery()
+	GameplayStateManager.release_vehicle_mode(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -162,9 +162,10 @@ func _on_enter_area_body_entered(body: Node3D) -> void:
 	camera.current = true
 	set_physics_process(true)
 	set_process(true)
-	driving_started.emit(_driver)
-	ControlledEntityEvents.set_controlled_entity(self)
 	add_to_group(Groups.CONTROLLED)
+	GameplayStateManager.request_vehicle_mode(self, driving_gameplay_mode)
+	ControlledEntityEvents.set_controlled_entity(self, driver, recover_at.unbind(1))
+	driving_started.emit(_driver)
 
 
 ## Delegates only, reset runs in _on_vehicle_exited so every exit path converges
@@ -187,14 +188,17 @@ func _on_vehicle_exited(_exit_position: Vector3) -> void:
 
 	camera.current = false
 
-	var driver: PlayerEntity = _driver
+	var exiting_driver: PlayerEntity = _driver
+	if ControlledEntityEvents.controlled_entity == self and ApplicationStateManager.has_active_run():
+		ControlledEntityEvents.set_controlled_player(exiting_driver)
 	_driver_rider.vehicle_exited.disconnect(_on_vehicle_exited)
 	_driver_rider = null
 	_driver = null
 	is_driven = false
 
-	driving_stopped.emit(driver)
 	remove_from_group(Groups.CONTROLLED)
+	GameplayStateManager.release_vehicle_mode(self)
+	driving_stopped.emit(exiting_driver)
 
 	var reenter_timer: SceneTreeTimer = get_tree().create_timer(REENTER_CAR_DELAY)
 	reenter_timer.timeout.connect(
@@ -257,14 +261,3 @@ func _cancel_recovery() -> void:
 	if _recovery_tween != null:
 		_recovery_tween.kill()
 		_finish_recovery()
-
-
-@warning_ignore("unused_parameter") # gdlint-ignore-next-line unused-argument
-func _on_driving_started(driver: PlayerEntity) -> void:
-	GameplayStateManager.change_gameplay_state(driving_gameplay_mode)
-
-
-@warning_ignore("unused_parameter") # gdlint-ignore-next-line unused-argument
-func _on_driving_stopped(driver: PlayerEntity) -> void:
-	if GameplayStateManager.is_in_mode(driving_gameplay_mode):
-		GameplayStateManager.change_gameplay_state(GameplayStateManager.get_previous_mode())

@@ -28,7 +28,10 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 
 	state = new_state
 	var is_active: bool = new_state == PlayerEntity.PlayerState.ACTIVE
-	var simulate_physics: bool = is_active and _player.health.current_health > 0
+	var is_alive: bool = _player.health.current_health > 0
+	var simulate_physics: bool = is_active and is_alive
+	var is_run_paused: bool = new_state == PlayerEntity.PlayerState.INACTIVE and ApplicationStateManager.has_active_run()
+	var keep_body_collidable: bool = is_alive and (is_active or is_run_paused)
 	var can_control: bool = simulate_physics and not _player.is_respawning
 	if not can_control:
 		_player.interrupt_melee_attack()
@@ -40,7 +43,7 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	_input.set_gameplay_input_enabled(can_control)
 	_skills.set_physics_process(can_control)
 	_player.set_collision_layer_value(1, can_control)
-	_player.collision_shape.set_deferred("disabled", not simulate_physics)
+	_player.collision_shape.set_deferred("disabled", not keep_body_collidable)
 	_player.hurtbox.set_deferred("monitoring", can_control)
 	_player.hurtbox.set_deferred("monitorable", can_control)
 	_player.hitbox.set_deferred("monitoring", can_control)
@@ -51,7 +54,7 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	_player.set_physics_process(simulate_physics)
 	_player.visible = is_active
 	if is_active and ControlledEntityEvents.controlled_entity != _player:
-		ControlledEntityEvents.set_controlled_entity(_player)
+		ControlledEntityEvents.set_controlled_player(_player)
 
 
 func refresh_state() -> void:

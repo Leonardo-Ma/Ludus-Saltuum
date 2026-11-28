@@ -41,7 +41,7 @@ func run_tests() -> void:
 	var active_buff: ActiveStatusEffect = first.status_manager.get_active_statuses()[0]
 	active_buff.process_time(2.0)
 
-	ControlledEntityEvents.set_controlled_entity(first)
+	ControlledEntityEvents.set_controlled_player(first)
 	var ui: UIView = UI_SCENE.instantiate()
 	add_child(ui)
 	var hud: HUDView = ui.get_node(^"%HUD")
@@ -59,12 +59,12 @@ func run_tests() -> void:
 	pickup.apply_effect(first)
 	assert(is_equal_approx(buff_progress.value, 10.0), "HUD missed extended buff timer in " + name)
 
-	ControlledEntityEvents.set_controlled_entity(null)
+	ControlledEntityEvents.set_controlled_player(null)
 	assert(score.text == "0" and gold.text == "0" and not hud.skills_panel.visible, "HUD retained state after control was cleared in " + name)
-	ControlledEntityEvents.set_controlled_entity(first)
+	ControlledEntityEvents.set_controlled_player(first)
 	assert(score.text == "25" and gold.text == "4" and hud.skills_panel.visible, "HUD missed reassigned player's state in " + name)
 
-	ControlledEntityEvents.set_controlled_entity(second)
+	ControlledEntityEvents.set_controlled_player(second)
 	assert(
 		is_equal_approx(Achievements.get_progress_ratio(AchievementDefinition.Id.SCORE_100), 0.5),
 		"Achievements missed selected player's score in " + name,
@@ -128,8 +128,8 @@ func _test_cosmetics(ui: UIView, economy: EconomyController) -> void:
 		button.icon == gold_icon.texture and button.icon_alignment == HORIZONTAL_ALIGNMENT_LEFT,
 		"Reset lost purchase icon or alignment in " + name,
 	)
-	var controlled_entity: Node3D = ControlledEntityEvents.controlled_entity
-	ControlledEntityEvents.set_controlled_entity(null)
+	var controlled_player: PlayerEntity = ControlledEntityEvents.get_controlled_player()
+	ControlledEntityEvents.set_controlled_player(null)
 	assert(button.disabled and button.text == str(price), "Unbound cosmetic did not show a disabled price in " + name)
 	assert(not button.has_theme_color_override(&"font_disabled_color"), "Unbound cosmetic retained affordability color in " + name)
-	ControlledEntityEvents.set_controlled_entity(controlled_entity)
+	ControlledEntityEvents.set_controlled_player(controlled_player)

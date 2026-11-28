@@ -40,12 +40,17 @@ var _root_state: GameState = GameState.MAIN_MENU
 ## States below current overlay menu, last = return target
 var _menu_stack: Array[GameState] = []
 
+var _run_clock: RunClock
 var _is_initialized: bool = false
 
 
 func _ready() -> void:
-	assert(not _is_initialized, "ApplicationStateManager already initialized")
+	assert(not _is_initialized, "Already initialized in " + name)
 	_is_initialized = true
+	_run_clock = RunClock.new()
+	_run_clock.name = &"RunClock"
+	add_child(_run_clock)
+	SaveManager.reset_requested.connect(set_play_time.bind(0.0))
 
 
 func _notification(what: int) -> void:
@@ -62,6 +67,7 @@ func _change_root_state(new_state: GameState) -> void:
 	_menu_stack.clear()
 	_root_state = new_state
 	_apply_state(new_state)
+	_run_clock.set_run_active(has_active_run())
 	_on_root_state_entered(new_state, _previous_state)
 	state_changed.emit(new_state, _previous_state)
 
@@ -179,3 +185,15 @@ func _on_settings_reset() -> void:
 func request_pause_if_playing() -> void:
 	if _current_state == GameState.PLAYING:
 		request_pause()
+
+
+#region Run clock
+## Returns elapsed gameplay time for the current or most recent run
+func get_play_time() -> float:
+	return _run_clock.get_play_time()
+
+
+## Sets elapsed gameplay time when starting or restoring a run
+func set_play_time(seconds: float) -> void:
+	_run_clock.set_play_time(seconds)
+#endregion

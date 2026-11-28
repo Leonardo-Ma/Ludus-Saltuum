@@ -72,6 +72,10 @@ func play(track: MusicTrack) -> void:
 
 ## Changes current music state and optionally selects track by resource name
 func set_state(new_state: MusicState, track_key: String = "") -> void:
+	# Combat has no playlist yet. Keep playing the current track
+	if new_state == MusicState.COMBAT:
+		return
+
 	if new_state == _current_state and track_key.is_empty():
 		return
 
@@ -162,8 +166,8 @@ func _get_playlist(state: MusicState) -> MusicPlaylist:
 			playlist = _MUSIC_CATALOG.exploration
 		MusicState.RACING:
 			playlist = _MUSIC_CATALOG.racing
-		MusicState.COMBAT:
-			playlist = _MUSIC_CATALOG.combat
+		# MusicState.COMBAT:
+		# 	playlist = _MUSIC_CATALOG.combat
 		MusicState.MAZE:
 			playlist = _MUSIC_CATALOG.maze
 		MusicState.OUTER_SPACE:

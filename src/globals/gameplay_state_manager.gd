@@ -1,8 +1,8 @@
 extends Node
 
-## Gameplay state machine; Manages gameplay-specific modes like racing, maze, combat
-## Works alongside ApplicationStateManager when in PLAYING state
-## Emits signals for gameplay mode transitions
+## Resolves gameplay-specific modes like racing, maze, combat for controlled body
+## Keeps gameplay mode throughout an active run, including application overlays
+## Emits signals for resolved gameplay mode transitions
 
 signal gameplay_mode_changed(new_mode: GameplayMode, previous_mode: GameplayMode)
 
@@ -14,64 +14,33 @@ enum GameplayMode {
 	OUTER_SPACE = 4,
 }
 
-var _current_mode: GameplayMode = GameplayMode.NONE
-var _previous_mode: GameplayMode = GameplayMode.NONE
-var _suspended_mode: GameplayMode = GameplayMode.NONE
-var _is_initialized: bool = false
 
-var _play_time_seconds: float = 0.0
+class AreaRequest:
+	var mode: GameplayMode
+	var priority: int
+	var occupants: Dictionary[Node3D, bool] = { }
+
+
+	func _init(requested_mode: GameplayMode, area_priority: int) -> void:
+		mode = requested_mode
+		priority = area_priority
+
+
+var _area_requests: Dictionary[Area3D, AreaRequest] = { }
+var _vehicle_requests: Dictionary[Node3D, GameplayMode] = { }
+var _current_mode: GameplayMode = GameplayMode.NONE
 
 
 func _ready() -> void:
-	assert(not _is_initialized, "GameplayStateManager already initialized")
-	_is_initialized = true
-
-	assert(
-		not ApplicationStateManager.state_changed.is_connected(_on_application_state_changed),
-		"GameplayStateManager already connected to ApplicationStateManager",
-	)
-	ApplicationStateManager.state_changed.connect(_on_application_state_changed)
-
-	assert(not SaveManager.reset_requested.is_connected(initialize_new_save_data), "GameplayStateManager already connected to SaveManager")
-	SaveManager.reset_requested.connect(initialize_new_save_data)
-
-	if ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.MAIN_MENU):
-		_on_application_state_entered_main_menu()
-	elif ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING):
-		_on_application_state_entered_playing()
-	elif ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PAUSED):
-		_on_application_state_entered_paused()
-	else:
-		_on_application_state_entered_temporary_menu()
+	ApplicationStateManager.state_changed.connect(_refresh_mode.unbind(2))
+	ControlledEntityEvents.controlled_entity_changed.connect(_refresh_mode.unbind(1))
+	_refresh_mode()
 
 
-func _process(delta: float) -> void:
-	if not ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING):
-		return
-
-	_play_time_seconds += delta
-
-
-#region Getters and Setters
-func get_play_time() -> float:
-	return _play_time_seconds
-
-
-func set_play_time(seconds: float) -> void:
-	assert(is_finite(seconds) and seconds >= 0.0, "Invalid play time in " + self.name)
-	_play_time_seconds = seconds
-
-
-func initialize_new_save_data() -> void:
-	set_play_time(0.0)
-
-
+#region Queries
+## Returns gameplay mode resolved for current run
 func get_current_mode() -> GameplayMode:
 	return _current_mode
-
-
-func get_previous_mode() -> GameplayMode:
-	return _previous_mode
 
 
 func is_in_mode(mode: GameplayMode) -> bool:
@@ -80,75 +49,78 @@ func is_in_mode(mode: GameplayMode) -> bool:
 
 func is_in_gameplay_mode() -> bool:
 	return _current_mode != GameplayMode.NONE
-
-
-func change_gameplay_state(new_mode: GameplayMode) -> void:
-	assert(
-		ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING),
-		"Can only change gameplay mode during PLAYING, current: " + str(ApplicationStateManager.get_current_state()),
-	)
-	assert(GameplayMode.values().has(new_mode), "Invalid gameplay mode in " + self.name + ": " + str(new_mode))
-
-	_change_mode(new_mode)
 #endregion
 
 
-#region Private helpers
-func _on_application_state_changed(new_state: ApplicationStateManager.GameState, _previous_state: ApplicationStateManager.GameState) -> void:
-	match new_state:
-		ApplicationStateManager.GameState.PLAYING:
-			_on_application_state_entered_playing()
-		ApplicationStateManager.GameState.PAUSED:
-			_on_application_state_entered_paused()
-		ApplicationStateManager.GameState.MAIN_MENU:
-			_on_application_state_entered_main_menu()
-		_:
-			_on_application_state_entered_temporary_menu()
+#region Source requests
+## Records observed occupancy, including while application menus cover gameplay
+func request_area_mode(source: Area3D, body: Node3D, mode: GameplayMode, priority: int) -> void:
+	assert(GameplayMode.values().has(mode), "Invalid area gameplay mode in " + name)
+	var request: AreaRequest = _area_requests.get(source)
+	if request == null:
+		request = AreaRequest.new(mode, priority)
+		_area_requests[source] = request
+	request.occupants[body] = true
+	_refresh_mode()
 
 
-## Restores gameplay mode suspended by temporary application menus
-func _on_application_state_entered_playing() -> void:
-	_restore_suspended_mode()
-
-
-## Preserves gameplay mode while gameplay is paused
-func _on_application_state_entered_paused() -> void:
-	_restore_suspended_mode()
-
-
-## Suspends active gameplay mode without discarding it
-func _on_application_state_entered_temporary_menu() -> void:
-	if _current_mode == GameplayMode.NONE:
+func release_area_mode(source: Area3D, body: Node3D) -> void:
+	var request: AreaRequest = _area_requests.get(source)
+	if request == null or not request.occupants.erase(body):
 		return
-
-	assert(_suspended_mode == GameplayMode.NONE, "Gameplay mode already suspended in " + self.name)
-	_suspended_mode = _current_mode
-	_change_mode(GameplayMode.NONE)
-
-
-## Clears gameplay state when returning to main menu
-func _on_application_state_entered_main_menu() -> void:
-	_suspended_mode = GameplayMode.NONE
-	_change_mode(GameplayMode.NONE)
+	if request.occupants.is_empty():
+		_area_requests.erase(source)
+	_refresh_mode()
 
 
-func _restore_suspended_mode() -> void:
-	if _suspended_mode == GameplayMode.NONE:
-		return
-
-	var restored_mode: GameplayMode = _suspended_mode
-	_suspended_mode = GameplayMode.NONE
-	_change_mode(restored_mode)
+## Releases all occupancy when an area leaves the tree
+func release_area(source: Area3D) -> void:
+	if _area_requests.erase(source):
+		_refresh_mode()
 
 
-func _change_mode(new_mode: GameplayMode) -> void:
+## Overrides zone modes while source body is controlled
+func request_vehicle_mode(source: Node3D, mode: GameplayMode) -> void:
+	assert(GameplayMode.values().has(mode), "Invalid vehicle gameplay mode in " + name)
+	_vehicle_requests[source] = mode
+	_refresh_mode()
+
+
+func release_vehicle_mode(source: Node3D) -> void:
+	if _vehicle_requests.erase(source):
+		_refresh_mode()
+#endregion
+
+
+#region Select gameplay mode
+## Clears resolved gameplay mode at main menu and preserves it through pause and settings
+func _resolve_mode() -> GameplayMode:
+	if not ApplicationStateManager.has_active_run():
+		return GameplayMode.NONE
+	var actor: Node3D = ControlledEntityEvents.controlled_entity
+	if actor == null:
+		return GameplayMode.NONE
+	if _vehicle_requests.has(actor):
+		return _vehicle_requests[actor]
+
+	var best: AreaRequest
+	for request: AreaRequest in _area_requests.values():
+		if not request.occupants.has(actor):
+			continue
+		if best == null or request.priority > best.priority or (request.priority == best.priority and request.mode < best.mode):
+			best = request
+	return best.mode if best != null else GameplayMode.NONE
+
+
+func _refresh_mode() -> void:
+	var new_mode: GameplayMode = _resolve_mode()
 	if _current_mode == new_mode:
 		return
 
-	_previous_mode = _current_mode
+	var previous_mode: GameplayMode = _current_mode
 	_current_mode = new_mode
 
-	gameplay_mode_changed.emit(_current_mode, _previous_mode)
+	gameplay_mode_changed.emit(_current_mode, previous_mode)
 
 	print_debug("Gameplay state changed to ", new_mode)
 #endregion

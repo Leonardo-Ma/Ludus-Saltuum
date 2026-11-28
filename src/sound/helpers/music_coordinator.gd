@@ -1,6 +1,6 @@
 extends Node
 
-## Coordinates music state with application state
+## Coordinates music state with application state and resolved gameplay mode
 
 var _refresh_queued: bool = false
 
@@ -30,14 +30,11 @@ func _queue_refresh() -> void:
 func _refresh() -> void:
 	_refresh_queued = false
 
-	if ApplicationStateManager.is_in_overlay_menu():
-		return
-
 	MusicController.set_state(_resolve_state())
 
 
 func _resolve_state() -> MusicController.MusicState:
-	if ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.MAIN_MENU):
+	if not ApplicationStateManager.has_active_run():
 		return MusicController.MusicState.MAIN_MENU
 
 	match GameplayStateManager.get_current_mode():

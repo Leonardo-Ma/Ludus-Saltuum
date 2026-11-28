@@ -15,6 +15,8 @@ signal controlled_entity_changed(entity: Node3D)
 #endregion
 
 var controlled_entity: Node3D = null
+var _controlled_player: PlayerEntity
+var _respawn: Callable
 var _respawn_owner: Node3D
 
 const RESPAWN_FADE_DURATION: float = 0.5
@@ -25,34 +27,53 @@ func _ready() -> void:
 	player_finished_respawning.connect(SaveManager.release_save_block.bind(&"player_respawning"))
 
 
-func set_controlled_entity(entity: Node3D) -> void:
-	if is_instance_valid(controlled_entity):
-		var previous_exit: Callable = _on_controlled_entity_exiting.bind(controlled_entity)
-		if controlled_entity.tree_exiting.is_connected(previous_exit):
-			controlled_entity.tree_exiting.disconnect(previous_exit)
+## Hands control to a body and supplies its player and respawn handler
+func set_controlled_entity(entity: Node3D, player: PlayerEntity, respawn: Callable) -> void:
+	assert((entity == null and player == null) or (entity != null and player != null and respawn.is_valid()), "Invalid control handoff in " + name)
+	_disconnect_control_exit(controlled_entity)
+	_disconnect_control_exit(_controlled_player)
 	controlled_entity = entity
+	_controlled_player = player
+	_respawn = respawn
 	if entity != null:
 		entity.tree_exiting.connect(_on_controlled_entity_exiting.bind(entity), CONNECT_ONE_SHOT)
+		if player != entity:
+			player.tree_exiting.connect(_on_controlled_entity_exiting.bind(player), CONNECT_ONE_SHOT)
 	controlled_entity_changed.emit(entity)
 
 
+## Hands control back to the on-foot player or clears it
+func set_controlled_player(player: PlayerEntity) -> void:
+	if player == null:
+		set_controlled_entity(null, null, Callable())
+	else:
+		set_controlled_entity(player, player, player.respawn)
+
+
+## Returns player whose control persists across on-foot and vehicle handoffs
+func get_controlled_player() -> PlayerEntity:
+	return _controlled_player
+
+
+func _disconnect_control_exit(entity: Node3D) -> void:
+	if not is_instance_valid(entity):
+		return
+	var exiting: Callable = _on_controlled_entity_exiting.bind(entity)
+	if entity.tree_exiting.is_connected(exiting):
+		entity.tree_exiting.disconnect(exiting)
+
+
 func _on_controlled_entity_exiting(entity: Node3D) -> void:
-	if controlled_entity == entity:
-		set_controlled_entity(null)
+	if controlled_entity == entity or _controlled_player == entity:
+		set_controlled_player(null)
 
 
 # Guard against bypassing health by passing is_death for a living player
 ## Request respawn for currently controlled entity
 ## Entity implements its own respawn sequence
 func request_respawn(delay: float, target_transform: Transform3D, is_death: bool = false) -> void:
-	if controlled_entity is PlayerEntity:
-		var player: PlayerEntity = controlled_entity
-		player.respawn(delay, target_transform, is_death)
-	elif controlled_entity is PlayerCar:
-		var car: PlayerCar = controlled_entity
-		car.recover_at(delay, target_transform)
-	else:
-		assert(false, "Player or vehicle missing in " + name)
+	assert(_respawn.is_valid(), "Controlled entity respawn handler missing in " + name)
+	_respawn.call(delay, target_transform, is_death)
 
 
 func begin_respawn(entity: Node3D, duration: float) -> void:

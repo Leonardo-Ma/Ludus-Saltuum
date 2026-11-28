@@ -31,5 +31,5 @@ func apply_save_data(data: SaveData) -> bool:
 	player.global_transform = CheckpointManager.get_respawn_transform()
 	player.finish_load()
 
-	GameplayStateManager.set_play_time(data.play_time_seconds)
+	ApplicationStateManager.set_play_time(data.play_time_seconds)
 	return true

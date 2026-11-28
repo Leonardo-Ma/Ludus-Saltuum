@@ -92,7 +92,7 @@ func _gather_analytics() -> Dictionary[String, String]:
 		game_type = "demo"
 	feedback_props["game_type"] = game_type
 
-	var playtime_minutes: float = GameplayStateManager.get_play_time() / 60
+	var playtime_minutes: float = ApplicationStateManager.get_play_time() / 60
 	if playtime_minutes > 0.0:
 		feedback_props["playtime_minutes"] = str(playtime_minutes)
 

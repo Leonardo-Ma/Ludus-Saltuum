@@ -30,8 +30,11 @@ func run_tests() -> void:
 	await get_tree().process_frame
 
 	ChunkManager.stage_new_game_seed(4802)
+	ApplicationStateManager.set_play_time(99.0)
 	assert(SaveManager.initialize_new_save(MANUAL_SLOT), "New game failed in " + name)
+	assert(is_zero_approx(ApplicationStateManager.get_play_time()), "New game retained play time in " + name)
 	ApplicationStateManager.request_play_from_save()
+	_test_play_time_round_trip()
 	_test_repeated_chunk_exit(player)
 	_test_invalid_loads(player)
 	_test_quit_destinations(player)
@@ -50,6 +53,16 @@ func run_tests() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 	ApplicationStateManager.state_changed.connect(music_state_changed)
+
+
+func _test_play_time_round_trip() -> void:
+	var elapsed: float = 187.25
+	ApplicationStateManager.set_play_time(elapsed)
+	assert(SaveManager.save_to_quick_slot(), "Play time save failed in " + name)
+	assert(SaveManager.get_slot_data(MANUAL_SLOT).play_time_seconds == elapsed, "Saved play time changed in " + name)
+	ApplicationStateManager.set_play_time(0.0)
+	assert(SaveManager.load_from_slot(MANUAL_SLOT), "Play time load failed in " + name)
+	assert(ApplicationStateManager.get_play_time() == elapsed, "Load did not restore play time in " + name)
 
 
 func _test_repeated_chunk_exit(player: PlayerEntity) -> void:
@@ -201,6 +214,10 @@ func _test_legacy_manual_save(player: PlayerEntity) -> void:
 	var error: Error = DirAccess.copy_absolute("res://tests/saves/slot_0.tres", SaveManager._slot_path(slot_index))
 	assert(error == OK, "Could not stage version 1 save in " + name)
 	assert(SaveManager.load_from_slot(slot_index), "Could not restore version 1 save in " + name)
+	assert(
+		ApplicationStateManager.get_play_time() == SaveManager.get_slot_data(slot_index).play_time_seconds,
+		"Version 1 play time was not restored in " + name,
+	)
 	assert(economy.gold == 70, "Version 1 player data was not restored in " + name)
 	assert(player.global_transform.is_equal_approx(CheckpointManager.get_respawn_transform()), "Version 1 checkpoint was not restored in " + name)
 

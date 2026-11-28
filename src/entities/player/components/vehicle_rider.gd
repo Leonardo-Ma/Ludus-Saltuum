@@ -49,7 +49,7 @@ func enter_vehicle(player_car: PlayerCar) -> void:
 		return
 	_vehicle = player_car
 	is_in_vehicle = true
-	player_car.tree_exiting.connect(_on_vehicle_tree_exiting)
+	player_car.tree_exiting.connect(_on_vehicle_tree_exiting, CONNECT_ONE_SHOT)
 	vehicle_entered.emit()
 
 

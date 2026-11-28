@@ -16,7 +16,6 @@ var _flash_tween: Tween
 
 func _ready() -> void:
 	timer.timeout.connect(_on_timer_timeout)
-	GameplayStateManager.gameplay_mode_changed.connect(_on_gameplay_mode_changed)
 
 
 func bind_health(source: HealthComponent) -> void:
@@ -111,10 +110,3 @@ func _on_death_visual_effect() -> void:
 			shatter_overlay.visible = false,
 	)
 #endregion
-
-
-func _on_gameplay_mode_changed(new_mode: GameplayStateManager.GameplayMode, _previous_mode: GameplayStateManager.GameplayMode) -> void:
-	if new_mode == GameplayStateManager.GameplayMode.RACING:
-		visible = false
-	else:
-		visible = true
