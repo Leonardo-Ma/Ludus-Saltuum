@@ -342,7 +342,7 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 55)
 
 [node name="Barbarian" parent="." unique_id=280064195 instance=ExtResource("5_v0l6h")]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -2.0838919, 0.12219049, 8.40078)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0838919, 0.12219049, 8.40078)
 definition = ExtResource("barbarian_definition")
 placement_id = &"b24d0137c45640f7808897db3de8270b"
 
