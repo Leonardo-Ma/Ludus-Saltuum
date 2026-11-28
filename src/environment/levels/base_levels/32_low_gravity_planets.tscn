@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_7xq1x"]
 [ext_resource type="PackedScene" uid="uid://c7tmf6rofuw1j" path="res://src/environment/mechanics/gravity_field/gravity_field.tscn" id="4_wkeqr"]
 [ext_resource type="PackedScene" uid="uid://b73j2aliqwvvc" path="res://src/environment/mechanics/gameplay_state_area/change_gameplay_state_area_3d.tscn" id="5_xbjk5"]
-[ext_resource type="Script" uid="uid://b78p5akinvqq3" path="res://src/environment/mechanics/environment_zone_3d.gd" id="6_upyos"]
+[ext_resource type="PackedScene" uid="uid://dgadbylu8p54i" path="res://src/environment/mechanics/environment_zone_3d.tscn" id="6_upyos"]
 [ext_resource type="Environment" uid="uid://dajjvm7dcqc5h" path="res://src/environment/mechanics/outer_space/outer_space_environment.tres" id="7_b17fi"]
 [ext_resource type="PackedScene" uid="uid://c8f86k2vkvgrb" path="res://src/environment/levels/assets/outer_space/planet/planet.tscn" id="9_dk2sp"]
 
@@ -40,8 +40,7 @@ collision_shape_3d = NodePath("CollisionShape3D")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ChangeGameplayArea3D/ChangeGameplayStateArea3D" unique_id=1661858916]
 shape = SubResource("BoxShape3D_j6rds")
 
-[node name="EnvironmentZone3D" type="Area3D" parent="ChangeGameplayArea3D" unique_id=1228425039]
-script = ExtResource("6_upyos")
+[node name="EnvironmentZone3D" parent="ChangeGameplayArea3D" unique_id=1228425039 instance=ExtResource("6_upyos")]
 target_environment = ExtResource("7_b17fi")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ChangeGameplayArea3D/EnvironmentZone3D" unique_id=53271474]

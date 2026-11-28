@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_v2fea"]
 [ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_6e1j3"]
 [ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_bjhch"]
-[ext_resource type="Script" uid="uid://b78p5akinvqq3" path="res://src/environment/mechanics/environment_zone_3d.gd" id="4_he2lc"]
+[ext_resource type="PackedScene" uid="uid://dgadbylu8p54i" path="res://src/environment/mechanics/environment_zone_3d.tscn" id="4_he2lc"]
 [ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_g04di"]
 [ext_resource type="MeshLibrary" uid="uid://d367b25goakfh" path="res://src/environment/assets/kenney_cave_kit/mesh_libraries/caves_small.tres" id="6_3yyhr"]
 [ext_resource type="MeshLibrary" uid="uid://crbydktsk4c55" path="res://src/environment/assets/kenney_cave_kit/mesh_libraries/caves_large.tres" id="7_bauo5"]
@@ -70,9 +70,8 @@ collision_shape_3d = NodePath("CollisionShape3D")
 shape = SubResource("BoxShape3D_w2gkj")
 debug_color = Color(0.37863603, 0.70196074, 0.06578518, 1)
 
-[node name="EnableDarkness" type="Area3D" parent="Map" unique_id=1987405358]
+[node name="EnableDarkness" parent="Map" unique_id=1987405358 instance=ExtResource("4_he2lc")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -33, 0, 76)
-script = ExtResource("4_he2lc")
 target_environment = ExtResource("11_w2gkj")
 play_thunder_on_enter = true
 
@@ -204,76 +203,76 @@ light_color = Color(1, 0.02745098, 0, 1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.1190472, 0)
 
 [node name="GoldCoin" parent="Map/Coins" unique_id=1971537253 instance=ExtResource("14_ynq7h")]
-placement_id = &"34835b274e284d1979cb7ed6a127bc56"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 2, 29.73388)
+placement_id = &"34835b274e284d1979cb7ed6a127bc56"
 
 [node name="GoldCoin2" parent="Map/Coins" unique_id=1051877876 instance=ExtResource("14_ynq7h")]
-placement_id = &"b9444547d9b043fe6f94426645cb01e1"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 2, 29.73388)
+placement_id = &"b9444547d9b043fe6f94426645cb01e1"
 
 [node name="GoldCoin3" parent="Map/Coins" unique_id=1344515878 instance=ExtResource("14_ynq7h")]
-placement_id = &"2a6c391b7c82a56b02ec9dc535508b31"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 2, 29.73388)
+placement_id = &"2a6c391b7c82a56b02ec9dc535508b31"
 
 [node name="GoldCoin4" parent="Map/Coins" unique_id=2025440545 instance=ExtResource("14_ynq7h")]
-placement_id = &"e14c5cc50e656de185cdab8a44ab9c5e"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 2, 30.73388)
+placement_id = &"e14c5cc50e656de185cdab8a44ab9c5e"
 
 [node name="GoldCoin5" parent="Map/Coins" unique_id=1380838397 instance=ExtResource("14_ynq7h")]
-placement_id = &"59ac00f50787e2a99fbe8e4105512041"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 2, 30.73388)
+placement_id = &"59ac00f50787e2a99fbe8e4105512041"
 
 [node name="GoldCoin6" parent="Map/Coins" unique_id=1981317140 instance=ExtResource("14_ynq7h")]
-placement_id = &"b7d4492313ffb169693152e77e249443"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 2, 30.73388)
+placement_id = &"b7d4492313ffb169693152e77e249443"
 
 [node name="GoldCoin7" parent="Map/Coins" unique_id=21622856 instance=ExtResource("14_ynq7h")]
-placement_id = &"87409faddb48209286e03ac672a0f287"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 2, 31.73388)
+placement_id = &"87409faddb48209286e03ac672a0f287"
 
 [node name="GoldCoin8" parent="Map/Coins" unique_id=228349885 instance=ExtResource("14_ynq7h")]
-placement_id = &"a965eba44716a6962577686997595607"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 2, 31.73388)
+placement_id = &"a965eba44716a6962577686997595607"
 
 [node name="GoldCoin9" parent="Map/Coins" unique_id=552423030 instance=ExtResource("14_ynq7h")]
-placement_id = &"7715305a7d3f16cd04a61eb4b1a19361"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 2, 31.73388)
+placement_id = &"7715305a7d3f16cd04a61eb4b1a19361"
 
 [node name="GoldCoin10" parent="Map/Coins" unique_id=2136913563 instance=ExtResource("14_ynq7h")]
-placement_id = &"23bfaf1b67dd5b6698ce465ef298d609"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 2, 77.73388)
+placement_id = &"23bfaf1b67dd5b6698ce465ef298d609"
 
 [node name="GoldCoin11" parent="Map/Coins" unique_id=179568400 instance=ExtResource("14_ynq7h")]
-placement_id = &"87bff19a027b136db2e611a2a21bae85"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 2, 77.73388)
+placement_id = &"87bff19a027b136db2e611a2a21bae85"
 
 [node name="GoldCoin12" parent="Map/Coins" unique_id=2126177287 instance=ExtResource("14_ynq7h")]
-placement_id = &"d9c2f206cd7b92cd004764fc306e6a9a"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 2, 77.73388)
+placement_id = &"d9c2f206cd7b92cd004764fc306e6a9a"
 
 [node name="GoldCoin13" parent="Map/Coins" unique_id=2041259789 instance=ExtResource("14_ynq7h")]
-placement_id = &"3e3e890b7ade2b073baa0befe0a21a86"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 2, 78.73388)
+placement_id = &"3e3e890b7ade2b073baa0befe0a21a86"
 
 [node name="GoldCoin14" parent="Map/Coins" unique_id=427392801 instance=ExtResource("14_ynq7h")]
-placement_id = &"fd962769dfde8cbb2c6689d2952d2c49"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 2, 78.73388)
+placement_id = &"fd962769dfde8cbb2c6689d2952d2c49"
 
 [node name="GoldCoin15" parent="Map/Coins" unique_id=788560036 instance=ExtResource("14_ynq7h")]
-placement_id = &"3508c256c5316213097b30a725c79ed0"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 2, 78.73388)
+placement_id = &"3508c256c5316213097b30a725c79ed0"
 
 [node name="GoldCoin16" parent="Map/Coins" unique_id=945754001 instance=ExtResource("14_ynq7h")]
-placement_id = &"e287ea0f92f6bb139b57067a9f0a8ddc"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 2, 79.73388)
+placement_id = &"e287ea0f92f6bb139b57067a9f0a8ddc"
 
 [node name="GoldCoin17" parent="Map/Coins" unique_id=1293499791 instance=ExtResource("14_ynq7h")]
-placement_id = &"89ec3831b3c606614d7125644611fd21"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -49, 2, 79.73388)
+placement_id = &"89ec3831b3c606614d7125644611fd21"
 
 [node name="GoldCoin18" parent="Map/Coins" unique_id=1680360338 instance=ExtResource("14_ynq7h")]
-placement_id = &"40472f56652afe147a6e194b9aa363f2"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 2, 79.73388)
+placement_id = &"40472f56652afe147a6e194b9aa363f2"
 
 [node name="RedTorchTrigger" type="Area3D" parent="Map" unique_id=1706797072]
 unique_name_in_owner = true
@@ -362,5 +361,5 @@ transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 3, 4
 transform = Transform3D(-1.9318516, 0, -0.51763827, 0, 2, 0, 0.51763827, 0, -1.9318516, -50.923603, 0.23874676, 49.671375)
 
 [node name="SpeedUp" parent="." unique_id=707485280 instance=ExtResource("19_ecor2")]
-placement_id = &"5f786e64f60ebc59fefde8f92cdffc39"
 transform = Transform3D(-1.9318516, 0, -0.51763827, 0, 2, 0, 0.51763827, 0, -1.9318516, -76.9236, 2.2387466, 62.671375)
+placement_id = &"5f786e64f60ebc59fefde8f92cdffc39"

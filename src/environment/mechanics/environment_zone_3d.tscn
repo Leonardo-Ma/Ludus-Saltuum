@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dgadbylu8p54i"]
+
+[ext_resource type="Script" uid="uid://b78p5akinvqq3" path="res://src/environment/mechanics/environment_zone_3d.gd" id="1_jtt64"]
+
+[node name="EnvironmentZone3D" type="Area3D" unique_id=1493964669]
+collision_mask = 2
+script = ExtResource("1_jtt64")
