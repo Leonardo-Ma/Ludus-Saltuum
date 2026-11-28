@@ -406,6 +406,7 @@ _data = {
 
 [node name="Portal" type="Area3D" unique_id=1766414310 node_paths=PackedStringArray("portal_vfx")]
 collision_layer = 0
+collision_mask = 2
 script = ExtResource("1_8s2yu")
 portal_vfx = NodePath("SimplePortalVFX_01")
 portal_color = Color(0.8, 0.6745098, 0.4627451, 1)

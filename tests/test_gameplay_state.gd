@@ -4,6 +4,7 @@ extends ProjectTest
 
 const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const CAR_SCENE: PackedScene = preload("uid://c3c0sejgavc7h") # car.tscn
+const PORTAL_SCENE: PackedScene = preload("uid://c32lde0fr367t") # portal.tscn
 const ZONE_SCENE: PackedScene = preload("uid://b73j2aliqwvvc") # change_gameplay_state_area_3d.tscn
 const CHUNK_SCENE: PackedScene = preload("uid://pj23j5mj4bnh") # 04_short_grass_right.tscn
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
@@ -29,6 +30,7 @@ func run_tests() -> void:
 	await _test_actor_scope(world, player)
 	await _test_pause_and_settings(player)
 	await _test_vehicle_exit(world, player)
+	await _test_vehicle_portal(world, player)
 	await _test_generic_vehicle_zone(world, player)
 	await _test_area_priority_and_unload(world, player)
 
@@ -136,6 +138,36 @@ func _test_vehicle_exit(world: Node3D, player: PlayerEntity) -> void:
 	ApplicationStateManager.request_resume()
 	await _settle_physics()
 	_assert_mode(GameplayStateManager.GameplayMode.MAZE)
+
+
+func _test_vehicle_portal(world: Node3D, player: PlayerEntity) -> void:
+	await _move_player(player, 15.0)
+	var car: PlayerCar = _enter_car(world, player)
+	var entrance: Portal = PORTAL_SCENE.instantiate()
+	var destination: Portal = PORTAL_SCENE.instantiate()
+	entrance.position = Vector3(30.0, TEST_HEIGHT, 0.0)
+	destination.position = Vector3(45.0, TEST_HEIGHT, 0.0)
+	entrance.linked_portal = destination
+	destination.linked_portal = entrance
+	world.add_child(entrance)
+	world.add_child(destination)
+
+	car.global_position = entrance.global_position + Vector3(0.0, 0.5, 0.5)
+	await _settle_physics()
+	var car_arrived: bool = car.global_position.is_equal_approx(destination.global_position)
+	var rider_followed: bool = player.global_position.is_equal_approx(car.global_position)
+	var retained_control: bool = ControlledEntityEvents.controlled_entity == car
+	var retained_racing_mode: bool = GameplayStateManager.is_in_mode(GameplayStateManager.GameplayMode.RACING)
+
+	car.exit(Vector3(15.0, TEST_HEIGHT, 0.0))
+	car.free()
+	entrance.free()
+	destination.free()
+
+	assert(car_arrived, "Car did not reach linked portal in " + name)
+	assert(rider_followed, "Rider did not follow car through portal in " + name)
+	assert(retained_control, "Portal changed the controlled body in " + name)
+	assert(retained_racing_mode, "Portal changed racing mode in " + name)
 
 
 func _enter_car(world: Node3D, player: PlayerEntity, mode: GameplayStateManager.GameplayMode = GameplayStateManager.GameplayMode.RACING) -> PlayerCar:
