@@ -41,7 +41,11 @@ func open_confirmation(icons: Array[CompressedTexture2D]) -> bool:
 		return false
 
 	confirmation_popup.prepare_confirmation(icons)
-	return _open_popup(confirmation_popup)
+	if not _open_popup(confirmation_popup):
+		return false
+
+	confirmation_popup.focus_cancel()
+	return true
 
 
 func open_save_name_editor(slot_index: int, current_name: String, submit: Callable, show_keyboard: bool = false) -> void:

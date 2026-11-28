@@ -5,7 +5,6 @@
 [ext_resource type="Texture2D" uid="uid://7p2j8n842i0a" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/cross.png" id="3_4md6n"]
 [ext_resource type="PackedScene" uid="uid://5useb8yyafk3" path="res://src/ui/popups/confirmation_icon.tscn" id="3_gfgh2"]
 [ext_resource type="Script" uid="uid://bleu482wcy3s1" path="res://src/ui/popups/skip_level_confirm/no_button.gd" id="4_ljttp"]
-[ext_resource type="PackedScene" uid="uid://b6ednpu0kwboc" path="res://src/ui/helpers/grab_focus_on_visible.tscn" id="5_n63gk"]
 [ext_resource type="Texture2D" uid="uid://r8ac5it4c01m" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/tick.png" id="6_pw00l"]
 [ext_resource type="Script" uid="uid://dtsfsipg77yyn" path="res://src/ui/popups/skip_level_confirm/yes_button.gd" id="7_r7tm3"]
 
@@ -86,18 +85,28 @@ unique_name_in_owner = true
 modulate = Color(0.6745098, 0, 0, 0.9411765)
 custom_minimum_size = Vector2(150, 150)
 layout_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath(".")
+focus_neighbor_right = NodePath("%YesButton")
+focus_neighbor_bottom = NodePath(".")
+focus_next = NodePath("%YesButton")
+focus_previous = NodePath("%YesButton")
 theme_type_variation = &"DangerIconButton"
 icon = ExtResource("3_4md6n")
 expand_icon = true
 script = ExtResource("4_ljttp")
-
-[node name="GrabFocusOnVisible" parent="PanelContainer/VBoxContainer/MarginContainer2/HBoxContainer/NoButton" unique_id=1305006327 instance=ExtResource("5_n63gk")]
 
 [node name="YesButton" type="Button" parent="PanelContainer/VBoxContainer/MarginContainer2/HBoxContainer" unique_id=1574569968]
 unique_name_in_owner = true
 modulate = Color(0, 0.36078432, 0, 0.7137255)
 custom_minimum_size = Vector2(150, 150)
 layout_mode = 2
+focus_neighbor_left = NodePath("%NoButton")
+focus_neighbor_top = NodePath(".")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath(".")
+focus_next = NodePath("%NoButton")
+focus_previous = NodePath("%NoButton")
 theme_type_variation = &"PrimaryIconButton"
 icon = ExtResource("6_pw00l")
 expand_icon = true

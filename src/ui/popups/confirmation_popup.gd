@@ -34,6 +34,10 @@ func prepare_confirmation(icons: Array[CompressedTexture2D]) -> void:
 	_is_active = true
 
 
+func focus_cancel() -> void:
+	_no_button.grab_focus()
+
+
 func hide_popup() -> void:
 	_finish_confirmation(false)
 
