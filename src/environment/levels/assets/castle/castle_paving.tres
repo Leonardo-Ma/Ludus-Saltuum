@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://8e3vjwwj2c70"]
+
+[ext_resource type="Texture2D" uid="uid://clsh15fmdw542" path="res://src/environment/assets/kaykit_medieval_hexagon/meshes/buildings_neutral/hexagons_medieval.png" id="1_atlas"]
+
+[resource]
+resource_name = "Castle Stone"
+albedo_texture = ExtResource("1_atlas")
+uv1_scale = Vector3(0, 0, 1)
+uv1_offset = Vector3(0.28, 0.18, 0)

@@ -15,43 +15,26 @@
 [ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="14_humanoid"]
 [ext_resource type="PackedScene" uid="uid://b445q8f3p7y7j" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/building_home_a_blue.tscn" id="15_house"]
 [ext_resource type="PackedScene" uid="uid://dn17us3ngw2ee" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/cannon.tscn" id="16_cannon"]
+[ext_resource type="Material" uid="uid://8e3vjwwj2c70" path="res://src/environment/levels/assets/castle/castle_paving.tres" id="17_paving"]
 [ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/resources/enemy_definitions/barbarian_definition.tres" id="barbarian_definition"]
 [ext_resource type="Resource" uid="uid://bs2nf1swis8cm" path="res://src/entities/enemies/resources/enemy_definitions/skeleton_mage_definition.tres" id="mage_definition"]
 
-[sub_resource type="Gradient" id="Gradient_stone"]
-colors = PackedColorArray(0.31, 0.33, 0.37, 1, 0.46, 0.49, 0.53, 1)
-
-[sub_resource type="FastNoiseLite" id="FastNoiseLite_stone"]
-frequency = 0.085
-
-[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_stone"]
-noise = SubResource("FastNoiseLite_stone")
-color_ramp = SubResource("Gradient_stone")
-seamless = true
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stone"]
-albedo_texture = SubResource("NoiseTexture2D_stone")
-roughness = 0.95
-uv1_scale = Vector3(0.16, 0.16, 0.16)
-uv1_triplanar = true
-uv1_world_triplanar = true
-
 [sub_resource type="BoxMesh" id="BoxMesh_foundation"]
-material = SubResource("StandardMaterial3D_stone")
+material = ExtResource("17_paving")
 size = Vector3(39.6, 3, 102)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_foundation"]
 size = Vector3(39.6, 3, 102)
 
 [sub_resource type="BoxMesh" id="BoxMesh_exit_bridge"]
-material = SubResource("StandardMaterial3D_stone")
+material = ExtResource("17_paving")
 size = Vector3(8, 1.2, 8.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_exit_bridge"]
 size = Vector3(8, 1.2, 7.4942627)
 
 [sub_resource type="BoxMesh" id="BoxMesh_tower_deck"]
-material = SubResource("StandardMaterial3D_stone")
+material = ExtResource("17_paving")
 size = Vector3(0.62, 0.12, 0.62)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_tower_deck"]
@@ -105,7 +88,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 116)
 collision_mask = 0
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="ExitBridge" unique_id=434620740]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19414353, -1)
 mesh = SubResource("BoxMesh_exit_bridge")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ExitBridge" unique_id=446450559]
@@ -280,10 +263,10 @@ ai_config = SubResource("Resource_tower_mage")
 placement_id = &"40516bc6f924e7c78495283b84ac7199"
 
 [node name="WestCannon" parent="MageCourtyard" unique_id=2060046103 instance=ExtResource("16_cannon")]
-transform = Transform3D(-0.85, 0, 0, 0, 0.85, 0, 0, 0, -0.85, -13.5, 2.09, 48)
+transform = Transform3D(-0.85, 0, 0, 0, 0.85, 0, 0, 0, -0.85, -13.5, 7.1900005, 60.75)
 
 [node name="EastCannon" parent="MageCourtyard" unique_id=337718031 instance=ExtResource("16_cannon")]
-transform = Transform3D(-0.85, 0, 0, 0, 0.85, 0, 0, 0, -0.85, 13.5, 2.09, 53)
+transform = Transform3D(-0.85, 0, 0, 0, 0.85, 0, 0, 0, -0.85, 13.5, 7.1900005, 61.5)
 
 [node name="BarbarianCourtyard" type="NavigationRegion3D" parent="." unique_id=1772907202]
 navigation_mesh = SubResource("NavigationMesh_barbarian_court")
