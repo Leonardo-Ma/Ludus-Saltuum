@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://cl08sw3u54ny7"]
+
+[ext_resource type="Script" uid="uid://bc20xmwfj68dg" path="res://src/ui/hud/player_healthbar.gd" id="1_jreyb"]
+[ext_resource type="Shader" uid="uid://cxr7fnjchd78d" path="res://src/ui/hud/healthbar_shatter.gdshader" id="4_a7l5u"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_y13nm"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jrxgm"]
+bg_color = Color(0.0732916, 0.575341, 0.216761, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hy815"]
+bg_color = Color(0.151276, 0.151276, 0.151276, 1)
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
+shadow_color = Color(0, 0, 0, 0.27451)
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_i25bo"]
+bg_color = Color(1, 1, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_w7m8p"]
+resource_local_to_scene = true
+shader = ExtResource("4_a7l5u")
+shader_parameter/progress = 0.0
+shader_parameter/crack_scale = 14.0
+shader_parameter/crack_color = Color(0.05, 0.05, 0.05, 1)
+
+[node name="Healthbar" type="ProgressBar" unique_id=1575779896]
+z_index = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_y13nm")
+theme_override_styles/fill = SubResource("StyleBoxFlat_jrxgm")
+value = 60.0
+show_percentage = false
+script = ExtResource("1_jreyb")
+
+[node name="Damagebar" type="ProgressBar" parent="." unique_id=1633898337]
+unique_name_in_owner = true
+z_index = -1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hy815")
+theme_override_styles/fill = SubResource("StyleBoxFlat_i25bo")
+value = 80.0
+show_percentage = false
+
+[node name="Timer" type="Timer" parent="." unique_id=266650581]
+wait_time = 0.8
+one_shot = true
+
+[node name="ShatterOverlay" type="ColorRect" parent="." unique_id=1036887465]
+unique_name_in_owner = true
+visible = false
+material = SubResource("ShaderMaterial_w7m8p")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.265625, 0.265625, 0.265625, 1)

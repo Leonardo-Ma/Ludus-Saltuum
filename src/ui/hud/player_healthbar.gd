@@ -1,5 +1,9 @@
-class_name PlayerHealthbar
+class_name HealthbarView
 extends ProgressBar
+
+## Displays health changes and damage effects for a bound entity
+
+@export var initial_health_source: HealthComponent
 
 var health: float = 0.0:
 	set = _set_health
@@ -16,22 +20,28 @@ var _flash_tween: Tween
 
 func _ready() -> void:
 	timer.timeout.connect(_on_timer_timeout)
+	if initial_health_source != null and not initial_health_source.is_node_ready():
+		await initial_health_source.ready
+	bind_health(initial_health_source)
 
 
+#region Health Binding
+## Binds to an entity, or clears the bar when source is null
 func bind_health(source: HealthComponent) -> void:
 	if is_instance_valid(health_resource):
 		health_resource.damaged.disconnect(_on_damaged)
 		health_resource.health_changed.disconnect(_on_health_changed)
+		health_resource.max_health_changed.disconnect(_on_max_health_changed)
 		health_resource.died.disconnect(_on_death)
 	health_resource = source
 	if source != null:
 		source.damaged.connect(_on_damaged)
 		source.health_changed.connect(_on_health_changed)
+		source.max_health_changed.connect(_on_max_health_changed)
 		source.died.connect(_on_death)
 
 	# Initialize health bars in proper order to avoid clamping constraints
-	max_value = float(source.max_health) if source != null else 100.0
-	damagebar.max_value = max_value
+	_on_max_health_changed(source.max_health if source != null else 100)
 	for tween: Tween in [_damage_tween, _shatter_tween, _flash_tween]:
 		if tween != null:
 			tween.kill()
@@ -49,11 +59,19 @@ func _set_health(new_health: float) -> void:
 	health = clampf(new_health, 0, max_value)
 	value = health
 
+	if health != prev_health and _damage_tween != null:
+		_damage_tween.kill()
 	if health < prev_health:
 		timer.start()
 	elif health > prev_health:
 		if damagebar:
+			timer.stop()
 			damagebar.value = health
+
+
+func _on_max_health_changed(new_max_health: int) -> void:
+	max_value = float(new_max_health)
+	damagebar.max_value = max_value
 
 
 func _on_damaged(_attack: Attack) -> void:
@@ -66,6 +84,9 @@ func _on_damaged(_attack: Attack) -> void:
 
 func _on_health_changed(new_health: int) -> void:
 	if new_health > health:
+		if is_zero_approx(health) and _shatter_tween != null:
+			_shatter_tween.kill()
+			shatter_overlay.hide()
 		if _flash_tween != null:
 			_flash_tween.kill()
 		_flash_tween = create_tween()
@@ -77,6 +98,7 @@ func _on_health_changed(new_health: int) -> void:
 func _on_death() -> void:
 	self.health = 0.0
 	_on_death_visual_effect()
+#endregion
 
 
 #region VFX

@@ -3,7 +3,7 @@ class_name HUDView
 extends Control
 
 @onready var skills_panel: SkillsView = %SkillsPanel
-@onready var player_healthbar: PlayerHealthbar = %PlayerHealthbar
+@onready var player_healthbar: HealthbarView = %PlayerHealthbar
 @onready var power_ups: PowerUpView = %PowerUps
 @onready var _score: ScoreView = %Score
 @onready var _gold: GoldView = %Gold

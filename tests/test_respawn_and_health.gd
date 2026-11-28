@@ -6,12 +6,16 @@ const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const CAR_SCENE: PackedScene = preload("uid://c3c0sejgavc7h") # car.tscn
 const BOUNDARY_SCENE: PackedScene = preload("uid://cf5ku6le2d84s") # floor_level_boundary.tscn
 const OVERLAYS_SCENE: PackedScene = preload("uid://b7xvg4dfpcw5y") # overlays.tscn
+const ENEMY_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
+const BARBARIAN_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const MAGE_DEFINITION: EnemyDefinition = preload("uid://bs2nf1swis8cm") # skeleton_mage_definition.tres
 
 var _death_count: int = 0
 
 
 func run_tests() -> void:
 	await _test_health()
+	await _test_enemy_healthbars()
 
 	var music_state_changed: Callable = MusicCoordinator._on_game_state_changed
 	ApplicationStateManager.state_changed.disconnect(music_state_changed)
@@ -95,6 +99,69 @@ func _test_health() -> void:
 	component.take_damage(lethal)
 	assert(_death_count == 2, "New life did not emit its own death in " + name)
 	component.queue_free()
+
+
+func _test_enemy_healthbars() -> void:
+	var barbarian: HumanoidEnemy = ENEMY_SCENE.instantiate()
+	barbarian.definition = BARBARIAN_DEFINITION
+	var mage: HumanoidEnemy = ENEMY_SCENE.instantiate()
+	mage.definition = MAGE_DEFINITION
+	mage.position = Vector3.RIGHT * 3.0
+	add_child(barbarian)
+	add_child(mage)
+	barbarian.set_physics_process(false)
+	mage.set_physics_process(false)
+
+	var barbarian_billboard: Sprite3D = barbarian.get_node(^"HealthbarBillboard")
+	var mage_billboard: Sprite3D = mage.get_node(^"HealthbarBillboard")
+	var barbarian_bar: HealthbarView = barbarian_billboard.get_node(^"HealthbarViewport/EnemyHealthbar")
+	var mage_bar: HealthbarView = mage_billboard.get_node(^"HealthbarViewport/EnemyHealthbar")
+	assert(barbarian_bar.value == barbarian.health.max_health, "Barbarian bar missed initial health in " + name)
+	assert(mage_bar.value == mage.health.max_health, "Mage bar missed initial health in " + name)
+	var mage_viewport: SubViewport = mage_bar.get_viewport()
+	var barbarian_viewport: SubViewport = barbarian_bar.get_viewport()
+	mage_viewport.size.x += 1
+	assert(mage_billboard.texture.get_size() == Vector2(mage_viewport.size), "Mage billboard missed its viewport in " + name)
+	assert(barbarian_billboard.texture.get_size() == Vector2(barbarian_viewport.size), "Barbarian billboard missed its viewport in " + name)
+	assert(barbarian_bar.shatter_overlay.material != mage_bar.shatter_overlay.material, "Enemies shared a shatter material in " + name)
+	assert(not barbarian_billboard.visible and not mage_billboard.visible, "Full-health enemy exposed its bar in " + name)
+	assert(barbarian_viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED, "Hidden enemy bar was rendering in " + name)
+
+	var hit: Attack = Attack.new()
+	hit.damage = 5
+	barbarian.health.take_damage(hit)
+	assert(barbarian_bar.value == barbarian.health.current_health, "Barbarian bar missed damage in " + name)
+	assert(barbarian_bar.damagebar.value == barbarian.health.max_health, "Damage trail dropped immediately in " + name)
+	assert(mage_bar.value == mage.health.max_health, "Barbarian damage affected mage bar in " + name)
+	assert(barbarian_billboard.visible and not mage_billboard.visible, "Damage did not reveal only the affected enemy bar in " + name)
+	assert(barbarian_viewport.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE, "Visible enemy bar was not rendering in " + name)
+	await _wait(1.3)
+	assert(barbarian_bar.damagebar.value == barbarian.health.current_health, "Damage trail did not catch up in " + name)
+	barbarian.health.current_health += hit.damage
+	assert(not barbarian_billboard.visible, "Fully healed enemy retained its bar in " + name)
+	assert(barbarian_viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED, "Fully healed enemy bar was rendering in " + name)
+
+	barbarian.health.max_health += 5
+	assert(barbarian_bar.max_value == barbarian.health.max_health, "Barbarian bar missed max health change in " + name)
+	assert(barbarian_billboard.visible, "Missing health from a higher maximum did not reveal enemy bar in " + name)
+	var lethal: Attack = Attack.new()
+	lethal.hitkill = true
+	barbarian.health.take_damage(lethal)
+	assert(barbarian_bar.value == 0.0 and barbarian_bar.shatter_overlay.visible, "Barbarian bar missed death in " + name)
+	assert(barbarian_billboard.visible, "Barbarian bar hid its death effect in " + name)
+	assert(not mage_bar.shatter_overlay.visible, "Barbarian death affected mage bar in " + name)
+	await _wait(2.1)
+	assert(not barbarian_billboard.visible, "Dead enemy retained its bar after shattering in " + name)
+	barbarian.revive()
+	assert(barbarian_bar.value == barbarian.health.max_health, "Revived enemy bar missed restored health in " + name)
+	assert(not barbarian_bar.shatter_overlay.visible, "Revived enemy retained shatter effect in " + name)
+	assert(not barbarian_billboard.visible, "Full-health revived enemy exposed its bar in " + name)
+	barbarian.health.take_damage(lethal)
+	assert(barbarian_billboard.visible, "Lethal damage at full health missed its death effect in " + name)
+	barbarian.revive()
+	assert(not barbarian_billboard.visible, "Reviving during shatter left the enemy bar visible in " + name)
+	barbarian.queue_free()
+	mage.queue_free()
 
 
 func _test_first_death(player: PlayerEntity, boundary: Area3D) -> void:
