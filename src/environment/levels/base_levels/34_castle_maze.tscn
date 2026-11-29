@@ -122,7 +122,7 @@ size = Vector3(2.7, 6.6, 2.7)
 
 [node name="34CastleMaze" type="Node3D" unique_id=340000001]
 script = ExtResource("1_chunk")
-min_score = 250
+min_score = 150
 completion_score = 40
 features = Array[int]([4, 10])
 
@@ -967,9 +967,6 @@ transform = Transform3D(-120, 0, 0, 0, 0, 120, 0, 120, 0, 8, 4.2, 108.98)
 
 [node name="Torch_NorthWestAlcove" parent="Props" unique_id=340000239 instance=ExtResource("10_torch")]
 transform = Transform3D(-120, 0, 0, 0, 0, 120, 0, 120, 0, -16, 4.2, 108.98)
-
-[node name="Barrel_EastAlcove" parent="Props" unique_id=340000154 instance=ExtResource("11_barrel")]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 6.4, 2.83, 16.4)
 
 [node name="Barrel_WestAlcove" parent="Props" unique_id=340000155 instance=ExtResource("11_barrel")]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 1.9, 2.83, 35.6)

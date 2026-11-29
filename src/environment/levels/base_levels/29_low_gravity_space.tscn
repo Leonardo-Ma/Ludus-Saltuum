@@ -17,6 +17,7 @@ size = Vector3(63, 63, 111)
 script = ExtResource("1_oth25")
 min_score = 100
 completion_score = 19
+features = Array[int]([15])
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_rodbx")]
 unique_name_in_owner = true

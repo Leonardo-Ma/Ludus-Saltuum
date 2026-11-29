@@ -16,4 +16,5 @@ enum Feature {
 	SHRINK = 12,
 	CONVEYOR_BELT = 13,
 	SPINNER = 14,
+	LOW_GRAVITY = 15,
 }
