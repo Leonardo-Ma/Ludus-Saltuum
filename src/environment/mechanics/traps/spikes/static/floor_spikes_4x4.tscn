@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://c84gu3er5ft07"]
+
+[ext_resource type="PackedScene" uid="uid://boagqyu3pblqv" path="res://src/environment/mechanics/traps/spikes/static_spike_hazard.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://chdhgn555srxf" path="res://src/environment/assets/kaykit_platformer/assets/traps/floor_spikes_trap_4x4x1_blue.fbx" id="2_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_plate"]
+size = Vector3(4, 0.5, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_spikes"]
+size = Vector3(3.9, 0.5, 3.9)
+
+[node name="FloorSpikes4x4" unique_id=715931979 instance=ExtResource("1_base")]
+
+[node name="SolidShape" parent="." index="0" unique_id=2128852508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("BoxShape3D_plate")
+
+[node name="SpikeFace" parent="Hitbox" parent_id_path=PackedInt32Array(1141725738) index="0" unique_id=135380891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_spikes")
+
+[node name="NavigationObstacle3D" parent="." index="2" unique_id=1875830932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+height = 1.0
+vertices = PackedVector3Array(-2, 0, -2, 2, 0, -2, 2, 0, 2, -2, 0, 2)
+
+[node name="Model" parent="." index="3" unique_id=1412663356 instance=ExtResource("2_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)

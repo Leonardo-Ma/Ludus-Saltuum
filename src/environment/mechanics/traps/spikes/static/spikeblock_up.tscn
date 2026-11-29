@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://clrekg0fr42po"]
+
+[ext_resource type="PackedScene" uid="uid://boagqyu3pblqv" path="res://src/environment/mechanics/traps/spikes/static_spike_hazard.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://dfgamfyoo5iwe" path="res://src/environment/assets/kaykit_platformer/assets/traps/spikeblock_up_blue.fbx" id="2_model"]
+
+[node name="SpikeblockUp" unique_id=1143914816 instance=ExtResource("1_base")]
+
+[node name="Model" parent="." index="3" unique_id=1496712751 instance=ExtResource("2_model")]

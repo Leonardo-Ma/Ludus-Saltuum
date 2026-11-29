@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://boagqyu3pblqv"]
+
+[ext_resource type="Script" uid="uid://btfriulcuycxj" path="res://src/environment/mechanics/traps/spikes/static_spike_hazard.gd" id="1_hazard"]
+[ext_resource type="Resource" uid="uid://bufvssmrr7kj1" path="res://src/environment/mechanics/traps/spikes/spike_attack.tres" id="2_attack"]
+[ext_resource type="Script" uid="uid://csig12422io62" path="res://src/entities/components/combat/hitbox.gd" id="3_hitbox"]
+[ext_resource type="Shape3D" uid="uid://bq0r86cc8qrs5" path="res://src/environment/mechanics/traps/spikes/spikeblock_face_shape.tres" id="4_face"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_solid"]
+size = Vector3(2, 2, 2)
+
+[node name="StaticSpikeHazard" type="StaticBody3D" unique_id=90607248]
+collision_mask = 0
+script = ExtResource("1_hazard")
+attack = ExtResource("2_attack")
+
+[node name="SolidShape" type="CollisionShape3D" parent="." unique_id=2128852508]
+shape = SubResource("BoxShape3D_solid")
+
+[node name="Hitbox" type="Area3D" parent="." unique_id=1141725738]
+unique_name_in_owner = true
+collision_layer = 32768
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_hitbox")
+
+[node name="SpikeFace" type="CollisionShape3D" parent="Hitbox" unique_id=135380891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = ExtResource("4_face")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="." unique_id=1875830932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+height = 3.0
+vertices = PackedVector3Array(-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1)
+affect_navigation_mesh = true

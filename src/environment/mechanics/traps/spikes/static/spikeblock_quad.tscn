@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://c1eo2x6x37oa0"]
+
+[ext_resource type="PackedScene" uid="uid://boagqyu3pblqv" path="res://src/environment/mechanics/traps/spikes/static_spike_hazard.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://dhu26e0drix0m" path="res://src/environment/assets/kaykit_platformer/assets/traps/spikeblock_quad_blue.fbx" id="2_model"]
+[ext_resource type="Shape3D" uid="uid://bq0r86cc8qrs5" path="res://src/environment/mechanics/traps/spikes/spikeblock_face_shape.tres" id="3_face"]
+
+[node name="SpikeblockQuad" unique_id=273016248 instance=ExtResource("1_base")]
+
+[node name="DownFace" type="CollisionShape3D" parent="Hitbox" parent_id_path=PackedInt32Array(1141725738) index="1" unique_id=1527252287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
+shape = ExtResource("3_face")
+
+[node name="LeftFace" type="CollisionShape3D" parent="Hitbox" parent_id_path=PackedInt32Array(1141725738) index="2" unique_id=1460789947]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -1.5, 0, 0)
+shape = ExtResource("3_face")
+
+[node name="RightFace" type="CollisionShape3D" parent="Hitbox" parent_id_path=PackedInt32Array(1141725738) index="3" unique_id=1117661430]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 1.5, 0, 0)
+shape = ExtResource("3_face")
+
+[node name="NavigationObstacle3D" parent="." index="2" unique_id=1875830932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+height = 4.0
+vertices = PackedVector3Array(-2, 0, -1, 2, 0, -1, 2, 0, 1, -2, 0, 1)
+
+[node name="Model" parent="." index="3" unique_id=1934039788 instance=ExtResource("2_model")]
