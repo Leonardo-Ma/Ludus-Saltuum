@@ -8,6 +8,10 @@ const OTHER_JOYPAD: int = 14
 
 
 func run_tests() -> void:
+	assert(
+		ProjectSettings.get_setting_with_override("display/window/subwindows/embed_subwindows"),
+		"Enable Embed Subwindows in Project Settings to keep gamepad input within open dropdowns in " + name,
+	)
 	var keyboard_was_navigating: bool = InputManager._keyboard_navigating
 	await _test_detection()
 	InputManager._keyboard_navigating = keyboard_was_navigating
