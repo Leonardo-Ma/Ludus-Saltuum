@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://7utmh1t8nlt6"]
 
-[ext_resource type="Texture2D" uid="uid://butm7gtu03hj7" path="res://src/environment/assets/kaykit_platformer/assets/swipers/platformer_texture.png" id="1_4ycmy"]
+[ext_resource type="Texture2D" uid="uid://butm7gtu03hj7" path="res://src/environment/assets/kaykit_platformer/assets/spinners/platformer_texture.png" id="1_4ycmy"]
 [ext_resource type="Script" uid="uid://dee7ynuw3lmsq" path="res://src/environment/mechanics/conveyor_belt/conveyor_belt.gd" id="1_a156f"]
 [ext_resource type="Texture2D" uid="uid://cxkl062nvx4x5" path="res://src/environment/assets/kaykit_platformer/assets/conveyors/threads.png" id="2_a156f"]
 

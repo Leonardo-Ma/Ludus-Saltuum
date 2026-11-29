@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d0hi1kdyytgpi"
-path="res://.godot/imported/swiper_double_blue.fbx-8c39fbc38fdd1e839953adf2c19896f0.scn"
+uid="uid://c8ajr3kynuj0v"
+path="res://.godot/imported/spinner_long_blue.fbx-e227b84c17e139b49c2639e03ae37b20.scn"
 
 [deps]
 
-source_file="res://src/environment/assets/kaykit_platformer/assets/swipers/swiper_double_blue.fbx"
-dest_files=["res://.godot/imported/swiper_double_blue.fbx-8c39fbc38fdd1e839953adf2c19896f0.scn"]
+source_file="res://src/environment/assets/kaykit_platformer/assets/spinners/spinner_long_blue.fbx"
+dest_files=["res://.godot/imported/spinner_long_blue.fbx-e227b84c17e139b49c2639e03ae37b20.scn"]
 
 [params]
 
@@ -42,7 +42,7 @@ materials/extract_format=0
 materials/extract_path=""
 _subresources={
 "nodes": {
-"PATH:swiper_double_blue": {
+"PATH:spinner_long_blue": {
 "generate/physics": true
 }
 }

@@ -15,4 +15,5 @@ enum Feature {
 	GIGANTIFY = 11,
 	SHRINK = 12,
 	CONVEYOR_BELT = 13,
+	SPINNER = 14,
 }

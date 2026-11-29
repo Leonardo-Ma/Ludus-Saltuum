@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://deyytrtdkgh3v"]
+
+[ext_resource type="Script" uid="uid://byhlbf7tohx3t" path="res://src/environment/mechanics/traps/spinner/spinner_hazard.gd" id="1_spinner"]
+[ext_resource type="PackedScene" uid="uid://bi2y8rtmtml7v" path="res://src/environment/assets/kaykit_platformer/assets/spinners/spinner_quad_blue.fbx" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_post"]
+height = 1.48
+radius = 0.35
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_arm"]
+size = Vector3(0.84, 0.65, 5.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_push"]
+size = Vector3(1.65, 0.7, 5.75)
+
+[sub_resource type="Animation" id="Animation_reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Pivot:rotation_degrees")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_sweep"]
+resource_name = "sweep"
+length = 4.5
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Pivot:rotation_degrees")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 4.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 360, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_spinner"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"sweep": SubResource("Animation_sweep")
+}
+
+[node name="SpinnerHazard" type="StaticBody3D" unique_id=954301614]
+collision_mask = 0
+script = ExtResource("1_spinner")
+
+[node name="PostShape" type="CollisionShape3D" parent="." unique_id=1088587268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+shape = SubResource("CylinderShape3D_post")
+
+[node name="Pivot" type="AnimatableBody3D" parent="." unique_id=718493048]
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Model" parent="Pivot" unique_id=1916971404 instance=ExtResource("2_model")]
+
+[node name="StaticBody3D" parent="Pivot/Model/spinner_quad_blue" parent_id_path=PackedInt32Array(1916971404, 2107410511) index="0" unique_id=668764622]
+process_mode = 4
+
+[node name="LongitudinalArms" type="CollisionShape3D" parent="Pivot" unique_id=937343870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+shape = SubResource("BoxShape3D_arm")
+
+[node name="LateralArms" type="CollisionShape3D" parent="Pivot" unique_id=2079768346]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 1.12, 0)
+shape = SubResource("BoxShape3D_arm")
+
+[node name="PushArea" type="Area3D" parent="Pivot" unique_id=179874421]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="LongitudinalPushShape" type="CollisionShape3D" parent="Pivot/PushArea" unique_id=1785400908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+shape = SubResource("BoxShape3D_push")
+
+[node name="LateralPushShape" type="CollisionShape3D" parent="Pivot/PushArea" unique_id=297104391]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 1.12, 0)
+shape = SubResource("BoxShape3D_push")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=167594619]
+callback_mode_process = 0
+libraries/ = SubResource("AnimationLibrary_spinner")
+autoplay = &"sweep"
+
+[editable path="Pivot/Model"]
