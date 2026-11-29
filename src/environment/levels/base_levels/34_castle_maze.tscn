@@ -15,9 +15,6 @@
 [ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="13_checkpoint"]
 [ext_resource type="Material" uid="uid://8e3vjwwj2c70" path="res://src/environment/levels/assets/castle/castle_paving.tres" id="14_paving"]
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_exit_trigger"]
-size = Vector3(7.4, 7, 2)
-
 [sub_resource type="BoxMesh" id="BoxMesh_foundation"]
 material = ExtResource("14_paving")
 size = Vector3(42, 3, 97.1)
@@ -137,9 +134,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 [node name="ExitTrigger" parent="." unique_id=340000003 instance=ExtResource("3_exit")]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 120)
-
-[node name="CollisionShape3D" parent="ExitTrigger" index="0" unique_id=746214822]
-shape = SubResource("BoxShape3D_exit_trigger")
 
 [node name="ApproachPlatform" parent="." unique_id=340000004 instance=ExtResource("5_stone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.726, 2.4683769)
@@ -1039,5 +1033,3 @@ placement_id = &"a100000000000000000000000000000b"
 [node name="Coin_NorthEastAlcove2" parent="Collectibles" unique_id=340000171 instance=ExtResource("12_coin")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2.89, 99.5)
 placement_id = &"a100000000000000000000000000000c"
-
-[editable path="ExitTrigger"]
