@@ -1,0 +1,221 @@
+[gd_scene format=3 uid="uid://wjr3w7h67h2n"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://bbk6p2lpx40ke" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_6x6x1_blue.fbx" id="4_deck"]
+[ext_resource type="PackedScene" uid="uid://c6j0bnq1spxsj" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_4x4x1_blue.fbx" id="5_step"]
+[ext_resource type="PackedScene" uid="uid://dgn528e78brn8" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_slope_6x6x4_blue.fbx" id="6_slope"]
+[ext_resource type="PackedScene" uid="uid://cnuxyjrgq500h" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_6x2x1_blue.fbx" id="7_bridge"]
+[ext_resource type="PackedScene" uid="uid://dd33nachh5lnr" path="res://src/environment/mechanics/traps/spikes/static/floor_spikes_2x2.tscn" id="8_spikes"]
+[ext_resource type="PackedScene" uid="uid://deyytrtdkgh3v" path="res://src/environment/mechanics/traps/spinner/spinner_hazard.tscn" id="9_spinner"]
+[ext_resource type="PackedScene" uid="uid://b0xga2d6xiuc8" path="res://src/environment/assets/kaykit_platformer/assets/barriers/barrier_4x1x1_blue.fbx" id="10_barrier"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="11_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="12_arrow"]
+[ext_resource type="PackedScene" uid="uid://c84gu3er5ft07" path="res://src/environment/mechanics/traps/spikes/static/floor_spikes_4x4.tscn" id="13_spikes_wide"]
+[ext_resource type="PackedScene" uid="uid://blyy4t50loem6" path="res://src/environment/assets/kaykit_platformer/assets/barriers/barrier_4x1x2_blue.fbx" id="14_wall"]
+[ext_resource type="PackedScene" uid="uid://dhsemst4staml" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_arrow_4x4x1_blue.fbx" id="15_arrow_step"]
+
+[node name="35Blueway" type="Node3D" unique_id=566764400]
+script = ExtResource("1_chunk")
+score_multiplier = 1.5
+features = Array[int]([10, 14])
+
+[node name="EntranceTrigger" parent="." unique_id=1841340541 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+
+[node name="ExitTrigger" parent="." unique_id=1542023686 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 5, 245)
+
+[node name="Slalom" type="Node3D" parent="." unique_id=219435507]
+
+[node name="StartDeck" parent="Slalom" unique_id=1060686445 instance=ExtResource("4_deck")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, -0.5, 6.2640324)
+
+[node name="StartArrow" parent="Slalom" unique_id=741512001 instance=ExtResource("12_arrow")]
+transform = Transform3D(0, 0, -2, 0, 2, 0, 2, 0, 0, 4.5, 2, 10)
+
+[node name="SlalomDeck" parent="Slalom" unique_id=1617580208 instance=ExtResource("4_deck")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, -1, 26.5)
+
+[node name="FirstWallOuter" parent="Slalom" unique_id=613330286 instance=ExtResource("14_wall")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -6, 2, 22)
+
+[node name="FirstWallInner" parent="Slalom" unique_id=958663299 instance=ExtResource("14_wall")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 2, 22)
+
+[node name="SecondWallInner" parent="Slalom" unique_id=2073114283 instance=ExtResource("14_wall")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 2, 27.5)
+
+[node name="SecondWallOuter" parent="Slalom" unique_id=388607547 instance=ExtResource("14_wall")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 6, 2, 27.5)
+
+[node name="RightGateSpikes" parent="Slalom" unique_id=271364969 instance=ExtResource("8_spikes")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 5, 1.23, 22)
+
+[node name="LeftGateSpikes" parent="Slalom" unique_id=1342357866 instance=ExtResource("8_spikes")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -6, 1.23, 27.5)
+
+[node name="SlalomTurnSpikes" parent="Slalom" unique_id=1997040654 instance=ExtResource("8_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 24.75)
+
+[node name="Ascent" type="Node3D" parent="." unique_id=2090906170]
+
+[node name="FirstStep" parent="Ascent" unique_id=887504357 instance=ExtResource("15_arrow_step")]
+transform = Transform3D(-2.25, 0, 0, 0, 2.25, 0, 0, 0, -2.25, -5, 0.75, 42.5)
+
+[node name="UpperStep" parent="Ascent" unique_id=1014096370 instance=ExtResource("7_bridge")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2, 2, 51)
+
+[node name="UpperStepLeftSpikes" parent="Ascent" unique_id=913159134 instance=ExtResource("8_spikes")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -3.65, 3.23, 51)
+
+[node name="UpperStepRightSpikes" parent="Ascent" unique_id=2054391841 instance=ExtResource("8_spikes")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 1.55, 3.23, 51)
+
+[node name="GalleryDeck" parent="Ascent" unique_id=776110867 instance=ExtResource("5_step")]
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 1, 1, 64)
+
+[node name="GallerySpikeBed" parent="Ascent" unique_id=1741086573 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -1, 4.355, 61)
+
+[node name="GallerySpikeBed2" parent="Ascent" unique_id=715931979 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -3, 4.355, 66)
+
+[node name="GallerySpikeBed3" parent="Ascent" unique_id=1661327135 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 6, 4.355, 66)
+
+[node name="GallerySpikeBed4" parent="Ascent" unique_id=1273950374 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 6, 4.355, 60)
+
+[node name="GalleryRamp" parent="Ascent" unique_id=2086024179 instance=ExtResource("6_slope")]
+transform = Transform3D(-2, 0, 0, 0, 2, 0, 0, 0, -2, -2, 3, 78)
+
+[node name="Overlook" parent="Ascent" unique_id=839062258 instance=ExtResource("4_deck")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, -2, 8.5, 91.5)
+
+[node name="TurnCheckpoint" parent="Ascent" unique_id=616445235 instance=ExtResource("11_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2, 11, 92)
+
+[node name="TurnArrow" parent="Ascent" unique_id=1163602183 instance=ExtResource("12_arrow")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 3.5, 11, 91)
+
+[node name="QuadTurn" type="Node3D" parent="." unique_id=1645742503]
+
+[node name="TurnIsland" parent="QuadTurn" unique_id=872627740 instance=ExtResource("4_deck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 10, 95.5)
+
+[node name="TurnSpinner" parent="QuadTurn" unique_id=315965458 instance=ExtResource("9_spinner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 11, 95.5)
+
+[node name="TurnLanding" parent="QuadTurn" unique_id=963711774 instance=ExtResource("5_step")]
+transform = Transform3D(4, 0, 0, 0, 4, 0, 0, 0, 4, 21, 8, 112)
+
+[node name="LandingSpikeBed" parent="QuadTurn" unique_id=1205108123 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 16, 11.355, 110)
+
+[node name="LandingSpikeBed2" parent="QuadTurn" unique_id=1052492410 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 21, 11.355, 107)
+
+[node name="LandingSpikeBed3" parent="QuadTurn" unique_id=1070875759 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 27, 11.355, 110)
+
+[node name="LandingSpikeBed4" parent="QuadTurn" unique_id=331139981 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 22, 11.355, 116)
+
+[node name="LandingSpikeBed5" parent="QuadTurn" unique_id=1442357360 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 16, 11.355, 117)
+
+[node name="SpikePit" type="Node3D" parent="." unique_id=1362528694]
+
+[node name="NearRim" parent="SpikePit" unique_id=202739113 instance=ExtResource("7_bridge")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 17, 9.5, 125)
+
+[node name="FarRim" parent="SpikePit" unique_id=380442818 instance=ExtResource("7_bridge")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 17, 9.5, 135)
+
+[node name="WestRim" parent="SpikePit" unique_id=1452611550 instance=ExtResource("5_step")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 12, 10.75, 130)
+
+[node name="EastRim" parent="SpikePit" unique_id=194086788 instance=ExtResource("5_step")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 22, 10.75, 130)
+
+[node name="PitFloor" parent="SpikePit" unique_id=1889827319 instance=ExtResource("5_step")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 17, 9.25, 130)
+
+[node name="PitSpikes" parent="SpikePit" unique_id=1092983402 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 17, 9.93, 130)
+
+[node name="CrestRamp" parent="SpikePit" unique_id=204360658 instance=ExtResource("6_slope")]
+transform = Transform3D(0, 0, 2, 0, 2, 0, -2, 0, 0, 3.5, 10, 132)
+
+[node name="Crest" type="Node3D" parent="." unique_id=376269570]
+
+[node name="CrestDeck" parent="Crest" unique_id=948812864 instance=ExtResource("5_step")]
+transform = Transform3D(3.5, 0, 0, 0, 3.5, 0, 0, 0, 3.5, -9.5, 14.5, 132)
+
+[node name="CrestSpikeBed" parent="Crest" unique_id=377299885 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 17.48, 128.8)
+
+[node name="CrestSpikeBed2" parent="Crest" unique_id=1690321240 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 17.48, 132.8)
+
+[node name="CrestSpikeBed3" parent="Crest" unique_id=1051661052 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.8, 17.48, 136.8)
+
+[node name="CrestSpikeBed4" parent="Crest" unique_id=241421697 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 17.48, 127.8)
+
+[node name="CrestSpikeBed5" parent="Crest" unique_id=2105765674 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.8, 17.48, 131.8)
+
+[node name="CrestSpikeBed6" parent="Crest" unique_id=1095601757 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.8, 17.48, 135.8)
+
+[node name="CrestCheckpoint" parent="Crest" unique_id=1018683729 instance=ExtResource("11_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -9.259345, 18, 132)
+
+[node name="SweepBridge" parent="Crest" unique_id=700847725 instance=ExtResource("7_bridge")]
+transform = Transform3D(0, 0, -2.5, 0, 2.5, 0, 2.5, 0, 0, -10, 15.5, 146.5)
+
+[node name="BridgeSpinner" parent="Crest" unique_id=2091640616 instance=ExtResource("9_spinner")]
+transform = Transform3D(0.7071068, 0, -0.7071068, 0, 1, 0, 0.7071068, 0, 0.7071068, -10, 18, 146.5)
+
+[node name="DownRamp" parent="Crest" unique_id=1759149326 instance=ExtResource("6_slope")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10, 10, 160)
+
+[node name="DropSteps" type="Node3D" parent="." unique_id=1052840489]
+
+[node name="FirstDrop" parent="DropSteps" unique_id=2072823557 instance=ExtResource("4_deck")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -10, 10, 172)
+
+[node name="ArrowDrop" parent="DropSteps" unique_id=1516880742 instance=ExtResource("15_arrow_step")]
+transform = Transform3D(-2.25, 0, 0, 0, 2.25, 0, 0, 0, -2.25, -4, 7.75, 184.5)
+
+[node name="LastDrop" parent="DropSteps" unique_id=338589153 instance=ExtResource("7_bridge")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2, 6, 193.5)
+
+[node name="DropLeftSpikes" parent="DropSteps" unique_id=1560362887 instance=ExtResource("8_spikes")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 1.1, 7.355, 193.5)
+
+[node name="DropRightSpikes" parent="DropSteps" unique_id=414312637 instance=ExtResource("8_spikes")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 3.8, 7.355, 193.5)
+
+[node name="FinishApproach" parent="DropSteps" unique_id=276480719 instance=ExtResource("4_deck")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 3, 5, 204.5)
+
+[node name="Finish" type="Node3D" parent="." unique_id=42429162]
+
+[node name="HurdleBridge" parent="Finish" unique_id=416417944 instance=ExtResource("7_bridge")]
+transform = Transform3D(0, 0, -2.5, 0, 2.5, 0, 2.5, 0, 0, 3, 5.5, 221)
+
+[node name="BridgeHurdle" parent="Finish" unique_id=1037411230 instance=ExtResource("10_barrier")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 3, 8, 218)
+
+[node name="SpikesAcrossBridge" parent="Finish" unique_id=1956500494 instance=ExtResource("13_spikes_wide")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 3, 7.355, 224.75)
+
+[node name="FinishRamp" parent="Finish" unique_id=1083869926 instance=ExtResource("6_slope")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 3, 0, 234.5)
