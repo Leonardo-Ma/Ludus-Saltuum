@@ -7,7 +7,7 @@
 [ext_resource type="ArrayMesh" uid="uid://bduf3ad71475q" path="res://src/environment/assets/dungeon_assets/meshes/pillar_001.tres" id="5_gareu"]
 [ext_resource type="ArrayMesh" uid="uid://btvekqgxixsfp" path="res://src/environment/assets/dungeon_assets/meshes/stairs_001.tres" id="6_d5hlt"]
 [ext_resource type="ArrayMesh" uid="uid://qfvheoa57enc" path="res://src/environment/assets/dungeon_assets/meshes/stairs_handhail_001.tres" id="7_lguw2"]
-[ext_resource type="PackedScene" uid="uid://bbk6p2lpx40ke" path="res://src/environment/assets/kaykit_platformer/assets/platform_6x6x1_blue.fbx" id="8_muc8a"]
+[ext_resource type="PackedScene" uid="uid://bbk6p2lpx40ke" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_6x6x1_blue.fbx" id="8_muc8a"]
 [ext_resource type="ArrayMesh" uid="uid://bfpsvoork6gcg" path="res://src/environment/assets/kaykit_platformer/meshes/heart_blue.tres" id="9_ror7x"]
 [ext_resource type="ArrayMesh" uid="uid://bsnxh8ehccfp8" path="res://src/environment/assets/kaykit_platformer/meshes/power_blue.tres" id="10_gareu"]
 [ext_resource type="PackedScene" uid="uid://hjyor81fl58y" path="res://src/environment/assets/platformer_kit_kenney/alternative_blocks.tscn" id="16_n2jyx"]
