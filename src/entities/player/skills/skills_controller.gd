@@ -6,6 +6,7 @@ extends Node
 signal skill_unlocked(definition: SkillDefinition)
 signal resetted_skills
 signal dash_started(velocity: Vector3, duration: float)
+signal input_enabled_changed(enabled: bool)
 
 @export_category("Skills")
 @export var startup_skills: Array[SkillDefinition] = []
@@ -35,6 +36,12 @@ func _physics_process(_delta: float) -> void:
 	assert(entity, "PlayerEntity missing in " + name)
 	for skill: BaseSkill in _skills.values():
 		skill.process_input()
+
+
+func set_input_enabled(enabled: bool) -> void:
+	if enabled != is_physics_processing():
+		set_physics_process(enabled)
+		input_enabled_changed.emit(enabled)
 #endregion
 
 

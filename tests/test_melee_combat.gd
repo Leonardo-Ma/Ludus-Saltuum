@@ -5,6 +5,8 @@ extends ProjectTest
 const PLAYER: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const FAST_WEAPON: WeaponAsset = preload("uid://cr636gvdsdnu3") # stone_katana.tres
 const SLOW_WEAPON: WeaponAsset = preload("uid://6m8vbwphmr1c") # stone_spiked_club.tres
+const FIREBALL: SkillDefinition = preload("uid://bqq32jxlbtgpc") # fireball.tres
+const HUD_SKILL_SLOT: PackedScene = preload("uid://dih45d4ygmyww") # skill.tscn
 
 var _accepted: int = 0
 var _attack_sounds: int = 0
@@ -55,6 +57,7 @@ func run_tests() -> void:
 	await _test_rejection_and_interruption(player, animation)
 	await _test_timing_and_damage(player, animation)
 	await _test_airborne_attack(player, animation, tree)
+	await _test_fireball(player, movement, animation, tree)
 	var projectile: Projectile = _test_projectile_source(player)
 	await _test_lifecycle(player, animation)
 
@@ -215,6 +218,101 @@ func _test_airborne_attack(player: PlayerEntity, animation: AnimationController,
 		while not player.is_on_floor() or not player.attack_component.can_attack():
 			await get_tree().process_frame
 	AudioManager.sound_played.disconnect(_on_attack_sound)
+
+
+func _test_fireball(player: PlayerEntity, movement: PlayerMovementComponent, animation: AnimationController, tree: AnimationTree) -> void:
+	var skills: SkillsController = player.get_node(^"%SkillsController")
+	skills.unlock(FIREBALL)
+	var fireball: BaseSkill = skills.get_skill(FIREBALL)
+	var projectiles: Array[Projectile] = []
+	var cooldowns: Array[float] = []
+	var on_projectile_spawned: Callable = func(child: Node) -> void:
+		if child is Projectile:
+			projectiles.append(child)
+	get_tree().current_scene.child_entered_tree.connect(on_projectile_spawned)
+	fireball.cooldown_started.connect(
+		func(duration: float) -> void:
+			cooldowns.append(duration),
+	)
+	var slot: HUDSkillSlot = HUD_SKILL_SLOT.instantiate()
+	add_child(slot)
+	slot.setup(fireball)
+	assert(slot.skill_icon.self_modulate == Color.WHITE, "Ready fireball started dimmed in " + name)
+
+	movement.jump(movement.get_jump_velocity())
+	await movement.in_air
+	while player.velocity.y >= 0.0:
+		await get_tree().physics_frame
+	await _press_fireball()
+	assert(not animation.is_action_running(AnimKeys.MAGIC), "Fireball accepted falling input in " + name)
+	assert(slot.skill_icon.self_modulate == HUDSkillSlot.UNAVAILABLE_TINT, "Falling left fireball bright in " + name)
+	slot.setup(fireball)
+	assert(slot.skill_icon.self_modulate == HUDSkillSlot.UNAVAILABLE_TINT, "HUD bind missed unavailable fireball in " + name)
+	await movement.landed
+	await get_tree().physics_frame
+	assert(slot.skill_icon.self_modulate == Color.WHITE, "Landing left fireball dimmed in " + name)
+
+	assert(animation.request_action(AnimKeys.MELEE), "Could not start melee for fireball check in " + name)
+	await _press_fireball()
+	assert(not animation.is_action_running(AnimKeys.MAGIC), "Fireball accepted input during melee in " + name)
+	animation.abort_action(AnimKeys.MELEE)
+	assert(animation.request_action(AnimKeys.HIT), "Could not start hit reaction for fireball check in " + name)
+	await _press_fireball()
+	assert(not animation.is_action_running(AnimKeys.MAGIC), "Fireball accepted input during hit reaction in " + name)
+	assert(slot.skill_icon.self_modulate == HUDSkillSlot.UNAVAILABLE_TINT, "Hit reaction left fireball bright in " + name)
+	animation.abort_action(AnimKeys.HIT)
+	assert(animation.request_action(AnimKeys.DODGE, 0.0, &"dodge_forward"), "Could not start dodge for fireball check in " + name)
+	await _press_fireball()
+	assert(not animation.is_action_running(AnimKeys.MAGIC), "Fireball accepted input during dodge in " + name)
+	animation.abort_action(AnimKeys.DODGE)
+	assert(projectiles.is_empty() and cooldowns.is_empty(), "Rejected fireball spawned a projectile or spent cooldown in " + name)
+
+	var process_mode_before: AnimationMixer.AnimationCallbackModeProcess = tree.callback_mode_process
+	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	tree.advance(0.01)
+	await _press_fireball()
+	assert(animation.is_action_running(AnimKeys.MAGIC), "Grounded fireball did not start casting in " + name)
+	assert(slot.skill_icon.self_modulate == HUDSkillSlot.UNAVAILABLE_TINT, "Fireball windup left its icon bright in " + name)
+	tree.advance(0.01)
+	tree.advance(0.2)
+	assert(projectiles.is_empty() and cooldowns.is_empty(), "Fireball released before its animation cue in " + name)
+	movement.jump(movement.get_jump_velocity())
+	await movement.in_air
+	assert(not animation.is_action_running(AnimKeys.MAGIC), "Jumping left fireball cast active in " + name)
+	tree.advance(0.2)
+	await movement.landed
+	assert(projectiles.is_empty() and cooldowns.is_empty(), "Interrupted fireball spawned a projectile or spent cooldown in " + name)
+
+	await _press_fireball()
+	assert(animation.is_action_running(AnimKeys.MAGIC), "Fireball could not cast again after interruption in " + name)
+	tree.advance(0.01)
+	tree.advance(0.2)
+	await get_tree().process_frame
+	assert(projectiles.is_empty() and cooldowns.is_empty(), "Fireball released during windup in " + name)
+	tree.advance(0.15)
+	await get_tree().process_frame
+	assert(projectiles.size() == 1 and cooldowns == [skills.projectile_attack.projectile_attack.rate], "Fireball missed its release cue in " + name)
+	tree.advance(0.6)
+	await _press_fireball()
+	assert(not animation.is_action_running(AnimKeys.MAGIC), "Fireball cast again during cooldown in " + name)
+	assert(projectiles.size() == 1 and cooldowns.size() == 1, "Fireball released more than once in " + name)
+	assert(slot.skill_icon.self_modulate == HUDSkillSlot.UNAVAILABLE_TINT, "Fireball cooldown left its icon bright in " + name)
+	await fireball.cooldown_finished
+	assert(slot.skill_icon.self_modulate == Color.WHITE, "Finished cooldown left fireball dimmed in " + name)
+
+	tree.callback_mode_process = process_mode_before
+	get_tree().current_scene.child_entered_tree.disconnect(on_projectile_spawned)
+	slot.queue_free()
+	for projectile: Projectile in projectiles:
+		if is_instance_valid(projectile):
+			projectile.queue_free()
+
+
+func _press_fireball() -> void:
+	Input.action_press(FIREBALL.input_action)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release(FIREBALL.input_action)
 
 
 func _hitbox_contains(hitbox: Hitbox, local_point: Vector3) -> bool:

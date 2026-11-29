@@ -15,7 +15,6 @@ func _ready() -> void:
 	_health.damaged.connect(_on_damaged)
 	_health.died.connect(_on_died)
 	_health.revived.connect(_on_revived)
-	_entity.magic_casted.connect(_on_magic_casted)
 	_controller.action_finished.connect(_close_melee_window)
 	_controller.action_interrupted.connect(_close_melee_window)
 	_child_ready()
@@ -35,10 +34,6 @@ func _on_died() -> void:
 
 func _on_revived() -> void:
 	_controller.set_dead(false)
-
-
-func _on_magic_casted() -> void:
-	_controller.request_action(AnimKeys.MAGIC)
 
 
 func _close_melee_window(action_id: StringName) -> void:

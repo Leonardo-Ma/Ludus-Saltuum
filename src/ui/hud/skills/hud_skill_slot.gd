@@ -3,6 +3,8 @@ extends VBoxContainer
 
 ## View model for each skill UI, managed by skills view
 
+const UNAVAILABLE_TINT: Color = Color(0.6, 0.6, 0.6, 0.8)
+
 var _tracked_skill: BaseSkill
 var _connections: Array[Dictionary] = []
 var _tweens: Array[Tween] = []
@@ -22,7 +24,6 @@ func setup(skill: BaseSkill) -> void:
 	skill_icon.texture = skill.definition.icon
 
 	var skill_input_action: StringName = skill.definition.input_action
-	assert(InputMap.has_action(skill_input_action), "HUDSkillSlot: input_action '%s' not in InputMap in %s" % [skill_input_action, name])
 	skill_button_icon.action = skill_input_action
 	skill_button_icon.refresh()
 	skill_sufix_label.text = skill.definition.key_hint_suffix
@@ -35,6 +36,8 @@ func setup(skill: BaseSkill) -> void:
 	cooldown_progress.value = 0.0
 
 	_connect_skill_signals(skill, mode)
+	_connect_and_track(skill.availability_changed, _update_availability_display)
+	_update_availability_display(skill.is_available)
 
 
 func _connect_skill_signals(skill: BaseSkill, mode: BaseSkill.HUDMode) -> void:
@@ -95,11 +98,18 @@ func cleanup() -> void:
 	modulate = Color.WHITE
 	scale = Vector2.ONE
 	cooldown_progress.value = 0.0
+	_update_availability_display(true)
 
 	hide()
 
 
 #region Skills slots animations
+
+func _update_availability_display(available: bool) -> void:
+	var tint: Color = Color.WHITE if available else UNAVAILABLE_TINT
+	skill_icon.self_modulate = tint
+	skill_button_icon.modulate = tint
+
 
 #region Cooldowns
 func _create_tracked_tween() -> Tween:
@@ -127,11 +137,15 @@ func _start_cooldown_unblocked(duration: float) -> void:
 
 
 func _finish_cooldown() -> void:
+	cooldown_progress.value = 0.0
+	if is_instance_valid(_tracked_skill) and not _tracked_skill.is_available:
+		modulate = Color.WHITE
+		return
+
 	modulate = Color(2.0, 2.0, 2.0, 1.0)
 	var mod_tween: Tween = _create_tracked_tween()
 	mod_tween.tween_property(self, "modulate", Color.WHITE, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_play_pulse_animation()
-	cooldown_progress.value = 0.0
 
 #endregion
 

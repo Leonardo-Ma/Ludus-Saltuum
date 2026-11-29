@@ -3,6 +3,7 @@ extends Node
 
 ## Template for all skills
 
+signal availability_changed(available: bool)
 @warning_ignore("unused_signal")
 signal cooldown_started(duration: float)
 @warning_ignore("unused_signal")
@@ -25,6 +26,13 @@ enum HUDMode {
 ## Injected by SkillsController immediately after add_child()
 var definition: SkillDefinition
 var skills_controller: SkillsController
+
+## Latest activation availability for HUD bindings
+var is_available: bool = true:
+	set(value):
+		if is_available != value:
+			is_available = value
+			availability_changed.emit(value)
 
 
 func get_hud_mode() -> HUDMode:

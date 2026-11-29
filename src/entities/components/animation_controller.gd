@@ -6,6 +6,7 @@ extends Node
 
 signal action_finished(action_id: StringName)
 signal action_interrupted(action_id: StringName)
+signal action_cue_reached(action_id: StringName)
 
 @export var profile: AnimationProfile
 
@@ -154,6 +155,17 @@ func abort_action(action_id: StringName) -> void:
 
 func is_action_running(action_id: StringName) -> bool:
 	return _running.values().has(action_id)
+
+
+## Whether all action layers are free and respawn is over
+func can_start_exclusive_action() -> bool:
+	return not _is_dead and _running.is_empty() and _playback.get_current_node() != AnimParams.RESPAWN
+
+
+## Called by animation method keys to report gameplay cues for active actions
+func notify_action_cue(action_id: StringName) -> void:
+	if is_action_running(action_id):
+		action_cue_reached.emit(action_id)
 #endregion
 
 

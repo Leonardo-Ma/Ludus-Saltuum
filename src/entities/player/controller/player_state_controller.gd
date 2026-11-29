@@ -41,7 +41,6 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	else:
 		_player.remove_from_group(Groups.CONTROLLED)
 	_input.set_gameplay_input_enabled(can_control)
-	_skills.set_physics_process(can_control)
 	_player.set_collision_layer_value(1, can_control)
 	_player.collision_shape.set_deferred("disabled", not keep_body_collidable)
 	_player.hurtbox.set_deferred("monitoring", can_control)
@@ -53,6 +52,7 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	_camera.set_process(can_control)
 	_player.set_physics_process(simulate_physics)
 	_player.visible = is_active
+	_skills.set_input_enabled(can_control)
 	if is_active and ControlledEntityEvents.controlled_entity != _player:
 		ControlledEntityEvents.set_controlled_player(_player)
 
