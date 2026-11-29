@@ -4,6 +4,7 @@ extends ProjectTest
 
 const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const CAR_SCENE: PackedScene = preload("uid://c3c0sejgavc7h") # car.tscn
+const CAR_EXIT_SCENE: PackedScene = preload("uid://dtuht3gos28nm") # car_exit_zone.tscn
 const PORTAL_SCENE: PackedScene = preload("uid://c32lde0fr367t") # portal.tscn
 const ZONE_SCENE: PackedScene = preload("uid://b73j2aliqwvvc") # change_gameplay_state_area_3d.tscn
 const CHUNK_SCENE: PackedScene = preload("uid://pj23j5mj4bnh") # 04_short_grass_right.tscn
@@ -120,10 +121,22 @@ func _test_vehicle_exit(world: Node3D, player: PlayerEntity) -> void:
 	await get_tree().process_frame
 	assert(MusicController._current_state == MusicController.MusicState.RACING, "Music missed driving state in " + name)
 
-	car.exit(car.global_position)
+	var exit_zone: CarExitZone = CAR_EXIT_SCENE.instantiate()
+	exit_zone.transform = Transform3D(Basis.IDENTITY, Vector3(-5.0, TEST_HEIGHT, 0.0))
+	var bounds: CollisionShape3D = CollisionShape3D.new()
+	bounds.shape = BoxShape3D.new()
+	exit_zone.add_child(bounds)
+	world.add_child(exit_zone)
 	await _settle_physics()
+	assert(car.is_driven, "Car exited before entering exit zone in " + name)
+
+	car.global_position = exit_zone.global_position
+	await _settle_physics()
+	assert(not car.is_driven and ControlledEntityEvents.controlled_entity == player, "Exit zone did not return control to player in " + name)
+	assert(car.transform.is_equal_approx(car.initial_local_transform), "Exit zone did not reset car in " + name)
 	_assert_mode(GameplayStateManager.GameplayMode.MAZE)
 	assert(hud.player_healthbar.visible, "HUD missed the return to on-foot mode in " + name)
+	exit_zone.free()
 	ui.free()
 	car.free()
 

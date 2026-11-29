@@ -4,4 +4,5 @@
 
 [node name="CarExitZone" type="Area3D" unique_id=468399367]
 transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
+collision_mask = 2
 script = ExtResource("1_exit")
