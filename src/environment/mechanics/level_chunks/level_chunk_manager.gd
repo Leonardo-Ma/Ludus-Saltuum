@@ -90,6 +90,7 @@ func _load_chunk_metadata_from_catalog() -> void:
 	for scene: PackedScene in CHUNK_CATALOG.chunks:
 		var chunk: LevelChunk = scene.instantiate() as LevelChunk
 		assert(chunk != null, "Catalog scene is not a LevelChunk in " + name)
+		assert(chunk.completion_score > 0, "Completion score must be positive for " + chunk.name + " in " + name)
 
 		var checkpoints: Array[Node] = chunk.find_children("*", "Checkpoint", true, false)
 		var data: ChunkData = ChunkData.new()
@@ -115,10 +116,7 @@ func _load_chunk_metadata_from_catalog() -> void:
 		data.features = chunk.features.duplicate()
 		data.required_skill = chunk.required_skill.duplicate()
 		data.unlocks_skill = chunk.unlocks_skill
-		data.score_multiplier = chunk.score_multiplier
 		data.min_score = chunk.min_score
-		data.difficulty_points = _get_difficulty_points(chunk, data)
-		data.skill_points = _count_required_skills(data)
 
 		_all_chunks.push_back(data)
 
@@ -345,25 +343,6 @@ func skip_current_chunk() -> void:
 	ControlledEntityEvents.request_respawn(SKIP_LEVEL_RESPAWN_DELAY, target_transform)
 
 
-# TODO This may be best be an enum/dict in level_chunk?
-func _get_difficulty_points(chunk: LevelChunk, data: ChunkData) -> int:
-	match chunk.difficulty:
-		LevelChunk.Difficulty.EASY:
-			return 10
-		LevelChunk.Difficulty.MEDIUM:
-			return 30
-		LevelChunk.Difficulty.HARD:
-			return 50
-
-	assert(false, "Difficulty not found for this level chunk " + data.scene_path)
-	return 0
-
-
-# TODO Double check this
-func _count_required_skills(data: ChunkData) -> int:
-	return data.required_skill.size() * 2
-
-
 func _get_chunk_data_by_path(path: String) -> ChunkData:
 	for data: ChunkData in _all_chunks:
 		if data.scene_path == path:
@@ -457,14 +436,8 @@ func _on_chunk_exit_reached(body: Node3D, passed_chunk: LevelChunk) -> void:
 
 		AudioManager.play_sound(LEVEL_COMPLETE_SOUNDS.pick_random() as AudioStream, AudioManager.SoundBus.SFX, body.global_position)
 
-		var chunk_path: String = passed_chunk.scene_file_path
-		for data: ChunkData in _all_chunks:
-			if data.scene_path == chunk_path:
-				var total_score: int = roundi((data.difficulty_points + data.skill_points) * data.score_multiplier)
-				var economy: EconomyController = _player.get_node(^"%EconomyController")
-				assert(economy, "EconomyController missing in " + _player.name)
-				economy.add_score(total_score)
-				break
+		var economy: EconomyController = _player.get_node(^"%EconomyController")
+		economy.add_score(passed_chunk.completion_score)
 
 	# Only start recycling after the configured start index
 	if _active_chunks.size() > CHUNK_INDEX_THAT_TRIGGERS_RECYCLING and _active_chunks[CHUNK_INDEX_THAT_TRIGGERS_RECYCLING] == passed_chunk:

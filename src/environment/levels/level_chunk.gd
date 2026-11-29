@@ -2,19 +2,13 @@ class_name LevelChunk extends Node3D
 
 ## Base class for all procedural level chunks
 
-enum Difficulty {
-	EASY = 0,
-	MEDIUM = 1,
-	HARD = 2,
-}
-
 @export_category("Availability")
 ## Chunk selectable only once score reaches this value
 @export_range(0, 10000, 1, "or_greater", "suffix:score") var min_score: int = 0
 
-@export_category("Difficulty")
-@export var difficulty: Difficulty = Difficulty.EASY
-@export var score_multiplier: float = 1.0
+@export_category("Scoring")
+## Awarded on completion of each chunk instance
+@export_range(1, 1000, 1, "or_greater", "suffix:points") var completion_score: int = 10
 
 @export_category("Features")
 @export var features: Array[ChunkFeature.Feature] = []

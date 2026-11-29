@@ -73,7 +73,10 @@ func _test_repeated_chunk_exit(player: PlayerEntity) -> void:
 	player.status_manager.apply_status(status)
 	chunk.exit_trigger.body_entered.emit(player)
 	var completion_score: int = economy.score
-	assert(chunk.is_scored and completion_score > starting_score, "First chunk exit did not award score in " + name)
+	assert(
+		chunk.is_scored and completion_score == starting_score + chunk.completion_score,
+		"First chunk exit did not award authored score in " + name,
+	)
 	assert(player.status_manager.get_active_statuses().is_empty(), "First chunk exit retained temporary status in " + name)
 
 	player.status_manager.apply_status(status)
@@ -219,6 +222,7 @@ func _test_legacy_manual_save(player: PlayerEntity) -> void:
 		"Version 1 play time was not restored in " + name,
 	)
 	assert(economy.gold == 70, "Version 1 player data was not restored in " + name)
+	assert(economy.score == 495, "Version 1 score was not restored in " + name)
 	assert(player.global_transform.is_equal_approx(CheckpointManager.get_respawn_transform()), "Version 1 checkpoint was not restored in " + name)
 
 
