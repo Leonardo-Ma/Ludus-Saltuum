@@ -11,7 +11,7 @@
 [node name="30ConveyorBelt" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_xjmts")
 min_score = 20
-score_multiplier = 1.2
+completion_score = 17
 features = Array[int]([13])
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_ogk67")]

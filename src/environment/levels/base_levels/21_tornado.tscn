@@ -11,8 +11,7 @@
 [node name="21Tornado" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_lml15")
 min_score = 150
-difficulty = 1
-score_multiplier = 1.5
+completion_score = 27
 features = Array[int]([5])
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_jw64e")]

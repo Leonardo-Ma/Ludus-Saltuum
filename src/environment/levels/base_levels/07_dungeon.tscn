@@ -331,7 +331,7 @@ shadow_mesh = SubResource("ArrayMesh_pccpq")
 
 [node name="07Dungeon" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_4xqqf")
-score_multiplier = 1.5
+completion_score = 11
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_20wir")]
 unique_name_in_owner = true

@@ -10,6 +10,7 @@
 [node name="28SmallPlatforms" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_wwkwj")
 min_score = 60
+completion_score = 13
 features = Array[int]([9, 12])
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_ewmmi")]

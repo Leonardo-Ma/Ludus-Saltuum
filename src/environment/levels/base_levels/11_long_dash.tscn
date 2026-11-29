@@ -13,8 +13,7 @@
 
 [node name="11LongDash" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_6xsp5")
-difficulty = 1
-score_multiplier = 2.0
+completion_score = 16
 required_skill = Array[ExtResource("2_xyerm")]([ExtResource("3_gimqd")])
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_tp2n3")]

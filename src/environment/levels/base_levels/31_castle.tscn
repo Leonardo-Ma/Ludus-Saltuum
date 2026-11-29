@@ -21,7 +21,7 @@ polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(4, 3, 2), PackedInt32Arr
 [node name="31Castle" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_k04j5")
 min_score = 40
-score_multiplier = 1.5
+completion_score = 20
 features = Array[int]([8])
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_e5ahb")]

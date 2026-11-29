@@ -11,7 +11,7 @@
 
 [node name="01Grass" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_27gmj")
-score_multiplier = 1.2
+completion_score = 19
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("3_2ygvv")]
 unique_name_in_owner = true

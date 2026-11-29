@@ -18,7 +18,7 @@
 
 [node name="35Blueway" type="Node3D" unique_id=566764400]
 script = ExtResource("1_chunk")
-score_multiplier = 1.5
+completion_score = 37
 features = Array[int]([10, 14])
 
 [node name="EntranceTrigger" parent="." unique_id=1841340541 instance=ExtResource("2_entrance")]

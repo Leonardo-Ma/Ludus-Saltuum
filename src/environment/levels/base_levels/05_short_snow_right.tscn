@@ -10,7 +10,7 @@
 
 [node name="05ShortSnowRight" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_klhbu")
-score_multiplier = 0.3
+completion_score = 9
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_0uvef")]
 unique_name_in_owner = true

@@ -8,7 +8,7 @@
 
 [node name="LongTemplate" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_7yqde")
-score_multiplier = 1.5
+completion_score = 15
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_1th63")]
 unique_name_in_owner = true

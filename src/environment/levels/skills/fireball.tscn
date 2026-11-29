@@ -29,7 +29,7 @@ metadata/_custom_type_script = "uid://si0x0kj8w7kf"
 
 [node name="Fireball" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_pdx5g")
-score_multiplier = 1.5
+completion_score = 14
 features = Array[int]([8])
 unlocks_skill = ExtResource("25_dgbcr")
 

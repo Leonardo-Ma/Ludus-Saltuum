@@ -16,6 +16,7 @@
 
 [node name="27MultijumpFeatherFall" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_qkjtd")
+completion_score = 23
 required_skill = Array[ExtResource("2_787m4")]([ExtResource("3_ym71w"), ExtResource("4_an4we")])
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_3wrl1")]

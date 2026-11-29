@@ -11,6 +11,7 @@
 [node name="24Spinning" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_th5dm")
 min_score = 40
+completion_score = 21
 features = Array[int]([9, 10])
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_q7d2a")]
