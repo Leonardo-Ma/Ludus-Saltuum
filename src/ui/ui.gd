@@ -26,7 +26,7 @@ func _ready() -> void:
 
 	present(ApplicationStateManager.get_current_state())
 	ControlledEntityEvents.controlled_entity_changed.connect(_on_controlled_entity_changed)
-	bind_player(ControlledEntityEvents.get_controlled_player())
+	_on_controlled_entity_changed(ControlledEntityEvents.controlled_entity)
 
 
 #region Presentation
@@ -74,7 +74,9 @@ func set_hud_visible(_hud_visible: bool) -> void:
 
 
 #region Player binding
-func _on_controlled_entity_changed(_entity: Node3D) -> void:
+func _on_controlled_entity_changed(entity: Node3D) -> void:
+	var checkpoint_input: CheckpointReturnInput = entity.get_node(^"%CheckpointReturnInput") if entity != null else null
+	_hud.bind_checkpoint_return(checkpoint_input)
 	var player: PlayerEntity = ControlledEntityEvents.get_controlled_player()
 	if player != _player:
 		bind_player(player)
@@ -104,7 +106,7 @@ func _on_player_exiting() -> void:
 
 
 func _clear_player_features() -> void:
-	_hud.bind_player_features(null, null, null, null, null)
+	_hud.bind_player_features(null, null, null, null)
 	_overlays.bind_player_features(null, null, null)
 	_menus.bind_player_features(null, null)
 	if is_instance_valid(_debug):
@@ -114,10 +116,9 @@ func _clear_player_features() -> void:
 func _bind_player_features() -> void:
 	var economy: EconomyController = _player.get_node(^"%EconomyController")
 	var skills: SkillsController = _player.get_node(^"%SkillsController")
-	var input: InputController = _player.get_node(^"%InputController")
 	var cosmetics: CosmeticsController = _player.get_node(^"%CosmeticsController")
 	var transition: EnvironmentTransitionController = _player.get_node(^"%EnvironmentTransitionController")
-	_hud.bind_player_features(economy, skills, input, _player.health, _player.status_manager)
+	_hud.bind_player_features(economy, skills, _player.health, _player.status_manager)
 	_overlays.bind_player_features(_player.health, cosmetics, transition)
 	_menus.bind_player_features(economy, cosmetics)
 	if is_instance_valid(_debug):

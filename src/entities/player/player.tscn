@@ -18,6 +18,7 @@
 [ext_resource type="AnimationLibrary" uid="uid://cm5ywohf8f74k" path="res://src/entities/animation/libraries/movement_advanced.res" id="13_lxeum"]
 [ext_resource type="AnimationNodeBlendTree" uid="uid://basam7g1dbev2" path="res://src/entities/animation/libraries/base_medium_animation_blend_tree.tres" id="13_xm7nl"]
 [ext_resource type="Script" uid="uid://q2nomocbt048" path="res://src/entities/player/controller/input_controller.gd" id="16_b2jeh"]
+[ext_resource type="Script" uid="uid://bec2j40w0vk0m" path="res://src/environment/mechanics/checkpoint/checkpoint_return_input.gd" id="17_checkpoint_input"]
 [ext_resource type="Script" uid="uid://rpbdsks54nbp" path="res://src/entities/components/stat_modifier/status_manager.gd" id="19_s033l"]
 [ext_resource type="Script" uid="uid://brwdwpotcaxaj" path="res://src/entities/components/weapon_visual.gd" id="20_l2t0n"]
 [ext_resource type="Script" uid="uid://p7nksncfrnax" path="res://src/entities/components/combat/health_component.gd" id="21_2a6xp"]
@@ -641,6 +642,10 @@ movement = SubResource("Resource_3j5rn")
 [node name="InputController" type="Node" parent="Controls" unique_id=1804300917]
 unique_name_in_owner = true
 script = ExtResource("16_b2jeh")
+
+[node name="CheckpointReturnInput" type="Node" parent="Controls" unique_id=981874245]
+unique_name_in_owner = true
+script = ExtResource("17_checkpoint_input")
 
 [node name="Combat" type="Node" parent="." unique_id=170493514]
 

@@ -16,7 +16,6 @@ func run_tests() -> void:
 	var first_skills: SkillsController = first.get_node(^"%SkillsController")
 	var second_skills: SkillsController = second.get_node(^"%SkillsController")
 	var first_input: InputController = first.get_node(^"%InputController")
-	var second_input: InputController = second.get_node(^"%InputController")
 	var skill: SkillDefinition = SKILL_CATALOGUE.definitions[0]
 	first_skills.startup_skills = [skill]
 	ControlledEntityEvents.player_finished_spawning.connect(
@@ -49,7 +48,6 @@ func run_tests() -> void:
 	var gold_view: GoldView = hud.get_node(^"%Gold")
 	var score: Label = score_view.get_node(^"%ScoreCounter")
 	var gold: Label = gold_view.get_node(^"%GoldCounter")
-	var checkpoint: ReturnCheckpointIndicator = hud.get_node(^"%ReturnCheckpoingProgress")
 	var buff_slot: PowerUpSlot = hud.power_ups.power_ups_container.get_child(0)
 	var buff_progress: TextureProgressBar = buff_slot.get_node(^"%CooldownProgress")
 
@@ -72,25 +70,23 @@ func run_tests() -> void:
 	first_economy.add_score(10)
 	first_economy.add_gold(10)
 	first_skills.unlock(skill)
-	first_input.return_hold_started.emit(1.0)
 	first.health.current_health -= 1
 	pickup.apply_effect(first)
 	assert(score.text == "50" and gold.text == "8", "Old player's economy updated rebound HUD in " + name)
-	assert(not hud.skills_panel.visible and not checkpoint.visible, "Old player's skills or input updated rebound HUD in " + name)
+	assert(not hud.skills_panel.visible, "Old player's skills updated rebound HUD in " + name)
 	assert(hud.player_healthbar.value == second.health.current_health, "Old player's health updated rebound HUD in " + name)
 	assert(not buff_slot.visible, "Old player's buff updated rebound HUD in " + name)
 
 	second_economy.add_score(20)
 	second_economy.add_gold(8)
 	second_skills.unlock(skill)
-	second_input.return_hold_started.emit(1.0)
 	second.health.current_health -= 1
 	assert(score.text == "70" and gold.text == "16", "New player's economy did not update HUD in " + name)
 	assert(
 		is_equal_approx(Achievements.get_progress_ratio(AchievementDefinition.Id.SCORE_100), 0.7),
 		"Selected player's points did not update achievements in " + name,
 	)
-	assert(hud.skills_panel.visible and checkpoint.visible, "New player's skills or input did not update HUD in " + name)
+	assert(hud.skills_panel.visible, "New player's skills did not update HUD in " + name)
 	assert(hud.player_healthbar.value == second.health.current_health, "New player's health did not update HUD in " + name)
 	second.status_manager.apply_status(SPEED_BUFF, 5.0, StatusEffect.StackMode.REPLACE, 1, 0.0)
 	assert(buff_slot.visible and is_zero_approx(buff_progress.value), "Direct status application did not update HUD in " + name)
@@ -100,7 +96,7 @@ func run_tests() -> void:
 
 	_test_cosmetics(ui, second_economy)
 	second.free()
-	assert(score.text == "0" and gold.text == "0" and not checkpoint.visible, "Unbound HUD retained player state in " + name)
+	assert(score.text == "0" and gold.text == "0", "Unbound HUD retained player state in " + name)
 	assert(ControlledEntityEvents.controlled_entity == null, "Freed player remained assigned as controlled entity in " + name)
 	ui.free()
 

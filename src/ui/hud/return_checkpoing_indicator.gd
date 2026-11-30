@@ -4,31 +4,38 @@ extends TextureProgressBar
 ## Circular clock progress bar while holding return to checkpoint
 
 var _tween: Tween
-var _input: InputController
+var _input: CheckpointReturnInput
 
 
-func bind_input(input: InputController) -> void:
+## Binds to checkpoint hold state from controlled body
+func bind_input(input: CheckpointReturnInput) -> void:
 	if is_instance_valid(_input):
-		_input.return_hold_started.disconnect(_on_hold_started)
-		_input.return_hold_cancelled.disconnect(_on_hold_cancelled)
-	_on_hold_cancelled()
+		_input.hold_started.disconnect(_on_hold_started)
+		_input.hold_ended.disconnect(_on_hold_ended)
 	_input = input
-	if _input != null:
-		_input.return_hold_started.connect(_on_hold_started)
-		_input.return_hold_cancelled.connect(_on_hold_cancelled)
+	if _input == null:
+		_on_hold_ended()
+		return
+	_input.hold_started.connect(_on_hold_started)
+	_input.hold_ended.connect(_on_hold_ended)
+	_on_hold_started()
 
 
-func _on_hold_started(duration: float) -> void:
+func _on_hold_started() -> void:
+	var remaining: float = _input.get_hold_time_left()
+	if remaining <= 0.0:
+		_on_hold_ended()
+		return
 	if _tween:
 		_tween.kill()
-	value = 0.0
+	value = max_value * (1.0 - remaining / CheckpointReturnInput.HOLD_DURATION)
 	show()
 	_tween = create_tween()
-	_tween.tween_property(self, "value", 100.0, duration).set_trans(Tween.TRANS_LINEAR)
-	_tween.tween_callback(hide)
+	_tween.tween_property(self, "value", max_value, remaining).set_trans(Tween.TRANS_LINEAR)
 
 
-func _on_hold_cancelled() -> void:
+func _on_hold_ended() -> void:
 	if _tween:
 		_tween.kill()
+		_tween = null
 	hide()

@@ -353,7 +353,7 @@ func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> vo
 	input.attack_pressed.emit()
 	assert(player.attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Disabled entity could attack in " + name)
 	player.revive()
-	player.respawn(PlayerRespawnController.CHECKPOINT_RETURN_DELAY, player.global_transform)
+	player.respawn(CheckpointManager.CHECKPOINT_RESPAWN_DELAY, player.global_transform)
 	input.attack_pressed.emit()
 	assert(player.attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Respawn startup spent cooldown in " + name)
 	await ControlledEntityEvents.player_respawn_arrived

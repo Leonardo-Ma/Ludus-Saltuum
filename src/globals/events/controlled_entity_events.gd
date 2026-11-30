@@ -17,6 +17,7 @@ signal controlled_entity_changed(entity: Node3D)
 var controlled_entity: Node3D = null
 var _controlled_player: PlayerEntity
 var _respawn: Callable
+var _can_return_to_checkpoint: Callable
 var _respawn_owner: Node3D
 
 const RESPAWN_FADE_DURATION: float = 0.5
@@ -27,14 +28,15 @@ func _ready() -> void:
 	player_finished_respawning.connect(SaveManager.release_save_block.bind(&"player_respawning"))
 
 
-## Hands control to a body and supplies its player and respawn handler
-func set_controlled_entity(entity: Node3D, player: PlayerEntity, respawn: Callable) -> void:
+## Hands control to a body with its respawn handler and optional manual return condition
+func set_controlled_entity(entity: Node3D, player: PlayerEntity, respawn: Callable, can_return_to_checkpoint: Callable = Callable()) -> void:
 	assert((entity == null and player == null) or (entity != null and player != null and respawn.is_valid()), "Invalid control handoff in " + name)
 	_disconnect_control_exit(controlled_entity)
 	_disconnect_control_exit(_controlled_player)
 	controlled_entity = entity
 	_controlled_player = player
 	_respawn = respawn
+	_can_return_to_checkpoint = can_return_to_checkpoint
 	if entity != null:
 		entity.tree_exiting.connect(_on_controlled_entity_exiting.bind(entity), CONNECT_ONE_SHOT)
 		if player != entity:
@@ -47,12 +49,20 @@ func set_controlled_player(player: PlayerEntity) -> void:
 	if player == null:
 		set_controlled_entity(null, null, Callable())
 	else:
-		set_controlled_entity(player, player, player.respawn)
+		set_controlled_entity(player, player, player.respawn, player.can_return_to_checkpoint)
 
 
 ## Returns player whose control persists across on-foot and vehicle handoffs
 func get_controlled_player() -> PlayerEntity:
 	return _controlled_player
+
+
+## Reports whether controlled body can start a manual checkpoint return
+func can_request_checkpoint_return() -> bool:
+	return (
+		controlled_entity != null and _respawn_owner != controlled_entity
+		and (_can_return_to_checkpoint.is_null() or _can_return_to_checkpoint.call())
+	)
 
 
 func _disconnect_control_exit(entity: Node3D) -> void:

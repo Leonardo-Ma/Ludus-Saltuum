@@ -6,6 +6,7 @@ const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const CAR_SCENE: PackedScene = preload("uid://c3c0sejgavc7h") # car.tscn
 const BOUNDARY_SCENE: PackedScene = preload("uid://cf5ku6le2d84s") # floor_level_boundary.tscn
 const OVERLAYS_SCENE: PackedScene = preload("uid://b7xvg4dfpcw5y") # overlays.tscn
+const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const ENEMY_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
 const BARBARIAN_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 const MAGE_DEFINITION: EnemyDefinition = preload("uid://bs2nf1swis8cm") # skeleton_mage_definition.tres
@@ -42,6 +43,7 @@ func run_tests() -> void:
 	await _test_first_death(player, boundary)
 	await _test_overlapping_respawns(player, overlays)
 	await _test_vehicle_falls(player, car, boundary)
+	await _test_checkpoint_return(player, car)
 	player.respawn(1.0, player.starting_transform)
 	ApplicationStateManager.request_main_menu()
 	assert(not player.is_respawning and not SaveManager.is_save_blocked(), "Leaving gameplay retained a respawn in " + name)
@@ -238,7 +240,105 @@ func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar, boundary: Area3D)
 		player.state == PlayerEntity.PlayerState.IN_VEHICLE and not input.is_processing_input(),
 		"Vehicle fall restored on-foot controls in " + name,
 	)
-	car.exit(player.starting_transform.origin)
+
+
+func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar) -> void:
+	var car_input: CheckpointReturnInput = car.get_node(^"%CheckpointReturnInput")
+	var player_input: CheckpointReturnInput = player.get_node(^"%CheckpointReturnInput")
+	assert(
+		car_input.is_processing_unhandled_input() and not player_input.is_processing_unhandled_input(),
+		"Checkpoint input did not follow vehicle entry in " + name,
+	)
+	var checkpoint: Transform3D = Transform3D(Basis(Vector3.UP, PI / 2.0), car.global_position + Vector3.RIGHT * 5.0)
+	CheckpointManager.restore_checkpoint(CheckpointSaveData.WORLD_CHECKPOINT_KEY, checkpoint)
+	var hold_check_delay: float = CheckpointReturnInput.HOLD_DURATION + 0.1
+	var ui: UIView = UI_SCENE.instantiate()
+	var hud: HUDView = ui.get_node(^"%HUD")
+	var overlays: OverlaysView = ui.get_node(^"%Overlays")
+	var indicator: ReturnCheckpointIndicator = hud.get_node(^"%ReturnCheckpoingProgress")
+
+	_send_checkpoint_key(true)
+	await _wait(0.1)
+	add_child(ui)
+	assert(indicator.visible and indicator.value > 0.0, "Late HUD missed vehicle checkpoint hold in " + name)
+	_send_checkpoint_key(false)
+	assert(not indicator.visible, "Checkpoint progress remained visible after release in " + name)
+	await _wait(hold_check_delay)
+	assert(not car.freeze and not SaveManager.is_save_blocked(), "Released checkpoint hold started recovery in " + name)
+
+	_send_checkpoint_key(true)
+	await _wait(0.1)
+	ApplicationStateManager.request_pause()
+	_send_checkpoint_key(false)
+	ApplicationStateManager.request_resume()
+	await _wait(hold_check_delay)
+	assert(not car.freeze and not SaveManager.is_save_blocked(), "Checkpoint hold carried through pause in " + name)
+
+	for attempt: int in range(2):
+		car.global_position = checkpoint.origin + Vector3.RIGHT * (attempt + 1)
+		car.global_rotation = Vector3.ZERO
+		_send_checkpoint_key(true)
+		assert(indicator.visible, "HUD missed vehicle checkpoint hold in " + name)
+		await _wait(hold_check_delay)
+		assert(car.freeze and SaveManager.is_save_blocked(), "Holding R did not start vehicle recovery in " + name)
+		assert(not indicator.visible, "Checkpoint progress remained visible during vehicle recovery in " + name)
+		_send_checkpoint_key(false)
+		await ControlledEntityEvents.player_respawn_arrived
+		assert(car.global_position.is_equal_approx(checkpoint.origin), "Holding R did not return car to checkpoint in " + name)
+		assert(is_equal_approx(overlays.fade_rect.modulate.a, 1.0), "Recovery revealed scene before car arrived in " + name)
+		assert(
+			car.camera_pivot.global_transform.is_equal_approx(car.camera_anchor.global_transform),
+			"Camera stayed behind when car returned in " + name,
+		)
+		var look_direction: Vector3 = car.camera.global_position.direction_to(checkpoint.origin + checkpoint.basis.z * 10.0)
+		assert((-car.camera.global_basis.z).is_equal_approx(look_direction), "Camera faced away from recovered car in " + name)
+		await _wait(ControlledEntityEvents.RESPAWN_FADE_DURATION / 2.0)
+		assert(
+			car.freeze and overlays.fade_rect.modulate.a > 0.0 and overlays.fade_rect.modulate.a < 1.0,
+			"Car did not stay frozen during reveal in " + name,
+		)
+		assert(
+			car.camera_pivot.global_transform.is_equal_approx(car.camera_anchor.global_transform),
+			"Camera drifted during recovery reveal in " + name,
+		)
+		await ControlledEntityEvents.player_finished_respawning
+		assert(
+			car.is_driven and car.is_physics_processing() and not SaveManager.is_save_blocked(),
+			"Checkpoint return did not restore driving in " + name,
+		)
+
+	_send_checkpoint_key(true)
+	assert(indicator.visible, "HUD missed checkpoint hold before control handoff in " + name)
+	car.exit(checkpoint.origin + Vector3.RIGHT * 10.0)
+	player.set_physics_process(false)
+	assert(
+		player_input.is_processing_unhandled_input() and not car_input.is_processing_unhandled_input(),
+		"Checkpoint input did not follow vehicle exit in " + name,
+	)
+	assert(is_zero_approx(car_input.get_hold_time_left()), "Vehicle retained pending hold after control handoff in " + name)
+	assert(not indicator.visible, "Vehicle hold remained visible after control handoff in " + name)
+	await _wait(hold_check_delay)
+	assert(not player.is_respawning, "Vehicle hold carried over to player in " + name)
+	_send_checkpoint_key(false)
+
+	_send_checkpoint_key(true)
+	assert(indicator.visible, "HUD missed player checkpoint hold after handoff in " + name)
+	await _wait(hold_check_delay)
+	assert(player.is_respawning, "Holding R on foot did not start player recovery in " + name)
+	_send_checkpoint_key(false)
+	await ControlledEntityEvents.player_respawn_arrived
+	assert(player.global_position.is_equal_approx(checkpoint.origin), "Holding R on foot missed checkpoint in " + name)
+	await ControlledEntityEvents.player_finished_respawning
+	CheckpointManager.reset_checkpoint()
+	ui.queue_free()
+
+
+func _send_checkpoint_key(pressed: bool) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = KEY_R
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 
 
 func _drop_car(car: PlayerCar, boundary: Area3D) -> void:

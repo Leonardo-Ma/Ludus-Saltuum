@@ -20,19 +20,17 @@ func _ready() -> void:
 	_set_racing_hud(GameplayStateManager.is_in_mode(GameplayStateManager.GameplayMode.RACING))
 
 
-func bind_player_features(
-	economy: EconomyController,
-	skills: SkillsController,
-	input: InputController,
-	health: HealthComponent,
-	status: StatusManager,
-) -> void:
+func bind_player_features(economy: EconomyController, skills: SkillsController, health: HealthComponent, status: StatusManager) -> void:
 	_score.bind_economy(economy)
 	_gold.bind_economy(economy)
 	skills_panel.bind_skills(skills)
-	_return_progress.bind_input(input)
 	player_healthbar.bind_health(health)
 	power_ups.bind_status(status)
+
+
+## Supplies checkpoint hold progress from controlled body
+func bind_checkpoint_return(input: CheckpointReturnInput) -> void:
+	_return_progress.bind_input(input)
 
 
 func _on_gameplay_changed(new_mode: GameplayStateManager.GameplayMode, _previous_mode: GameplayStateManager.GameplayMode) -> void:

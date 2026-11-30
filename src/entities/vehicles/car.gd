@@ -138,6 +138,12 @@ func _physics_process(delta: float) -> void:
 	camera.look_at(camera_look_at)
 
 
+func _snap_camera() -> void:
+	camera_pivot.global_transform = camera_anchor.global_transform
+	camera_look_at = global_position + (global_basis.z * 10.0)
+	camera.look_at(camera_look_at)
+
+
 # TODO Improve this name :\
 func _on_enter_area_body_entered(body: Node3D) -> void:
 	if (is_driven) or (body is not PlayerEntity):
@@ -156,8 +162,7 @@ func _on_enter_area_body_entered(body: Node3D) -> void:
 	enter_area.set_deferred("monitoring", false)
 	_driver_rider.enter_vehicle(self)
 
-	camera_pivot.global_transform = camera_anchor.global_transform
-	camera_look_at = global_position + (global_basis.z * 10.0)
+	_snap_camera()
 
 	camera.current = true
 	set_physics_process(true)
@@ -246,6 +251,8 @@ func _arrive_at_recovery(target_transform: Transform3D) -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 
+	_snap_camera()
+	reset_physics_interpolation()
 	ControlledEntityEvents.arrive_at_respawn(self)
 	teleported.emit()
 

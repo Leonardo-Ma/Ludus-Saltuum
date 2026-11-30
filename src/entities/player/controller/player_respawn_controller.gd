@@ -1,16 +1,14 @@
 class_name PlayerRespawnController
 extends Node
 
-## Player respawn sequence, return to checkpoint and death follow-up
+## Player respawn sequence and death follow-up
 
 const DEATH_RESPAWN_DELAY: float = 2.0
-const CHECKPOINT_RETURN_DELAY: float = 1.0
 const DEATH_SCORE_PENALTY: int = 10
 
 var _player: PlayerEntity
 var _respawn_tween: Tween
 
-@onready var _input: InputController = %InputController
 @onready var _movement: PlayerMovementComponent = %PlayerMovementComponent
 @onready var _economy: EconomyController = %EconomyController
 
@@ -18,9 +16,8 @@ var _respawn_tween: Tween
 func initialize() -> void:
 	_player = owner
 	assert(_player, "PlayerEntity owner missing for " + name)
-	assert(_input and _movement and _economy, "Respawn dependencies missing in " + name)
+	assert(_movement and _economy, "Respawn dependencies missing in " + name)
 	ApplicationStateManager.main_menu_requested.connect(_cancel_respawn)
-	_input.return_to_checkpoint_requested.connect(_on_return_to_checkpoint_requested)
 
 
 func _exit_tree() -> void:
@@ -93,7 +90,3 @@ func finish_load() -> void:
 	_movement.consume_external_force()
 	_movement.enable_movement()
 	_player.refresh_state()
-
-
-func _on_return_to_checkpoint_requested() -> void:
-	respawn(CHECKPOINT_RETURN_DELAY, CheckpointManager.get_respawn_transform())
