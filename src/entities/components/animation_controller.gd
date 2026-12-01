@@ -15,19 +15,18 @@ var _is_airborne: bool = false
 var _stance: StringName
 var _move_direction: Vector2 = Vector2.ZERO
 var _playback: AnimationNodeStateMachinePlayback
+var _player: AnimationPlayer
 var _definitions: Dictionary[StringName, AnimationActionDefinition] = { }
 var _running: Dictionary[AnimationActionDefinition.Layer, StringName] = { }
 var _combo_index: Dictionary[StringName, int] = { }
 var _finished_msec: Dictionary[StringName, int] = { }
 
 @onready var _tree: AnimationTree = %AnimationTree
-@onready var _player: AnimationPlayer = %AnimationPlayer
 
 
 func _ready() -> void:
 	assert(profile, "AnimationProfile missing in " + name)
-	assert(_tree and _player, "AnimationTree or AnimationPlayer missing in " + name)
-	assert(_tree.get_node(_tree.anim_player) == _player, "AnimationTree linked to wrong AnimationPlayer in " + name)
+	_player = _tree.get_node(_tree.anim_player)
 	profile.validate(name)
 	_validate_graph()
 
