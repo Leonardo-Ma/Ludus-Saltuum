@@ -75,7 +75,10 @@ func run_tests() -> void:
 
 func _test_rejection_and_interruption(player: PlayerEntity, animation: AnimationController) -> void:
 	var input: InputController = player.get_node(^"%InputController")
-	var trail: Trail3D = player.weapon_visual.swing_trail
+	var weapon_visual: WeaponVisual = player.get_node(^"%WeaponVisual")
+	var feedback: EntityDamageFeedback = player.get_node(^"%EntityDamageFeedback")
+	assert(weapon_visual.weapon_replaced.is_connected(feedback.refresh_meshes), "Weapon feedback missing in " + name)
+	var trail: Trail3D = weapon_visual.swing_trail
 	assert(animation.request_action(AnimKeys.MAGIC), "Could not occupy full-body layer in " + name)
 	input.attack_pressed.emit()
 	assert(_accepted == 0 and player.attack_component.can_attack(), "Busy animation spent cooldown in " + name)
@@ -92,13 +95,10 @@ func _test_rejection_and_interruption(player: PlayerEntity, animation: Animation
 	assert(not player.hitbox.animated_shape.disabled, "Swing never opened hitbox in " + name)
 	assert(trail.emitting, "Swing reached contact without trail in " + name)
 	var weapons: WeaponController = player.get_node(^"%WeaponController")
-	var previous_head: Vector3 = player.weapon_visual.socket.to_local(trail.global_position)
+	var previous_head: Vector3 = weapon_visual.socket.to_local(trail.global_position)
 	weapons.equip_weapon(SLOW_WEAPON)
 	assert(trail.emitting and is_zero_approx(trail.get_current_length()), "Weapon swap did not restart trail in " + name)
-	assert(
-		not player.weapon_visual.socket.to_local(trail.global_position).is_equal_approx(previous_head),
-		"Weapon swap kept old trail anchor in " + name,
-	)
+	assert(not weapon_visual.socket.to_local(trail.global_position).is_equal_approx(previous_head), "Weapon swap kept old trail anchor in " + name)
 	animation.set_airborne(true)
 	assert(not animation.is_action_running(AnimKeys.MELEE) and player.hitbox.attack == null, "Interruption retained a swing in " + name)
 	assert(not trail.emitting, "Interrupted swing kept emitting trail in " + name)
@@ -118,7 +118,8 @@ func _test_rejection_and_interruption(player: PlayerEntity, animation: Animation
 func _test_timing_and_damage(player: PlayerEntity, animation: AnimationController) -> void:
 	var weapons: WeaponController = player.get_node(^"%WeaponController")
 	var input: InputController = player.get_node(^"%InputController")
-	var trail: Trail3D = player.weapon_visual.swing_trail
+	var weapon_visual: WeaponVisual = player.get_node(^"%WeaponVisual")
+	var trail: Trail3D = weapon_visual.swing_trail
 	var target: Node3D = Node3D.new()
 	var health: HealthComponent = HealthComponent.new()
 	health.health = Health.new()
@@ -182,7 +183,8 @@ func _test_airborne_attack(player: PlayerEntity, animation: AnimationController,
 	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
 	var input: InputController = player.get_node(^"%InputController")
 	var jump_chop_shape: CollisionShape3D = player.get_node("%JumpChopShape")
-	var trail: Trail3D = player.weapon_visual.swing_trail
+	var weapon_visual: WeaponVisual = player.get_node(^"%WeaponVisual")
+	var trail: Trail3D = weapon_visual.swing_trail
 	AudioManager.sound_played.connect(_on_attack_sound)
 	for attempt: int in 2:
 		movement.jump(movement.get_jump_velocity())

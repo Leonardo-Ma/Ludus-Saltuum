@@ -19,7 +19,6 @@ signal magic_casted
 var attack: Attack:
 	get:
 		return attack_component.get_effective_attack() if attack_component else null
-@onready var weapon_visual: WeaponVisual = %WeaponVisual
 @onready var attack_component: AttackComponent = %AttackComponent
 
 @onready var _lifecycle: EntityLifecycleController = %EntityLifecycleController
@@ -50,7 +49,6 @@ func _ready() -> void:
 	assert(hitbox and hitbox.animated_shape, "Melee hitbox incorrect for " + name)
 	assert(hurtbox, "Hurtbox incorrect for " + name)
 	assert(status_manager, "Status Manager missing for " + name)
-	assert(weapon_visual, "WeaponVisual missing for " + name)
 
 	assert(_lifecycle, "lifecycle missing for " + name)
 	assert(_damage_feedback, "damage_feedback missing for " + name)
@@ -61,8 +59,6 @@ func _ready() -> void:
 	_lifecycle.initialize()
 	_damage_feedback.initialize()
 	_combat_audio.initialize()
-
-	weapon_visual.weapon_replaced.connect(refresh_damage_feedback_meshes)
 
 	_lifecycle.dying.connect(_on_dying)
 	_lifecycle.death_completed.connect(_on_death_complete)
@@ -116,11 +112,6 @@ func interrupt_melee_attack() -> void:
 ## Used on world reset/load
 func revive() -> void:
 	_lifecycle.revive()
-
-
-## Call after meshes were swapped so damage overlay covers new meshes
-func refresh_damage_feedback_meshes() -> void:
-	_damage_feedback.refresh_meshes()
 
 
 # NOTE Used in animation player

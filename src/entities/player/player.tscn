@@ -679,9 +679,10 @@ script = ExtResource("43_hvei5")
 unique_name_in_owner = true
 script = ExtResource("31_gxh5t")
 
-[node name="EntityDamageFeedback" type="Node" parent="Presentation" unique_id=1979702343]
+[node name="EntityDamageFeedback" type="Node" parent="Presentation" unique_id=1979702343 node_paths=PackedStringArray("weapon_visual")]
 unique_name_in_owner = true
 script = ExtResource("39_pg6a0")
+weapon_visual = NodePath("%WeaponVisual")
 
 [node name="EntityCombatAudio" type="Node" parent="Presentation" unique_id=506053907]
 unique_name_in_owner = true

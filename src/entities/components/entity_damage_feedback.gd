@@ -9,6 +9,9 @@ const DAMAGE_FLASH_DURATION: float = 0.2
 const HEAL_FLASH_COLOR: Color = Color(0.3, 1.0, 0.3, 0.4)
 const HEAL_FLASH_DURATION: float = 1.5
 
+## Optional source of equipped mesh changes
+@export var weapon_visual: WeaponVisual
+
 @onready var _entity: CharacterBody3D = owner
 @onready var _visual: Node3D = %Visual
 @onready var _health: HealthComponent = %HealthComponent
@@ -33,6 +36,8 @@ func initialize() -> void:
 	if _visual is CharacterVisual:
 		var character_visual: CharacterVisual = _visual
 		character_visual.meshes_replaced.connect(refresh_meshes)
+	if weapon_visual:
+		weapon_visual.weapon_replaced.connect(refresh_meshes)
 
 	_prev_health = _health.current_health
 	_health.died.connect(_kill_tween)
@@ -40,6 +45,7 @@ func initialize() -> void:
 	_health.health_changed.connect(_on_health_changed)
 
 
+## Call after meshes were swapped so damage overlay covers new meshes
 func refresh_meshes() -> void:
 	assert(_material, "Damage material not initialized in " + name)
 

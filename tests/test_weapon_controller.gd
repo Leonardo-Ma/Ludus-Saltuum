@@ -26,7 +26,10 @@ func run_tests() -> void:
 		var animation_player: AnimationPlayer = npc.get_node(^"%AnimationPlayer")
 		var reset: Animation = animation_player.get_animation(&"RESET")
 		var bounds_track: int = reset.find_track(^"Rig_Medium/Skeleton3D/RightHandAttachment/WeaponSwingTrail:custom_aabb", Animation.TYPE_VALUE)
-		var trail: Trail3D = npc.weapon_visual.swing_trail
+		var weapon_visual: WeaponVisual = npc.get_node(^"%WeaponVisual")
+		var feedback: EntityDamageFeedback = npc.get_node(^"%EntityDamageFeedback")
+		assert(weapon_visual.weapon_replaced.is_connected(feedback.refresh_meshes), "Weapon feedback missing in " + name)
+		var trail: Trail3D = weapon_visual.swing_trail
 		assert(trail and bounds_track >= 0, "Missing trail or bounds reset in " + name)
 		assert(reset.track_get_key_value(bounds_track, 0) == AABB(), "Trail RESET must clear generated bounds in " + name)
 		assert(controller.weapons.has(controller.equipped_weapon), "Weapon outside loadout in " + name)
@@ -37,8 +40,10 @@ func run_tests() -> void:
 			var base: Attack = npc.attack_component.attack
 			assert(npc.attack.damage == maxi(1, roundi(base.damage * weapon.damage_multiplier)), "Wrong melee damage in " + name)
 			assert(is_equal_approx(npc.attack.rate, base.rate / weapon.attack_speed_multiplier), "Wrong attack rate in " + name)
-			assert(npc.weapon_visual.socket.get_child_count() == 1, "Weapon meshes accumulated in " + name)
-			var mounted_weapon: Node3D = npc.weapon_visual.socket.get_child(0)
+			assert(weapon_visual.socket.get_child_count() == 1, "Weapon meshes accumulated in " + name)
+			var mounted_weapon: Node3D = weapon_visual.socket.get_child(0)
+			for mesh: MeshInstance3D in mounted_weapon.find_children("*", "MeshInstance3D", true, false):
+				assert(mesh.material_overlay, "Equipped mesh missed damage feedback in " + name)
 			var grip_basis: Basis = Basis(Vector3.UP, PI) if weapon in [AXE, KATANA] else Basis.IDENTITY
 			assert(mounted_weapon.transform.is_equal_approx(Transform3D(grip_basis, Vector3.ZERO)), "Wrong weapon grip transform in " + name)
 		for apply_damage: bool in [false, true]:
