@@ -5,6 +5,18 @@
 [ext_resource type="Texture2D" uid="uid://c0tjkdmr7kj73" path="res://src/ui/assets/kenney_input-prompts/keyboard_and_mouse_double/keyboard_ctrl_outline.png" id="3_ev6f6"]
 [ext_resource type="Script" uid="uid://cj7q6x6qfonxd" path="res://src/ui/menus/shared/prompt_icon.gd" id="4_04ier"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_active_outline"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 1, 0.5, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="VBoxContainer" type="VBoxContainer" unique_id=1806796059]
 offset_left = 10.0
 offset_top = 10.0
@@ -102,3 +114,10 @@ theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 10
 text = "2x"
 horizontal_alignment = 3
+
+[node name="ActiveOutline" type="Panel" parent="MarginContainer" unique_id=442754382]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_active_outline")

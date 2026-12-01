@@ -19,7 +19,7 @@ enum HUDMode {
 	COOLDOWN = 0, ## Progress bar drains over a duration; blocks input while active
 	COOLDOWN_SOFT = 1, ## Progress bar drains but does NOT grey out the slot
 	CHARGES = 2, ## Numeric charge counter; slot dims at zero
-	TOGGLE = 3, ## Slot pulses green while active
+	TOGGLE = 3, ## Slot shows an outline while active
 	NONE = 4, ## Icon only; no state display
 }
 
@@ -37,6 +37,11 @@ var is_available: bool = true:
 
 func get_hud_mode() -> HUDMode:
 	return HUDMode.NONE
+
+
+## Current state for HUD bindings that attach after activation
+func is_toggled_on() -> bool:
+	return false
 
 
 ## Called every physics frame by SkillsController

@@ -5,10 +5,13 @@ extends ProjectTest
 const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const SKILL_CATALOGUE: SkillCatalogue = preload("uid://6ygr0ieawafb") # skill_catalogue.tres
+const FEATHER_FALL: SkillDefinition = preload("uid://dcw2dwhnvq7ri") # feather_fall.tres
 const SPEED_BUFF: StatusEffect = preload("uid://62y38laatth2") # speed_up.tres
 
 
 func run_tests() -> void:
+	await get_tree().process_frame
+
 	var first: PlayerEntity = PLAYER_SCENE.instantiate()
 	var second: PlayerEntity = PLAYER_SCENE.instantiate()
 	var first_economy: EconomyController = first.get_node(^"%EconomyController")
@@ -17,7 +20,7 @@ func run_tests() -> void:
 	var second_skills: SkillsController = second.get_node(^"%SkillsController")
 	var first_input: InputController = first.get_node(^"%InputController")
 	var skill: SkillDefinition = SKILL_CATALOGUE.definitions[0]
-	first_skills.startup_skills = [skill]
+	first_skills.startup_skills = [skill, FEATHER_FALL]
 	ControlledEntityEvents.player_finished_spawning.connect(
 		func(spawned: Node3D) -> void:
 			assert(spawned == first and first_skills.get_skill(skill) != null, "Spawn completed before startup skills in " + name)
@@ -26,6 +29,9 @@ func run_tests() -> void:
 	)
 	add_child(first)
 	add_child(second)
+	var feather_fall: BaseSkill = first_skills.get_skill(FEATHER_FALL)
+	_toggle_skill(feather_fall)
+	assert(feather_fall.is_toggled_on(), "Feather Fall input did not activate skill in " + name)
 
 	first_economy.add_score(25)
 	first_economy.add_gold(4)
@@ -50,8 +56,16 @@ func run_tests() -> void:
 	var gold: Label = gold_view.get_node(^"%GoldCounter")
 	var buff_slot: PowerUpSlot = hud.power_ups.power_ups_container.get_child(0)
 	var buff_progress: TextureProgressBar = buff_slot.get_node(^"%CooldownProgress")
+	var skill_slots: HBoxContainer = hud.skills_panel.get_node(^"%SkillsContainer")
+	var feather_fall_slot: HUDSkillSlot = skill_slots.get_child(SKILL_CATALOGUE.get_order(FEATHER_FALL))
+	var feather_fall_outline: Panel = feather_fall_slot.get_node(^"%ActiveOutline")
 
 	assert(score.text == "25" and gold.text == "4" and hud.skills_panel.visible, "Late HUD missed assigned player's initial state in " + name)
+	assert(feather_fall_outline.visible, "Late HUD missed active Feather Fall in " + name)
+	_toggle_skill(feather_fall)
+	assert(not feather_fall_outline.visible, "Disabled Feather Fall kept its outline in " + name)
+	_toggle_skill(feather_fall)
+	assert(feather_fall_outline.visible, "Reactivated Feather Fall lost its outline in " + name)
 	assert(buff_slot.visible and buff_progress.texture_progress == SPEED_BUFF.hud_icon, "Late HUD missed active buff in " + name)
 	assert(is_equal_approx(buff_progress.value, 20.0), "Late HUD missed elapsed buff time in " + name)
 	pickup.apply_effect(first)
@@ -59,8 +73,10 @@ func run_tests() -> void:
 
 	ControlledEntityEvents.set_controlled_player(null)
 	assert(score.text == "0" and gold.text == "0" and not hud.skills_panel.visible, "HUD retained state after control was cleared in " + name)
+	assert(not feather_fall_outline.visible, "Unbound HUD kept Feather Fall outline in " + name)
 	ControlledEntityEvents.set_controlled_player(first)
 	assert(score.text == "25" and gold.text == "4" and hud.skills_panel.visible, "HUD missed reassigned player's state in " + name)
+	assert(feather_fall_outline.visible, "Rebound HUD missed active Feather Fall in " + name)
 
 	ControlledEntityEvents.set_controlled_player(second)
 	assert(
@@ -99,6 +115,13 @@ func run_tests() -> void:
 	assert(score.text == "0" and gold.text == "0", "Unbound HUD retained player state in " + name)
 	assert(ControlledEntityEvents.controlled_entity == null, "Freed player remained assigned as controlled entity in " + name)
 	ui.free()
+
+
+func _toggle_skill(skill: BaseSkill) -> void:
+	var action: StringName = skill.definition.input_action
+	Input.action_press(action)
+	skill.process_input()
+	Input.action_release(action)
 
 
 func _test_cosmetics(ui: UIView, economy: EconomyController) -> void:

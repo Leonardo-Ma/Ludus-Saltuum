@@ -16,6 +16,10 @@ func get_hud_mode() -> HUDMode:
 	return HUDMode.TOGGLE
 
 
+func is_toggled_on() -> bool:
+	return _is_toggled
+
+
 func on_landed() -> void:
 	_update_feather_particles()
 

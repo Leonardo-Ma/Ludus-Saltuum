@@ -16,6 +16,8 @@ var _tweens: Array[Tween] = []
 @onready var skill_button_icon: PromptIcon = %SkillButtonIcon
 @onready var skill_sufix_label: Label = %SkillSufixLabel
 
+@onready var _active_outline: Panel = %ActiveOutline
+
 
 func setup(skill: BaseSkill) -> void:
 	cleanup()
@@ -55,6 +57,7 @@ func _connect_skill_signals(skill: BaseSkill, mode: BaseSkill.HUDMode) -> void:
 
 		BaseSkill.HUDMode.TOGGLE:
 			_connect_and_track(skill.toggled, _update_toggle_display)
+			_update_toggle_display(skill.is_toggled_on())
 
 		BaseSkill.HUDMode.NONE:
 			pass
@@ -98,9 +101,14 @@ func cleanup() -> void:
 	modulate = Color.WHITE
 	scale = Vector2.ONE
 	cooldown_progress.value = 0.0
+	_active_outline.hide()
 	_update_availability_display(true)
 
 	hide()
+
+
+func _update_toggle_display(active: bool) -> void:
+	_active_outline.visible = active
 
 
 #region Skills slots animations
@@ -157,26 +165,6 @@ func _update_charge_display(charges: int) -> void:
 		modulate = Color(0.3, 0.3, 0.3, 0.6)
 	else:
 		modulate = Color(1.0, 1.0, 1.0, 1.0)
-
-
-func _update_toggle_display(toggled: bool) -> void:
-	if has_meta("pulse_tween"):
-		var old_tween: Tween = get_meta("pulse_tween")
-		if is_instance_valid(old_tween):
-			old_tween.kill()
-
-	if toggled:
-		modulate = Color(0.5, 1.0, 0.5, 1.0)
-		var tween: Tween = _create_tracked_tween()
-		tween.set_loops(0)
-		tween.tween_property(self, "scale", Vector2(1.05, 1.05), 0.3)
-		tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.3)
-		set_meta("pulse_tween", tween)
-	else:
-		modulate = Color(1.0, 1.0, 1.0, 1.0)
-		var tween: Tween = _create_tracked_tween()
-		tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.15)
-		set_meta("pulse_tween", tween)
 
 
 func _play_pulse_animation() -> void:
