@@ -19,7 +19,7 @@ func _ready() -> void:
 	assert(hitbox and hitbox_shape, "Hitbox or collision shape missing in " + name)
 	if !attack.hitkill:
 		assert(attack.damage > 0, "Attack property incorrect for " + name)
-	hitbox.arm(attack)
+	hitbox.attack = attack
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 

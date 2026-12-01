@@ -55,7 +55,7 @@ func open_attack_window(airborne: bool = false) -> void:
 		return
 	_contact_shape = airborne_shape if airborne else ground_shape
 	_contact_shape.set_deferred(&"disabled", false)
-	_hitbox.arm(_active_attack)
+	_hitbox.attack = _active_attack
 
 
 ## Closes contact at its animation key or when a blend or interruption skips that key

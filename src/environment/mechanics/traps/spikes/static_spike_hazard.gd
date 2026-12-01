@@ -10,4 +10,4 @@ extends StaticBody3D
 
 func _ready() -> void:
 	assert(attack and (attack.hitkill or attack.damage > 0), "Invalid spike attack in " + name)
-	hitbox.arm(attack)
+	hitbox.attack = attack

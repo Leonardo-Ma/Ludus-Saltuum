@@ -23,11 +23,11 @@ func _ready() -> void:
 
 ## Call after add_child and positioning, faces -Z along travel
 func launch(projectile_attack: ProjectileAttack, new_shooter: AggressiveEntity, direction: Vector3) -> void:
-	_hitbox.source_override = new_shooter
-	_hitbox.arm(projectile_attack)
-	new_shooter.tree_exiting.connect(_on_shooter_exiting, CONNECT_ONE_SHOT)
 	_velocity = direction * projectile_attack.projectile_speed
 	_time_left = projectile_attack.projectile_lifetime
+	_hitbox.source_override = new_shooter
+	_hitbox.attack = projectile_attack
+	new_shooter.tree_exiting.connect(_on_shooter_exiting, CONNECT_ONE_SHOT)
 	scale = new_shooter.global_basis.get_scale()
 
 	if not direction.is_zero_approx():
