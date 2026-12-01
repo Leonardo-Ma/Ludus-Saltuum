@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://w8wt0va6y0hl"]
+
+[ext_resource type="PackedScene" uid="uid://pw00l1dbonu4" path="res://src/entities/enemies/monsters/monster_template.tscn" id="1_monster"]
+[ext_resource type="PackedScene" uid="uid://cji73qfd7adfw" path="res://src/entities/meshes/characters/monster/quaternius_ultimate_monsters_bundle/ground_monster/dino.fbx" id="2_visual"]
+[ext_resource type="AnimationLibrary" uid="uid://bprdfn6utv0d2" path="res://src/entities/enemies/monsters/monster_melee_cues.tres" id="3_melee_cues"]
+
+[node name="Dino" unique_id=199462111 instance=ExtResource("1_monster")]
+
+[node name="AnimationTree" parent="." index="1" unique_id=199462113]
+root_node = NodePath("%Visual")
+
+[node name="Visual" parent="." index="8" unique_id=199462136 instance=ExtResource("2_visual")]
+unique_name_in_owner = true
+transform = Transform3D(0.42, 0, 0, 0, 0.42, 0, 0, 0, 0.42, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Visual" index="1" unique_id=270298152]
+libraries/melee_cues = ExtResource("3_melee_cues")
+
+[editable path="Visual"]

@@ -1,0 +1,217 @@
+extends ProjectTest
+
+## Exercises imported monster animation and combat through placeable scenes
+
+const BUNNY: PackedScene = preload("uid://sbr5wbcqa0pd") # bunny.tscn
+const CACTORO: PackedScene = preload("uid://bw40wiqr5830") # cactoro.tscn
+const DINO: PackedScene = preload("uid://w8wt0va6yzhl") # dino.tscn
+const FROG: PackedScene = preload("uid://zi5jvhp65sfl") # frog.tscn
+const NINJA: PackedScene = preload("uid://2flyiiitgtsy") # ninja.tscn
+const ORC: PackedScene = preload("uid://4av4vqdu7hp3") # orc.tscn
+const ARMABEE: PackedScene = preload("uid://wdnc5s2ydfhn") # armabee.tscn
+const DRAGON: PackedScene = preload("uid://z2yj3vpts60s") # dragon.tscn
+const GOLELING: PackedScene = preload("uid://d022kmomylci") # goleling.tscn
+const SQUIDLE: PackedScene = preload("uid://ufikh38qgxw1") # squidle.tscn
+
+
+class CombatTarget extends CharacterBody3D:
+	var health: HealthComponent
+
+
+func run_tests() -> void:
+	var was_paused: bool = get_tree().paused
+	get_tree().paused = false
+
+	for scene: PackedScene in [FROG, ARMABEE]:
+		_test_instance_stats(scene)
+	for scene: PackedScene in [BUNNY, CACTORO, DINO, FROG, NINJA, ORC, ARMABEE, DRAGON, GOLELING, SQUIDLE]:
+		await _test_animations(scene)
+
+	_add_arena()
+	var target: CombatTarget = _add_target()
+	await _test_pursuit(FROG, target, false)
+	await _test_pursuit(ARMABEE, target, true)
+
+	get_tree().paused = was_paused
+	print("Monster enemy test completed")
+
+
+#region Instance Stats
+func _test_instance_stats(scene: PackedScene) -> void:
+	var first: NPCEntity = scene.instantiate()
+	var second: NPCEntity = scene.instantiate()
+	add_child(first)
+	add_child(second)
+	var first_attack: AttackComponent = first.get_node(^"%AttackComponent")
+	var second_attack: AttackComponent = second.get_node(^"%AttackComponent")
+
+	var speed: float = second.npc_movement_controller.get_speed()
+	first.health.take_damage(first_attack.get_effective_attack())
+	first_attack.attack.damage = 15
+	first.npc_movement_controller.movement.speed = 5.0
+	assert(second.health.current_health == 21 and second_attack.get_effective_attack().damage == 20, "Monster combat state was shared in " + name)
+	assert(second.npc_movement_controller.get_speed() == speed, "Monster movement settings were shared in " + name)
+	first.free()
+	second.free()
+#endregion
+
+
+#region Animation
+func _test_animations(scene: PackedScene) -> void:
+	var monster: NPCEntity = scene.instantiate()
+	var visual: Node3D = monster.get_node(^"%Visual")
+	var tree: AnimationTree = monster.get_node(^"%AnimationTree")
+	var melee: MeleeCombatController = monster.melee_combat_controller
+	var attack_component: AttackComponent = monster.get_node(^"%AttackComponent")
+	var player: AnimationPlayer = tree.get_node(tree.anim_player)
+	var skeleton: Skeleton3D = visual.get_node(^"CharacterArmature/Skeleton3D")
+	var head: int = skeleton.find_bone(&"Head")
+	var imported_pose: Transform3D = skeleton.get_bone_pose(head)
+	assert(monster.is_editable_instance(visual), "Imported rig is hidden in editor for " + monster.name)
+	assert(player.has_animation(&"RESET"), "Missing imported rest pose in " + monster.name)
+	assert(player.has_animation_library(&"melee_cues"), "Melee cue library missing from authored scene in " + monster.name)
+
+	var graph: AnimationNodeBlendTree = tree.tree_root
+	var body: AnimationNodeStateMachine = graph.get_node(AnimParams.BODY)
+	var standing: AnimationNodeBlendSpace2D = body.get_node(AnimKeys.STANDING)
+	for point: int in [0, 1]:
+		var clip: AnimationNodeAnimation = standing.get_blend_point_node(point)
+		assert(player.has_animation(clip.animation), "Locomotion clip missing from imported player in " + monster.name)
+		assert(clip.use_custom_timeline and clip.loop_mode == Animation.LOOP_LINEAR, "Locomotion clip does not loop in " + monster.name)
+
+	add_child(monster)
+	monster.set_physics_process(false)
+	monster.goap_agent.set_process(false)
+	assert(melee and melee.attack_started.is_connected(monster.perception_system.report_attack), "Melee perception wiring missing in " + monster.name)
+	var expected_speed: float = 4.0 if monster.motion_mode == CharacterBody3D.MOTION_MODE_FLOATING else 3.5
+	var navigation: NavigationAgent3D = monster.get_node(^"%NavigationAgent3D")
+	assert(monster.npc_movement_controller.get_speed() == expected_speed, "Monster default speed changed in " + monster.name)
+	assert(navigation.max_speed == expected_speed, "Monster avoidance speed changed in " + monster.name)
+	var attack: Attack = attack_component.get_effective_attack()
+	assert(monster.health.current_health == 21 and attack.damage == 20, "Monster default combat stats changed in " + monster.name)
+	assert(monster.collision_layer == 4 and monster.collision_mask == 11, "Wrong body collision filters in " + monster.name)
+	assert(melee.ground_shape.disabled, "Melee shape starts active in " + monster.name)
+	var healthbar: WorldHealthbar = monster.get_node(^"HealthbarBillboard")
+	var healthbar_viewport: SubViewport = healthbar.healthbar.get_viewport()
+	assert(healthbar.texture is ViewportTexture, "Health bar viewport texture missing in " + monster.name)
+	assert(healthbar.texture.get_size() == Vector2(healthbar_viewport.size), "Health bar texture missed its viewport in " + monster.name)
+
+	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	tree.advance(0.02)
+	assert(not imported_pose.is_equal_approx(skeleton.get_bone_pose(head)), "Idle clip did not pose imported rig in " + monster.name)
+
+	for strike: int in 2:
+		assert(melee.try_attack(), "Melee rejected in " + monster.name)
+		assert(monster.hitbox.attack == null, "Melee exposed damage during windup in " + monster.name)
+		tree.advance(0.02)
+		var variant: StringName = tree.get(&"parameters/full_body_select/current_state")
+		var motion: AnimationNodeAnimation = graph.get_node(variant)
+		var cue: AnimationNodeAnimation = graph.get_node(&"strike_cue" if variant == &"strike" else &"alternate_cue")
+		var motion_duration: float = player.get_animation(motion.animation).length
+		var contact: Animation = player.get_animation(cue.animation)
+		assert(is_equal_approx(motion_duration, contact.length), "Melee cues out of sync with imported clip in " + monster.name)
+		var contact_end: float = contact.track_get_key_time(0, 1)
+		var midpoint: float = (contact.track_get_key_time(0, 0) + contact_end) * 0.5
+		tree.advance(attack.rate * midpoint / motion_duration)
+		await get_tree().process_frame
+		assert(not melee.ground_shape.disabled and monster.hitbox.attack == attack, "Melee missed contact in " + monster.name)
+		if strike == 0:
+			melee.interrupt_attack()
+			assert(monster.hitbox.attack == null, "Interruption retained damage in " + monster.name)
+		else:
+			var recovery: float = (contact_end + motion_duration) * 0.5
+			tree.advance(attack.rate * (recovery - midpoint) / motion_duration)
+			await get_tree().process_frame
+			assert(melee.ground_shape.disabled and monster.hitbox.attack == null, "Closing key missed recovery in " + monster.name)
+		tree.advance(attack.rate)
+		await get_tree().process_frame
+		assert(melee.ground_shape.disabled and monster.hitbox.attack == null, "Interrupted or completed melee left attack armed in " + monster.name)
+		attack_component.reset_cooldown()
+	monster.free()
+#endregion
+
+
+#region Pursuit and Damage
+func _test_pursuit(scene: PackedScene, target: CombatTarget, flying: bool) -> void:
+	target.health.reset()
+	var monster: NPCEntity = scene.instantiate()
+	monster.position = Vector3(0, 0.65, -4)
+	add_child(monster)
+	var melee: MeleeCombatController = monster.melee_combat_controller
+	var attack_component: AttackComponent = monster.get_node(^"%AttackComponent")
+
+	var initial_health: int = target.health.current_health
+	for frame: int in 360:
+		await get_tree().physics_frame
+		if target.health.current_health < initial_health:
+			break
+
+	assert(monster.perception_system.known_entities.has(target), "Pursuit did not detect its target in " + monster.name)
+	assert(
+		target.health.current_health == initial_health - attack_component.get_effective_attack().damage,
+		"Pursuit did not land a melee hit in " + monster.name,
+	)
+	assert(monster.position.z > -2.0, "Monster did not navigate to target in " + monster.name)
+	if flying:
+		var movement: HoverMovementController = monster.npc_movement_controller
+		assert(is_equal_approx(monster.position.y, movement.hover_height), "Flying monster did not hold altitude in " + monster.name)
+	else:
+		assert(monster.is_on_floor(), "Ground monster did not land in " + monster.name)
+
+	var lethal: Attack = Attack.new()
+	lethal.hitkill = true
+	monster.health.take_damage(lethal)
+	assert(not melee.try_attack() and not monster.hitbox.attack, "Death left melee active in " + monster.name)
+	monster.revive()
+	assert(monster.health.current_health == monster.health.max_health, "Revival did not restore health in " + monster.name)
+	assert(melee.try_attack(), "Revival left melee blocked in " + monster.name)
+	monster.free()
+
+
+func _add_arena() -> void:
+	var floor: StaticBody3D = StaticBody3D.new()
+	var floor_collider: CollisionShape3D = _add_box(floor, Vector3(24, 1, 24))
+	floor_collider.position.y = -0.5
+	add_child(floor)
+
+	var nav_mesh: NavigationMesh = NavigationMesh.new()
+	nav_mesh.vertices = PackedVector3Array([Vector3(-11, 0, -11), Vector3(11, 0, -11), Vector3(11, 0, 11), Vector3(-11, 0, 11)])
+	nav_mesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+	var navigation: NavigationRegion3D = NavigationRegion3D.new()
+	navigation.navigation_mesh = nav_mesh
+	add_child(navigation)
+
+
+func _add_target() -> CombatTarget:
+	var target: CombatTarget = CombatTarget.new()
+	target.collision_layer = 2
+	target.collision_mask = 0
+	target.health = HealthComponent.new()
+	target.health.health = Health.new()
+	target.health.health.max_health = 100
+	target.health.health.health_regen = 0.0
+	target.add_child(target.health)
+	var target_collider: CollisionShape3D = _add_box(target, Vector3(0.55, 1.1, 0.55))
+	target_collider.position.y = 0.55
+
+	var hurtbox: Hurtbox = Hurtbox.new()
+	hurtbox.collision_layer = 0
+	hurtbox.collision_mask = 32768
+	hurtbox.health = target.health
+	hurtbox.position.y = target_collider.position.y
+	var _hurt_shape: CollisionShape3D = _add_box(hurtbox, Vector3(0.55, 1.1, 0.55))
+	target.add_child(hurtbox)
+	hurtbox.owner = target
+	target.add_to_group(Groups.PLAYERS)
+	add_child(target)
+	return target
+
+
+func _add_box(body: CollisionObject3D, size: Vector3) -> CollisionShape3D:
+	var shape: BoxShape3D = BoxShape3D.new()
+	shape.size = size
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	return collision
+#endregion

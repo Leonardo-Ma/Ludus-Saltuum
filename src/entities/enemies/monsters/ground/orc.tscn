@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://4av4vqdu7hp3"]
+
+[ext_resource type="PackedScene" uid="uid://pw00l1dbonu4" path="res://src/entities/enemies/monsters/monster_template.tscn" id="1_monster"]
+[ext_resource type="PackedScene" uid="uid://cpcb7a6tbds0t" path="res://src/entities/meshes/characters/monster/quaternius_ultimate_monsters_bundle/ground_monster/orc.fbx" id="2_visual"]
+[ext_resource type="AnimationLibrary" uid="uid://bprdfn6utv0d2" path="res://src/entities/enemies/monsters/monster_melee_cues.tres" id="3_melee_cues"]
+[ext_resource type="Resource" uid="uid://cy1t2t06wsjj0" path="res://src/entities/enemies/monsters/alternate_melee_animation_profile.tres" id="4_alternate_profile"]
+
+[node name="Orc" unique_id=199462111 instance=ExtResource("1_monster")]
+
+[node name="AnimationTree" parent="." index="1" unique_id=199462113]
+root_node = NodePath("%Visual")
+
+[node name="AnimationController" parent="Controllers" parent_id_path=PackedInt32Array(199462119) index="5" unique_id=199462125]
+profile = ExtResource("4_alternate_profile")
+
+[node name="Visual" parent="." index="8" unique_id=199462136 instance=ExtResource("2_visual")]
+unique_name_in_owner = true
+transform = Transform3D(0.43, 0, 0, 0, 0.43, 0, 0, 0, 0.43, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Visual" index="1" unique_id=655355601]
+libraries/melee_cues = ExtResource("3_melee_cues")
+
+[editable path="Visual"]

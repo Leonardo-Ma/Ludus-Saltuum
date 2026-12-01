@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://bw40wiqr5830"]
+
+[ext_resource type="PackedScene" uid="uid://pw00l1dbonu4" path="res://src/entities/enemies/monsters/monster_template.tscn" id="1_monster"]
+[ext_resource type="PackedScene" uid="uid://bptx5u8ygeqsu" path="res://src/entities/meshes/characters/monster/quaternius_ultimate_monsters_bundle/ground_monster/cactoro.fbx" id="2_visual"]
+[ext_resource type="AnimationLibrary" uid="uid://bprdfn6utv0d2" path="res://src/entities/enemies/monsters/monster_melee_cues.tres" id="3_melee_cues"]
+[ext_resource type="AnimationNodeBlendTree" uid="uid://ckv1jbqb5pmvu" path="res://src/entities/enemies/monsters/blob_animation_tree.tres" id="4_animation_tree"]
+
+[sub_resource type="CapsuleShape3D" id="BodyShape"]
+radius = 0.39
+height = 0.94
+
+[sub_resource type="CapsuleShape3D" id="HurtShape"]
+radius = 0.49
+height = 1.2
+
+[node name="Cactoro" unique_id=199462111 instance=ExtResource("1_monster")]
+
+[node name="CollisionShape3D" parent="." index="0" unique_id=199462112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+shape = SubResource("BodyShape")
+
+[node name="AnimationTree" parent="." index="1" unique_id=199462113]
+root_node = NodePath("%Visual")
+tree_root = ExtResource("4_animation_tree")
+
+[node name="CollisionShape3D" parent="Hurtbox" parent_id_path=PackedInt32Array(199462130) index="0" unique_id=199462131]
+shape = SubResource("HurtShape")
+
+[node name="Visual" parent="." index="8" unique_id=199462136 instance=ExtResource("2_visual")]
+unique_name_in_owner = true
+transform = Transform3D(0.36, 0, 0, 0, 0.36, 0, 0, 0, 0.36, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Visual" index="1" unique_id=1545420047]
+libraries/melee_cues = ExtResource("3_melee_cues")
+
+[editable path="Visual"]

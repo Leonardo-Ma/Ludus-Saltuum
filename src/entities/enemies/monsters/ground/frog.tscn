@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://0i5jvhp65sfl"]
+
+[ext_resource type="PackedScene" uid="uid://pw00l1dbonu4" path="res://src/entities/enemies/monsters/monster_template.tscn" id="1_monster"]
+[ext_resource type="PackedScene" uid="uid://c07t765kfn5rr" path="res://src/entities/meshes/characters/monster/quaternius_ultimate_monsters_bundle/ground_monster/frog.fbx" id="2_visual"]
+[ext_resource type="AnimationLibrary" uid="uid://bprdfn6utv0d2" path="res://src/entities/enemies/monsters/monster_melee_cues.tres" id="3_melee_cues"]
+
+[sub_resource type="CapsuleShape3D" id="BodyShape"]
+radius = 0.31
+height = 0.98
+
+[sub_resource type="CapsuleShape3D" id="HurtShape"]
+radius = 0.4
+height = 1.08
+
+[node name="Frog" unique_id=199462111 instance=ExtResource("1_monster")]
+
+[node name="CollisionShape3D" parent="." index="0" unique_id=199462112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, 0)
+shape = SubResource("BodyShape")
+
+[node name="AnimationTree" parent="." index="1" unique_id=199462113]
+root_node = NodePath("%Visual")
+
+[node name="CollisionShape3D" parent="Hurtbox" parent_id_path=PackedInt32Array(199462130) index="0" unique_id=199462131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
+shape = SubResource("HurtShape")
+
+[node name="Visual" parent="." index="8" unique_id=199462136 instance=ExtResource("2_visual")]
+unique_name_in_owner = true
+transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Visual" index="1" unique_id=1047204963]
+libraries/melee_cues = ExtResource("3_melee_cues")
+
+[editable path="Visual"]

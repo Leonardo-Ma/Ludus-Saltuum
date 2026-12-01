@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://02yj3vpts60s"]
+
+[ext_resource type="PackedScene" uid="uid://gl5wur2v0sx" path="res://src/entities/enemies/monsters/flying_monster_template.tscn" id="1_monster"]
+[ext_resource type="PackedScene" uid="uid://wuvd2rrm7blv" path="res://src/entities/meshes/characters/monster/quaternius_ultimate_monsters_bundle/flying_monster/dragon.fbx" id="2_visual"]
+[ext_resource type="AnimationLibrary" uid="uid://bprdfn6utv0d2" path="res://src/entities/enemies/monsters/monster_melee_cues.tres" id="3_melee_cues"]
+
+[node name="Dragon" unique_id=199462111 instance=ExtResource("1_monster")]
+
+[node name="AnimationTree" parent="." index="1" unique_id=199462113]
+root_node = NodePath("%Visual")
+
+[node name="Visual" parent="." index="9" unique_id=199462136 instance=ExtResource("2_visual")]
+unique_name_in_owner = true
+transform = Transform3D(0.43, 0, 0, 0, 0.43, 0, 0, 0, 0.43, 0, -0.84, 0)
+
+[node name="AnimationPlayer" parent="Visual" index="1" unique_id=1743440358]
+libraries/melee_cues = ExtResource("3_melee_cues")
+
+[editable path="Visual"]
