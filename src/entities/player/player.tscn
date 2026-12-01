@@ -664,7 +664,7 @@ weapons = Array[ExtResource("23_y8r58")]([ExtResource("default_weapon")])
 unique_name_in_owner = true
 script = ExtResource("43_hvei5")
 
-[node name="MeleeCombatController" type="Node" parent="Combat" node_paths=PackedStringArray("ground_shape", "airborne_shape")]
+[node name="MeleeCombatController" type="Node" parent="Combat" unique_id=1732832391 node_paths=PackedStringArray("ground_shape", "airborne_shape")]
 unique_name_in_owner = true
 script = ExtResource("melee_controller")
 ground_shape = NodePath("../../Hitbox/CollisionShape3D")
@@ -679,7 +679,7 @@ script = ExtResource("31_gxh5t")
 [node name="EntityDamageFeedback" type="Node" parent="Presentation" unique_id=1979702343 node_paths=PackedStringArray("weapon_visual")]
 unique_name_in_owner = true
 script = ExtResource("39_pg6a0")
-weapon_visual = NodePath("%WeaponVisual")
+weapon_visual = NodePath("../../Visual/WeaponVisual")
 
 [node name="EntityCombatAudio" type="Node" parent="Presentation" unique_id=506053907]
 unique_name_in_owner = true
