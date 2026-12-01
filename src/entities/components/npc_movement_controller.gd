@@ -77,6 +77,14 @@ func get_horizontal_velocity() -> Vector3:
 	return _desired_direction * get_speed()
 
 
+## Vertical speed to apply before the body slides
+func get_vertical_velocity(delta: float) -> float:
+	var vertical_velocity: float = _character_owner.velocity.y
+	if not _character_owner.is_on_floor():
+		vertical_velocity += _character_owner.get_gravity().y * gravity_multiplier * delta
+	return vertical_velocity
+
+
 ## Replans around an obstacle reported by the body after sliding
 func handle_route_obstruction() -> void:
 	if _has_route:
@@ -239,7 +247,9 @@ func _has_body_clearance(space: PhysicsDirectSpaceState3D, path: PackedVector3Ar
 	query.shape = collider.shape
 	query.collision_mask = _character_owner.collision_mask | obstacle_mask
 	query.exclude = [_character_owner.get_rid()]
-	var offset: Vector3 = collider.global_position - _character_owner.global_position + Vector3.UP * _character_owner.safe_margin
+	var offset: Vector3 = collider.global_position - _character_owner.global_position + Vector3.UP * (
+		_character_owner.safe_margin + _get_route_height_offset()
+	)
 	for index: int in path.size():
 		query.transform = Transform3D(collider.global_basis, path[index] + offset)
 		query.motion = Vector3.ZERO
@@ -250,6 +260,10 @@ func _has_body_clearance(space: PhysicsDirectSpaceState3D, path: PackedVector3Ar
 			if space.cast_motion(query)[0] < 1.0:
 				return false
 	return true
+
+
+func _get_route_height_offset() -> float:
+	return 0.0
 
 
 ## Ray re-cast past character bodies, so a wall behind a character still blocks

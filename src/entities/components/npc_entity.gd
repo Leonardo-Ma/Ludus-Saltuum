@@ -34,6 +34,7 @@ var projectile_attack_component: ProjectileAttackComponent
 @export_storage var placement_id: StringName
 
 
+#region Movement
 func _physics_process(delta: float) -> void:
 	assert(npc_movement_controller, "NPCMovementController missing in " + name)
 	npc_movement_controller.move(delta)
@@ -46,8 +47,7 @@ func _physics_process(delta: float) -> void:
 	var horizontal_velocity: Vector3 = npc_movement_controller.get_horizontal_velocity()
 	velocity.x = horizontal_velocity.x
 	velocity.z = horizontal_velocity.z
-	if not is_on_floor():
-		velocity.y += get_gravity().y * npc_movement_controller.gravity_multiplier * delta
+	velocity.y = npc_movement_controller.get_vertical_velocity(delta)
 
 	velocity += npc_movement_controller.consume_external_force()
 	move_and_slide()
@@ -60,15 +60,17 @@ func _handle_movement_collisions() -> void:
 	for index: int in get_slide_collision_count():
 		var collision: KinematicCollision3D = get_slide_collision(index)
 		_push_rigid_body(collision, push_force)
-		if collision.get_angle() <= floor_max_angle:
+		if motion_mode == MOTION_MODE_GROUNDED and collision.get_angle() <= floor_max_angle:
 			continue
 		if npc_movement_controller.is_route_obstructed_by(collision.get_normal(), collision.get_collider() is CharacterBody3D):
 			route_obstructed = true
 
 	if route_obstructed:
 		npc_movement_controller.handle_route_obstruction()
+#endregion
 
 
+#region AI and Lifecycle
 func _child_ready() -> void:
 	assert(ai_config, "GOAP Not properly configured for " + name)
 	assert(goap_controller, "GoapController missing for " + name)
@@ -121,13 +123,6 @@ func _stop_ai() -> void:
 	npc_movement_controller.stop()
 
 
-## Marks a chunk placement and assigns its unique ID before entering the tree
-func assign_procedural_id(id: StringName) -> void:
-	assert(not is_inside_tree() and enemy_id == &"" and id != &"", "Invalid procedural ID assignment in " + name)
-	_is_procedurally_spawned = true
-	enemy_id = id
-
-
 func _on_death_complete() -> void:
 	if _is_procedurally_spawned:
 		queue_free()
@@ -136,3 +131,13 @@ func _on_death_complete() -> void:
 func _on_hit_received(attacker: Node3D) -> void:
 	assert(attacker != null, "Hit source missing in " + name)
 	perception_system.report_hit(attacker)
+#endregion
+
+
+#region Placement Identity
+## Marks a chunk placement and assigns its unique ID before entering the tree
+func assign_procedural_id(id: StringName) -> void:
+	assert(not is_inside_tree() and enemy_id == &"" and id != &"", "Invalid procedural ID assignment in " + name)
+	_is_procedurally_spawned = true
+	enemy_id = id
+#endregion
