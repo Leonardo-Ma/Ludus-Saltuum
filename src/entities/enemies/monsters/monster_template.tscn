@@ -1,0 +1,202 @@
+[gd_scene format=3 uid="uid://pw00l1dbonu4"]
+
+[ext_resource type="Script" uid="uid://dkh5m525rjidn" path="res://src/entities/components/npc_entity.gd" id="1_npc_entity"]
+[ext_resource type="Resource" uid="uid://bpnc3ivm5a86w" path="res://src/entities/ai/resources/base_ai.tres" id="2_ai"]
+[ext_resource type="Script" uid="uid://bqys3jbut4h6" path="res://src/entities/ai/perception/perception_config.gd" id="3_perception_config"]
+[ext_resource type="Script" uid="uid://cuwnfmbuuro3s" path="res://src/entities/ai/perception/visual_config.gd" id="4_visual_config"]
+[ext_resource type="Script" uid="uid://p7nksncfrnax" path="res://src/entities/components/combat/health_component.gd" id="5_health"]
+[ext_resource type="Resource" uid="uid://blu7iavd60pbx" path="res://src/entities/enemies/resources/base_enemy_health.tres" id="6_health_stats"]
+[ext_resource type="Script" uid="uid://cym217h6pegvg" path="res://src/entities/components/combat/attack_component.gd" id="7_attack"]
+[ext_resource type="Resource" uid="uid://cue70vb5xfvur" path="res://src/entities/enemies/resources/base_enemy_attack.tres" id="8_attack_stats"]
+[ext_resource type="Script" uid="uid://bccasf1g707qk" path="res://src/entities/components/npc_movement_controller.gd" id="9_movement"]
+[ext_resource type="Script" uid="uid://dlbf4w8moqj2j" path="res://src/entities/components/movement.gd" id="10_movement_stats"]
+[ext_resource type="Script" uid="uid://cjc0pv560qqv1" path="res://src/entities/ai/goap/memories/base_memory.gd" id="11_memory"]
+[ext_resource type="Script" uid="uid://r2b3ysikxov0" path="res://src/entities/ai/perception/perception_system.gd" id="12_perception"]
+[ext_resource type="Script" uid="uid://btuyxkleak0qc" path="res://src/entities/components/entity_lifecycle_controller.gd" id="13_lifecycle"]
+[ext_resource type="Script" uid="uid://pwxg2m6bhi7c" path="res://src/entities/components/entity_damage_feedback.gd" id="14_damage_feedback"]
+[ext_resource type="Script" uid="uid://c4njooktldes0" path="res://src/entities/components/entity_combat_audio.gd" id="15_combat_audio"]
+[ext_resource type="Script" uid="uid://cuefrffw4m4jh" path="res://src/entities/components/animation_controller.gd" id="16_animation"]
+[ext_resource type="Resource" uid="uid://2dcuw1lvv4si" path="res://src/entities/enemies/monsters/monster_animation_profile.tres" id="17_animation_profile"]
+[ext_resource type="Script" uid="uid://b25o16tsbfvax" path="res://src/entities/animation/helpers/npc_animation_bridge.gd" id="18_animation_bridge"]
+[ext_resource type="AnimationNodeBlendTree" uid="uid://onms04kyunga" path="res://src/entities/enemies/monsters/monster_animation_tree.tres" id="19_animation_tree"]
+[ext_resource type="Script" uid="uid://rpbdsks54nbp" path="res://src/entities/components/stat_modifier/status_manager.gd" id="20_status"]
+[ext_resource type="Script" uid="uid://csig12422io62" path="res://src/entities/components/combat/hitbox.gd" id="21_hitbox"]
+[ext_resource type="Script" uid="uid://wqopxvagomo6" path="res://src/entities/components/combat/hurtbox.gd" id="22_hurtbox"]
+[ext_resource type="PackedScene" uid="uid://cl08sw3u54ny7" path="res://src/ui/hud/healthbar.tscn" id="23_healthbar"]
+[ext_resource type="Script" uid="uid://btb03md4oot7n" path="res://src/ui/hud/world_healthbar.gd" id="24_world_healthbar"]
+[ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="25_melee_controller"]
+
+[sub_resource type="Resource" id="VisualConfig"]
+script = ExtResource("4_visual_config")
+collision_mask = 9
+
+[sub_resource type="Resource" id="PerceptionConfig"]
+script = ExtResource("3_perception_config")
+visual = SubResource("VisualConfig")
+
+[sub_resource type="CapsuleShape3D" id="BodyShape"]
+radius = 0.32
+height = 1.08
+
+[sub_resource type="Resource" id="Movement"]
+resource_local_to_scene = true
+script = ExtResource("10_movement_stats")
+speed = 3.5
+
+[sub_resource type="BoxShape3D" id="StrikeShape"]
+size = Vector3(1.05, 1, 1.18)
+
+[sub_resource type="CapsuleShape3D" id="HurtShape"]
+radius = 0.41
+height = 1.2
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_enemy_healthbar"]
+viewport_path = NodePath("HealthbarBillboard/HealthbarViewport")
+
+[node name="Monster" type="CharacterBody3D" unique_id=199462111 node_paths=PackedStringArray("melee_combat_controller")]
+collision_layer = 4
+collision_mask = 11
+script = ExtResource("1_npc_entity")
+perception_config = SubResource("PerceptionConfig")
+ai_config = ExtResource("2_ai")
+melee_combat_controller = NodePath("Controllers/MeleeCombatController")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=199462112]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 0)
+shape = SubResource("BodyShape")
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=199462113]
+unique_name_in_owner = true
+deterministic = false
+root_node = NodePath("../Visual")
+callback_mode_process = 0
+callback_mode_method = 1
+tree_root = ExtResource("19_animation_tree")
+anim_player = NodePath("../Visual/AnimationPlayer")
+parameters/body/conditions/standing = true
+parameters/body/standing/blend_position = Vector2(0, 0)
+parameters/body/standing/observer = null
+parameters/reaction/active = false
+parameters/reaction/internal_active = false
+parameters/reaction/request = 0
+parameters/reaction/observer = null
+parameters/strike_contact/add_amount = 1.0
+parameters/alternate_contact/add_amount = 1.0
+parameters/full_body_select/current_state = ""
+parameters/full_body_select/transition_request = ""
+parameters/full_body_select/current_index = -1
+parameters/full_body_select/observer = null
+parameters/full_body_speed/scale = 1.0
+parameters/full_body/active = false
+parameters/full_body/internal_active = false
+parameters/full_body/request = 0
+parameters/full_body/observer = null
+
+[node name="Components" type="Node" parent="." unique_id=199462114]
+
+[node name="HealthComponent" type="Node" parent="Components" unique_id=199462115]
+unique_name_in_owner = true
+script = ExtResource("5_health")
+health = ExtResource("6_health_stats")
+
+[node name="AttackComponent" type="Node" parent="Components" unique_id=199462116]
+unique_name_in_owner = true
+script = ExtResource("7_attack")
+attack = ExtResource("8_attack_stats")
+
+[node name="NPCMovementController" type="Node3D" parent="Components" unique_id=199462117]
+unique_name_in_owner = true
+script = ExtResource("9_movement")
+movement = SubResource("Movement")
+
+[node name="StatusManager" type="Node" parent="Components" unique_id=199462118]
+unique_name_in_owner = true
+script = ExtResource("20_status")
+
+[node name="Controllers" type="Node" parent="." unique_id=199462119]
+
+[node name="GoapController" type="Node" parent="Controllers" unique_id=199462120]
+unique_name_in_owner = true
+script = ExtResource("11_memory")
+
+[node name="PerceptionSystem" type="Node" parent="Controllers" unique_id=199462121]
+unique_name_in_owner = true
+script = ExtResource("12_perception")
+
+[node name="EntityLifecycleController" type="Node" parent="Controllers" unique_id=199462122]
+unique_name_in_owner = true
+script = ExtResource("13_lifecycle")
+
+[node name="EntityDamageFeedback" type="Node" parent="Controllers" unique_id=199462123]
+unique_name_in_owner = true
+script = ExtResource("14_damage_feedback")
+
+[node name="EntityCombatAudio" type="Node" parent="Controllers" unique_id=199462124]
+unique_name_in_owner = true
+script = ExtResource("15_combat_audio")
+
+[node name="AnimationController" type="Node" parent="Controllers" unique_id=199462125]
+unique_name_in_owner = true
+script = ExtResource("16_animation")
+profile = ExtResource("17_animation_profile")
+
+[node name="NPCAnimationBridge" type="Node" parent="Controllers" unique_id=199462126]
+script = ExtResource("18_animation_bridge")
+
+[node name="MeleeCombatController" type="Node" parent="Controllers" unique_id=2127601282 node_paths=PackedStringArray("ground_shape")]
+unique_name_in_owner = true
+script = ExtResource("25_melee_controller")
+ground_shape = NodePath("../../Hitbox/CollisionShape3D")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=199462127]
+unique_name_in_owner = true
+avoidance_enabled = true
+radius = 0.38
+max_speed = 3.5
+
+[node name="Hitbox" type="Area3D" parent="." unique_id=199462128]
+unique_name_in_owner = true
+collision_layer = 32768
+collision_mask = 0
+monitoring = false
+script = ExtResource("21_hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox" unique_id=199462129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0.73)
+shape = SubResource("StrikeShape")
+disabled = true
+
+[node name="Hurtbox" type="Area3D" parent="." unique_id=199462130 node_paths=PackedStringArray("health")]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 32768
+script = ExtResource("22_hurtbox")
+health = NodePath("../Components/HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox" unique_id=199462131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("HurtShape")
+
+[node name="HealthbarBillboard" type="Sprite3D" parent="." unique_id=199462132 node_paths=PackedStringArray("healthbar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+visible = false
+pixel_size = 0.003
+billboard = 1
+texture = SubResource("ViewportTexture_enemy_healthbar")
+script = ExtResource("24_world_healthbar")
+healthbar = NodePath("HealthbarViewport/EnemyHealthbar")
+
+[node name="HealthbarViewport" type="SubViewport" parent="HealthbarBillboard" unique_id=199462133]
+disable_3d = true
+transparent_bg = true
+gui_disable_input = true
+size = Vector2i(256, 36)
+render_target_update_mode = 0
+
+[node name="EnemyHealthbar" parent="HealthbarBillboard/HealthbarViewport" unique_id=199462134 node_paths=PackedStringArray("initial_health_source") instance=ExtResource("23_healthbar")]
+offset_left = 1.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = -1.0
+initial_health_source = NodePath("../../../Components/HealthComponent")

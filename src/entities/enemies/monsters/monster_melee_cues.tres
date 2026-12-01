@@ -1,0 +1,115 @@
+[gd_resource type="AnimationLibrary" format=3 uid="uid://bprdfn6utv0d2"]
+
+[sub_resource type="Animation" id="BipedPunch"]
+resource_name = "biped_punch"
+length = 0.866666666667
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("../%MeleeCombatController")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0.38133332, 0.6066667),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"open_attack_window"
+}, {
+"args": [],
+"method": &"close_attack_window"
+}]
+}
+
+[sub_resource type="Animation" id="Bite"]
+resource_name = "bite"
+length = 0.4
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("../%MeleeCombatController")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0.176, 0.304),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"open_attack_window"
+}, {
+"args": [],
+"method": &"close_attack_window"
+}]
+}
+
+[sub_resource type="Animation" id="FlyingPunch"]
+resource_name = "flying_punch"
+length = 1.166666666667
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("../%MeleeCombatController")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0.28, 0.5366667),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"open_attack_window"
+}, {
+"args": [],
+"method": &"close_attack_window"
+}]
+}
+
+[sub_resource type="Animation" id="Headbutt"]
+resource_name = "headbutt"
+length = 1.166666666667
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("../%MeleeCombatController")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0.245, 0.44333333),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"open_attack_window"
+}, {
+"args": [],
+"method": &"close_attack_window"
+}]
+}
+
+[sub_resource type="Animation" id="Weapon"]
+resource_name = "weapon"
+length = 0.866666666667
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("../%MeleeCombatController")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0.34666666, 0.58066666),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"open_attack_window"
+}, {
+"args": [],
+"method": &"close_attack_window"
+}]
+}
+
+[resource]
+_data = {
+&"biped_punch": SubResource("BipedPunch"),
+&"bite": SubResource("Bite"),
+&"flying_punch": SubResource("FlyingPunch"),
+&"headbutt": SubResource("Headbutt"),
+&"weapon": SubResource("Weapon")
+}

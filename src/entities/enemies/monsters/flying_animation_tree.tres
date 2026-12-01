@@ -1,0 +1,112 @@
+[gd_resource type="AnimationNodeBlendTree" format=3 uid="uid://pjnk730pkkx8"]
+
+[sub_resource type="AnimationNodeAdd2" id="StrikeContact"]
+filter_enabled = true
+filters = ["../%MeleeCombatController"]
+
+[sub_resource type="AnimationNodeAnimation" id="AlternateCue"]
+animation = &"melee_cues/flying_punch"
+
+[sub_resource type="AnimationNodeAnimation" id="AlternateMelee"]
+animation = &"CharacterArmature|Punch"
+
+[sub_resource type="AnimationNodeAnimation" id="Death"]
+animation = &"CharacterArmature|Death"
+
+[sub_resource type="AnimationNodeAnimation" id="Idle"]
+animation = &"CharacterArmature|Flying_Idle"
+use_custom_timeline = true
+timeline_length = 1.16666666666667
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="Move"]
+animation = &"CharacterArmature|Fast_Flying"
+use_custom_timeline = true
+timeline_length = 0.83333333333333
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="Standing"]
+blend_point_0/node = SubResource("Idle")
+blend_point_0/pos = Vector2(0, 0)
+blend_point_0/name = &"0"
+blend_point_1/node = SubResource("Move")
+blend_point_1/pos = Vector2(0, 1)
+blend_point_1/name = &"1"
+blend_point_2/node = SubResource("Idle")
+blend_point_2/pos = Vector2(1, 0)
+blend_point_2/name = &"2"
+triangles = PackedInt32Array(0, 1, 2)
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="ToStanding"]
+advance_mode = 2
+advance_condition = &"standing"
+
+[sub_resource type="AnimationNodeStateMachine" id="Body"]
+states/dead/node = SubResource("Death")
+states/dead/position = Vector2(420, 210)
+states/standing/node = SubResource("Standing")
+states/standing/position = Vector2(420, 100)
+transitions = ["Start", "standing", SubResource("ToStanding")]
+
+[sub_resource type="AnimationNodeOneShot" id="MeleeOneShot"]
+sync = true
+fadein_time = 0.04
+fadeout_time = 0.06
+
+[sub_resource type="AnimationNodeTransition" id="MeleeSelect"]
+input_0/name = "strike"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "alternate_strike"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+
+[sub_resource type="AnimationNodeTimeScale" id="MeleeSpeed"]
+
+[sub_resource type="AnimationNodeAnimation" id="Hit"]
+animation = &"CharacterArmature|HitReact"
+
+[sub_resource type="AnimationNodeOneShot" id="HitOneShot"]
+sync = true
+fadein_time = 0.04
+fadeout_time = 0.08
+
+[sub_resource type="AnimationNodeAnimation" id="Melee"]
+animation = &"CharacterArmature|Headbutt"
+
+[sub_resource type="AnimationNodeAnimation" id="MeleeCue"]
+animation = &"melee_cues/headbutt"
+
+[resource]
+nodes/output/position = Vector2(1100, 160)
+nodes/body/node = SubResource("Body")
+nodes/body/position = Vector2(80, 80)
+nodes/hit/node = SubResource("Hit")
+nodes/hit/position = Vector2(80, 260)
+nodes/reaction/node = SubResource("HitOneShot")
+nodes/reaction/position = Vector2(310, 100)
+nodes/strike/node = SubResource("Melee")
+nodes/strike/position = Vector2(80, 460)
+nodes/strike_cue/node = SubResource("MeleeCue")
+nodes/strike_cue/position = Vector2(80, 620)
+nodes/strike_contact/node = SubResource("StrikeContact")
+nodes/strike_contact/position = Vector2(360, 460)
+nodes/alternate_strike/node = SubResource("AlternateMelee")
+nodes/alternate_strike/position = Vector2(80, 800)
+nodes/alternate_cue/node = SubResource("AlternateCue")
+nodes/alternate_cue/position = Vector2(80, 960)
+nodes/alternate_contact/node = SubResource("StrikeContact")
+nodes/alternate_contact/position = Vector2(360, 800)
+nodes/full_body_select/node = SubResource("MeleeSelect")
+nodes/full_body_select/position = Vector2(560, 440)
+nodes/full_body_speed/node = SubResource("MeleeSpeed")
+nodes/full_body_speed/position = Vector2(780, 440)
+nodes/full_body/node = SubResource("MeleeOneShot")
+nodes/full_body/position = Vector2(820, 160)
+node_connections = [&"output", 0, &"full_body", &"reaction", 0, &"body", &"reaction", 1, &"hit", &"strike_contact", 0, &"strike", &"strike_contact", 1, &"strike_cue", &"alternate_contact", 0, &"alternate_strike", &"alternate_contact", 1, &"alternate_cue", &"full_body_select", 0, &"strike_contact", &"full_body_select", 1, &"alternate_contact", &"full_body_speed", 0, &"full_body_select", &"full_body", 0, &"reaction", &"full_body", 1, &"full_body_speed"]

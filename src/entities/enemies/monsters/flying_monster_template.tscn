@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://gl5wur2v0sx"]
+
+[ext_resource type="PackedScene" uid="uid://pw00l1dbonu4" path="res://src/entities/enemies/monsters/monster_template.tscn" id="1_monster"]
+[ext_resource type="Script" uid="uid://tdsl0jkrx4rm" path="res://src/entities/enemies/monsters/hover_movement_controller.gd" id="2_hover"]
+[ext_resource type="Script" uid="uid://dlbf4w8moqj2j" path="res://src/entities/components/movement.gd" id="3_movement"]
+[ext_resource type="AnimationNodeBlendTree" uid="uid://pjnk730pkkx8" path="res://src/entities/enemies/monsters/flying_animation_tree.tres" id="4_animation_tree"]
+
+[sub_resource type="CapsuleShape3D" id="BodyShape"]
+radius = 0.33
+height = 0.76
+
+[sub_resource type="Resource" id="Movement"]
+resource_local_to_scene = true
+script = ExtResource("3_movement")
+speed = 4.0
+
+[sub_resource type="BoxShape3D" id="StrikeShape"]
+size = Vector3(1, 0.8, 1.18)
+
+[sub_resource type="CapsuleShape3D" id="HurtShape"]
+radius = 0.42
+height = 0.88
+
+[node name="FlyingMonster" unique_id=199462111 instance=ExtResource("1_monster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+motion_mode = 1
+
+[node name="CollisionShape3D" parent="." index="0" unique_id=199462112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("BodyShape")
+
+[node name="AnimationTree" parent="." index="1" unique_id=199462113]
+tree_root = ExtResource("4_animation_tree")
+
+[node name="NPCMovementController" parent="Components" parent_id_path=PackedInt32Array(199462114) index="2" unique_id=199462117 node_paths=PackedStringArray("ground_probe")]
+script = ExtResource("2_hover")
+ground_probe = NodePath("../../GroundProbe")
+hover_height = 0.8
+climb_speed = 3.0
+path_check_height = 0.8
+movement = SubResource("Movement")
+
+[node name="NavigationAgent3D" parent="." index="4" unique_id=199462127]
+max_speed = 4.0
+
+[node name="CollisionShape3D" parent="Hitbox" parent_id_path=PackedInt32Array(199462128) index="0" unique_id=199462129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.68)
+shape = SubResource("StrikeShape")
+
+[node name="CollisionShape3D" parent="Hurtbox" parent_id_path=PackedInt32Array(199462130) index="0" unique_id=199462131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+shape = SubResource("HurtShape")
+
+[node name="HealthbarBillboard" parent="." index="7" unique_id=199462132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+
+[node name="GroundProbe" type="RayCast3D" parent="." index="8" unique_id=199462135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+target_position = Vector3(0, -8, 0)
