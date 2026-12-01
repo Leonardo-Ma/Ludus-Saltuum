@@ -18,7 +18,7 @@ var known_entities: Dictionary = { } # Node3D -> KnownEntityData
 ## Place to search, meaningful only while has_investigation_point() is true
 var investigation_position: Vector3 = Vector3.ZERO
 var _visual_processor: VisualProcessor
-var _next_update_time: float = 0.0
+var _scan_timer: Timer
 var _investigation_expires_at: float = 0.0
 var _last_stimulus_time: float = -INF
 var _can_share_investigation: bool = false
@@ -40,8 +40,7 @@ func _ready() -> void:
 
 	var entity: NPCEntity = _owner_node
 	if entity:
-		entity.melee_attacked.connect(_on_owner_attack)
-		entity.magic_casted.connect(_on_owner_attack)
+		entity.magic_casted.connect(report_attack)
 		if entity.perception_config:
 			config = entity.perception_config
 		if entity.get("debug_perception"):
@@ -51,7 +50,12 @@ func _ready() -> void:
 		config = PerceptionConfig.new()
 
 	_visual_processor = VisualProcessor.new(config.visual)
-	_next_update_time = Time.get_ticks_msec() / 1000.0 + randf_range(0.0, config.update_interval)
+	_scan_timer = Timer.new()
+	_scan_timer.one_shot = true
+	_scan_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	_scan_timer.timeout.connect(_on_scan_timeout)
+	add_child(_scan_timer)
+	_schedule_scan(randf_range(0.0, config.update_interval))
 
 	if debug_mode:
 		_debug_node = PerceptionDebug.new()
@@ -59,15 +63,18 @@ func _ready() -> void:
 		add_child(_debug_node)
 
 
-func _process(_delta: float) -> void:
-	if not is_instance_valid(_owner_node):
-		return
+#region Visual Scanning
+## Suspends visual scans while NPC AI is disabled
+func set_scanning_enabled(enabled: bool) -> void:
+	_scan_timer.paused = not enabled
 
-	var current_time: float = Time.get_ticks_msec() / 1000.0
-	if current_time < _next_update_time:
-		return
 
-	_next_update_time = current_time + config.update_interval * randf_range(1.0 - UPDATE_JITTER, 1.0 + UPDATE_JITTER)
+func _schedule_scan(delay: float) -> void:
+	_scan_timer.start(maxf(delay, 1.0 / Engine.physics_ticks_per_second))
+
+
+func _on_scan_timeout() -> void:
+	_schedule_scan(config.update_interval * randf_range(1.0 - UPDATE_JITTER, 1.0 + UPDATE_JITTER))
 	_process_perception()
 
 
@@ -88,8 +95,10 @@ func _process_perception() -> void:
 	# If anyone cares about instant updates
 	if not current_detections.is_empty():
 		perception_updated.emit(current_detections)
+#endregion
 
 
+#region Target Memory
 ## Erases target from known_entities if its health reached zero, returns true if purged
 func _purge_if_dead(target: Node) -> bool:
 	if not (target.has_method("get_health") or "health" in target):
@@ -130,6 +139,7 @@ func get_best_target_data() -> KnownEntityData:
 
 func has_valid_target() -> bool:
 	return get_best_target_data() != null
+#endregion
 
 
 #region Awareness
@@ -193,7 +203,8 @@ func _register_target(target: Node3D, target_position: Vector3, confidence: floa
 	_alert_allies(target_position, config.ally_alert_radius)
 
 
-func _on_owner_attack() -> void:
+## Alerts nearby allies when this NPC starts an attack
+func report_attack() -> void:
 	_alert_allies(_owner_node.global_position, config.ally_alert_radius)
 
 

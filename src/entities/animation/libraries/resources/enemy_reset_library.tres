@@ -383,22 +383,10 @@ tracks/53/keys = PackedFloat32Array(0, 1, 0.99999994, 1, 0.99999994)
 tracks/54/type = "value"
 tracks/54/imported = false
 tracks/54/enabled = true
-tracks/54/path = NodePath("%Hitbox/CollisionShape3D:disabled")
+tracks/54/path = NodePath("Rig_Medium/Skeleton3D/RightHandAttachment/WeaponSwingTrail:custom_aabb")
 tracks/54/interp = 1
 tracks/54/loop_wrap = true
 tracks/54/keys = {
-"times": PackedFloat32Array(1),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [true]
-}
-tracks/55/type = "value"
-tracks/55/imported = false
-tracks/55/enabled = true
-tracks/55/path = NodePath("Rig_Medium/Skeleton3D/RightHandAttachment/WeaponSwingTrail:custom_aabb")
-tracks/55/interp = 1
-tracks/55/loop_wrap = true
-tracks/55/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,

@@ -1,6 +1,15 @@
 class_name MeleeAttack
 extends GoapAction
 
+## Turns the NPC toward its target and requests a swing through its melee controller
+
+var _melee: MeleeCombatController
+
+
+## Binds actor's controller before GOAP starts
+func setup(melee: MeleeCombatController) -> void:
+	_melee = melee
+
 
 func get_custom_class_name() -> String:
 	return "MeleeAttack"
@@ -36,4 +45,4 @@ func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
 		var target_rotation_y: float = atan2(direction.x, direction.z)
 		entity.global_rotation.y = lerp_angle(entity.global_rotation.y, target_rotation_y, 10.0 * _delta)
 
-	return entity.try_melee_attack()
+	return _melee.try_attack()

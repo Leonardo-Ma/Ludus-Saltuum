@@ -3,6 +3,8 @@ extends Node
 
 ## Player activity state (menus, gameplay, vehicle) and every system toggled by it
 
+signal control_disabled
+
 var state: PlayerEntity.PlayerState = PlayerEntity.PlayerState.INACTIVE
 
 var _player: PlayerEntity
@@ -34,7 +36,7 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	var keep_body_collidable: bool = is_alive and (is_active or is_run_paused)
 	var can_control: bool = simulate_physics and not _player.is_respawning
 	if not can_control:
-		_player.interrupt_melee_attack()
+		control_disabled.emit()
 	if is_active:
 		if not _player.is_in_group(Groups.CONTROLLED):
 			_player.add_to_group(Groups.CONTROLLED)

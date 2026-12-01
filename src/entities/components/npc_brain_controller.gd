@@ -1,33 +1,31 @@
 class_name NPCBrainController
 extends Node
 
-## Builds and owns GoapAgent from AIConfig
+## Builds and owns GoapAgent from configured goals, memory and actions
 
 var goap_agent: GoapAgent
 
 var _actor: NPCEntity
-var _ai_config: AIConfig
 var _memory: GoapMemory
+var _goals: Array[GoapGoal]
+var _actions: Array[GoapAction]
 
 
-func setup(actor: NPCEntity, ai_config: AIConfig, memory: GoapMemory) -> void:
+## Supplies configured actions before this controller enters tree
+func setup(actor: NPCEntity, memory: GoapMemory, goals: Array[GoapGoal], actions: Array[GoapAction]) -> void:
 	_actor = actor
-	_ai_config = ai_config
 	_memory = memory
+	_goals = goals
+	_actions = actions
 
 
 func _ready() -> void:
 	assert(_actor, "Actor missing in " + name)
-	assert(_ai_config, "AIConfig missing in " + name)
-	assert(_memory, "GoapMemory missing in " + name)
-
-	var goals: Array[GoapGoal] = _ai_config.create_goals()
-	var actions: Array[GoapAction] = _ai_config.create_actions()
 
 	goap_agent = GoapAgent.new()
 	goap_agent.name = _actor.name
 
-	goap_agent.init(_actor, goals, _memory, actions)
+	goap_agent.init(_actor, _goals, _memory, _actions)
 	add_child(goap_agent)
 
 

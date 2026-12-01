@@ -11,6 +11,7 @@ const HUD_SKILL_SLOT: PackedScene = preload("uid://dih45d4ygmyww") # skill.tscn
 var _accepted: int = 0
 var _attack_sounds: int = 0
 var _hit_source: Node3D
+var _attack_component: AttackComponent
 
 
 func run_tests() -> void:
@@ -29,9 +30,11 @@ func run_tests() -> void:
 	add_child(floor)
 
 	var player: PlayerEntity = PLAYER.instantiate()
+	_attack_component = player.get_node(^"%AttackComponent")
 	var input: InputController = player.get_node(^"%InputController")
 	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
 	var animation: AnimationController = player.get_node("%AnimationController")
+	var melee: MeleeCombatController = player.get_node(^"%MeleeCombatController")
 	# Use a deterministic combo to exercise every authored variant
 	animation.profile = animation.profile.duplicate()
 	var actions: Array[AnimationActionDefinition] = animation.profile.actions.duplicate()
@@ -42,14 +45,14 @@ func run_tests() -> void:
 	animation.profile.actions = actions
 	player.position.y = 0.2
 	add_child(player)
-	player.melee_attacked.connect(
+	melee.attack_started.connect(
 		func() -> void:
 			_accepted += 1,
 	)
 	var tree: AnimationTree = player.get_node("%AnimationTree")
 
 	input.attack_pressed.emit()
-	assert(_accepted == 0 and player.attack_component.can_attack(), "Inactive input spent cooldown in " + name)
+	assert(_accepted == 0 and _attack_component.can_attack(), "Inactive input spent cooldown in " + name)
 	ApplicationStateManager.request_play_from_save()
 	await movement.landed
 	assert(player.is_on_floor(), "Player did not land in " + name)
@@ -75,24 +78,27 @@ func run_tests() -> void:
 
 func _test_rejection_and_interruption(player: PlayerEntity, animation: AnimationController) -> void:
 	var input: InputController = player.get_node(^"%InputController")
+	var melee: MeleeCombatController = player.get_node(^"%MeleeCombatController")
 	var weapon_visual: WeaponVisual = player.get_node(^"%WeaponVisual")
 	var feedback: EntityDamageFeedback = player.get_node(^"%EntityDamageFeedback")
 	assert(weapon_visual.weapon_replaced.is_connected(feedback.refresh_meshes), "Weapon feedback missing in " + name)
 	var trail: Trail3D = weapon_visual.swing_trail
 	assert(animation.request_action(AnimKeys.MAGIC), "Could not occupy full-body layer in " + name)
 	input.attack_pressed.emit()
-	assert(_accepted == 0 and player.attack_component.can_attack(), "Busy animation spent cooldown in " + name)
+	assert(_accepted == 0 and _attack_component.can_attack(), "Busy animation spent cooldown in " + name)
 	assert(not trail.emitting, "Rejected attack started swing trail in " + name)
 	animation.abort_action(AnimKeys.MAGIC)
 
 	input.attack_pressed.emit()
-	assert(_accepted == 1 and not player.attack_component.can_attack(), "Accepted input missed cooldown in " + name)
-	var rate: float = player.attack.rate
+	assert(_accepted == 1 and not _attack_component.can_attack(), "Accepted input missed cooldown in " + name)
+	assert(player.hitbox.attack == null, "Melee exposed damage during windup in " + name)
+	var attack: Attack = _attack_component.get_effective_attack()
+	var rate: float = attack.rate
 	var elapsed: float = 0.0
-	while player.hitbox.animated_shape.disabled and elapsed < rate:
+	while melee.ground_shape.disabled and elapsed < rate:
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
-	assert(not player.hitbox.animated_shape.disabled, "Swing never opened hitbox in " + name)
+	assert(not melee.ground_shape.disabled and player.hitbox.attack == attack, "Swing never opened hitbox in " + name)
 	assert(trail.emitting, "Swing reached contact without trail in " + name)
 	var weapons: WeaponController = player.get_node(^"%WeaponController")
 	var previous_head: Vector3 = weapon_visual.socket.to_local(trail.global_position)
@@ -104,20 +110,21 @@ func _test_rejection_and_interruption(player: PlayerEntity, animation: Animation
 	assert(not trail.emitting, "Interrupted swing kept emitting trail in " + name)
 	await get_tree().process_frame
 	elapsed += get_process_delta_time()
-	assert(player.hitbox.animated_shape.disabled, "Interruption left the shape enabled in " + name)
+	assert(melee.ground_shape.disabled, "Interruption left the shape enabled in " + name)
 	animation.set_airborne(false)
 	input.attack_pressed.emit()
 	assert(_accepted == 1, "Interruption bypassed cooldown in " + name)
 	# SceneTree timers update after process_frame
-	while not player.attack_component.can_attack() and elapsed <= rate + get_process_delta_time():
+	while not _attack_component.can_attack() and elapsed <= rate + get_process_delta_time():
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
-	assert(player.attack_component.can_attack(), "Interrupted swing exceeded configured cooldown in " + name)
+	assert(_attack_component.can_attack(), "Interrupted swing exceeded configured cooldown in " + name)
 
 
 func _test_timing_and_damage(player: PlayerEntity, animation: AnimationController) -> void:
 	var weapons: WeaponController = player.get_node(^"%WeaponController")
 	var input: InputController = player.get_node(^"%InputController")
+	var melee: MeleeCombatController = player.get_node(^"%MeleeCombatController")
 	var weapon_visual: WeaponVisual = player.get_node(^"%WeaponVisual")
 	var trail: Trail3D = weapon_visual.swing_trail
 	var target: Node3D = Node3D.new()
@@ -142,20 +149,20 @@ func _test_timing_and_damage(player: PlayerEntity, animation: AnimationControlle
 			_hit_source = source,
 	)
 	add_child(target)
-	target.global_position = player.hitbox.animated_shape.global_position
+	target.global_position = melee.ground_shape.global_position
 
 	var variants: Array[StringName] = [&"slice_horizontal", &"stab", &"slice_diagonal"]
 	var tree: AnimationTree = player.get_node("%AnimationTree")
 	for index: int in variants.size():
 		var weapon: WeaponAsset = SLOW_WEAPON if index == 1 else FAST_WEAPON
 		weapons.equip_weapon(weapon)
-		var attack: Attack = player.attack
+		var attack: Attack = _attack_component.get_effective_attack()
 		var expected_accepted: int = _accepted + 1
 		var expected_health: int = health.max_health - attack.damage
 		health.reset()
 		_hit_source = null
 		input.attack_pressed.emit()
-		assert(_accepted == expected_accepted and player.hitbox.attack == attack, "Next swing was not accepted in " + name)
+		assert(_accepted == expected_accepted, "Next swing was not accepted in " + name)
 		weapons.equip_weapon(SLOW_WEAPON if weapon == FAST_WEAPON else FAST_WEAPON)
 		var elapsed: float = 0.0
 		var frame: float = get_process_delta_time()
@@ -172,7 +179,7 @@ func _test_timing_and_damage(player: PlayerEntity, animation: AnimationControlle
 		assert(absf(elapsed - attack.rate) <= frame * 3.0, "Swing took %f instead of %f seconds in %s" % [elapsed, attack.rate, name])
 		assert(health.current_health == expected_health and _hit_source == player, "Swing lost accepted damage or source in " + name)
 		await get_tree().process_frame
-		assert(player.attack_component.can_attack() and player.hitbox.animated_shape.disabled, "Swing did not release cooldown and hitbox in " + name)
+		assert(_attack_component.can_attack() and melee.ground_shape.disabled, "Swing did not release cooldown and hitbox in " + name)
 	assert(animation.request_action(AnimKeys.MAGIC), "Could not request magic after melee in " + name)
 	assert(tree.get(AnimParams.layer_speed(AnimationActionDefinition.Layer.FULL_BODY)) == 1.0, "Magic inherited melee speed in " + name)
 	animation.abort_action(AnimKeys.MAGIC)
@@ -182,7 +189,8 @@ func _test_timing_and_damage(player: PlayerEntity, animation: AnimationControlle
 func _test_airborne_attack(player: PlayerEntity, animation: AnimationController, tree: AnimationTree) -> void:
 	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
 	var input: InputController = player.get_node(^"%InputController")
-	var jump_chop_shape: CollisionShape3D = player.get_node("%JumpChopShape")
+	var melee: MeleeCombatController = player.get_node(^"%MeleeCombatController")
+	var jump_chop_shape: CollisionShape3D = melee.airborne_shape
 	var weapon_visual: WeaponVisual = player.get_node(^"%WeaponVisual")
 	var trail: Trail3D = weapon_visual.swing_trail
 	AudioManager.sound_played.connect(_on_attack_sound)
@@ -195,8 +203,8 @@ func _test_airborne_attack(player: PlayerEntity, animation: AnimationController,
 		var expected_sounds: int = _attack_sounds + 1
 		input.attack_pressed.emit()
 		assert(
-			_accepted == expected_accepted and player.hitbox.attack == player.attack,
-			"Airborne attack was not armed in %s on attempt %d" % [name, attempt + 1],
+			_accepted == expected_accepted and player.hitbox.attack == null,
+			"Airborne attack missed windup in %s on attempt %d" % [name, attempt + 1],
 		)
 		input.attack_pressed.emit()
 		assert(_accepted == expected_accepted, "Airborne attack bypassed cooldown in " + name)
@@ -204,20 +212,21 @@ func _test_airborne_attack(player: PlayerEntity, animation: AnimationController,
 		var collision_checked: bool = false
 		while animation.is_action_running(AnimKeys.MELEE):
 			await get_tree().process_frame
-			assert(player.hitbox.animated_shape.disabled, "Airborne attack opened ground hitbox in " + name)
+			assert(melee.ground_shape.disabled, "Airborne attack opened ground hitbox in " + name)
 			if not collision_checked and not jump_chop_shape.disabled and _hitbox_contains(player.hitbox, jump_chop_shape.position):
+				assert(player.hitbox.attack == _attack_component.get_effective_attack(), "Jump chop hitbox missing damage in " + name)
 				assert(not _hitbox_contains(player.hitbox, Vector3(0.0, 0.7, 0.8)), "Jump chop reached behind player in " + name)
 				assert(trail.emitting, "Jump chop reached contact without trail in " + name)
 				collision_checked = true
 				if attempt == 1:
-					player.interrupt_melee_attack()
+					melee.interrupt_attack()
 		await get_tree().process_frame
 		assert(tree.get(&"parameters/full_body_select/current_state") == &"jump_chop", "Airborne attack selected another clip in " + name)
 		assert(collision_checked and jump_chop_shape.disabled and player.hitbox.attack == null, "Jump chop hitbox did not close in " + name)
 		assert(not trail.emitting, "Jump chop kept emitting trail in " + name)
 		assert(_attack_sounds == expected_sounds, "Airborne attack sound did not play once in " + name)
 
-		while not player.is_on_floor() or not player.attack_component.can_attack():
+		while not player.is_on_floor() or not _attack_component.can_attack():
 			await get_tree().process_frame
 	AudioManager.sound_played.disconnect(_on_attack_sound)
 
@@ -351,16 +360,26 @@ func _test_projectile_source(player: PlayerEntity) -> Projectile:
 
 func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> void:
 	var input: InputController = player.get_node(^"%InputController")
+	input.attack_pressed.emit()
+	assert(animation.is_action_running(AnimKeys.MELEE), "Could not start swing before disable in " + name)
+	player.disable_entity()
+	assert(
+		not animation.is_action_running(AnimKeys.MELEE) and not _attack_component.can_attack(),
+		"Disable did not interrupt melee while preserving cooldown in " + name,
+	)
+	player.revive()
+	assert(_attack_component.can_attack(), "Revive did not reset melee cooldown in " + name)
+
 	player.disable_entity()
 	input.attack_pressed.emit()
-	assert(player.attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Disabled entity could attack in " + name)
+	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Disabled entity could attack in " + name)
 	player.revive()
 	player.respawn(CheckpointManager.CHECKPOINT_RESPAWN_DELAY, player.global_transform)
 	input.attack_pressed.emit()
-	assert(player.attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Respawn startup spent cooldown in " + name)
+	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Respawn startup spent cooldown in " + name)
 	await ControlledEntityEvents.player_respawn_arrived
 	input.attack_pressed.emit()
-	assert(player.attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Respawn fade spent cooldown in " + name)
+	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Respawn fade spent cooldown in " + name)
 	await ControlledEntityEvents.player_finished_respawning
 
 	input.attack_pressed.emit()
@@ -370,9 +389,9 @@ func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> vo
 	player.health.take_damage(lethal)
 	assert(player.hitbox.attack == null and not animation.is_action_running(AnimKeys.MELEE), "Death retained an active swing in " + name)
 	assert(not input.is_processing_input(), "Death left input enabled in " + name)
-	player.attack_component.reset_cooldown()
+	_attack_component.reset_cooldown()
 	input.attack_pressed.emit()
-	assert(player.attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Dead input spent cooldown in " + name)
+	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Dead input spent cooldown in " + name)
 
 
 func _test_shift_strafe(tree: AnimationTree, movement: PlayerMovementComponent) -> void:

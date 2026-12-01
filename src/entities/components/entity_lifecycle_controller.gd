@@ -1,3 +1,4 @@
+# TODO Make this mostly signal based and decouple
 class_name EntityLifecycleController
 extends Node
 
@@ -5,6 +6,8 @@ extends Node
 
 signal dying
 signal death_completed
+signal disabling
+signal reviving
 signal revived
 
 const DEATH_LINGER_DURATION: float = 2.0
@@ -47,7 +50,7 @@ func is_alive() -> bool:
 func disable() -> void:
 	if _state == LifecycleState.ALIVE:
 		_state = LifecycleState.DISABLED
-	_entity.interrupt_melee_attack()
+	disabling.emit()
 	_hitbox.set_deferred("monitoring", false)
 	_hitbox.set_deferred("monitorable", false)
 	_hurtbox.set_deferred("monitoring", false)
@@ -59,8 +62,7 @@ func disable() -> void:
 func revive() -> void:
 	_cancel_death_animation()
 	_state = LifecycleState.DISABLED
-	_entity.interrupt_melee_attack()
-	_entity.attack_component.reset_cooldown()
+	reviving.emit()
 	_health.reset()
 	_entity.scale = _initial_scale
 	_entity.visible = true

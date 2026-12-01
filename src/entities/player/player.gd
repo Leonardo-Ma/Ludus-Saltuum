@@ -62,18 +62,6 @@ func can_return_to_checkpoint() -> bool:
 	return state == PlayerState.ACTIVE and health.current_health > 0
 
 
-func try_melee_attack() -> bool:
-	if state != PlayerState.ACTIVE or is_respawning:
-		return false
-	_animation.set_airborne(not is_on_floor())
-	return super.try_melee_attack()
-
-
-## Called by jump chop animation keys
-func set_jump_chop_window_enabled(enabled: bool) -> void:
-	_player_combat_controller.set_jump_chop_window_enabled(enabled)
-
-
 # TODO Maybe change this to a signal based to decouple?
 ## Re-applies when unchanged, respawn relies on it to undo disable_entity()
 func set_state(new_state: PlayerState) -> void:

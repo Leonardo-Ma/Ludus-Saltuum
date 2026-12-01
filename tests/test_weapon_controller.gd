@@ -20,6 +20,7 @@ func run_tests() -> void:
 		definition.randomize_weapon = randomize_weapon
 		npc.definition = definition
 		var controller: WeaponController = npc.get_node("%WeaponController")
+		var attack_component: AttackComponent = npc.get_node(^"%AttackComponent")
 		controller.apply_weapon_damage = true
 		controller.apply_weapon_attack_rate = true
 		add_child(npc)
@@ -37,9 +38,10 @@ func run_tests() -> void:
 
 		for weapon: WeaponAsset in [CLUB, AXE, SWORD, KATANA, AXE, CLUB]:
 			controller.equip_weapon(weapon)
-			var base: Attack = npc.attack_component.attack
-			assert(npc.attack.damage == maxi(1, roundi(base.damage * weapon.damage_multiplier)), "Wrong melee damage in " + name)
-			assert(is_equal_approx(npc.attack.rate, base.rate / weapon.attack_speed_multiplier), "Wrong attack rate in " + name)
+			var base: Attack = attack_component.attack
+			var effective: Attack = attack_component.get_effective_attack()
+			assert(effective.damage == maxi(1, roundi(base.damage * weapon.damage_multiplier)), "Wrong melee damage in " + name)
+			assert(is_equal_approx(effective.rate, base.rate / weapon.attack_speed_multiplier), "Wrong attack rate in " + name)
 			assert(weapon_visual.socket.get_child_count() == 1, "Weapon meshes accumulated in " + name)
 			var mounted_weapon: Node3D = weapon_visual.socket.get_child(0)
 			for mesh: MeshInstance3D in mounted_weapon.find_children("*", "MeshInstance3D", true, false):
@@ -51,10 +53,11 @@ func run_tests() -> void:
 				controller.apply_weapon_damage = apply_damage
 				controller.apply_weapon_attack_rate = apply_rate
 				controller.equip_weapon(CLUB)
-				var base: Attack = npc.attack_component.attack
+				var base: Attack = attack_component.attack
+				var effective: Attack = attack_component.get_effective_attack()
 				var damage: int = roundi(base.damage * CLUB.damage_multiplier) if apply_damage else base.damage
 				var rate: float = base.rate / CLUB.attack_speed_multiplier if apply_rate else base.rate
-				assert(npc.attack.damage == damage and is_equal_approx(npc.attack.rate, rate), "Wrong weapon modifiers in " + name)
+				assert(effective.damage == damage and is_equal_approx(effective.rate, rate), "Wrong weapon modifiers in " + name)
 		npc.free()
 	print("Weapon controller test completed")
 
@@ -66,15 +69,18 @@ func _test_shared_definition() -> void:
 	second.definition = BARBARIAN
 	add_child(first)
 	add_child(second)
+	var first_attack: AttackComponent = first.get_node(^"%AttackComponent")
+	var second_attack: AttackComponent = second.get_node(^"%AttackComponent")
 
 	assert(first.health.current_health == BARBARIAN.health.max_health, "Definition health applied too late in " + name)
 	assert(first.npc_movement_controller.get_speed() == BARBARIAN.movement.speed, "Definition movement missing in " + name)
 	assert(first.ai_config == BARBARIAN.ai_config and first.goap_agent != second.goap_agent, "GOAP setup incorrect in " + name)
 	assert(first.projectile_attack_component == null and second.projectile_attack_component == null, "Melee variant has ranged capability in " + name)
-	first.health.take_damage(first.attack)
-	first.attack_component.start_cooldown(first.attack.rate)
+	var effective: Attack = first_attack.get_effective_attack()
+	first.health.take_damage(effective)
+	first_attack.start_cooldown(effective.rate)
 	assert(first.health.current_health < second.health.current_health, "Enemy damage was shared in " + name)
-	assert(not first.attack_component.can_attack() and second.attack_component.can_attack(), "Enemy cooldown was shared in " + name)
-	assert(first.attack_component.attack != second.attack_component.attack, "Enemy attack stats were shared in " + name)
+	assert(not first_attack.can_attack() and second_attack.can_attack(), "Enemy cooldown was shared in " + name)
+	assert(first_attack.attack != second_attack.attack, "Enemy attack stats were shared in " + name)
 	first.free()
 	second.free()

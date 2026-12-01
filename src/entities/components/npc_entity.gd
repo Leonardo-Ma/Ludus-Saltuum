@@ -13,6 +13,8 @@ const TURN_SPEED: float = 10.0
 @export_category("AI System")
 ## Optional placement override when an EnemyDefinition supplies default AI
 @export var ai_config: AIConfig
+## Required when an AI configuration includes MeleeAttack
+@export var melee_combat_controller: MeleeCombatController
 
 ## Unique across authored and procedural placements
 var enemy_id: StringName = &""
@@ -86,8 +88,18 @@ func _child_ready() -> void:
 		enemy_id = AuthoredEntityId.resolve(self, placement_id)
 		assert(owner == null or enemy_id != &"", "Placement ID or enclosing scope missing in " + name)
 
+	var goals: Array[GoapGoal] = ai_config.create_goals()
+	var actions: Array[GoapAction] = ai_config.create_actions()
+	for action: GoapAction in actions:
+		if action is MeleeAttack:
+			assert(melee_combat_controller, "MeleeCombatController required by MeleeAttack in " + name)
+			var melee_action: MeleeAttack = action
+			melee_action.setup(melee_combat_controller)
+	if melee_combat_controller:
+		melee_combat_controller.attack_started.connect(perception_system.report_attack)
+
 	_brain = NPCBrainController.new()
-	_brain.setup(self, ai_config, goap_controller)
+	_brain.setup(self, goap_controller, goals, actions)
 	add_child(_brain)
 	goap_agent = _brain.goap_agent
 
@@ -104,8 +116,7 @@ func _on_dying() -> void:
 
 func _on_revived() -> void:
 	velocity = Vector3.ZERO
-	hitbox.close_attack_window()
-	perception_system.set_process(true)
+	perception_system.set_scanning_enabled(true)
 	_brain.set_active(true)
 
 
@@ -119,7 +130,7 @@ func apply_saved_killed_state(killed: bool) -> void:
 
 func _stop_ai() -> void:
 	_brain.set_active(false)
-	perception_system.set_process(false)
+	perception_system.set_scanning_enabled(false)
 	npc_movement_controller.stop()
 
 
