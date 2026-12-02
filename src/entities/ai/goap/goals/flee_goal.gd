@@ -3,7 +3,7 @@ extends GoapGoal
 
 
 func is_valid(_blackboard: Dictionary) -> bool:
-	return _blackboard[GoapKeys.LOW_HEALTH] == true and _blackboard[GoapKeys.ENEMY_NEARBY] == true
+	return _blackboard[GoapKeys.NEEDS_TO_FLEE] == true
 
 
 func priority() -> int:
@@ -11,4 +11,4 @@ func priority() -> int:
 
 
 func get_desired_state() -> Dictionary:
-	return { GoapKeys.ENEMY_NEARBY: false }
+	return { GoapKeys.NEEDS_TO_FLEE: false }

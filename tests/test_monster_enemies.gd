@@ -31,6 +31,10 @@ func run_tests() -> void:
 	var target: CombatTarget = _add_target()
 	await _test_pursuit(FROG, target, false)
 	await _test_pursuit(ARMABEE, target, true)
+	await _test_flee_at_navmesh_edge(FROG, target)
+	await _test_flee_at_navmesh_edge(ARMABEE, target)
+	await _test_flee_between_enemies(target)
+	_test_flee_waits_for_all_threats(target)
 
 	get_tree().paused = was_paused
 	print("Monster enemy test completed")
@@ -168,14 +172,107 @@ func _test_pursuit(scene: PackedScene, target: CombatTarget, flying: bool) -> vo
 	monster.free()
 
 
+func _test_flee_at_navmesh_edge(scene: PackedScene, target: CombatTarget) -> void:
+	target.position = Vector3(4.0, 0.0, 0.0)
+	target.health.reset()
+	var monster: NPCEntity = scene.instantiate()
+	monster.position = Vector3(10.5, 0.65, 0.0)
+	add_child(monster)
+	monster.health.current_health = 1
+	monster.perception_system.report_hit(target)
+
+	var skirted_edge: bool = false
+	var escaped: bool = false
+	for _frame: int in 900:
+		await get_tree().physics_frame
+		if not skirted_edge and absf(monster.position.z) > 3.0:
+			skirted_edge = true
+			monster.health.reset()
+		if monster.position.distance_to(target.position) >= BaseMemory.FLEE_SAFE_DISTANCE:
+			escaped = true
+			break
+
+	var monster_name: StringName = monster.name
+	monster.free()
+	assert(skirted_edge and escaped, "Flee did not route around the navmesh edge and out of threat range in " + monster_name)
+
+
+func _test_flee_between_enemies(target: CombatTarget) -> void:
+	target.position = Vector3.RIGHT * 6.0
+	var second_target: CombatTarget = _add_target()
+	second_target.position = Vector3.LEFT * 9.0
+	var monster: NPCEntity = FROG.instantiate()
+	add_child(monster)
+	monster.health.current_health = 1
+	monster.perception_system.report_hit(target)
+	monster.perception_system.report_hit(second_target)
+
+	var escaped: bool = false
+	for _frame: int in 900:
+		await get_tree().physics_frame
+		var nearest_enemy: float = minf(monster.position.distance_to(target.position), monster.position.distance_to(second_target.position))
+		if nearest_enemy >= BaseMemory.FLEE_SAFE_DISTANCE:
+			escaped = true
+			break
+
+	monster.free()
+	second_target.free()
+	assert(escaped, "Flee did not find a route clear of both enemies in " + name)
+
+
+func _test_flee_waits_for_all_threats(target: CombatTarget) -> void:
+	target.position = Vector3.RIGHT * 5.0
+	var second_target: CombatTarget = _add_target()
+	second_target.position = Vector3.LEFT * 12.0
+	var monster: NPCEntity = FROG.instantiate()
+	add_child(monster)
+	var ally: NPCEntity = FROG.instantiate()
+	ally.position = Vector3.LEFT * 19.0
+	add_child(ally)
+
+	var memory: GoapMemory = monster.goap_controller
+	var perception: PerceptionSystem = monster.perception_system
+	var blackboard: Dictionary = memory.get_blackboard()
+	monster.health.current_health = 1
+	perception.report_stimulus(monster.position)
+	memory._refresh_blackboard()
+	assert(not blackboard[GoapKeys.NEEDS_TO_FLEE], "Generic noise triggered fleeing in " + name)
+
+	perception.report_hit(target)
+	perception.report_hit(second_target)
+	ally.perception_system.report_attack()
+	memory._refresh_blackboard()
+	assert(blackboard[GoapKeys.NEEDS_TO_FLEE], "Nearby threat did not start fleeing in " + name)
+
+	monster.health.reset()
+	var sighting: KnownEntityData = perception.known_entities[second_target]
+	sighting.last_detection_time -= perception.config.memory_duration + 1.0
+	monster.position = Vector3.LEFT * 26.0
+	memory._refresh_blackboard()
+	assert(blackboard[GoapKeys.NEEDS_TO_FLEE], "Clearing first enemy ended retreat near second enemy in " + name)
+	var threats: PackedVector3Array = blackboard[GoapKeys.FLEE_THREAT_POSITIONS]
+	assert(threats.has(second_target.position), "Flee forgot an enemy's last known position in " + name)
+
+	monster.position = Vector3.LEFT * 43.0
+	memory._refresh_blackboard()
+	assert(blackboard[GoapKeys.NEEDS_TO_FLEE], "Clearing enemies ended retreat near reported combat in " + name)
+	monster.position = Vector3.LEFT * 49.0
+	memory._refresh_blackboard()
+	assert(not blackboard[GoapKeys.NEEDS_TO_FLEE], "Retreat continued after clearing every threat by 30 m in " + name)
+
+	ally.free()
+	monster.free()
+	second_target.free()
+
+
 func _add_arena() -> void:
 	var floor: StaticBody3D = StaticBody3D.new()
-	var floor_collider: CollisionShape3D = _add_box(floor, Vector3(24, 1, 24))
+	var floor_collider: CollisionShape3D = _add_box(floor, Vector3(24, 1, 86))
 	floor_collider.position.y = -0.5
 	add_child(floor)
 
 	var nav_mesh: NavigationMesh = NavigationMesh.new()
-	nav_mesh.vertices = PackedVector3Array([Vector3(-11, 0, -11), Vector3(11, 0, -11), Vector3(11, 0, 11), Vector3(-11, 0, 11)])
+	nav_mesh.vertices = PackedVector3Array([Vector3(-11, 0, -42), Vector3(11, 0, -42), Vector3(11, 0, 42), Vector3(-11, 0, 42)])
 	nav_mesh.add_polygon(PackedInt32Array([0, 1, 2, 3]))
 	var navigation: NavigationRegion3D = NavigationRegion3D.new()
 	navigation.navigation_mesh = nav_mesh

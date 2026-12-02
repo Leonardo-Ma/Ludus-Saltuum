@@ -5,6 +5,12 @@ extends Node
 
 signal perception_updated(detections: Array)
 
+enum AllyAlert {
+	SIGHTING = 0,
+	COMBAT = 1,
+	SHARED_INVESTIGATION = 2,
+}
+
 const UPDATE_JITTER: float = 0.25
 ## Seconds a target stays tracked after last detection
 const VISUAL_TRACK_DURATION: float = 0.5
@@ -15,6 +21,7 @@ var sight_yaw_offset: float = 0.0
 
 var config: PerceptionConfig
 var known_entities: Dictionary = { } # Node3D -> KnownEntityData
+var _combat_reports: Dictionary[Node3D, KnownEntityData]
 ## Place to search, meaningful only while has_investigation_point() is true
 var investigation_position: Vector3 = Vector3.ZERO
 var _visual_processor: VisualProcessor
@@ -139,6 +146,25 @@ func get_best_target_data() -> KnownEntityData:
 
 func has_valid_target() -> bool:
 	return get_best_target_data() != null
+
+
+## Refreshes enemy and combat positions, retaining last sightings supplied by caller
+func refresh_threat_positions(positions: Dictionary[Node3D, Vector3]) -> void:
+	for source: Variant in positions.keys():
+		if not is_instance_valid(source) or _purge_if_dead(source):
+			positions.erase(source)
+
+	var now: float = Time.get_ticks_msec() / 1000.0
+	_prune_combat_reports(now)
+	for source: Node3D in _combat_reports:
+		positions[source] = _combat_reports[source].last_known_position
+
+	for target: Variant in known_entities.keys():
+		if not is_instance_valid(target) or _purge_if_dead(target):
+			continue
+		var known: KnownEntityData = known_entities[target]
+		if known.is_valid(now, config.memory_duration):
+			positions[target] = known.last_known_position
 #endregion
 
 
@@ -188,7 +214,7 @@ func has_investigation_point() -> bool:
 func share_investigation() -> void:
 	if _can_share_investigation:
 		_can_share_investigation = false
-		_alert_allies(investigation_position, config.investigation_alert_radius, true)
+		_alert_allies(investigation_position, config.investigation_alert_radius, AllyAlert.SHARED_INVESTIGATION)
 
 
 ## First sighting or incoming hit calls allies, later sightings only refresh memory
@@ -200,15 +226,32 @@ func _register_target(target: Node3D, target_position: Vector3, confidence: floa
 			return
 	else:
 		known_entities[target] = KnownEntityData.new(target, target_position, confidence)
-	_alert_allies(target_position, config.ally_alert_radius)
+	_alert_allies(target_position, config.ally_alert_radius, AllyAlert.COMBAT if hit else AllyAlert.SIGHTING)
 
 
 ## Alerts nearby allies when this NPC starts an attack
 func report_attack() -> void:
-	_alert_allies(_owner_node.global_position, config.ally_alert_radius)
+	var position: Vector3 = _owner_node.global_position
+	_remember_combat(_owner_node, position)
+	_alert_allies(position, config.ally_alert_radius, AllyAlert.COMBAT)
 
 
-func _alert_allies(alert_position: Vector3, radius: float, shared_search: bool = false) -> void:
+func _remember_combat(source: Node3D, position: Vector3) -> void:
+	var report: KnownEntityData = _combat_reports.get(source)
+	if report:
+		report.update(position, 1.0)
+	else:
+		_prune_combat_reports(Time.get_ticks_msec() / 1000.0)
+		_combat_reports[source] = KnownEntityData.new(source, position, 1.0)
+
+
+func _prune_combat_reports(now: float) -> void:
+	for source: Variant in _combat_reports.keys():
+		if not is_instance_valid(source) or _purge_if_dead(source) or not _combat_reports[source].is_valid(now, config.memory_duration):
+			_combat_reports.erase(source)
+
+
+func _alert_allies(alert_position: Vector3, radius: float, kind: AllyAlert) -> void:
 	if owner.health.current_health <= 0:
 		return
 
@@ -219,7 +262,9 @@ func _alert_allies(alert_position: Vector3, radius: float, shared_search: bool =
 		if ally == _owner_node or ally.get_world_3d() != _owner_node.get_world_3d() or ally.health.current_health <= 0:
 			continue
 		if _owner_node.global_position.distance_squared_to(ally.global_position) <= radius_squared:
-			ally.perception_system.report_stimulus(alert_position, shared_search)
+			if kind == AllyAlert.COMBAT:
+				ally.perception_system._remember_combat(_owner_node, alert_position)
+			ally.perception_system.report_stimulus(alert_position, kind == AllyAlert.SHARED_INVESTIGATION)
 
 
 func _on_sound_played(sound_position: Vector3) -> void:

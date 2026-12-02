@@ -7,6 +7,8 @@ const POSITION: String = "position"
 const LOW_HEALTH: String = "low_health"
 const IN_COMBAT: String = "in_combat"
 const IS_WANDERING: String = "is_wandering"
+const NEEDS_TO_FLEE: String = "needs_to_flee"
+const FLEE_THREAT_POSITIONS: String = "flee_threat_positions"
 
 # Enemy state
 const ENEMY_POSITION: String = "enemy_position"

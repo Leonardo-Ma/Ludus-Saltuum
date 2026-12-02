@@ -3,12 +3,16 @@
 class_name BaseMemory
 extends GoapMemory
 
+## Tracks combat, investigation and retreat state for GOAP
+
 const HEALTH_LOW_THRESHOLD: float = 0.3
 const MELEE_RANGE_SQUARED: float = 1.44 # 1.2 * 1.2
 const NEARBY_RANGE: float = 15.0
+const FLEE_SAFE_DISTANCE: float = 30.0
 
 var _search_target: KnownEntityData
 var _search_position: Vector3
+var _flee_threats: Dictionary[Node3D, Vector3]
 
 
 func init(actor: Node) -> void:
@@ -19,6 +23,7 @@ func init(actor: Node) -> void:
 		func(_attack: Attack) -> void:
 			force_refresh_blackboard(),
 	)
+	entity.health.revived.connect(_clear_flee_state)
 
 	_blackboard = {
 		GoapKeys.POSITION: _actor.position,
@@ -29,6 +34,8 @@ func init(actor: Node) -> void:
 		GoapKeys.ENEMY_POSITION: Vector3(),
 		GoapKeys.IN_COMBAT: false,
 		GoapKeys.LOW_HEALTH: false,
+		GoapKeys.NEEDS_TO_FLEE: false,
+		GoapKeys.FLEE_THREAT_POSITIONS: PackedVector3Array(),
 		GoapKeys.IS_WANDERING: false,
 		GoapKeys.ENEMY_REACHABLE: true,
 		GoapKeys.HAS_INVESTIGATION_POINT: false,
@@ -59,15 +66,15 @@ func _refresh_blackboard() -> void:
 		push_warning("Perception missing for " + _actor.name)
 		return
 
-	var best_target_data: KnownEntityData = perception.get_best_target_data()
 	var current_time: float = Time.get_ticks_msec() / 1000.0
 	var actor_pos: Vector3 = _actor.global_position
 	var low_health: bool = _is_low_health()
 	var proj_component: ProjectileAttackComponent = entity.projectile_attack_component
 	var projectile_attack: ProjectileAttack = proj_component.projectile_attack if proj_component != null else null
 
-	# Ranged NPCs flee until beyond their own max range
 	var nearby_range: float = maxf(NEARBY_RANGE, projectile_attack.max_range) if projectile_attack else NEARBY_RANGE
+	_write_flee_state(perception, actor_pos, nearby_range, low_health)
+	var best_target_data: KnownEntityData = perception.get_best_target_data()
 	var remembered_threat_nearby: bool = false
 
 	# If active line of sight (seen in the last 0.5 seconds), track exactly
@@ -130,6 +137,32 @@ func _refresh_blackboard() -> void:
 	_write_investigation(perception)
 
 
+#region Retreat
+func _write_flee_state(perception: PerceptionSystem, actor_position: Vector3, nearby_range: float, low_health: bool) -> void:
+	var was_fleeing: bool = _blackboard[GoapKeys.NEEDS_TO_FLEE]
+	if not was_fleeing and not low_health:
+		return
+
+	perception.refresh_threat_positions(_flee_threats)
+	# Ranged NPCs flee until beyond their own max range as well
+	var flee_range: float = maxf(FLEE_SAFE_DISTANCE, nearby_range) if was_fleeing else nearby_range
+	var positions: PackedVector3Array = PackedVector3Array(_flee_threats.values())
+	for position: Vector3 in positions:
+		if actor_position.distance_squared_to(position) < flee_range * flee_range:
+			_blackboard[GoapKeys.NEEDS_TO_FLEE] = true
+			_blackboard[GoapKeys.FLEE_THREAT_POSITIONS] = positions
+			return
+	_clear_flee_state()
+
+
+func _clear_flee_state() -> void:
+	_flee_threats.clear()
+	_blackboard[GoapKeys.NEEDS_TO_FLEE] = false
+	_blackboard[GoapKeys.FLEE_THREAT_POSITIONS] = PackedVector3Array()
+#endregion
+
+
+#region Investigation
 ## Refreshing memory must not restart a completed search at same location
 func _report_search_target(perception: PerceptionSystem, target: KnownEntityData) -> void:
 	if target == _search_target and target.last_known_position.is_equal_approx(_search_position):
@@ -143,3 +176,4 @@ func _write_investigation(perception: PerceptionSystem) -> void:
 	_blackboard[GoapKeys.HAS_INVESTIGATION_POINT] = perception.has_investigation_point()
 	_blackboard[GoapKeys.INVESTIGATION_POSITION] = perception.investigation_position
 	_blackboard[GoapKeys.IS_INVESTIGATING] = false
+#endregion
