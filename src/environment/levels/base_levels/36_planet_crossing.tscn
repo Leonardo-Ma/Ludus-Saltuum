@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://d142jjfrvcisd"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://c7tmf6rofuw1j" path="res://src/environment/mechanics/gravity_field/gravity_field.tscn" id="4_gravity"]
+[ext_resource type="PackedScene" uid="uid://b73j2aliqwvvc" path="res://src/environment/mechanics/gameplay_state_area/change_gameplay_state_area_3d.tscn" id="5_gameplay"]
+[ext_resource type="PackedScene" uid="uid://dgadbylu8p54i" path="res://src/environment/mechanics/environment_zone_3d.tscn" id="6_zone"]
+[ext_resource type="Environment" uid="uid://dajjvm7dcqc5h" path="res://src/environment/mechanics/outer_space/outer_space_environment.tres" id="7_space"]
+[ext_resource type="PackedScene" uid="uid://dbseemnauk4oh" path="res://src/environment/assets/ultimate_space_kit/planets/earth.fbx" id="8_earth"]
+[ext_resource type="PackedScene" uid="uid://bfyn1swmge0da" path="res://src/environment/assets/ultimate_space_kit/planets/mercury.fbx" id="9_mercury"]
+[ext_resource type="PackedScene" uid="uid://bxqk8faq8t2yv" path="res://src/environment/assets/ultimate_space_kit/planets/enceladus.fbx" id="10_enceladus"]
+[ext_resource type="PackedScene" uid="uid://dd7ke642g4tng" path="res://src/environment/assets/ultimate_space_kit/planets/jupiter.fbx" id="11_jupiter"]
+[ext_resource type="PackedScene" uid="uid://dbqifqunrbkhk" path="res://src/environment/assets/ultimate_space_kit/planets/titan.fbx" id="12_titan"]
+[ext_resource type="PackedScene" uid="uid://ci7cvxqbbijm1" path="res://src/environment/assets/ultimate_space_kit/planets/saturn.fbx" id="13_saturn"]
+[ext_resource type="PackedScene" uid="uid://p5traxhp0v1i" path="res://src/environment/assets/ultimate_space_kit/planets/europa.fbx" id="14_europa"]
+[ext_resource type="PackedScene" uid="uid://db7616mnvlvj5" path="res://src/environment/assets/ultimate_space_kit/planets/neptune.fbx" id="15_neptune"]
+[ext_resource type="PackedScene" uid="uid://igvmy73gp0tm" path="res://src/environment/assets/ultimate_space_kit/planets/cancri.fbx" id="16_cancri"]
+[ext_resource type="PackedScene" uid="uid://ceomdfqgnp8us" path="res://src/environment/assets/ultimate_space_kit/planets/phobos.fbx" id="17_phobos"]
+[ext_resource type="PackedScene" uid="uid://bk5bva0kcpqv" path="res://src/environment/assets/ultimate_space_kit/planets/expoplanet.fbx" id="18_exoplanet"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_space"]
+size = Vector3(63, 84, 177.5)
+
+[node name="36PlanetCrossing" type="Node3D" unique_id=360000001]
+script = ExtResource("1_chunk")
+min_score = 190
+completion_score = 30
+features = Array[int]([15])
+
+[node name="EntranceTrigger" parent="." unique_id=360000002 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1)
+
+[node name="ExitTrigger" parent="." unique_id=360000003 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 185.5)
+
+[node name="SpaceZone" type="Node3D" parent="." unique_id=360000004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 91.25)
+
+[node name="GravityField" parent="SpaceZone" unique_id=360000005 instance=ExtResource("4_gravity")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpaceZone/GravityField" unique_id=360000006]
+shape = SubResource("BoxShape3D_space")
+
+[node name="ChangeGameplayStateArea3D" parent="SpaceZone" unique_id=360000007 node_paths=PackedStringArray("collision_shape_3d") instance=ExtResource("5_gameplay")]
+target_gameplay_mode = 4
+collision_shape_3d = NodePath("CollisionShape3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpaceZone/ChangeGameplayStateArea3D" unique_id=360000008]
+shape = SubResource("BoxShape3D_space")
+
+[node name="EnvironmentZone3D" parent="SpaceZone" unique_id=360000009 instance=ExtResource("6_zone")]
+target_environment = ExtResource("7_space")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpaceZone/EnvironmentZone3D" unique_id=360000010]
+shape = SubResource("BoxShape3D_space")
+
+[node name="Earth" parent="." unique_id=360000011 instance=ExtResource("8_earth")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, 0, -2.6, 4)
+
+[node name="Mercury" parent="." unique_id=360000012 instance=ExtResource("9_mercury")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 4, 0.3, 25)
+
+[node name="Enceladus" parent="." unique_id=360000013 instance=ExtResource("10_enceladus")]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, -3, -1, 47)
+
+[node name="Jupiter" parent="." unique_id=360000014 instance=ExtResource("11_jupiter")]
+transform = Transform3D(3.3, 0, 0, 0, 3.3, 0, 0, 0, 3.3, 0, -0.8, 69)
+
+[node name="LeftRoute" type="Node3D" parent="." unique_id=360000015]
+
+[node name="Titan" parent="LeftRoute" unique_id=360000016 instance=ExtResource("12_titan")]
+transform = Transform3D(2.4, 0, 0, 0, 2.4, 0, 0, 0, 2.4, -12.5, 0.8, 90)
+
+[node name="Saturn" parent="LeftRoute" unique_id=360000017 instance=ExtResource("13_saturn")]
+transform = Transform3D(2.25, 0, 0, 0, 2.25, 0, 0, 0, 2.25, -14, 2.6, 112)
+
+[node name="RightRoute" type="Node3D" parent="." unique_id=360000018]
+
+[node name="Europa" parent="RightRoute" unique_id=360000019 instance=ExtResource("14_europa")]
+transform = Transform3D(2.65, 0, 0, 0, 2.65, 0, 0, 0, 2.65, 10, -2.4, 91)
+
+[node name="Neptune" parent="RightRoute" unique_id=360000020 instance=ExtResource("15_neptune")]
+transform = Transform3D(3.1, 0, 0, 0, 3.1, 0, 0, 0, 3.1, 13, -2, 113)
+
+[node name="Cancri" parent="." unique_id=360000021 instance=ExtResource("16_cancri")]
+transform = Transform3D(2.25, 0, 0, 0, 2.25, 0, 0, 0, 2.25, 0, -2.7, 134)
+
+[node name="Phobos" parent="." unique_id=360000022 instance=ExtResource("17_phobos")]
+transform = Transform3D(2.45, 0, 0, 0, 2.45, 0, 0, 0, 2.45, 4.5, -0.4, 156)
+
+[node name="Exoplanet" parent="." unique_id=360000023 instance=ExtResource("18_exoplanet")]
+transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, -2.8, 178)

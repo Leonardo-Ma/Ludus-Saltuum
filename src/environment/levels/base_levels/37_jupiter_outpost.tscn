@@ -1,0 +1,396 @@
+[gd_scene format=3 uid="uid://dth8fl7p1wehn"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://c7tmf6rofuw1j" path="res://src/environment/mechanics/gravity_field/gravity_field.tscn" id="4_gravity"]
+[ext_resource type="PackedScene" uid="uid://b73j2aliqwvvc" path="res://src/environment/mechanics/gameplay_state_area/change_gameplay_state_area_3d.tscn" id="5_gameplay"]
+[ext_resource type="PackedScene" uid="uid://dgadbylu8p54i" path="res://src/environment/mechanics/environment_zone_3d.tscn" id="6_zone"]
+[ext_resource type="Environment" uid="uid://dajjvm7dcqc5h" path="res://src/environment/mechanics/outer_space/outer_space_environment.tres" id="7_space"]
+[ext_resource type="PackedScene" uid="uid://dd7ke642g4tng" path="res://src/environment/assets/ultimate_space_kit/planets/jupiter.fbx" id="8_jupiter"]
+[ext_resource type="ArrayMesh" uid="uid://ckqdtvdpqts2v" path="res://src/environment/assets/kenney_cave_kit/models/gate_rock.glb" id="9_rock"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="10_arrow"]
+[ext_resource type="PackedScene" uid="uid://4av4vqdu7hp3" path="res://src/entities/enemies/monsters/ground/orc.tscn" id="11_orc"]
+[ext_resource type="PackedScene" uid="uid://d022kmomylci" path="res://src/entities/enemies/monsters/flying/goleling.tscn" id="12_goleling"]
+[ext_resource type="Shape3D" uid="uid://c01273t73e8hv" path="res://src/environment/levels/assets/outer_space/planet/jupiter_outpost_surface.tres" id="13_surface"]
+[ext_resource type="ArrayMesh" uid="uid://c4660xmniqtp3" path="res://src/environment/levels/assets/outer_space/planet/jupiter_outpost_ground.tres" id="14_ground"]
+[ext_resource type="Texture2D" uid="uid://lwc21cjlru8j" path="res://src/environment/assets/ultimate_space_kit/planets/jupiter_0.png" id="15_jupiter_atlas"]
+[ext_resource type="PackedScene" uid="uid://cci8uwoknko4r" path="res://src/environment/levels/assets/outer_space/planet/jupiter_outpost_buildings.tscn" id="16_buildings"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="17_coin"]
+[ext_resource type="PackedScene" uid="uid://ci7cvxqbbijm1" path="res://src/environment/assets/ultimate_space_kit/planets/saturn.fbx" id="18_saturn"]
+[ext_resource type="PackedScene" uid="uid://dbseemnauk4oh" path="res://src/environment/assets/ultimate_space_kit/planets/earth.fbx" id="19_earth"]
+[ext_resource type="PackedScene" uid="uid://db7616mnvlvj5" path="res://src/environment/assets/ultimate_space_kit/planets/neptune.fbx" id="20_neptune"]
+[ext_resource type="PackedScene" uid="uid://igvmy73gp0tm" path="res://src/environment/assets/ultimate_space_kit/planets/cancri.fbx" id="21_cancri"]
+[ext_resource type="PackedScene" uid="uid://bfyn1swmge0da" path="res://src/environment/assets/ultimate_space_kit/planets/mercury.fbx" id="22_mercury"]
+[ext_resource type="PackedScene" uid="uid://ufikh38qgxw1" path="res://src/entities/enemies/monsters/flying/squidle.tscn" id="23_squidle"]
+[ext_resource type="PackedScene" uid="uid://0i5jvhp65sfl" path="res://src/entities/enemies/monsters/ground/frog.tscn" id="24_frog"]
+[ext_resource type="PackedScene" uid="uid://sbr5wbcqa0pd" path="res://src/entities/enemies/monsters/ground/bunny.tscn" id="25_bunny"]
+[ext_resource type="PackedScene" uid="uid://w8wt0va6y0hl" path="res://src/entities/enemies/monsters/ground/dino.tscn" id="26_dino"]
+[ext_resource type="PackedScene" uid="uid://cvcxve456vw1e" path="res://src/environment/mechanics/collectible/speed_up/speed_up.tscn" id="27_speed_up"]
+[ext_resource type="Script" uid="uid://cqo4vne1iqdw4" path="res://src/systems/collectibles/collectibles_data/status_collectible.gd" id="28_status_collectible"]
+[ext_resource type="Resource" uid="uid://62y38laatth2" path="res://src/environment/mechanics/collectible/speed_up/speed_up.tres" id="29_speed_status"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_space"]
+size = Vector3(72, 46, 222.5)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_outpost"]
+vertices = PackedVector3Array(-14, 4, 14.25, -13.75, 4, 16.25, -13, 4, 15.75, -13.5, 4.5, 15, -13.875, 4.5, 15.25, -11.75, 4, 15.75, -12.875, 4.5, 15, -17, 4, 11.75, -15.5, 4, 13.75, 13.75, 4.5, 27, 17.25, 4.5, 27.25, 18.25, 4.5, 26.25, 24.5, 4, 18.5, -13, 4, 7.75, -11.25, 4, 16.25, -8, 4.5, 26.25, -9.538462, 4, 20.557693, -11.25, 4, 17.25, -12.5, 4, 17.75, -11, 4.5, 25.5, -8.75, 4.5, 25.5, 19.25, 4.5, 26.5, 26.5, 4.5, 26, -0.75, 4.75, 33.75, 13.25, 4.5, 27.5, -8, 4.5, 27.5, -1.5, 4.75, 33.75, 13.75, 4.75, 29.5, 13, 4, 7.75, 12.476807, 4, 20.523064, 5.0177, 4.75, 27.986109, -13.25, 4, 17.25, -13.75, 4, 18.5, -16.25, 4, 14.25, -15.5, 4, 18, -24.5, 4, 18.5, -12, 4.5, 26.25, -15, 4, 18.5, -27, 4.5, 27.5, -12, 4.5, 27.5, -14.25, 8, 17.25, -11.5, 8, 16.75, -12.5, 8, 14.5, -14.75, 8, 14.75, 20.25, 4.75, 29, 21.25, 4.75, 29.75, 27.5, 4.75, 30.25, 21.25, 4.75, 30.5, -8.75, 4.75, 35.5, -9, 4.75, 28.5, -11.25, 4.75, 28.5, -9.5, 4.75, 36.25, -27.5, 4.75, 29, -27.75, 4.75, 38.5, -9.25, 4.75, 38.5, -6.25, 4.75, 41.25, -5.75, 4.75, 41.75, -1, 4.75, 40.5, -2.25, 4.75, 35.75, -7.25, 4.75, 36.25, -2.25, 4.75, 34.25, -8, 4.75, 35.5, 15, 6.25, 28, 15, 6.25, 28.75, 16, 6.25, 28.25, 16, 6.25, 27.75, 15.25, 11, 29.25, 16, 11, 32, 20, 11, 30.5, 19.25, 11, 28, 18, 4.75, 30.25, 18, 4.75, 29.25, 17.5, 4.75, 29, 15.75, 4.75, 30.25, 15, 4.75, 31.5, 16, 4.75, 33.5, 16, 4.75, 33.25, 15, 4.75, 32.5, 0.25, 4.75, 35.5, 14.25, 4.75, 30.25, 0, 4.75, 34.25, 19.5, 4.75, 48.5, 18, 4.75, 49, 18.25, 4.75, 49.25, 19.25, 4.75, 49.25, 20.25, 4.75, 48.75, 20.75, 4.75, 31.5, 22.75, 4.75, 45.75, 28, 4.75, 48.5, 16, 4.75, 46.5, 17, 4.75, 47.25, 17.5, 4.75, 46.5, 16, 4.75, 44.25, 19.5, 4.75, 47, 19.75, 4.75, 46.25, 23.5, 4.75, 48.5, 19, 4.75, 46.5, 21.25, 4.75, 45.25, 1.5, 4.75, 41.5, 0.75, 10, 41.25, -0.5, 10, 35.25, -1, 10, 34.75, -7.25, 10, 36, -8.5, 10, 37, -7.25, 10, 43.25, -20.25, 4.75, 54.75, -20.25, 4.75, 56.25, -19.25, 4.75, 56.5, -18, 4.75, 54.5, -18.75, 4.75, 53.75, -20, 4.75, 53.75, -16, 4.75, 52, -7.25, 4.75, 44.25, -8, 4.75, 43.75, -16.5, 4.75, 51.25, -20.5, 4.75, 50.75, -18.75, 4.75, 50.75, -20.75, 4.75, 54.25, -21.25, 4.75, 53, -22.25, 4.75, 54, -28.25, 4.75, 53.75, -24.5, 4.75, 54, -24.25, 4.75, 51.75, -21.75, 4.75, 51.5, -21, 4.75, 51.25, -23.5, 4.75, 51, -22.25, 4.75, 51, 0.5, 4.75, 42.5, -11, 5, 66.5, -10.25, 5, 66.75, -9.75, 5, 66, -10.5, 5, 65.25, -16, 4.75, 53.5, 17, 4.75, 48.5, 17.75, 4.75, 50.75, -8.75, 5, 66, -17.5, 4.75, 56.75, -17, 4.75, 54.5, 12.25, 4.75, 58.25, -17, 4.75, 58.25, -12, 5, 64.75, 22.25, 11.5, 49.25, 22, 11.5, 47.5, 21, 11.5, 46.5, 18.25, 11.5, 47, 17.5, 11.5, 48, 18.25, 11.5, 50.5, 21, 11.5, 50.75, 12.5, 5.75, 82, 12, 5.75, 82.25, 12.5, 5.75, 82.75, 14, 5.75, 83, 13.75, 5.75, 81.75, 20, 4.75, 50, 21, 4.75, 49.75, 22, 4.75, 49.75, 19.5, 4.75, 51.5, 28.25, 4.75, 56.75, 18.25, 4.75, 51.5, 12.5, 5.5, 80.75, 14.25, 5.75, 81.25, 11.75, 5.5, 80.25, 15.5, 5.75, 81.25, 31.25, 5.75, 82.25, 16, 5.75, 82.25, -17, 9.75, 54.25, -17.5, 9.75, 53.75, -18.75, 9.75, 53.75, -17.75, 9.75, 57.75, -19.25, 9.75, 52.25, -20.75, 9.75, 52, -21.25, 9.75, 53, -23, 9.75, 52.5, -23.75, 9.75, 55.75, -23.5, 9.75, 56.75, -10.5, 5, 67.5, -12.25, 5, 66.75, -12.5, 5, 67, -17.5, 4.75, 59, -12.75, 5, 65.25, -13.25, 5.25, 69, -13.25, 5.25, 68, -18.75, 4.75, 59, -24.75, 4.75, 57.75, -29.75, 5.25, 69, -12.75, 5, 66.25, -25.25, 4.75, 56.25, 10.5, 5.5, 79.5, 11.25, 5.5, 80.25, -8, 5, 66.5, -8, 5, 67.5, -9, 5.25, 69.5, -11, 12.5, 69.25, -10.5, 12.5, 69.25, -10.25, 12.5, 68.25, -12.5, 12.5, 68.5, -9.25, 12.5, 67.5, -9.25, 12.5, 66.25, -11, 12.5, 65.5, -12.25, 12.5, 66, -12.5, 12.5, 67.25, -23, 5.75, 95.5, -23, 5.75, 96.75, -22, 5.75, 96.75, -9.75, 5.25, 71.25, -10, 5.25, 70.5, -12.25, 5.25, 70, -23.75, 5.75, 94.5, -9.5, 5.75, 95, -9.25, 5.75, 92.5, -31.25, 5.75, 95.75, -27.25, 5.75, 95.75, -26.25, 5.75, 94.75, -31.25, 5.5, 80.75, -16.008806, 5.75, 82.012726, 10.25, 5.5, 81, -8.75, 5.75, 92, -7.5, 5.75, 92, 10.5, 5.75, 84, 11, 5.75, 82.5, 10.25, 5.75, 82, 10.75, 13.25, 83.5, 12, 13.25, 84.5, 13.5, 13.25, 84.75, 15.25, 13.25, 81.5, 14, 13.25, 80.5, 12.5, 13.25, 80.25, 15.25, 13.25, 83.5, 10.75, 13.25, 81.5, 15.5, 5.75, 83.5, 14.75, 5.75, 83.5, 14.75, 5.75, 84.75, 14.25, 5.75, 85.25, 12, 5.75, 103.5, 13, 5.75, 104.25, 31.25, 5.75, 105, 13, 5.75, 105, 12, 5.75, 85, -6.5, 5.75, 93, 11.25, 5.75, 84.75, -6.5, 5.75, 95, -3.5, 5.75, 97.75, 10, 5.75, 103.5, -23.5, 5.75, 97.75, -24.5, 5.75, 98, -24.5, 5.75, 98.5, -24.25, 5.75, 99.75, -23, 5.75, 99, -8.75, 5.75, 96, -20.75, 5.75, 100.25, -20.75, 5.75, 101, -4.25, 5.75, 107.5, -7.5, 5.75, 96, -21.5, 5.75, 101.5, -21.5, 5.75, 99.25, -21.75, 5.75, 98.75, -21.25, 5.75, 97.25, -2.5, 5.75, 108.75, -1.75, 5.75, 108, -5, 5.75, 120.25, -4.5, 5.75, 121, -2.25, 5.75, 115.5, -3, 5.75, 115, -7, 5.75, 120.25, -25.75, 5.75, 102.25, -26.5, 5.75, 101.5, -31.25, 5.75, 122, -7.5, 5.75, 120.75, -7.5, 5.75, 122.25, -23.5, 11.5, 99, -22.25, 11.5, 98.5, -22.5, 11.5, 96.5, -25.75, 11.5, 101, -23.25, 11.5, 100.5, -26.5, 11.5, 97.25, 5.25, 5.75, 110.25, 5.5, 5.75, 110.75, 6.75, 5.75, 111, 9.5, 5.75, 106.25, 9, 5.75, 105.75, -0.75, 5.75, 113.5, 4, 5.75, 113.75, 3.5, 5.75, 110.75, -0.5, 5.75, 108.5, 4, 5.75, 110.25, 9, 5.75, 104.25, 24, 5.75, 121, 23.75, 5.75, 122.25, 24.25, 5.75, 121.75, 25.5, 5.75, 121.75, 26, 5.75, 123, 31.25, 5.75, 123, 19.25, 5.75, 117, 22.5, 5.75, 120.5, 13, 5.75, 105.5, 7.5, 5.75, 111.5, 12.25, 5.75, 106.5, 7.5, 5.75, 114.5, -2.25, 13.5, 112.75, -2, 13.5, 114, -0.5, 13.5, 114, 0, 13.5, 114.75, 2, 13.5, 114.75, 2.25, 13.5, 114.25, 2.25, 13.5, 108.5, 0.75, 13.5, 108.5, 0.25, 13.5, 109.75, 2.75, 13.5, 110, 5, 13.5, 112.75, -2, 13.5, 109.5, 4.5, 13.5, 114.5, 5, 13.5, 110, 5.5, 7.25, 113, 5.5, 7.25, 113.5, 6, 7.25, 113.5, 6, 7.25, 112.25, 21.5, 5.75, 121.5, 6.75, 5.75, 115.25, 6.25, 4.75, 148.75, 7.5, 4.75, 149, 7.75, 4.75, 148.5, 5, 5, 147, 5.5, 5.75, 115.25, 5, 5.75, 116, -4.75, 5.75, 123.25, 8.5, 4.75, 148.5, 19.5, 5.75, 127.75, -0.95833206, 5.75, 132.48611, 7.986397, 5.75, 131.49951, 25.5, 12, 122.75, 24.5, 12, 121.25, 23, 12, 121.25, 20.75, 12, 127, 23.25, 12, 127, 24.75, 12, 125.25, -17.5, 5.5, 137.75, -17, 5.5, 137.75, -18.5, 5.5, 135.25, -18.75, 5.5, 135.5, -16.75, 5.5, 133.5, -16, 5.5, 134.5, -6.5, 5.75, 124, -7.25, 5.75, 123.5, -18.5, 5.5, 134.25, -21, 5.5, 135.5, -31.25, 5.5, 133.5, -30.75, 5.5, 136.75, -21.5, 5.5, 136.75, 9.25, 4.75, 150.25, 8, 4.75, 151, 7.5, 4.75, 152.75, 9.75, 4.75, 153.5, 11.25, 4.75, 150.25, 20.25, 5.75, 128.75, 12.5, 4.75, 150.25, 13, 4.75, 151.25, 29.25, 4.75, 151.25, 9.25, 4.75, 149, 31.25, 5.5, 133.5, 21, 5.75, 128.75, 24.25, 5.75, 124, 23.5, 5.75, 122.5, 21.75, 6, 128, 22.375, 6.25, 127, 23, 5.75, 126, 22.625, 5.75, 125.25, 22.1875, 6.25, 126.625, 25.5, 5.75, 124, -14.25, 5.5, 137.25, -14.25, 5.25, 138.25, -12.5, 5.25, 140, -5.25, 5.75, 124, -17.5, 11, 134.25, -20.5, 11, 136, -20.5, 11, 137, -18.75, 11, 139.75, -15, 11, 137.75, -16.5, 11, 134.75, -20, 5.25, 138.5, -20.25, 5.5, 137.5, -21, 5.5, 137.5, -19.5, 5.25, 140.5, -19.25, 5.25, 139, -13.25, 4.75, 166.5, -12, 4.75, 165.25, -12.25, 4.75, 164, -14.75, 4.75, 166, -12.25, 5.25, 142.5, -19, 5.25, 141, -29.25, 4.75, 149.25, -29.25, 4.75, 167.25, -11.25, 4.75, 163.25, -11.964285, 4.75, 148.42857, -17, 5.25, 140.5, -15.25, 4.75, 167.25, 5.5, 4.75, 149.25, 5.5, 4.75, 154, 5.5, 4.75, 153, 4.5, 4.75, 152.25, -10.75, 4.75, 163.25, 4.5, 4.75, 151.5, -9.984951, 4.75, 148.01895, 12, 11.25, 151.75, 12, 11.25, 150.75, 11.5, 11.25, 151.25, 9, 11.25, 150.75, 8.5, 11.25, 149.5, 8, 11.25, 149.5, 6.5, 11.25, 153.25, 9.25, 11.25, 154, 10.25, 11.25, 151.25, 10.75, 11.25, 155, 16.75, 4.75, 183.75, 17.5, 4.75, 184.5, 18, 4.75, 183, 19.25, 4.75, 183, 19.75, 4.75, 184, 21, 4.75, 184.5, 15.75, 4.75, 183.75, 13, 4.75, 178, 12.25, 4.75, 178.5, 11.5, 4.75, 155.5, 10.5, 4.75, 156.25, 12.5, 4.75, 175.5, 13, 4.75, 176, 29, 4.75, 186.5, 21.25, 4.75, 186, 10.25, 4.75, 175.5, -12, 5.25, 168, -10.25, 4.75, 166.25, -10.5, 4.75, 165.75, -8.75, 4.75, 166, 6.25, 4.75, 154.75, -9.75, 4.75, 164, -9.75, 4.75, 165, -8, 4.75, 166.5, -8, 4.75, 167.25, 10, 4.75, 175.5, -15, 11.75, 166, -15, 11.75, 167.5, -14.5, 11.75, 168.25, -9, 11.75, 167, -9, 11.75, 165.75, -10.5, 11.75, 163.75, -12.5, 11.75, 169.5, -10.75, 11.75, 169, -12.5, 11.75, 163.75, -12.25, 4, 211.5, -10.75, 4, 210.25, -10.25, 4, 208.75, -19.75, 4, 214, -12.25, 4, 212.5, -9, 4, 208.5, -8.25, 4, 209.5, -3.5, 4, 202.25, 9, 4.75, 177.5, -11.5, 4.75, 170.5, -12.75, 4.75, 170.5, -29.25, 4.75, 186, -25.5, 4, 207, 3.736843, 4.75, 187.92105, -8.483023, 4.75, 186.97688, -14.75, 4.75, 168.5, 9, 4.75, 176.5, -9.5, 4.75, 168.75, 15, 4.75, 184.5, 15, 4.75, 185.25, 9.75, 4.75, 178.5, 15.75, 4.75, 187.75, 16.75, 4.5, 188.75, 16.75, 9.5, 187.25, 19, 9.5, 187.25, 19.75, 9.5, 186.75, 19.25, 9.5, 184, 16, 9.5, 184, 18.75, 4.75, 187.5, 18, 4.75, 186.25, 18.25, 4.75, 188.25, -9.25, 4, 211.75, -10.25, 4, 213, -9, 4, 213, -7.75, 4, 213.5, -8.5, 4, 214.5, -7, 4, 213.5, 20, 4.75, 187.5, -9.5, 4, 215.25, -9.5, 4, 221.25, 25.5, 4, 207, -6, 4, 212.5, 14.25, 4, 221.25, 15.476326, 4, 201.98358, -6, 4, 211.75, -11, 9, 210.5, -11.5, 9, 211.75, -11.5, 9, 213, -10.25, 9, 214.5, -9, 9, 214, -7, 9, 212, -8.75, 9, 210, -10.75, 4, 214.5, -10.75, 4, 213.5, -11.5, 4, 213.5, -14.25, 4, 221.25)
+polygons = [PackedInt32Array(0, 3, 4), PackedInt32Array(4, 3, 2), PackedInt32Array(4, 2, 1), PackedInt32Array(0, 6, 3), PackedInt32Array(3, 6, 2), PackedInt32Array(2, 6, 5), PackedInt32Array(7, 0, 8), PackedInt32Array(10, 9, 11), PackedInt32Array(11, 9, 12), PackedInt32Array(0, 7, 6), PackedInt32Array(6, 7, 5), PackedInt32Array(5, 7, 13), PackedInt32Array(15, 14, 16), PackedInt32Array(16, 14, 13), PackedInt32Array(18, 17, 19), PackedInt32Array(19, 17, 20), PackedInt32Array(21, 11, 22), PackedInt32Array(22, 11, 12), PackedInt32Array(9, 24, 23), PackedInt32Array(14, 5, 13), PackedInt32Array(17, 14, 20), PackedInt32Array(20, 14, 15), PackedInt32Array(26, 25, 23), PackedInt32Array(23, 25, 15), PackedInt32Array(24, 27, 23), PackedInt32Array(15, 30, 23), PackedInt32Array(23, 30, 9), PackedInt32Array(9, 29, 12), PackedInt32Array(12, 29, 28), PackedInt32Array(28, 16, 13), PackedInt32Array(16, 30, 15), PackedInt32Array(30, 29, 9), PackedInt32Array(29, 16, 28), PackedInt32Array(16, 29, 30), PackedInt32Array(31, 18, 32), PackedInt32Array(32, 18, 19), PackedInt32Array(8, 33, 7), PackedInt32Array(33, 34, 7), PackedInt32Array(7, 34, 35), PackedInt32Array(37, 36, 34), PackedInt32Array(34, 36, 39), PackedInt32Array(34, 39, 35), PackedInt32Array(35, 39, 38), PackedInt32Array(19, 36, 32), PackedInt32Array(32, 36, 37), PackedInt32Array(43, 42, 40), PackedInt32Array(40, 42, 41), PackedInt32Array(44, 21, 45), PackedInt32Array(45, 21, 22), PackedInt32Array(45, 22, 46), PackedInt32Array(46, 47, 45), PackedInt32Array(48, 50, 49), PackedInt32Array(48, 51, 50), PackedInt32Array(50, 51, 39), PackedInt32Array(52, 38, 53), PackedInt32Array(53, 38, 39), PackedInt32Array(53, 39, 51), PackedInt32Array(53, 51, 54), PackedInt32Array(56, 55, 57), PackedInt32Array(57, 55, 58), PackedInt32Array(58, 55, 59), PackedInt32Array(59, 61, 58), PackedInt32Array(58, 61, 60), PackedInt32Array(61, 48, 60), PackedInt32Array(60, 48, 26), PackedInt32Array(26, 48, 49), PackedInt32Array(26, 49, 25), PackedInt32Array(65, 64, 62), PackedInt32Array(62, 64, 63), PackedInt32Array(69, 68, 66), PackedInt32Array(66, 68, 67), PackedInt32Array(71, 70, 72), PackedInt32Array(72, 70, 73), PackedInt32Array(73, 70, 74), PackedInt32Array(76, 75, 77), PackedInt32Array(77, 75, 78), PackedInt32Array(79, 74, 27), PackedInt32Array(27, 74, 77), PackedInt32Array(27, 77, 80), PackedInt32Array(80, 77, 78), PackedInt32Array(27, 80, 23), PackedInt32Array(79, 73, 74), PackedInt32Array(83, 82, 84), PackedInt32Array(84, 82, 81), PackedInt32Array(84, 81, 85), PackedInt32Array(76, 86, 75), PackedInt32Array(75, 86, 46), PackedInt32Array(75, 46, 87), PackedInt32Array(87, 46, 88), PackedInt32Array(86, 47, 46), PackedInt32Array(90, 89, 91), PackedInt32Array(91, 89, 92), PackedInt32Array(81, 93, 85), PackedInt32Array(85, 93, 94), PackedInt32Array(88, 95, 87), PackedInt32Array(94, 93, 96), PackedInt32Array(96, 91, 94), PackedInt32Array(94, 91, 97), PackedInt32Array(97, 91, 92), PackedInt32Array(97, 92, 75), PackedInt32Array(87, 97, 75), PackedInt32Array(78, 75, 98), PackedInt32Array(98, 75, 92), PackedInt32Array(100, 99, 101), PackedInt32Array(101, 99, 102), PackedInt32Array(102, 99, 103), PackedInt32Array(103, 99, 104), PackedInt32Array(110, 109, 105), PackedInt32Array(105, 109, 108), PackedInt32Array(105, 108, 106), PackedInt32Array(106, 108, 107), PackedInt32Array(114, 113, 111), PackedInt32Array(111, 113, 112), PackedInt32Array(116, 115, 113), PackedInt32Array(113, 115, 54), PackedInt32Array(54, 115, 53), PackedInt32Array(113, 114, 116), PackedInt32Array(117, 110, 105), PackedInt32Array(110, 117, 118), PackedInt32Array(118, 117, 119), PackedInt32Array(122, 121, 120), PackedInt32Array(124, 118, 123), PackedInt32Array(123, 118, 119), PackedInt32Array(122, 120, 125), PackedInt32Array(125, 120, 53), PackedInt32Array(123, 126, 124), PackedInt32Array(124, 126, 115), PackedInt32Array(126, 125, 115), PackedInt32Array(115, 125, 53), PackedInt32Array(98, 92, 127), PackedInt32Array(127, 92, 89), PackedInt32Array(129, 128, 130), PackedInt32Array(130, 128, 131), PackedInt32Array(132, 111, 112), PackedInt32Array(82, 83, 133), PackedInt32Array(133, 83, 134), PackedInt32Array(135, 130, 131), PackedInt32Array(89, 90, 133), PackedInt32Array(137, 136, 108), PackedInt32Array(108, 136, 107), PackedInt32Array(112, 127, 132), PackedInt32Array(132, 127, 135), PackedInt32Array(135, 127, 138), PackedInt32Array(138, 127, 89), PackedInt32Array(131, 140, 139), PackedInt32Array(137, 132, 136), PackedInt32Array(136, 132, 139), PackedInt32Array(139, 132, 131), PackedInt32Array(131, 132, 135), PackedInt32Array(133, 134, 89), PackedInt32Array(89, 134, 138), PackedInt32Array(143, 142, 141), PackedInt32Array(145, 144, 146), PackedInt32Array(146, 144, 147), PackedInt32Array(147, 144, 141), PackedInt32Array(141, 144, 143), PackedInt32Array(149, 148, 150), PackedInt32Array(150, 148, 152), PackedInt32Array(150, 152, 151), PackedInt32Array(84, 85, 153), PackedInt32Array(153, 85, 154), PackedInt32Array(155, 88, 156), PackedInt32Array(156, 88, 157), PackedInt32Array(155, 95, 88), PackedInt32Array(138, 158, 156), PackedInt32Array(152, 148, 160), PackedInt32Array(160, 148, 159), PackedInt32Array(138, 134, 158), PackedInt32Array(154, 155, 153), PackedInt32Array(153, 155, 156), PackedInt32Array(159, 161, 160), PackedInt32Array(160, 161, 162), PackedInt32Array(156, 157, 138), PackedInt32Array(138, 157, 161), PackedInt32Array(161, 157, 162), PackedInt32Array(162, 157, 163), PackedInt32Array(163, 164, 162), PackedInt32Array(166, 165, 167), PackedInt32Array(167, 165, 168), PackedInt32Array(170, 169, 171), PackedInt32Array(171, 169, 167), PackedInt32Array(173, 172, 174), PackedInt32Array(174, 172, 171), PackedInt32Array(174, 171, 167), PackedInt32Array(174, 167, 168), PackedInt32Array(129, 175, 128), PackedInt32Array(128, 175, 176), PackedInt32Array(176, 175, 177), PackedInt32Array(179, 178, 140), PackedInt32Array(140, 178, 139), PackedInt32Array(181, 180, 182), PackedInt32Array(182, 180, 183), PackedInt32Array(183, 180, 184), PackedInt32Array(185, 176, 177), PackedInt32Array(181, 185, 177), PackedInt32Array(185, 181, 179), PackedInt32Array(179, 181, 178), PackedInt32Array(178, 181, 182), PackedInt32Array(120, 121, 186), PackedInt32Array(186, 183, 120), PackedInt32Array(120, 183, 184), PackedInt32Array(161, 188, 187), PackedInt32Array(161, 187, 138), PackedInt32Array(138, 187, 190), PackedInt32Array(138, 190, 189), PackedInt32Array(138, 189, 135), PackedInt32Array(187, 191, 190), PackedInt32Array(193, 192, 194), PackedInt32Array(194, 192, 195), PackedInt32Array(197, 196, 194), PackedInt32Array(199, 198, 200), PackedInt32Array(200, 198, 195), PackedInt32Array(195, 198, 194), PackedInt32Array(194, 198, 197), PackedInt32Array(203, 202, 201), PackedInt32Array(206, 205, 204), PackedInt32Array(201, 207, 203), PackedInt32Array(203, 207, 208), PackedInt32Array(208, 207, 209), PackedInt32Array(211, 210, 212), PackedInt32Array(212, 210, 213), PackedInt32Array(207, 212, 213), PackedInt32Array(207, 214, 209), PackedInt32Array(209, 214, 204), PackedInt32Array(204, 214, 206), PackedInt32Array(206, 214, 184), PackedInt32Array(184, 214, 213), PackedInt32Array(213, 214, 207), PackedInt32Array(206, 184, 180), PackedInt32Array(205, 191, 204), PackedInt32Array(204, 191, 187), PackedInt32Array(188, 215, 187), PackedInt32Array(187, 215, 217), PackedInt32Array(187, 217, 216), PackedInt32Array(187, 216, 204), PackedInt32Array(219, 218, 220), PackedInt32Array(220, 218, 217), PackedInt32Array(215, 220, 217), PackedInt32Array(216, 209, 204), PackedInt32Array(221, 223, 222), PackedInt32Array(224, 226, 225), PackedInt32Array(228, 226, 221), PackedInt32Array(221, 226, 223), PackedInt32Array(223, 226, 227), PackedInt32Array(227, 226, 224), PackedInt32Array(231, 230, 229), PackedInt32Array(229, 164, 163), PackedInt32Array(231, 229, 163), PackedInt32Array(231, 163, 232), PackedInt32Array(232, 163, 233), PackedInt32Array(233, 163, 234), PackedInt32Array(234, 163, 235), PackedInt32Array(235, 236, 234), PackedInt32Array(233, 237, 232), PackedInt32Array(239, 238, 218), PackedInt32Array(218, 238, 217), PackedInt32Array(241, 240, 238), PackedInt32Array(242, 241, 233), PackedInt32Array(233, 241, 238), PackedInt32Array(233, 238, 239), PackedInt32Array(233, 239, 237), PackedInt32Array(244, 243, 245), PackedInt32Array(245, 243, 247), PackedInt32Array(245, 247, 246), PackedInt32Array(249, 208, 250), PackedInt32Array(250, 208, 248), PackedInt32Array(252, 251, 248), PackedInt32Array(248, 251, 250), PackedInt32Array(250, 251, 253), PackedInt32Array(255, 254, 247), PackedInt32Array(247, 254, 246), PackedInt32Array(256, 203, 208), PackedInt32Array(254, 255, 249), PackedInt32Array(249, 255, 256), PackedInt32Array(249, 256, 208), PackedInt32Array(257, 251, 258), PackedInt32Array(258, 251, 241), PackedInt32Array(241, 251, 252), PackedInt32Array(241, 252, 240), PackedInt32Array(259, 261, 260), PackedInt32Array(261, 259, 262), PackedInt32Array(262, 259, 263), PackedInt32Array(266, 265, 264), PackedInt32Array(262, 263, 267), PackedInt32Array(211, 265, 210), PackedInt32Array(210, 265, 266), PackedInt32Array(251, 257, 262), PackedInt32Array(262, 267, 251), PackedInt32Array(251, 267, 253), PackedInt32Array(253, 267, 264), PackedInt32Array(264, 267, 266), PackedInt32Array(267, 268, 266), PackedInt32Array(270, 269, 271), PackedInt32Array(269, 273, 272), PackedInt32Array(271, 269, 274), PackedInt32Array(274, 269, 272), PackedInt32Array(276, 275, 277), PackedInt32Array(277, 275, 278), PackedInt32Array(278, 275, 279), PackedInt32Array(281, 280, 282), PackedInt32Array(282, 280, 283), PackedInt32Array(284, 283, 275), PackedInt32Array(275, 283, 258), PackedInt32Array(275, 258, 279), PackedInt32Array(279, 258, 285), PackedInt32Array(284, 282, 283), PackedInt32Array(285, 258, 242), PackedInt32Array(242, 258, 241), PackedInt32Array(288, 287, 286), PackedInt32Array(289, 288, 286), PackedInt32Array(291, 290, 289), PackedInt32Array(286, 293, 292), PackedInt32Array(291, 289, 286), PackedInt32Array(294, 236, 292), PackedInt32Array(292, 236, 286), PackedInt32Array(286, 236, 291), PackedInt32Array(291, 236, 235), PackedInt32Array(295, 277, 278), PackedInt32Array(278, 296, 295), PackedInt32Array(295, 296, 297), PackedInt32Array(296, 294, 297), PackedInt32Array(297, 294, 292), PackedInt32Array(300, 299, 298), PackedInt32Array(302, 301, 303), PackedInt32Array(303, 301, 300), PackedInt32Array(305, 304, 306), PackedInt32Array(306, 304, 307), PackedInt32Array(300, 298, 303), PackedInt32Array(303, 298, 306), PackedInt32Array(303, 306, 307), PackedInt32Array(303, 307, 308), PackedInt32Array(306, 298, 309), PackedInt32Array(308, 310, 303), PackedInt32Array(307, 311, 308), PackedInt32Array(313, 312, 314), PackedInt32Array(314, 312, 315), PackedInt32Array(293, 316, 292), PackedInt32Array(292, 316, 297), PackedInt32Array(297, 316, 317), PackedInt32Array(319, 318, 320), PackedInt32Array(320, 318, 321), PackedInt32Array(323, 322, 317), PackedInt32Array(324, 323, 317), PackedInt32Array(325, 320, 321), PackedInt32Array(260, 261, 324), PackedInt32Array(324, 261, 323), PackedInt32Array(321, 328, 325), PackedInt32Array(325, 328, 326), PackedInt32Array(326, 317, 316), PackedInt32Array(317, 328, 324), PackedInt32Array(324, 328, 327), PackedInt32Array(327, 328, 321), PackedInt32Array(328, 317, 326), PackedInt32Array(330, 329, 331), PackedInt32Array(331, 329, 334), PackedInt32Array(331, 334, 333), PackedInt32Array(331, 333, 332), PackedInt32Array(338, 337, 335), PackedInt32Array(335, 337, 336), PackedInt32Array(342, 341, 339), PackedInt32Array(339, 341, 340), PackedInt32Array(337, 338, 343), PackedInt32Array(343, 338, 344), PackedInt32Array(343, 345, 339), PackedInt32Array(339, 345, 266), PackedInt32Array(339, 266, 342), PackedInt32Array(342, 266, 268), PackedInt32Array(346, 344, 347), PackedInt32Array(346, 345, 344), PackedInt32Array(344, 345, 343), PackedInt32Array(349, 348, 350), PackedInt32Array(350, 348, 351), PackedInt32Array(351, 348, 352), PackedInt32Array(325, 326, 353), PackedInt32Array(356, 355, 354), PackedInt32Array(352, 348, 357), PackedInt32Array(357, 325, 352), PackedInt32Array(352, 325, 354), PackedInt32Array(359, 358, 353), PackedInt32Array(353, 358, 356), PackedInt32Array(353, 356, 354), PackedInt32Array(353, 354, 325), PackedInt32Array(362, 366, 363), PackedInt32Array(363, 366, 364), PackedInt32Array(364, 366, 365), PackedInt32Array(364, 365, 360), PackedInt32Array(360, 365, 361), PackedInt32Array(360, 367, 364), PackedInt32Array(364, 367, 363), PackedInt32Array(363, 367, 362), PackedInt32Array(367, 290, 291), PackedInt32Array(291, 362, 367), PackedInt32Array(359, 362, 358), PackedInt32Array(358, 362, 291), PackedInt32Array(369, 368, 370), PackedInt32Array(370, 368, 371), PackedInt32Array(341, 371, 340), PackedInt32Array(340, 371, 368), PackedInt32Array(324, 327, 371), PackedInt32Array(371, 327, 370), PackedInt32Array(370, 327, 321), PackedInt32Array(374, 373, 375), PackedInt32Array(375, 373, 372), PackedInt32Array(375, 372, 377), PackedInt32Array(375, 377, 376), PackedInt32Array(378, 380, 379), PackedInt32Array(378, 382, 381), PackedInt32Array(384, 383, 385), PackedInt32Array(385, 383, 386), PackedInt32Array(387, 392, 388), PackedInt32Array(388, 392, 389), PackedInt32Array(389, 392, 391), PackedInt32Array(389, 391, 385), PackedInt32Array(389, 385, 390), PackedInt32Array(380, 378, 381), PackedInt32Array(380, 381, 347), PackedInt32Array(347, 381, 346), PackedInt32Array(393, 369, 370), PackedInt32Array(370, 387, 393), PackedInt32Array(393, 387, 388), PackedInt32Array(385, 386, 390), PackedInt32Array(386, 394, 390), PackedInt32Array(381, 388, 346), PackedInt32Array(346, 388, 389), PackedInt32Array(318, 395, 321), PackedInt32Array(321, 395, 387), PackedInt32Array(321, 387, 370), PackedInt32Array(397, 396, 398), PackedInt32Array(398, 396, 399), PackedInt32Array(400, 401, 387), PackedInt32Array(387, 401, 392), PackedInt32Array(392, 399, 391), PackedInt32Array(399, 401, 398), PackedInt32Array(398, 401, 400), PackedInt32Array(401, 399, 392), PackedInt32Array(400, 387, 395), PackedInt32Array(404, 403, 402), PackedInt32Array(406, 405, 407), PackedInt32Array(407, 405, 408), PackedInt32Array(408, 405, 409), PackedInt32Array(404, 402, 410), PackedInt32Array(410, 402, 409), PackedInt32Array(409, 402, 411), PackedInt32Array(409, 405, 410), PackedInt32Array(414, 413, 412), PackedInt32Array(417, 416, 415), PackedInt32Array(412, 418, 414), PackedInt32Array(414, 418, 419), PackedInt32Array(419, 418, 420), PackedInt32Array(421, 355, 356), PackedInt32Array(421, 356, 422), PackedInt32Array(422, 356, 423), PackedInt32Array(423, 356, 424), PackedInt32Array(424, 356, 425), PackedInt32Array(414, 419, 415), PackedInt32Array(415, 419, 424), PackedInt32Array(425, 426, 417), PackedInt32Array(423, 427, 422), PackedInt32Array(417, 415, 425), PackedInt32Array(425, 415, 424), PackedInt32Array(430, 429, 384), PackedInt32Array(384, 429, 383), PackedInt32Array(383, 429, 428), PackedInt32Array(434, 433, 431), PackedInt32Array(431, 433, 396), PackedInt32Array(431, 396, 432), PackedInt32Array(433, 399, 396), PackedInt32Array(430, 434, 429), PackedInt32Array(429, 434, 431), PackedInt32Array(435, 431, 432), PackedInt32Array(435, 432, 436), PackedInt32Array(436, 432, 422), PackedInt32Array(436, 422, 437), PackedInt32Array(437, 422, 427), PackedInt32Array(440, 439, 438), PackedInt32Array(443, 442, 441), PackedInt32Array(445, 444, 440), PackedInt32Array(443, 441, 446), PackedInt32Array(446, 441, 445), PackedInt32Array(446, 445, 438), PackedInt32Array(438, 445, 440), PackedInt32Array(448, 447, 449), PackedInt32Array(449, 447, 450), PackedInt32Array(447, 451, 450), PackedInt32Array(454, 453, 452), PackedInt32Array(454, 452, 449), PackedInt32Array(459, 461, 454), PackedInt32Array(454, 461, 460), PackedInt32Array(460, 461, 455), PackedInt32Array(455, 461, 456), PackedInt32Array(456, 461, 457), PackedInt32Array(457, 461, 458), PackedInt32Array(458, 461, 459), PackedInt32Array(390, 394, 462), PackedInt32Array(450, 459, 449), PackedInt32Array(449, 459, 454), PackedInt32Array(462, 457, 390), PackedInt32Array(390, 457, 458), PackedInt32Array(463, 455, 464), PackedInt32Array(464, 455, 456), PackedInt32Array(437, 463, 436), PackedInt32Array(436, 463, 464), PackedInt32Array(465, 420, 418), PackedInt32Array(420, 465, 466), PackedInt32Array(420, 466, 467), PackedInt32Array(467, 466, 468), PackedInt32Array(468, 469, 454), PackedInt32Array(455, 467, 460), PackedInt32Array(460, 467, 468), PackedInt32Array(460, 468, 454), PackedInt32Array(471, 470, 472), PackedInt32Array(472, 470, 473), PackedInt32Array(473, 470, 474), PackedInt32Array(477, 476, 475), PackedInt32Array(480, 479, 478), PackedInt32Array(482, 480, 481), PackedInt32Array(481, 480, 478), PackedInt32Array(469, 477, 425), PackedInt32Array(482, 481, 483), PackedInt32Array(477, 475, 484), PackedInt32Array(482, 483, 485), PackedInt32Array(485, 483, 486), PackedInt32Array(488, 490, 489), PackedInt32Array(489, 490, 487), PackedInt32Array(487, 490, 425), PackedInt32Array(425, 490, 469), PackedInt32Array(469, 490, 454), PackedInt32Array(454, 490, 488), PackedInt32Array(484, 426, 425), PackedInt32Array(483, 488, 486), PackedInt32Array(486, 488, 489), PackedInt32Array(491, 453, 454), PackedInt32Array(488, 491, 454), PackedInt32Array(477, 484, 425), PackedInt32Array(493, 492, 494), PackedInt32Array(495, 494, 496), PackedInt32Array(496, 494, 492), PackedInt32Array(496, 492, 498), PackedInt32Array(496, 498, 497), PackedInt32Array(501, 500, 499), PackedInt32Array(499, 485, 486), PackedInt32Array(499, 486, 501), PackedInt32Array(501, 486, 502), PackedInt32Array(451, 501, 450), PackedInt32Array(450, 501, 502)]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 1
+agent_radius = 0.75
+agent_max_climb = 0.5
+filter_baking_aabb = AABB(-34, 2, 7, 68, 15, 215)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("15_jupiter_atlas")
+roughness = 0.94
+texture_filter = 0
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_rock"]
+data = PackedVector3Array(0.8002, 0.0436, 1.2142999, 0.8002, 0, 1.2271999, 0.6692, 0, 1.1901, 0.8002, 0, 1.2271999, 0.8002, 0.0436, 1.2142999, 0.6692, 0, 1.1901, -0.724, 0.018199999, 1.1118, -0.66929996, 0, 1.1083, -0.724, 0, 1.1172, -0.66929996, 0, 1.1083, -0.724, 0.018199999, 1.1118, -0.724, 0, 1.1172, -0.724, 0.018199999, -1.1118, -0.724, 0, -1.1172, -0.66929996, 0, -1.1084, -0.724, 0, -1.1172, -0.724, 0.018199999, -1.1118, -0.66929996, 0, -1.1084, 0.8002, 0.0436, -1.2142999, 0.6692, 0, -1.1901, 0.8002, 0, -1.2271999, 0.6692, 0, -1.1901, 0.8002, 0.0436, -1.2142999, 0.8002, 0, -1.2271999, 0.8002, 0, 1.2271999, 0.8002, 0.0436, 1.2142999, 0.9173, 0.0826, 1.2027, 1.1998, 0, 1.2271999, 0.8002, 0, 1.2271999, 0.9173, 0.0826, 1.2027, 0.9173, 0.0826, 1.2027, 1, 0.33069998, 1.1292, 1.1998, 0, 1.2271999, 1, 0.33069998, 1.1292, 1.1998, 1.0124999, 0.92719996, 1.1998, 0, 1.2271999, 1, 0.33069998, 1.1292, 1, 1.0124999, 0.92719996, 1.1998, 1.0124999, 0.92719996, 0.8002, 0.0436, 1.2142999, 0.8002, 0, 1.2271999, 0.9173, 0.0826, 1.2027, 0.8002, 0, 1.2271999, 1.1998, 0, 1.2271999, 0.9173, 0.0826, 1.2027, 1, 0.33069998, 1.1292, 0.9173, 0.0826, 1.2027, 1.1998, 0, 1.2271999, 1.1998, 1.0124999, 0.92719996, 1, 0.33069998, 1.1292, 1.1998, 0, 1.2271999, 1, 1.0124999, 0.92719996, 1, 0.33069998, 1.1292, 1.1998, 1.0124999, 0.92719996, -1.276, 3.0375, 0.8172, -1.276, 2.0249999, 1.0172, -2, 2.0249999, 0.9, -2, 2.0249999, 0.9, -2, 3.0375, 0.7, -1.276, 3.0375, 0.8172, -1.276, 2.0249999, 1.0172, -1.276, 3.0375, 0.8172, -2, 2.0249999, 0.9, -2, 3.0375, 0.7, -2, 2.0249999, 0.9, -1.276, 3.0375, 0.8172, 2, 2.0249999, 0.9, 2, 1.0124999, 0.7, 1.1998, 1.0124999, 0.92719996, 1.1998, 1.0124999, 0.92719996, 1.1998, 2.0249999, 1.1272, 2, 2.0249999, 0.9, 2, 1.0124999, 0.7, 2, 2.0249999, 0.9, 1.1998, 1.0124999, 0.92719996, 1.1998, 2.0249999, 1.1272, 1.1998, 1.0124999, 0.92719996, 2, 2.0249999, 0.9, -1, 2.9861, 0.82729995, -1, 2.0249999, 1.0172, -1.276, 2.0249999, 1.0172, -1.276, 2.0249999, 1.0172, -1.276, 3.0375, 0.8172, -1, 2.9861, 0.82729995, -1.276, 3.0375, 0.8172, -0.96599996, 3.0375, 0.8172, -1, 2.9861, 0.82729995, -1, 2.0249999, 1.0172, -1, 2.9861, 0.82729995, -1.276, 2.0249999, 1.0172, -1.276, 3.0375, 0.8172, -1.276, 2.0249999, 1.0172, -1, 2.9861, 0.82729995, -0.96599996, 3.0375, 0.8172, -1.276, 3.0375, 0.8172, -1, 2.9861, 0.82729995, -1, 0.33069998, -1.0192, -0.9173, 0.0826, -1.0927, -0.9173, 0.0826, 1.0927, -0.9173, 0.0826, 1.0927, -1, 0.33069998, 1.0192, -1, 0.33069998, -1.0192, -0.9173, 0.0826, -1.0927, -1, 0.33069998, -1.0192, -0.9173, 0.0826, 1.0927, -1, 0.33069998, 1.0192, -0.9173, 0.0826, 1.0927, -1, 0.33069998, -1.0192, -0.69409996, 3.4469, -0.85279995, -0.724, 3.4018998, -0.85319996, -0.96599996, 3.0375, -0.8172, -0.96599996, 3.0375, -0.8172, -0.69409996, 3.4469, 0.85279995, -0.69409996, 3.4469, -0.85279995, -0.96599996, 3.0375, -0.8172, -0.96599996, 3.0375, 0.8172, -0.69409996, 3.4469, 0.85279995, -0.96599996, 3.0375, 0.8172, -0.724, 3.4018998, 0.85319996, -0.69409996, 3.4469, 0.85279995, -1, 2.9861, 0.82729995, -0.96599996, 3.0375, 0.8172, -0.96599996, 3.0375, -0.8172, -0.96599996, 3.0375, -0.8172, -1, 2.9861, -0.82739997, -1, 2.9861, 0.82729995, -0.724, 3.4018998, -0.85319996, -0.69409996, 3.4469, -0.85279995, -0.96599996, 3.0375, -0.8172, -0.69409996, 3.4469, 0.85279995, -0.96599996, 3.0375, -0.8172, -0.69409996, 3.4469, -0.85279995, -0.96599996, 3.0375, 0.8172, -0.96599996, 3.0375, -0.8172, -0.69409996, 3.4469, 0.85279995, -0.724, 3.4018998, 0.85319996, -0.96599996, 3.0375, 0.8172, -0.69409996, 3.4469, 0.85279995, -0.96599996, 3.0375, 0.8172, -1, 2.9861, 0.82729995, -0.96599996, 3.0375, -0.8172, -1, 2.9861, -0.82739997, -0.96599996, 3.0375, -0.8172, -1, 2.9861, 0.82729995, -0.69409996, 3.4469, 0.85279995, 0, 3.6499999, 0.76049995, 0, 3.6499999, -0.76049995, 0, 3.6499999, -0.76049995, -0.69409996, 3.4469, -0.85279995, -0.69409996, 3.4469, 0.85279995, 0, 3.6499999, 0.76049995, -0.69409996, 3.4469, 0.85279995, 0, 3.6499999, -0.76049995, -0.69409996, 3.4469, -0.85279995, 0, 3.6499999, -0.76049995, -0.69409996, 3.4469, 0.85279995, -0.724, 0.018199999, 1.1118, -0.724, 0, 1.1172, -1.276, 0, 1.1172, -1.276, 0, 1.1172, -0.9173, 0.0826, 1.0927, -0.724, 0.018199999, 1.1118, -1.276, 0, 1.1172, -1.276, 1.0124999, 0.8172, -0.9173, 0.0826, 1.0927, -1.276, 1.0124999, 0.8172, -1, 0.33069998, 1.0192, -0.9173, 0.0826, 1.0927, -1.276, 1.0124999, 0.8172, -1, 1.0124999, 0.8172, -1, 0.33069998, 1.0192, -0.724, 0, 1.1172, -0.724, 0.018199999, 1.1118, -1.276, 0, 1.1172, -0.9173, 0.0826, 1.0927, -1.276, 0, 1.1172, -0.724, 0.018199999, 1.1118, -1.276, 1.0124999, 0.8172, -1.276, 0, 1.1172, -0.9173, 0.0826, 1.0927, -1, 0.33069998, 1.0192, -1.276, 1.0124999, 0.8172, -0.9173, 0.0826, 1.0927, -1, 1.0124999, 0.8172, -1.276, 1.0124999, 0.8172, -1, 0.33069998, 1.0192, 1.1998, 3.0375, 0.92719996, 1.1998, 2.0249999, 1.1272, 1, 2.0249999, 1.1272, 1, 2.0249999, 1.1272, 1, 2.9861, 0.9374, 1.1998, 3.0375, 0.92719996, 1, 2.9861, 0.9374, 0.9659, 3.0375, 0.92719996, 1.1998, 3.0375, 0.92719996, 1.1998, 2.0249999, 1.1272, 1.1998, 3.0375, 0.92719996, 1, 2.0249999, 1.1272, 1, 2.9861, 0.9374, 1, 2.0249999, 1.1272, 1.1998, 3.0375, 0.92719996, 0.9659, 3.0375, 0.92719996, 1, 2.9861, 0.9374, 1.1998, 3.0375, 0.92719996, -0.724, 0.018199999, -1.1118, -0.66929996, 0, -1.1084, -0.66929996, 0, 1.1083, -0.66929996, 0, 1.1083, -0.724, 0.018199999, 1.1118, -0.724, 0.018199999, -1.1118, -0.724, 0.018199999, 1.1118, -0.9173, 0.0826, -1.0927, -0.724, 0.018199999, -1.1118, -0.724, 0.018199999, 1.1118, -0.9173, 0.0826, 1.0927, -0.9173, 0.0826, -1.0927, -0.66929996, 0, -1.1084, -0.724, 0.018199999, -1.1118, -0.66929996, 0, 1.1083, -0.724, 0.018199999, 1.1118, -0.66929996, 0, 1.1083, -0.724, 0.018199999, -1.1118, -0.9173, 0.0826, -1.0927, -0.724, 0.018199999, 1.1118, -0.724, 0.018199999, -1.1118, -0.9173, 0.0826, 1.0927, -0.724, 0.018199999, 1.1118, -0.9173, 0.0826, -1.0927, 0.8002, 0.0436, -1.2142999, 0.9173, 0.0826, -1.2027999, 0.9173, 0.0826, 1.2027, 0.9173, 0.0826, 1.2027, 0.8002, 0.0436, 1.2142999, 0.8002, 0.0436, -1.2142999, 0.8002, 0.0436, 1.2142999, 0.6692, 0, -1.1901, 0.8002, 0.0436, -1.2142999, 0.8002, 0.0436, 1.2142999, 0.6692, 0, 1.1901, 0.6692, 0, -1.1901, 0.9173, 0.0826, -1.2027999, 0.8002, 0.0436, -1.2142999, 0.9173, 0.0826, 1.2027, 0.8002, 0.0436, 1.2142999, 0.9173, 0.0826, 1.2027, 0.8002, 0.0436, -1.2142999, 0.6692, 0, -1.1901, 0.8002, 0.0436, 1.2142999, 0.8002, 0.0436, -1.2142999, 0.6692, 0, 1.1901, 0.8002, 0.0436, 1.2142999, 0.6692, 0, -1.1901, 0.9173, 0.0826, 1.2027, 0.9173, 0.0826, -1.2027999, 1, 0.33069998, -1.1293, 1, 0.33069998, -1.1293, 1, 0.33069998, 1.1292, 0.9173, 0.0826, 1.2027, 0.9173, 0.0826, -1.2027999, 0.9173, 0.0826, 1.2027, 1, 0.33069998, -1.1293, 1, 0.33069998, 1.1292, 1, 0.33069998, -1.1293, 0.9173, 0.0826, 1.2027, -0.724, 0, 1.1172, -0.66929996, 0, 1.1083, -0.66929996, 0, -1.1084, -0.66929996, 0, -1.1084, -0.724, 0, -1.1172, -0.724, 0, 1.1172, -0.724, 0, -1.1172, -1.276, 0, 1.1172, -0.724, 0, 1.1172, -0.724, 0, -1.1172, -1.276, 0, -1.1172, -1.276, 0, 1.1172, -1.276, 0, -1.1172, -2, 0, 1, -1.276, 0, 1.1172, -1.276, 0, -1.1172, -2, 0, -1, -2, 0, 1, -0.66929996, 0, 1.1083, -0.724, 0, 1.1172, -0.66929996, 0, -1.1084, -0.724, 0, -1.1172, -0.66929996, 0, -1.1084, -0.724, 0, 1.1172, -1.276, 0, 1.1172, -0.724, 0, -1.1172, -0.724, 0, 1.1172, -1.276, 0, -1.1172, -0.724, 0, -1.1172, -1.276, 0, 1.1172, -2, 0, 1, -1.276, 0, -1.1172, -1.276, 0, 1.1172, -2, 0, -1, -1.276, 0, -1.1172, -2, 0, 1, -1.276, 4.0499997, 0.91719997, -1.276, 3.0375, 0.8172, -2, 3.0375, 0.7, -2, 3.0375, 0.7, -2, 4.0499997, 0.79999995, -1.276, 4.0499997, 0.91719997, -1.276, 3.0375, 0.8172, -1.276, 4.0499997, 0.91719997, -2, 3.0375, 0.7, -2, 4.0499997, 0.79999995, -2, 3.0375, 0.7, -1.276, 4.0499997, 0.91719997, 2, 4.0499997, 0.79999995, 2, 4.0499997, -0.79999995, 2, 3.0375, -0.7, 2, 3.0375, -0.7, 2, 1.0124999, -0.7, 2, 4.0499997, 0.79999995, 2, 1.0124999, -0.7, 2, 3.0375, -0.7, 2, 2.0249999, -0.9, 2, 1.0124999, -0.7, 2, 3.0375, 0.7, 2, 4.0499997, 0.79999995, 2, 1.0124999, 0.7, 2, 3.0375, 0.7, 2, 1.0124999, -0.7, 2, 2.0249999, 0.9, 2, 3.0375, 0.7, 2, 1.0124999, 0.7, 2, 0, 1, 2, 1.0124999, 0.7, 2, 1.0124999, -0.7, 2, 1.0124999, -0.7, 2, 0, -1, 2, 0, 1, 2, 4.0499997, -0.79999995, 2, 4.0499997, 0.79999995, 2, 3.0375, -0.7, 2, 1.0124999, -0.7, 2, 3.0375, -0.7, 2, 4.0499997, 0.79999995, 2, 3.0375, -0.7, 2, 1.0124999, -0.7, 2, 2.0249999, -0.9, 2, 3.0375, 0.7, 2, 1.0124999, -0.7, 2, 4.0499997, 0.79999995, 2, 3.0375, 0.7, 2, 1.0124999, 0.7, 2, 1.0124999, -0.7, 2, 3.0375, 0.7, 2, 2.0249999, 0.9, 2, 1.0124999, 0.7, 2, 1.0124999, 0.7, 2, 0, 1, 2, 1.0124999, -0.7, 2, 0, -1, 2, 1.0124999, -0.7, 2, 0, 1, 1.1998, 4.0499997, -1.0272, 2, 4.0499997, -0.79999995, 2, 4.0499997, 0.79999995, 2, 4.0499997, 0.79999995, 1.1998, 4.0499997, 1.0272, 1.1998, 4.0499997, -1.0272, 1.1998, 4.0499997, 1.0272, 0.8002, 4.0499997, -1.0272, 1.1998, 4.0499997, -1.0272, 1.1998, 4.0499997, 1.0272, 0.8002, 4.0499997, 1.0272, 0.8002, 4.0499997, -1.0272, 0.8002, 4.0499997, 1.0272, 0, 4.0499997, -0.79999995, 0.8002, 4.0499997, -1.0272, 0.8002, 4.0499997, 1.0272, 0, 4.0499997, 0.79999995, 0, 4.0499997, -0.79999995, 0, 4.0499997, 0.79999995, -0.724, 4.0499997, -0.91719997, 0, 4.0499997, -0.79999995, 0, 4.0499997, 0.79999995, -0.724, 4.0499997, 0.91719997, -0.724, 4.0499997, -0.91719997, -0.724, 4.0499997, 0.91719997, -1.276, 4.0499997, -0.91719997, -0.724, 4.0499997, -0.91719997, -0.724, 4.0499997, 0.91719997, -1.276, 4.0499997, 0.91719997, -1.276, 4.0499997, -0.91719997, -1.276, 4.0499997, 0.91719997, -2, 4.0499997, -0.79999995, -1.276, 4.0499997, -0.91719997, -1.276, 4.0499997, 0.91719997, -2, 4.0499997, 0.79999995, -2, 4.0499997, -0.79999995, 2, 4.0499997, -0.79999995, 1.1998, 4.0499997, -1.0272, 2, 4.0499997, 0.79999995, 1.1998, 4.0499997, 1.0272, 2, 4.0499997, 0.79999995, 1.1998, 4.0499997, -1.0272, 0.8002, 4.0499997, -1.0272, 1.1998, 4.0499997, 1.0272, 1.1998, 4.0499997, -1.0272, 0.8002, 4.0499997, 1.0272, 1.1998, 4.0499997, 1.0272, 0.8002, 4.0499997, -1.0272, 0, 4.0499997, -0.79999995, 0.8002, 4.0499997, 1.0272, 0.8002, 4.0499997, -1.0272, 0, 4.0499997, 0.79999995, 0.8002, 4.0499997, 1.0272, 0, 4.0499997, -0.79999995, -0.724, 4.0499997, -0.91719997, 0, 4.0499997, 0.79999995, 0, 4.0499997, -0.79999995, -0.724, 4.0499997, 0.91719997, 0, 4.0499997, 0.79999995, -0.724, 4.0499997, -0.91719997, -1.276, 4.0499997, -0.91719997, -0.724, 4.0499997, 0.91719997, -0.724, 4.0499997, -0.91719997, -1.276, 4.0499997, 0.91719997, -0.724, 4.0499997, 0.91719997, -1.276, 4.0499997, -0.91719997, -2, 4.0499997, -0.79999995, -1.276, 4.0499997, 0.91719997, -1.276, 4.0499997, -0.91719997, -2, 4.0499997, 0.79999995, -1.276, 4.0499997, 0.91719997, -2, 4.0499997, -0.79999995, 1.1998, 0, 1.2271999, 2, 0, 1, 2, 0, -1, 2, 0, -1, 1.1998, 0, -1.2271999, 1.1998, 0, 1.2271999, 1.1998, 0, -1.2271999, 0.8002, 0, 1.2271999, 1.1998, 0, 1.2271999, 1.1998, 0, -1.2271999, 0.8002, 0, -1.2271999, 0.8002, 0, 1.2271999, 0.8002, 0, -1.2271999, 0.6692, 0, 1.1901, 0.8002, 0, 1.2271999, 0.8002, 0, -1.2271999, 0.6692, 0, -1.1901, 0.6692, 0, 1.1901, 2, 0, 1, 1.1998, 0, 1.2271999, 2, 0, -1, 1.1998, 0, -1.2271999, 2, 0, -1, 1.1998, 0, 1.2271999, 0.8002, 0, 1.2271999, 1.1998, 0, -1.2271999, 1.1998, 0, 1.2271999, 0.8002, 0, -1.2271999, 1.1998, 0, -1.2271999, 0.8002, 0, 1.2271999, 0.6692, 0, 1.1901, 0.8002, 0, -1.2271999, 0.8002, 0, 1.2271999, 0.6692, 0, -1.1901, 0.8002, 0, -1.2271999, 0.6692, 0, 1.1901, 0.8002, 4.0499997, 1.0272, 0.8002, 3.2872, 0.9519, 0.69409996, 3.4469, 0.9375, 0.69409996, 3.4469, 0.9375, 0, 3.6499999, 0.76049995, 0.8002, 4.0499997, 1.0272, 0, 3.6499999, 0.76049995, 0, 4.0499997, 0.79999995, 0.8002, 4.0499997, 1.0272, 0.8002, 3.2872, 0.9519, 0.8002, 4.0499997, 1.0272, 0.69409996, 3.4469, 0.9375, 0, 3.6499999, 0.76049995, 0.69409996, 3.4469, 0.9375, 0.8002, 4.0499997, 1.0272, 0, 4.0499997, 0.79999995, 0, 3.6499999, 0.76049995, 0.8002, 4.0499997, 1.0272, 1.1998, 4.0499997, 1.0272, 1.1998, 3.0375, 0.92719996, 0.9659, 3.0375, 0.92719996, 0.9659, 3.0375, 0.92719996, 0.8002, 3.2872, 0.9519, 1.1998, 4.0499997, 1.0272, 0.8002, 3.2872, 0.9519, 0.8002, 4.0499997, 1.0272, 1.1998, 4.0499997, 1.0272, 1.1998, 3.0375, 0.92719996, 1.1998, 4.0499997, 1.0272, 0.9659, 3.0375, 0.92719996, 0.8002, 3.2872, 0.9519, 0.9659, 3.0375, 0.92719996, 1.1998, 4.0499997, 1.0272, 0.8002, 4.0499997, 1.0272, 0.8002, 3.2872, 0.9519, 1.1998, 4.0499997, 1.0272, -1.276, 1.0124999, 0.8172, -1.276, 0, 1.1172, -2, 0, 1, -2, 0, 1, -2, 1.0124999, 0.7, -1.276, 1.0124999, 0.8172, -1.276, 0, 1.1172, -1.276, 1.0124999, 0.8172, -2, 0, 1, -2, 1.0124999, 0.7, -2, 0, 1, -1.276, 1.0124999, 0.8172, -2, 0, 1, -2, 0, -1, -2, 1.0124999, -0.7, -2, 1.0124999, -0.7, -2, 3.0375, -0.7, -2, 0, 1, -2, 3.0375, -0.7, -2, 1.0124999, -0.7, -2, 2.0249999, -0.9, -2, 3.0375, -0.7, -2, 1.0124999, 0.7, -2, 0, 1, -2, 3.0375, 0.7, -2, 1.0124999, 0.7, -2, 3.0375, -0.7, -2, 2.0249999, 0.9, -2, 1.0124999, 0.7, -2, 3.0375, 0.7, -2, 4.0499997, 0.79999995, -2, 3.0375, 0.7, -2, 3.0375, -0.7, -2, 3.0375, -0.7, -2, 4.0499997, -0.79999995, -2, 4.0499997, 0.79999995, -2, 0, -1, -2, 0, 1, -2, 1.0124999, -0.7, -2, 3.0375, -0.7, -2, 1.0124999, -0.7, -2, 0, 1, -2, 1.0124999, -0.7, -2, 3.0375, -0.7, -2, 2.0249999, -0.9, -2, 1.0124999, 0.7, -2, 3.0375, -0.7, -2, 0, 1, -2, 1.0124999, 0.7, -2, 3.0375, 0.7, -2, 3.0375, -0.7, -2, 1.0124999, 0.7, -2, 2.0249999, 0.9, -2, 3.0375, 0.7, -2, 3.0375, 0.7, -2, 4.0499997, 0.79999995, -2, 3.0375, -0.7, -2, 4.0499997, -0.79999995, -2, 3.0375, -0.7, -2, 4.0499997, 0.79999995, 2, 3.0375, 0.7, 2, 2.0249999, 0.9, 1.1998, 2.0249999, 1.1272, 1.1998, 2.0249999, 1.1272, 1.1998, 3.0375, 0.92719996, 2, 3.0375, 0.7, 2, 2.0249999, 0.9, 2, 3.0375, 0.7, 1.1998, 2.0249999, 1.1272, 1.1998, 3.0375, 0.92719996, 1.1998, 2.0249999, 1.1272, 2, 3.0375, 0.7, 2, 4.0499997, 0.79999995, 2, 3.0375, 0.7, 1.1998, 3.0375, 0.92719996, 1.1998, 3.0375, 0.92719996, 1.1998, 4.0499997, 1.0272, 2, 4.0499997, 0.79999995, 2, 3.0375, 0.7, 2, 4.0499997, 0.79999995, 1.1998, 3.0375, 0.92719996, 1.1998, 4.0499997, 1.0272, 1.1998, 3.0375, 0.92719996, 2, 4.0499997, 0.79999995, -1, 2.0249999, 1.0172, -1, 1.0124999, 0.8172, -1.276, 1.0124999, 0.8172, -1.276, 1.0124999, 0.8172, -1.276, 2.0249999, 1.0172, -1, 2.0249999, 1.0172, -1, 1.0124999, 0.8172, -1, 2.0249999, 1.0172, -1.276, 1.0124999, 0.8172, -1.276, 2.0249999, 1.0172, -1.276, 1.0124999, 0.8172, -1, 2.0249999, 1.0172, 1.1998, 2.0249999, 1.1272, 1.1998, 1.0124999, 0.92719996, 1, 1.0124999, 0.92719996, 1, 1.0124999, 0.92719996, 1, 2.0249999, 1.1272, 1.1998, 2.0249999, 1.1272, 1.1998, 1.0124999, 0.92719996, 1.1998, 2.0249999, 1.1272, 1, 1.0124999, 0.92719996, 1, 2.0249999, 1.1272, 1, 1.0124999, 0.92719996, 1.1998, 2.0249999, 1.1272, -0.69409996, 3.4469, 0.85279995, -0.724, 3.4018998, 0.85319996, -0.724, 4.0499997, 0.91719997, -0.724, 4.0499997, 0.91719997, 0, 3.6499999, 0.76049995, -0.69409996, 3.4469, 0.85279995, -0.724, 4.0499997, 0.91719997, 0, 4.0499997, 0.79999995, 0, 3.6499999, 0.76049995, -0.724, 3.4018998, 0.85319996, -0.69409996, 3.4469, 0.85279995, -0.724, 4.0499997, 0.91719997, 0, 3.6499999, 0.76049995, -0.724, 4.0499997, 0.91719997, -0.69409996, 3.4469, 0.85279995, 0, 4.0499997, 0.79999995, -0.724, 4.0499997, 0.91719997, 0, 3.6499999, 0.76049995, -1, 2.9861, -0.82739997, -1, 2.0249999, -1.0172, -1, 1.0124999, -0.8172, -1, 1.0124999, -0.8172, -1, 2.9861, 0.82729995, -1, 2.9861, -0.82739997, -1, 1.0124999, -0.8172, -1, 1.0124999, 0.8172, -1, 2.9861, 0.82729995, -1, 1.0124999, 0.8172, -1, 2.0249999, 1.0172, -1, 2.9861, 0.82729995, -1, 0.33069998, 1.0192, -1, 1.0124999, 0.8172, -1, 1.0124999, -0.8172, -1, 1.0124999, -0.8172, -1, 0.33069998, -1.0192, -1, 0.33069998, 1.0192, -1, 2.0249999, -1.0172, -1, 2.9861, -0.82739997, -1, 1.0124999, -0.8172, -1, 2.9861, 0.82729995, -1, 1.0124999, -0.8172, -1, 2.9861, -0.82739997, -1, 1.0124999, 0.8172, -1, 1.0124999, -0.8172, -1, 2.9861, 0.82729995, -1, 2.0249999, 1.0172, -1, 1.0124999, 0.8172, -1, 2.9861, 0.82729995, -1, 1.0124999, 0.8172, -1, 0.33069998, 1.0192, -1, 1.0124999, -0.8172, -1, 0.33069998, -1.0192, -1, 1.0124999, -0.8172, -1, 0.33069998, 1.0192, 1, 0.33069998, 1.1292, 1, 0.33069998, -1.1293, 1, 1.0124999, -0.92719996, 1, 1.0124999, -0.92719996, 1, 1.0124999, 0.92719996, 1, 0.33069998, 1.1292, 1, 2.9861, 0.9374, 1, 1.0124999, 0.92719996, 1, 1.0124999, -0.92719996, 1, 2.9861, 0.9374, 1, 2.0249999, 1.1272, 1, 1.0124999, 0.92719996, 1, 2.9861, -0.9374, 1, 2.9861, 0.9374, 1, 1.0124999, -0.92719996, 1, 1.0124999, -0.92719996, 1, 2.0249999, -1.1272, 1, 2.9861, -0.9374, 1, 0.33069998, -1.1293, 1, 0.33069998, 1.1292, 1, 1.0124999, -0.92719996, 1, 1.0124999, 0.92719996, 1, 1.0124999, -0.92719996, 1, 0.33069998, 1.1292, 1, 1.0124999, 0.92719996, 1, 2.9861, 0.9374, 1, 1.0124999, -0.92719996, 1, 2.0249999, 1.1272, 1, 2.9861, 0.9374, 1, 1.0124999, 0.92719996, 1, 2.9861, 0.9374, 1, 2.9861, -0.9374, 1, 1.0124999, -0.92719996, 1, 2.0249999, -1.1272, 1, 1.0124999, -0.92719996, 1, 2.9861, -0.9374, 2, 1.0124999, 0.7, 2, 0, 1, 1.1998, 0, 1.2271999, 1.1998, 0, 1.2271999, 1.1998, 1.0124999, 0.92719996, 2, 1.0124999, 0.7, 2, 0, 1, 2, 1.0124999, 0.7, 1.1998, 0, 1.2271999, 1.1998, 1.0124999, 0.92719996, 1.1998, 0, 1.2271999, 2, 1.0124999, 0.7, -1.276, 2.0249999, 1.0172, -1.276, 1.0124999, 0.8172, -2, 1.0124999, 0.7, -2, 1.0124999, 0.7, -2, 2.0249999, 0.9, -1.276, 2.0249999, 1.0172, -1.276, 1.0124999, 0.8172, -1.276, 2.0249999, 1.0172, -2, 1.0124999, 0.7, -2, 2.0249999, 0.9, -2, 1.0124999, 0.7, -1.276, 2.0249999, 1.0172, 1, 2.9861, 0.9374, 1, 2.9861, -0.9374, 0.9659, 3.0375, -0.92719996, 0.9659, 3.0375, -0.92719996, 0.9659, 3.0375, 0.92719996, 1, 2.9861, 0.9374, 0.69409996, 3.4469, 0.9375, 0.9659, 3.0375, 0.92719996, 0.9659, 3.0375, -0.92719996, 0.69409996, 3.4469, 0.9375, 0.8002, 3.2872, 0.9519, 0.9659, 3.0375, 0.92719996, 0.69409996, 3.4469, -0.93759996, 0.69409996, 3.4469, 0.9375, 0.9659, 3.0375, -0.92719996, 0.9659, 3.0375, -0.92719996, 0.8002, 3.2872, -0.9519, 0.69409996, 3.4469, -0.93759996, 1, 2.9861, -0.9374, 1, 2.9861, 0.9374, 0.9659, 3.0375, -0.92719996, 0.9659, 3.0375, 0.92719996, 0.9659, 3.0375, -0.92719996, 1, 2.9861, 0.9374, 0.9659, 3.0375, 0.92719996, 0.69409996, 3.4469, 0.9375, 0.9659, 3.0375, -0.92719996, 0.8002, 3.2872, 0.9519, 0.69409996, 3.4469, 0.9375, 0.9659, 3.0375, 0.92719996, 0.69409996, 3.4469, 0.9375, 0.69409996, 3.4469, -0.93759996, 0.9659, 3.0375, -0.92719996, 0.8002, 3.2872, -0.9519, 0.9659, 3.0375, -0.92719996, 0.69409996, 3.4469, -0.93759996, -0.96599996, 3.0375, 0.8172, -1.276, 3.0375, 0.8172, -1.276, 4.0499997, 0.91719997, -1.276, 4.0499997, 0.91719997, -0.724, 3.4018998, 0.85319996, -0.96599996, 3.0375, 0.8172, -1.276, 4.0499997, 0.91719997, -0.724, 4.0499997, 0.91719997, -0.724, 3.4018998, 0.85319996, -1.276, 3.0375, 0.8172, -0.96599996, 3.0375, 0.8172, -1.276, 4.0499997, 0.91719997, -0.724, 3.4018998, 0.85319996, -1.276, 4.0499997, 0.91719997, -0.96599996, 3.0375, 0.8172, -0.724, 4.0499997, 0.91719997, -1.276, 4.0499997, 0.91719997, -0.724, 3.4018998, 0.85319996, 0, 3.6499999, 0.76049995, 0.69409996, 3.4469, 0.9375, 0.69409996, 3.4469, -0.93759996, 0.69409996, 3.4469, -0.93759996, 0, 3.6499999, -0.76049995, 0, 3.6499999, 0.76049995, 0.69409996, 3.4469, 0.9375, 0, 3.6499999, 0.76049995, 0.69409996, 3.4469, -0.93759996, 0, 3.6499999, -0.76049995, 0.69409996, 3.4469, -0.93759996, 0, 3.6499999, 0.76049995, -2, 3.0375, -0.7, -2, 2.0249999, -0.9, -1.276, 2.0249999, -1.0172, -1.276, 2.0249999, -1.0172, -1.276, 3.0375, -0.8172, -2, 3.0375, -0.7, -2, 2.0249999, -0.9, -2, 3.0375, -0.7, -1.276, 2.0249999, -1.0172, -1.276, 3.0375, -0.8172, -1.276, 2.0249999, -1.0172, -2, 3.0375, -0.7, 1.1998, 1.0124999, -0.92719996, 1.1998, 0, -1.2271999, 2, 0, -1, 2, 0, -1, 2, 1.0124999, -0.7, 1.1998, 1.0124999, -0.92719996, 1.1998, 0, -1.2271999, 1.1998, 1.0124999, -0.92719996, 2, 0, -1, 2, 1.0124999, -0.7, 2, 0, -1, 1.1998, 1.0124999, -0.92719996, 1.1998, 4.0499997, -1.0272, 1.1998, 3.0375, -0.92719996, 2, 3.0375, -0.7, 2, 3.0375, -0.7, 2, 4.0499997, -0.79999995, 1.1998, 4.0499997, -1.0272, 1.1998, 3.0375, -0.92719996, 1.1998, 4.0499997, -1.0272, 2, 3.0375, -0.7, 2, 4.0499997, -0.79999995, 2, 3.0375, -0.7, 1.1998, 4.0499997, -1.0272, 1.1998, 2.0249999, -1.1272, 1.1998, 1.0124999, -0.92719996, 2, 1.0124999, -0.7, 2, 1.0124999, -0.7, 2, 2.0249999, -0.9, 1.1998, 2.0249999, -1.1272, 1.1998, 1.0124999, -0.92719996, 1.1998, 2.0249999, -1.1272, 2, 1.0124999, -0.7, 2, 2.0249999, -0.9, 2, 1.0124999, -0.7, 1.1998, 2.0249999, -1.1272, -2, 2.0249999, -0.9, -2, 1.0124999, -0.7, -1.276, 1.0124999, -0.8172, -1.276, 1.0124999, -0.8172, -1.276, 2.0249999, -1.0172, -2, 2.0249999, -0.9, -2, 1.0124999, -0.7, -2, 2.0249999, -0.9, -1.276, 1.0124999, -0.8172, -1.276, 2.0249999, -1.0172, -1.276, 1.0124999, -0.8172, -2, 2.0249999, -0.9, 1, 1.0124999, -0.92719996, 1.1998, 1.0124999, -0.92719996, 1.1998, 2.0249999, -1.1272, 1.1998, 2.0249999, -1.1272, 1, 2.0249999, -1.1272, 1, 1.0124999, -0.92719996, 1.1998, 1.0124999, -0.92719996, 1, 1.0124999, -0.92719996, 1.1998, 2.0249999, -1.1272, 1, 2.0249999, -1.1272, 1.1998, 2.0249999, -1.1272, 1, 1.0124999, -0.92719996, -2, 1.0124999, -0.7, -2, 0, -1, -1.276, 0, -1.1172, -1.276, 0, -1.1172, -1.276, 1.0124999, -0.8172, -2, 1.0124999, -0.7, -2, 0, -1, -2, 1.0124999, -0.7, -1.276, 0, -1.1172, -1.276, 1.0124999, -0.8172, -1.276, 0, -1.1172, -2, 1.0124999, -0.7, -0.724, 4.0499997, -0.91719997, -0.724, 3.4018998, -0.85319996, -0.69409996, 3.4469, -0.85279995, -0.69409996, 3.4469, -0.85279995, 0, 3.6499999, -0.76049995, -0.724, 4.0499997, -0.91719997, 0, 3.6499999, -0.76049995, 0, 4.0499997, -0.79999995, -0.724, 4.0499997, -0.91719997, -0.724, 3.4018998, -0.85319996, -0.724, 4.0499997, -0.91719997, -0.69409996, 3.4469, -0.85279995, 0, 3.6499999, -0.76049995, -0.69409996, 3.4469, -0.85279995, -0.724, 4.0499997, -0.91719997, 0, 4.0499997, -0.79999995, 0, 3.6499999, -0.76049995, -0.724, 4.0499997, -0.91719997, -1.276, 2.0249999, -1.0172, -1, 2.0249999, -1.0172, -1, 2.9861, -0.82739997, -1, 2.9861, -0.82739997, -1.276, 3.0375, -0.8172, -1.276, 2.0249999, -1.0172, -1, 2.9861, -0.82739997, -0.96599996, 3.0375, -0.8172, -1.276, 3.0375, -0.8172, -1, 2.0249999, -1.0172, -1.276, 2.0249999, -1.0172, -1, 2.9861, -0.82739997, -1.276, 3.0375, -0.8172, -1, 2.9861, -0.82739997, -1.276, 2.0249999, -1.0172, -0.96599996, 3.0375, -0.8172, -1, 2.9861, -0.82739997, -1.276, 3.0375, -0.8172, 0.9659, 3.0375, -0.92719996, 1.1998, 3.0375, -0.92719996, 1.1998, 4.0499997, -1.0272, 1.1998, 4.0499997, -1.0272, 0.8002, 3.2872, -0.9519, 0.9659, 3.0375, -0.92719996, 1.1998, 4.0499997, -1.0272, 0.8002, 4.0499997, -1.0272, 0.8002, 3.2872, -0.9519, 1.1998, 3.0375, -0.92719996, 0.9659, 3.0375, -0.92719996, 1.1998, 4.0499997, -1.0272, 0.8002, 3.2872, -0.9519, 1.1998, 4.0499997, -1.0272, 0.9659, 3.0375, -0.92719996, 0.8002, 4.0499997, -1.0272, 1.1998, 4.0499997, -1.0272, 0.8002, 3.2872, -0.9519, 1.1998, 3.0375, -0.92719996, 1.1998, 2.0249999, -1.1272, 2, 2.0249999, -0.9, 2, 2.0249999, -0.9, 2, 3.0375, -0.7, 1.1998, 3.0375, -0.92719996, 1.1998, 2.0249999, -1.1272, 1.1998, 3.0375, -0.92719996, 2, 2.0249999, -0.9, 2, 3.0375, -0.7, 2, 2.0249999, -0.9, 1.1998, 3.0375, -0.92719996, -2, 4.0499997, -0.79999995, -2, 3.0375, -0.7, -1.276, 3.0375, -0.8172, -1.276, 3.0375, -0.8172, -1.276, 4.0499997, -0.91719997, -2, 4.0499997, -0.79999995, -2, 3.0375, -0.7, -2, 4.0499997, -0.79999995, -1.276, 3.0375, -0.8172, -1.276, 4.0499997, -0.91719997, -1.276, 3.0375, -0.8172, -2, 4.0499997, -0.79999995, -0.724, 0, -1.1172, -0.724, 0.018199999, -1.1118, -0.9173, 0.0826, -1.0927, -1.276, 0, -1.1172, -0.724, 0, -1.1172, -0.9173, 0.0826, -1.0927, -0.9173, 0.0826, -1.0927, -1.276, 1.0124999, -0.8172, -1.276, 0, -1.1172, -0.9173, 0.0826, -1.0927, -1, 0.33069998, -1.0192, -1.276, 1.0124999, -0.8172, -1, 0.33069998, -1.0192, -1, 1.0124999, -0.8172, -1.276, 1.0124999, -0.8172, -0.724, 0.018199999, -1.1118, -0.724, 0, -1.1172, -0.9173, 0.0826, -1.0927, -0.724, 0, -1.1172, -1.276, 0, -1.1172, -0.9173, 0.0826, -1.0927, -1.276, 1.0124999, -0.8172, -0.9173, 0.0826, -1.0927, -1.276, 0, -1.1172, -1, 0.33069998, -1.0192, -0.9173, 0.0826, -1.0927, -1.276, 1.0124999, -0.8172, -1, 1.0124999, -0.8172, -1, 0.33069998, -1.0192, -1.276, 1.0124999, -0.8172, 0.69409996, 3.4469, -0.93759996, 0.8002, 3.2872, -0.9519, 0.8002, 4.0499997, -1.0272, 0.8002, 4.0499997, -1.0272, 0, 3.6499999, -0.76049995, 0.69409996, 3.4469, -0.93759996, 0.8002, 4.0499997, -1.0272, 0, 4.0499997, -0.79999995, 0, 3.6499999, -0.76049995, 0.8002, 3.2872, -0.9519, 0.69409996, 3.4469, -0.93759996, 0.8002, 4.0499997, -1.0272, 0, 3.6499999, -0.76049995, 0.8002, 4.0499997, -1.0272, 0.69409996, 3.4469, -0.93759996, 0, 4.0499997, -0.79999995, 0.8002, 4.0499997, -1.0272, 0, 3.6499999, -0.76049995, 1, 2.0249999, -1.1272, 1.1998, 2.0249999, -1.1272, 1.1998, 3.0375, -0.92719996, 1.1998, 3.0375, -0.92719996, 1, 2.9861, -0.9374, 1, 2.0249999, -1.1272, 1.1998, 3.0375, -0.92719996, 0.9659, 3.0375, -0.92719996, 1, 2.9861, -0.9374, 1.1998, 2.0249999, -1.1272, 1, 2.0249999, -1.1272, 1.1998, 3.0375, -0.92719996, 1, 2.9861, -0.9374, 1.1998, 3.0375, -0.92719996, 1, 2.0249999, -1.1272, 0.9659, 3.0375, -0.92719996, 1.1998, 3.0375, -0.92719996, 1, 2.9861, -0.9374, -1.276, 1.0124999, -0.8172, -1, 1.0124999, -0.8172, -1, 2.0249999, -1.0172, -1, 2.0249999, -1.0172, -1.276, 2.0249999, -1.0172, -1.276, 1.0124999, -0.8172, -1, 1.0124999, -0.8172, -1.276, 1.0124999, -0.8172, -1, 2.0249999, -1.0172, -1.276, 2.0249999, -1.0172, -1, 2.0249999, -1.0172, -1.276, 1.0124999, -0.8172, -1.276, 4.0499997, -0.91719997, -1.276, 3.0375, -0.8172, -0.96599996, 3.0375, -0.8172, -0.96599996, 3.0375, -0.8172, -0.724, 3.4018998, -0.85319996, -1.276, 4.0499997, -0.91719997, -0.724, 3.4018998, -0.85319996, -0.724, 4.0499997, -0.91719997, -1.276, 4.0499997, -0.91719997, -1.276, 3.0375, -0.8172, -1.276, 4.0499997, -0.91719997, -0.96599996, 3.0375, -0.8172, -0.724, 3.4018998, -0.85319996, -0.96599996, 3.0375, -0.8172, -1.276, 4.0499997, -0.91719997, -0.724, 4.0499997, -0.91719997, -0.724, 3.4018998, -0.85319996, -1.276, 4.0499997, -0.91719997, 0.8002, 0.0436, -1.2142999, 0.8002, 0, -1.2271999, 1.1998, 0, -1.2271999, 1.1998, 0, -1.2271999, 0.9173, 0.0826, -1.2027999, 0.8002, 0.0436, -1.2142999, 1.1998, 0, -1.2271999, 1, 0.33069998, -1.1293, 0.9173, 0.0826, -1.2027999, 1.1998, 0, -1.2271999, 1.1998, 1.0124999, -0.92719996, 1, 0.33069998, -1.1293, 1.1998, 1.0124999, -0.92719996, 1, 1.0124999, -0.92719996, 1, 0.33069998, -1.1293, 0.8002, 0, -1.2271999, 0.8002, 0.0436, -1.2142999, 1.1998, 0, -1.2271999, 0.9173, 0.0826, -1.2027999, 1.1998, 0, -1.2271999, 0.8002, 0.0436, -1.2142999, 1, 0.33069998, -1.1293, 1.1998, 0, -1.2271999, 0.9173, 0.0826, -1.2027999, 1.1998, 1.0124999, -0.92719996, 1.1998, 0, -1.2271999, 1, 0.33069998, -1.1293, 1, 1.0124999, -0.92719996, 1.1998, 1.0124999, -0.92719996, 1, 0.33069998, -1.1293)
+
+[sub_resource type="Resource" id="Resource_route_speed_boost"]
+script = ExtResource("28_status_collectible")
+status_effect = ExtResource("29_speed_status")
+duration = 18.0
+
+[node name="37JupiterOutpost" type="Node3D" unique_id=370000001]
+script = ExtResource("1_chunk")
+min_score = 350
+completion_score = 42
+features = Array[int]([8, 15])
+
+[node name="EntranceTrigger" parent="." unique_id=370000002 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1)
+
+[node name="ExitTrigger" parent="." unique_id=370000003 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 234.5)
+
+[node name="SpaceZone" type="Node3D" parent="." unique_id=370000004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12, 114.75)
+
+[node name="GravityField" parent="SpaceZone" unique_id=370000005 instance=ExtResource("4_gravity")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpaceZone/GravityField" unique_id=370000006]
+shape = SubResource("BoxShape3D_space")
+
+[node name="ChangeGameplayStateArea3D" parent="SpaceZone" unique_id=370000007 node_paths=PackedStringArray("collision_shape_3d") instance=ExtResource("5_gameplay")]
+target_gameplay_mode = 4
+collision_shape_3d = NodePath("CollisionShape3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpaceZone/ChangeGameplayStateArea3D" unique_id=370000008]
+shape = SubResource("BoxShape3D_space")
+
+[node name="EnvironmentZone3D" parent="SpaceZone" unique_id=370000009 instance=ExtResource("6_zone")]
+target_environment = ExtResource("7_space")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpaceZone/EnvironmentZone3D" unique_id=370000010]
+shape = SubResource("BoxShape3D_space")
+
+[node name="BackgroundPlanets" type="Node3D" parent="." unique_id=370000067]
+
+[node name="Jupiter" parent="BackgroundPlanets" unique_id=370000012 instance=ExtResource("8_jupiter")]
+transform = Transform3D(16, 0, 0, 0, 16, 0, 0, 0, 16, -86, 47, 144)
+
+[node name="CollisionShape3D" parent="BackgroundPlanets/Jupiter/Planet_6/StaticBody3D" parent_id_path=PackedInt32Array(370000012, 474372417) index="0" unique_id=1764318978]
+disabled = true
+
+[node name="Saturn" parent="BackgroundPlanets" unique_id=370000070 instance=ExtResource("18_saturn")]
+transform = Transform3D(16, 0, 0, 0, 16, 0, 0, 0, 16, 155, 124, 319)
+
+[node name="CollisionShape3D" parent="BackgroundPlanets/Saturn/Planet_9/StaticBody3D" parent_id_path=PackedInt32Array(370000070, 812348925) index="0" unique_id=799332265]
+disabled = true
+
+[node name="Earth" parent="BackgroundPlanets" unique_id=370000071 instance=ExtResource("19_earth")]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, -105, 105, 300)
+
+[node name="CollisionShape3D" parent="BackgroundPlanets/Earth/Planet_1/StaticBody3D" parent_id_path=PackedInt32Array(370000071, 1913883440) index="0" unique_id=1553514247]
+disabled = true
+
+[node name="Neptune" parent="BackgroundPlanets" unique_id=370000072 instance=ExtResource("20_neptune")]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 93, 38, 216)
+
+[node name="CollisionShape3D" parent="BackgroundPlanets/Neptune/Planet_7/StaticBody3D" parent_id_path=PackedInt32Array(370000072, 2007155118) index="0" unique_id=2098049073]
+disabled = true
+
+[node name="Cancri" parent="BackgroundPlanets" unique_id=370000073 instance=ExtResource("21_cancri")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, -60, 70, 437)
+
+[node name="CollisionShape3D" parent="BackgroundPlanets/Cancri/Planet_11/StaticBody3D" parent_id_path=PackedInt32Array(370000073, 465892704) index="0" unique_id=1138070113]
+disabled = true
+
+[node name="Mercury" parent="BackgroundPlanets" unique_id=370000074 instance=ExtResource("22_mercury")]
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 26, 33, 372)
+
+[node name="CollisionShape3D" parent="BackgroundPlanets/Mercury/Planet_3/StaticBody3D" parent_id_path=PackedInt32Array(370000074, 1444866936) index="0" unique_id=2054063011]
+disabled = true
+
+[node name="PlanetSurface" type="NavigationRegion3D" parent="." unique_id=370000011]
+navigation_mesh = SubResource("NavigationMesh_outpost")
+
+[node name="JupiterTerrain" type="StaticBody3D" parent="PlanetSurface" unique_id=370000040]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlanetSurface/JupiterTerrain" unique_id=370000041]
+shape = ExtResource("13_surface")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PlanetSurface/JupiterTerrain" unique_id=370000042]
+material_override = SubResource("StandardMaterial3D_ground")
+mesh = ExtResource("14_ground")
+
+[node name="ApproachOutcrop" type="StaticBody3D" parent="PlanetSurface" unique_id=370000013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 4.1475, 27)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PlanetSurface/ApproachOutcrop" unique_id=370000014]
+mesh = ExtResource("9_rock")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlanetSurface/ApproachOutcrop" unique_id=370000015]
+shape = SubResource("ConcavePolygonShape3D_rock")
+
+[node name="LowerRidge" type="StaticBody3D" parent="PlanetSurface" unique_id=370000016]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -8, 5.26, 94)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PlanetSurface/LowerRidge" unique_id=370000017]
+mesh = ExtResource("9_rock")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlanetSurface/LowerRidge" unique_id=370000018]
+shape = SubResource("ConcavePolygonShape3D_rock")
+
+[node name="SummitRidge" type="StaticBody3D" parent="PlanetSurface" unique_id=370000019]
+transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 11, 5.26, 105)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PlanetSurface/SummitRidge" unique_id=370000020]
+mesh = ExtResource("9_rock")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlanetSurface/SummitRidge" unique_id=370000021]
+shape = SubResource("ConcavePolygonShape3D_rock")
+
+[node name="UpperRidge" type="StaticBody3D" parent="PlanetSurface" unique_id=370000022]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6, 5.26, 122)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PlanetSurface/UpperRidge" unique_id=370000023]
+mesh = ExtResource("9_rock")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlanetSurface/UpperRidge" unique_id=370000024]
+shape = SubResource("ConcavePolygonShape3D_rock")
+
+[node name="DescentOutcrop" type="StaticBody3D" parent="PlanetSurface" unique_id=370000025]
+transform = Transform3D(0.54, 0, 0, 0, 0.54, 0, 0, 0, 0.54, 11, 4.36, 177)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="PlanetSurface/DescentOutcrop" unique_id=370000026]
+mesh = ExtResource("9_rock")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlanetSurface/DescentOutcrop" unique_id=370000027]
+shape = SubResource("ConcavePolygonShape3D_rock")
+
+[node name="Buildings" parent="PlanetSurface" unique_id=370000068 instance=ExtResource("16_buildings")]
+
+[node name="RouteSigns" type="Node3D" parent="." unique_id=370000028]
+
+[node name="ApproachSign" parent="RouteSigns" unique_id=370000029 instance=ExtResource("10_arrow")]
+transform = Transform3D(0, 0, -1.5, 0, 1.5, 0, 1.5, 0, 0, -5, 3.46, 2.5)
+
+[node name="RouteSpeedBoost" parent="." unique_id=370000132 instance=ExtResource("27_speed_up")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, 7.5)
+data = SubResource("Resource_route_speed_boost")
+placement_id = &"25124325745e4186a2ae27b39ca7ebbe"
+
+[node name="Patrols" type="Node3D" parent="." unique_id=370000033]
+
+[node name="ApproachOrc" parent="Patrols" unique_id=370000034 instance=ExtResource("11_orc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 4.475, 33)
+placement_id = &"6a26e91a65de44d6d9729afd342b9ab5"
+
+[node name="ApproachGoleling" parent="Patrols" unique_id=370000035 instance=ExtResource("12_goleling")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 5.125, 48)
+placement_id = &"71f23251660d0de0b5a9ea874e61b3ed"
+
+[node name="SummitOrc" parent="Patrols" unique_id=370000036 instance=ExtResource("11_orc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7, 5.45, 111)
+placement_id = &"61483e10642d41f3d602b0238ba92bd3"
+
+[node name="SummitSquidle" parent="Patrols" unique_id=370000037 instance=ExtResource("23_squidle")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 6.1, 100)
+placement_id = &"bf04ed82e1917f64df91e760ae93a51f"
+
+[node name="DescentOrc" parent="Patrols" unique_id=370000038 instance=ExtResource("11_orc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 4.55, 163)
+placement_id = &"824b992aab29c1d3d52fe0d0faf03d43"
+
+[node name="DescentGoleling" parent="Patrols" unique_id=370000039 instance=ExtResource("12_goleling")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 5.2, 172)
+placement_id = &"41ce60f04adfd52a9f8bf721bc55ad91"
+
+[node name="ApproachFrog" parent="Patrols" unique_id=370000046 instance=ExtResource("24_frog")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 4.475, 33)
+placement_id = &"a7a263b498cd1f3b4b5f58a9ff5d8461"
+
+[node name="RelayBunny" parent="Patrols" unique_id=370000047 instance=ExtResource("25_bunny")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 4.8279, 66)
+placement_id = &"8d133b57b23a9818002dd0a7c8c53cfb"
+
+[node name="RelayGoleling" parent="Patrols" unique_id=370000048 instance=ExtResource("12_goleling")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 5.4036, 64)
+placement_id = &"391e0da2500156075493bd915c1a0707"
+
+[node name="RelaySquidle" parent="Patrols" unique_id=370000049 instance=ExtResource("23_squidle")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -17, 5.4407, 65)
+placement_id = &"d7cba3d3c4b50d3a38b9b52a683853c8"
+
+[node name="SummitDino" parent="Patrols" unique_id=370000050 instance=ExtResource("26_dino")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -13, 5.45, 98)
+placement_id = &"ce8fca5cf925fc8c55e9a5715034a69c"
+
+[node name="CrossingOrc" parent="Patrols" unique_id=370000051 instance=ExtResource("11_orc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10, 5.375, 133)
+placement_id = &"09489520ef3f26611545b9cbeb0b557d"
+
+[node name="CrossingGoleling" parent="Patrols" unique_id=370000052 instance=ExtResource("12_goleling")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -7, 6.1, 129)
+placement_id = &"31b47ca042a8ae0c502d4a53bad1f398"
+
+[node name="CrossingSquidle" parent="Patrols" unique_id=370000053 instance=ExtResource("23_squidle")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13, 5.775, 138)
+placement_id = &"1a52e053c5e3e95a9f94b19f63e09bc2"
+
+[node name="DescentFrog" parent="Patrols" unique_id=370000054 instance=ExtResource("24_frog")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 13, 4.55, 162)
+placement_id = &"7d9aa27d1e88a35e4bd4e1eaeeb583c7"
+
+[node name="ExitOrc" parent="Patrols" unique_id=370000055 instance=ExtResource("11_orc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 3.98, 199)
+placement_id = &"affa8de9cae915b10fdf5476830dad8a"
+
+[node name="ExitGoleling" parent="Patrols" unique_id=370000056 instance=ExtResource("12_goleling")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 12, 4.79, 195)
+placement_id = &"5fd9da0b1acab6708a427d82e31eacf0"
+
+[node name="ExitSquidle" parent="Patrols" unique_id=370000057 instance=ExtResource("23_squidle")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -12, 4.67, 198)
+placement_id = &"4b09380589f81aebbd3af0c7f089468b"
+
+[node name="Coins" type="Node3D" parent="." unique_id=370000058]
+
+[node name="ApproachCoin" parent="Coins" unique_id=370000059 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8268, 20.5)
+placement_id = &"b3ffc7a6d094dffe7ad0d8f49bc1900f"
+
+[node name="ApproachRoofCoin" parent="Coins" unique_id=370000061 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7768, 9.745, 37.9818)
+placement_id = &"4e8b624c3ee40ec78c19a2979cb3bc69"
+
+[node name="SummitShelterCoin" parent="Coins" unique_id=370000062 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0981, 5.45, 112.6774)
+placement_id = &"c11c4523be66c3a9e09e269ce2ef7dbf"
+
+[node name="DescentRoofCoin" parent="Coins" unique_id=370000065 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.0618, 11.52, 166.5985)
+placement_id = &"025a53dfb70d14164dbd3f14c6aedf06"
+
+[node name="ExitCoin" parent="Coins" unique_id=370000066 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, 220)
+placement_id = &"f87fe95c7d5d8e12d57fab1ca5e5ce4c"
+
+[node name="KioskCounterCoin" parent="Coins" unique_id=370000101 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.7958, 3.65, 16.3084)
+placement_id = &"c2254fe7bb1e2136c0ff77b7d57cf711"
+
+[node name="ArrivalTrailCoin" parent="Coins" unique_id=370000102 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 3.65, 14.3)
+placement_id = &"3e4214efc364e557682c872cfa63e893"
+
+[node name="ApproachOutcropCoin" parent="Coins" unique_id=370000103 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 4.2589, 26)
+placement_id = &"9fe7897439ea432ff08a9059edef6a62"
+
+[node name="CommsOfficeRoofCoin" parent="Coins" unique_id=370000105 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.7843, 10.695, 30.5316)
+placement_id = &"69087329bef48e8190677e0dc930b7c5"
+
+[node name="WorkshopFloorCoin" parent="Coins" unique_id=370000106 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.0044, 4.475, 53.3293)
+placement_id = &"d7723ca879de9e1346db898909a2b19e"
+
+[node name="WestServicePathCoin" parent="Coins" unique_id=370000108 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.3, 4.475, 52.5)
+placement_id = &"873ecb239b795f0f8be2577cd3987116"
+
+[node name="FuelDepotRoofCoin" parent="Coins" unique_id=370000110 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.6942, 11.195, 48.305)
+placement_id = &"7dc6f449ebb339cac4005179ec6cf843"
+
+[node name="RelayBoothRoofCoin" parent="Coins" unique_id=370000111 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.4778, 12.1536, 68.1518)
+placement_id = &"2e998168027dd1a9352a5b7684c2c044"
+
+[node name="RelayPathCoin" parent="Coins" unique_id=370000112 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.5, 4.9393, 69)
+placement_id = &"a22537c20dc44b44fc5ec9457f2d4261"
+
+[node name="SurveyTrailCoin" parent="Coins" unique_id=370000113 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.35, 5.4221, 82)
+placement_id = &"a9bb358a9d1ef0f34df9f6b2e3ca16c6"
+
+[node name="WeatherLabRoofCoin" parent="Coins" unique_id=370000115 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.066, 13.0607, 82.4214)
+placement_id = &"4f89af215dc31a2f69f18f7d628ceeaf"
+
+[node name="ArchiveWalkCoin" parent="Coins" unique_id=370000116 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.3, 5.45, 95)
+placement_id = &"be18b640fc96a29651975a48d5cb51bf"
+
+[node name="WestArchiveRoofCoin" parent="Coins" unique_id=370000117 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.1672, 11.32, 99.6432)
+placement_id = &"336ed776e69c99a36c9408069ac8bec4"
+
+[node name="SummitFlankCoin" parent="Coins" unique_id=370000118 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 5.45, 120)
+placement_id = &"57213e1ee001e7a225bfdf14b04bc6bc"
+
+[node name="OverlookDeckCoin" parent="Coins" unique_id=370000119 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.2308, 5.45, 125.3417)
+placement_id = &"94792b1b3680e2ba0d3be17262520d68"
+
+[node name="CrossingTrailCoin" parent="Coins" unique_id=370000121 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 4.925, 142)
+placement_id = &"610e4589ef26ca3af1415f1f4fb6efc4"
+
+[node name="CrossingStoreRoofCoin" parent="Coins" unique_id=370000123 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.9778, 10.745, 137.4624)
+placement_id = &"3857c9e3d4ed06c20b47b1a4ec1656ef"
+
+[node name="InfirmaryFloorCoin" parent="Coins" unique_id=370000125 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8503, 4.55, 151.9816)
+placement_id = &"3cef970119ab6601ec21c73881e8b855"
+
+[node name="DescentOutcropCoin" parent="Coins" unique_id=370000126 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.4, 4.55, 178)
+placement_id = &"607abef73d0f7df1c8497447cb043149"
+
+[node name="SupplyLockerRoofCoin" parent="Coins" unique_id=370000128 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.9414, 9.21, 184.5196)
+placement_id = &"44982c892529fe44b03acb2745cea612"
+
+[node name="DispatchTrailCoin" parent="Coins" unique_id=370000129 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 3.65, 211.5)
+placement_id = &"07c4b56b886a38fa3a0a9346c2dcbb40"
+
+[node name="DispatchCounterCoin" parent="Coins" unique_id=370000130 instance=ExtResource("17_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.1653, 3.65, 212.1411)
+placement_id = &"87187aabc166684656e51a7266566fb9"
+
+[editable path="BackgroundPlanets/Jupiter"]
+[editable path="BackgroundPlanets/Saturn"]
+[editable path="BackgroundPlanets/Earth"]
+[editable path="BackgroundPlanets/Neptune"]
+[editable path="BackgroundPlanets/Cancri"]
+[editable path="BackgroundPlanets/Mercury"]

@@ -1,0 +1,1213 @@
+[gd_scene format=4 uid="uid://cci8uwoknko4r"]
+
+[ext_resource type="PackedScene" uid="uid://yhr6pc80jfx3" path="res://src/environment/levels/assets/outer_space/planet/jupiter_outpost_shelter.tscn" id="1_approach"]
+
+[sub_resource type="StandardMaterial3D" id="Material_Alloy"]
+albedo_color = Color(0.63, 0.69, 0.72, 1)
+metallic = 0.22
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Material_Teal"]
+albedo_color = Color(0.19, 0.38, 0.43, 1)
+metallic = 0.22
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Material_Ochre"]
+albedo_color = Color(0.64, 0.39, 0.18, 1)
+metallic = 0.22
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Material_Copper"]
+albedo_color = Color(0.49, 0.25, 0.16, 1)
+metallic = 0.22
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Material_Slate"]
+albedo_color = Color(0.29, 0.33, 0.42, 1)
+metallic = 0.22
+roughness = 0.72
+
+[sub_resource type="BoxMesh" id="BoxMesh_ArrivalKioskCounter"]
+material = SubResource("Material_Ochre")
+size = Vector3(0.65, 0.92, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ArrivalKioskServiceWall"]
+material = SubResource("Material_Ochre")
+size = Vector3(3, 3.95, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ArrivalKioskPorchPost"]
+material = SubResource("Material_Ochre")
+size = Vector3(0.25, 3.95, 0.25)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ArrivalKioskRoof"]
+_surfaces = [{
+"aabb": AABB(-1.9, -0.175, -2.3, 4.15, 0.35, 3.9499998),
+"format": 34359742471,
+"index_count": 48,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUAAgAGAAcABAAIAAkABwAAAAIACAAEAAMACgALAAwACgANAAsADgAPABAADgARAA8AEgATABQAFQAWABcAGAAZABoAGAAbABkAHAAdAB4AHAAfAB0A"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 32,
+"vertex_data": PackedByteArray("MzPzvzMzMz4zM9M/MzPTvzMzMz6amdm/zczMPzMzMz4zMxPAMzPzvzMzM74zM9M/zczMPzMzM74zMxPAMzPTvzMzM76amdm/AAAQQDMzMz7NzMy/AADgPzMzMz4zM9M/AADgPzMzM74zM9M/AAAQQDMzM77NzMy/MzPTvzMzMz6amdm/zczMPzMzM74zMxPAzczMPzMzMz4zMxPAMzPTvzMzM76amdm/zczMPzMzMz4zMxPAAAAQQDMzM77NzMy/AAAQQDMzMz7NzMy/zczMPzMzM74zMxPAAAAQQDMzMz7NzMy/AADgPzMzM74zM9M/AADgPzMzMz4zM9M/AAAQQDMzMz7NzMy/AAAQQDMzM77NzMy/AADgPzMzM74zM9M/AADgPzMzMz4zM9M/MzPzvzMzM74zM9M/MzPzvzMzMz4zM9M/AADgPzMzM74zM9M/MzPzvzMzMz4zM9M/MzPTvzMzM76amdm/MzPTvzMzMz6amdm/MzPzvzMzM74zM9M//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/78AAAzsm2x7iwAADOybbHuLAAAM7Jtse4sAAAzsm2x7i///oL2Wqjms//+gvZaqOaz//6C9lqo5rP//oL2Wqjms7u7/f0Zvtb7u7v9/Rm+1vu7u/39Gb7W+7u7/f0Zvtb7u7v9/Rm+1vu7u/39Gb7W+/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AIAAAOOIJ3eqvwAA44gnd6q/AADjiCd3qr8AAOOIJ3eqvw==")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_CommsOfficeRearWall"]
+material = SubResource("Material_Teal")
+size = Vector3(4.8, 5.86, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_CommsOfficeEquipmentWall"]
+material = SubResource("Material_Teal")
+size = Vector3(0.48, 5.86, 3.34)
+
+[sub_resource type="BoxMesh" id="BoxMesh_CommsOfficePorchPillar"]
+material = SubResource("Material_Teal")
+size = Vector3(0.32, 1.62, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_CommsOfficePorchCanopy"]
+material = SubResource("Material_Copper")
+size = Vector3(2.4, 0.16, 1.8)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_CommsOfficeRoof"]
+_surfaces = [{
+"aabb": AABB(-2.95, -0.27, -2.15, 5.9, 0.54, 4.25),
+"format": 34359742471,
+"index_count": 36,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUAAgAGAAAABAADAAcACAAJAAoACAALAAkADAANAA4ADwAQABEAEgATABQAEgAVABMAFgAXABgAFgAZABcA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 26,
+"vertex_data": PackedByteArray("zcw8wHE9ij5mZgZAZmYmwHE9ij6amQnAzcw8QHE9ij5mZsa/zcw8wHE9ir5mZgZAzcw8QHE9ir5mZsa/ZmYmwHE9ir6amQnAZmYmQHE9ij5mZgZAZmYmQHE9ir5mZgZAZmYmwHE9ij6amQnAzcw8QHE9ir5mZsa/zcw8QHE9ij5mZsa/ZmYmwHE9ir6amQnAzcw8QHE9ij5mZsa/ZmYmQHE9ir5mZgZAZmYmQHE9ij5mZgZAzcw8QHE9ij5mZsa/zcw8QHE9ir5mZsa/ZmYmQHE9ir5mZgZAZmYmQHE9ij5mZgZAzcw8wHE9ir5mZgZAzcw8wHE9ij5mZgZAZmYmQHE9ir5mZgZAzcw8wHE9ij5mZgZAZmYmwHE9ir6amQnAZmYmwHE9ij6amQnAzcw8wHE9ir5mZgZA/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//fwAAAAD/v///gvNajNiG//+C81qM2Ib//4LzWozYhv//gvNajNiGy/T/f+R0dr/L9P9/5HR2v8v0/3/kdHa/y/T/f+R0dr/L9P9/5HR2v8v0/3/kdHa//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AIAAALyJUXaZvwAAvIlRdpm/AAC8iVF2mb8AALyJUXaZvw==")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_WestWorkshopRearWall"]
+material = SubResource("Material_Ochre")
+size = Vector3(6.5, 4.85, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_WestWorkshopWorkshopWall"]
+material = SubResource("Material_Ochre")
+size = Vector3(0.42, 4.85, 4.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_WestWorkshopToolBench"]
+material = SubResource("Material_Alloy")
+size = Vector3(1.4, 0.94, 0.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_WestWorkshopLoadingPost"]
+material = SubResource("Material_Ochre")
+size = Vector3(0.38, 4.85, 0.42)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_WestWorkshopRoof"]
+_surfaces = [{
+"aabb": AABB(-3.6, -0.225, -3.7, 7.35, 0.45, 6.4),
+"format": 34359742471,
+"index_count": 84,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsACAAMAA0ADgAPABAAEQASAAYAAwATAAQACAANABEADgADAA8AEQAGAAgAFAAKAAkAFQAWABcAFQAYABYAGQAaABsAHAAdAB4AHwAgACEAHwAiACAAIwAkACUAJgAnACgAKQAqACsAKQAsACoALQAuAC8ALQAwAC4AMQAyADMAMQA0ADIANQA2ADcANQA4ADYA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 57,
+"vertex_data": PackedByteArray("AADAv2ZmZj4AACDAAADAv2ZmZj7NzGzAZmamP2ZmZj7NzGzAAADAv2ZmZr4AACDAZmamP2ZmZr7NzGzAAADAv2ZmZr7NzGzAZmamP2ZmZj4AACDAAABwQGZmZj4AACDAAABwQGZmZj7NzCxAZmamP2ZmZr4AACDAAABwQGZmZr7NzCxAAABwQGZmZr4AACDAZmZmwGZmZj7NzCxAZmZmwGZmZj4AACDAAABwQGZmZr7NzCxAZmZmwGZmZr4AACDAZmZmwGZmZr7NzCxAAADAv2ZmZj4AACDAZmamP2ZmZj7NzGzAZmamP2ZmZr4AACDAAADAv2ZmZr4AACDAAADAv2ZmZj7NzGzAZmamP2ZmZr7NzGzAZmamP2ZmZj7NzGzAAADAv2ZmZr7NzGzAZmamP2ZmZj7NzGzAZmamP2ZmZr4AACDAZmamP2ZmZj4AACDAZmamP2ZmZj7NzGzAZmamP2ZmZr7NzGzAZmamP2ZmZr4AACDAZmamP2ZmZj4AACDAAABwQGZmZr4AACDAAABwQGZmZj4AACDAZmamP2ZmZr4AACDAAABwQGZmZj4AACDAAABwQGZmZr7NzCxAAABwQGZmZj7NzCxAAABwQGZmZj4AACDAAABwQGZmZr4AACDAAABwQGZmZr7NzCxAAABwQGZmZj7NzCxAZmZmwGZmZr7NzCxAZmZmwGZmZj7NzCxAAABwQGZmZr7NzCxAZmZmwGZmZj7NzCxAZmZmwGZmZr4AACDAZmZmwGZmZj4AACDAZmZmwGZmZr7NzCxAZmZmwGZmZj4AACDAAADAv2ZmZr4AACDAAADAv2ZmZj4AACDAZmZmwGZmZr4AACDAAADAv2ZmZj4AACDAAADAv2ZmZr7NzGzAAADAv2ZmZj7NzGzAAADAv2ZmZr4AACDA/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9///8AAP+//3///wAA/7//fwAAAAD/v/9/AAAAAP+///////9/AID//////38AgP//////fwCA//////9/AID///9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7///////38AgP//////fwCA//////9/AID//////38AgP///3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v/9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//7///////38AgP//////fwCA//////9/AID//////38AgAAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_WestWorkshopLoadingAwning"]
+material = SubResource("Material_Copper")
+size = Vector3(3.4, 0.22, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_FuelDepotTankHousing"]
+material = SubResource("Material_Copper")
+size = Vector3(1.2, 6.4, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_FuelDepotServicePillar"]
+material = SubResource("Material_Teal")
+size = Vector3(0.44, 6.4, 0.48)
+
+[sub_resource type="BoxMesh" id="BoxMesh_FuelDepotValveCabinet"]
+material = SubResource("Material_Copper")
+size = Vector3(0.75, 1.3, 0.68)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_FuelDepotRoof"]
+_surfaces = [{
+"aabb": AABB(-2.75, -0.25, -3.05, 5.55, 0.5, 5.6),
+"format": 34359742471,
+"index_count": 72,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUAAgAGAAcABAAIAAkABwAKAAsACAAMAA0ACwAAAAIADAAEAAMAAgAHAAsABAAMAAgADgAPABAADgARAA8AEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAHgAhAB8AIgAjACQAIgAlACMAJgAnACgAJgApACcAKgArACwAKgAtACsA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 46,
+"vertex_data": PackedByteArray("MzMjwAAAgD4zM9O/AAAAAAAAgD4zM0PAMzMzQAAAgD6amdm/MzMjwAAAgL4zM9O/MzMzQAAAgL6amdm/AAAAAAAAgL4zM0PAMzMzQAAAgD7NzKw/mpmZPwAAgD4zMyNAmpmZPwAAgL4zMyNAMzMzQAAAgL7NzKw/mpnZvwAAgD4zMxNAAAAwwAAAgD4zMzM/AAAwwAAAgL4zMzM/mpnZvwAAgL4zMxNAAAAAAAAAgD4zM0PAMzMzQAAAgL6amdm/MzMzQAAAgD6amdm/AAAAAAAAgL4zM0PAMzMzQAAAgD6amdm/MzMzQAAAgL7NzKw/MzMzQAAAgD7NzKw/MzMzQAAAgD6amdm/MzMzQAAAgL6amdm/MzMzQAAAgL7NzKw/MzMzQAAAgD7NzKw/mpmZPwAAgL4zMyNAmpmZPwAAgD4zMyNAMzMzQAAAgD7NzKw/MzMzQAAAgL7NzKw/mpmZPwAAgL4zMyNAmpmZPwAAgD4zMyNAmpnZvwAAgL4zMxNAmpnZvwAAgD4zMxNAmpmZPwAAgL4zMyNAmpnZvwAAgD4zMxNAAAAwwAAAgL4zMzM/AAAwwAAAgD4zMzM/mpnZvwAAgL4zMxNAAAAwwAAAgD4zMzM/MzMjwAAAgL4zM9O/MzMjwAAAgD4zM9O/AAAwwAAAgL4zMzM/MzMjwAAAgD4zM9O/AAAAAAAAgL4zM0PAAAAAAAAAgD4zM0PAMzMjwAAAgL4zM9O//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v///W9b9o6ua//9b1v2jq5r//1vW/aOrmv//W9b9o6ua////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/2rb/f3xWUqTatv9/fFZSpNq2/398VlKk2rb/f3xWUqTatv9/fFZSpNq2/398VlKk1nX/fxaKeoXWdf9/Fop6hdZ1/38WinqF1nX/fxaKeoW3Mv9/P6jKsrcy/38/qMqytzL/fz+oyrK3Mv9/P6jKsgAACYoGdpK/AAAJigZ2kr8AAAmKBnaSvwAACYoGdpK/AACh0gVaaZ0AAKHSBVppnQAAodIFWmmdAACh0gVaaZ0=")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_RelayBoothReceiverCabinet"]
+material = SubResource("Material_Teal")
+size = Vector3(0.85, 6.9, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_RelayBoothRearWing"]
+material = SubResource("Material_Teal")
+size = Vector3(2.1, 6.9, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_RelayBoothCornerColumn"]
+material = SubResource("Material_Teal")
+size = Vector3(0.22, 6.9, 0.24)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_RelayBoothRoof"]
+_surfaces = [{
+"aabb": AABB(-2.2, -0.275, -2.5, 4.45, 0.55, 4.65),
+"format": 34359742471,
+"index_count": 84,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgAAAAIAEAAEAAMAEwAGAAgABAAPABQACAAVABMADwAEABAAFgAXABgAFgAZABcAGgAbABwAGgAdABsAHgAfACAAHgAhAB8AIgAjACQAJQAmACcAKAApACoAKwAsAC0ALgAvADAALgAxAC8AMgAzADQAMgA1ADMANgA3ADgANgA5ADcA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 58,
+"vertex_data": PackedByteArray("zcwMwM3MjD7NzMw/zcwMwM3MjD5mZua/ZmamP83MjD4AACDAzcwMwM3MjL7NzMw/ZmamP83MjL4AACDAzcwMwM3MjL5mZua/ZmbmP83MjD4AAMC/AAAQQM3MjD4AAMC/AAAQQM3MjD7NzMw/ZmbmP83MjL4AAMC/AAAQQM3MjL7NzMw/AAAQQM3MjL4AAMC/AAAQQM3MjD7NzMw/AACAvs3MjD6amQlAAACAvs3MjD7NzMw/AAAQQM3MjL7NzMw/AACAvs3MjL7NzMw/AACAvs3MjL6amQlAAACAvs3MjD7NzMw/ZmamP83MjD4AACDAZmbmP83MjL4AAMC/AACAvs3MjD7NzMw/zcwMwM3MjD5mZua/ZmamP83MjL4AACDAZmamP83MjD4AACDAzcwMwM3MjL5mZua/ZmamP83MjD4AACDAZmbmP83MjL4AAMC/ZmbmP83MjD4AAMC/ZmamP83MjL4AACDAZmbmP83MjD4AAMC/AAAQQM3MjL4AAMC/AAAQQM3MjD4AAMC/ZmbmP83MjL4AAMC/AAAQQM3MjD4AAMC/AAAQQM3MjL7NzMw/AAAQQM3MjD7NzMw/AAAQQM3MjD4AAMC/AAAQQM3MjL4AAMC/AAAQQM3MjL7NzMw/AAAQQM3MjD7NzMw/AACAvs3MjL6amQlAAACAvs3MjD6amQlAAAAQQM3MjD7NzMw/AAAQQM3MjL7NzMw/AACAvs3MjL6amQlAAACAvs3MjD6amQlAAACAvs3MjL7NzMw/AACAvs3MjD7NzMw/AACAvs3MjL6amQlAAACAvs3MjD7NzMw/zcwMwM3MjL7NzMw/zcwMwM3MjD7NzMw/AACAvs3MjL7NzMw/zcwMwM3MjD7NzMw/zcwMwM3MjL5mZua/zcwMwM3MjD5mZua/zcwMwM3MjL7NzMw//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//3///wAA/78AAKnqWmtijAAAqepaa2KMAACp6lprYowAAKnqWmtijP//qaqRpNq2//+pqpGk2rb//6mqkaTatv//qaqRpNq2//////9/AID//////38AgP//////fwCA//////9/AID///9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//78Ul/9/zGmKjRSX/3/MaYqNFJf/f8xpio0Ul/9/zGmKjRSX/3/MaYqNFJf/f8xpio0AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//v/9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78=")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_WeatherLabAirIntake"]
+material = SubResource("Material_Teal")
+size = Vector3(2.4, 7.2, 0.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_WeatherLabWestColumn"]
+material = SubResource("Material_Teal")
+size = Vector3(0.42, 7.2, 0.42)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_WeatherLabRoof"]
+_surfaces = [{
+"aabb": AABB(-3.05, -0.3, -2.711, 6.1, 0.6, 5.422),
+"format": 34359742471,
+"index_count": 108,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUAAgAGAAcACAAJAAoABwALAAwACQANAA4ADAAPABAADQARABIAEAATAAAAFAAVABYAAAACAAcAFwAJAAgABwAMABAACQARAA0AEAAAAAcAGAAZAAMAGgAbABwAHQAeAB8AIAAhACIAIwAkACUAJgAnACgAJgApACcAKgArACwAKgAtACsALgAvADAALgAxAC8AMgAzADQAMgA1ADMANgA3ADgANgA5ADcAOgA7ADwAOgA9ADsAPgA/AEAAPgBBAD8AQgBDAEQAQgBFAEMA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 70,
+"vertex_data": PackedByteArray("tvMdQJqZmT5mZta/MzNDQJqZmT4AAAAAtvMdQJqZmT5mZtY/tvMdQJqZmb5mZta/tvMdQJqZmb5mZtY/MzNDQJqZmb4AAAAAc2hxP5qZmT4GgS1Ac2hxv5qZmT4GgS1AtvMdQJqZmb5mZtY/c2hxv5qZmb4GgS1Ac2hxP5qZmb4GgS1AtvMdwJqZmT5mZtY/MzNDwJqZmT4AAAAAMzNDwJqZmb4AAAAAtvMdwJqZmb5mZtY/tvMdwJqZmT5mZta/c2hxv5qZmT4GgS3Ac2hxv5qZmb4GgS3AtvMdwJqZmb5mZta/c2hxP5qZmT4GgS3Ac2hxv5qZmb4GgS3AtvMdQJqZmb5mZta/c2hxP5qZmb4GgS3AtvMdQJqZmb5mZta/c2hxv5qZmb4GgS3Ac2hxv5qZmb4GgS1AMzNDQJqZmT4AAAAAtvMdQJqZmb5mZtY/tvMdQJqZmT5mZtY/MzNDQJqZmT4AAAAAMzNDQJqZmb4AAAAAtvMdQJqZmb5mZtY/tvMdQJqZmT5mZtY/c2hxP5qZmb4GgS1Ac2hxP5qZmT4GgS1AtvMdQJqZmT5mZtY/tvMdQJqZmb5mZtY/c2hxP5qZmb4GgS1Ac2hxP5qZmT4GgS1Ac2hxv5qZmb4GgS1Ac2hxv5qZmT4GgS1Ac2hxP5qZmb4GgS1Ac2hxv5qZmT4GgS1AtvMdwJqZmb5mZtY/tvMdwJqZmT5mZtY/c2hxv5qZmb4GgS1AtvMdwJqZmT5mZtY/MzNDwJqZmb4AAAAAMzNDwJqZmT4AAAAAtvMdwJqZmb5mZtY/MzNDwJqZmT4AAAAAtvMdwJqZmb5mZta/tvMdwJqZmT5mZta/MzNDwJqZmb4AAAAAtvMdwJqZmT5mZta/c2hxv5qZmb4GgS3Ac2hxv5qZmT4GgS3AtvMdwJqZmb5mZta/c2hxv5qZmT4GgS3Ac2hxP5qZmb4GgS3Ac2hxP5qZmT4GgS3Ac2hxv5qZmb4GgS3Ac2hxP5qZmT4GgS3AtvMdQJqZmb5mZta/tvMdQJqZmT5mZta/c2hxP5qZmb4GgS3AtvMdQJqZmT5mZta/MzNDQJqZmb4AAAAAMzNDQJqZmT4AAAAAtvMdQJqZmb5mZta//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9///8AAP+//3///wAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/3e/3+0Yby6/d7/f7RhvLr93v9/tGG8uv3e/3+0Yby6/d7/f7RhvLr93v9/tGG8usaz/39hVxqixrP/f2FXGqLGs/9/YVcaosaz/39hVxqixrP/f2FXGqLGs/9/YVcaov9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAOEz/f52oGqI4TP9/nagaojhM/3+dqBqiOEz/f52oGqIBIf9/Sp68ugEh/39Knry6ASH/f0qevLoBIf9/Sp68ugAAAaG0Yby6AAABobRhvLoAAAGhtGG8ugAAAaG0Yby6AAA3zGFXGqIAADfMYVcaogAAN8xhVxqiAAA3zGFXGqL//////38AgP//////fwCA//////9/AID//////38AgP//N8ydqBqi//83zJ2oGqL//zfMnagaov//N8ydqBqi//8BoUqevLr//wGhSp68uv//AaFKnry6//8BoUqevLo=")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_WestArchiveVaultWall"]
+material = SubResource("Material_Slate")
+size = Vector3(0.7, 5.62, 4.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_WestArchiveRearWall"]
+material = SubResource("Material_Slate")
+size = Vector3(3.05, 5.62, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_WestArchiveReadingPillar"]
+material = SubResource("Material_Slate")
+size = Vector3(0.45, 5.62, 0.38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_WestArchiveEntryCanopy"]
+material = SubResource("Material_Copper")
+size = Vector3(2.2, 0.18, 1.55)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_WestArchiveRoof"]
+_surfaces = [{
+"aabb": AABB(-2.8, -0.215, -2.8, 5.35, 0.43, 4.95),
+"format": 34359742471,
+"index_count": 60,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgABAAJAAoACAALAAwACQADAA0ADAAGAAgAAwAJAAQADgAPABAADgARAA8AEgATABQAFQAWABcAGAAZABoAGAAbABkAHAAdAB4AHwAgACEAIgAjACQAIgAlACMAJgAnACgAJgApACcA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 42,
+"vertex_data": PackedByteArray("MzMzwPYoXD6amQlAMzMzwPYoXD4zMzPAMzMjQPYoXD4zMzPAMzMzwPYoXL6amQlAMzMjQPYoXL4zMzPAMzMzwPYoXL4zMzPAMzMjQPYoXD4zMzPAMzMjQPYoXD6amZk+ZmaGP/YoXD6amZk+ZmaGP/YoXL6amZk+MzMjQPYoXL6amZk+ZmaGP/YoXD6amQlAMzMzwPYoXD6amQlAZmaGP/YoXL6amQlAMzMzwPYoXD4zMzPAMzMjQPYoXL4zMzPAMzMjQPYoXD4zMzPAMzMzwPYoXL4zMzPAMzMjQPYoXD4zMzPAMzMjQPYoXL6amZk+MzMjQPYoXD6amZk+MzMjQPYoXD4zMzPAMzMjQPYoXL4zMzPAMzMjQPYoXL6amZk+MzMjQPYoXD6amZk+ZmaGP/YoXL6amZk+ZmaGP/YoXD6amZk+MzMjQPYoXL6amZk+ZmaGP/YoXD6amZk+ZmaGP/YoXL6amQlAZmaGP/YoXD6amQlAZmaGP/YoXD6amZk+ZmaGP/YoXL6amZk+ZmaGP/YoXL6amQlAZmaGP/YoXD6amQlAMzMzwPYoXL6amQlAMzMzwPYoXD6amQlAZmaGP/YoXL6amQlAMzMzwPYoXD6amQlAMzMzwPYoXL4zMzPAMzMzwPYoXD4zMzPAMzMzwPYoXL6amQlA/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9///8AAP+//3///wAA/7//fwAAAAD/v///////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID///9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7//f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgAAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_SummitShelterWestLaboratoryWall"]
+material = SubResource("Material_Teal")
+size = Vector3(0.38, 7.45, 5.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_SummitShelterRearLaboratoryWall"]
+material = SubResource("Material_Teal")
+size = Vector3(6.62, 7.45, 0.38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_SummitShelterEastSupport"]
+material = SubResource("Material_Teal")
+size = Vector3(0.4, 7.45, 0.45)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_SummitShelterRoof"]
+_surfaces = [{
+"aabb": AABB(-4, -0.3, -4, 8.25, 0.6, 7.6),
+"format": 34359742471,
+"index_count": 132,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUAAgAGAAcABAAIAAkACgALAAwADQAOAA8AEAARABIAEwAUABUAFgAAAAIAFwAEAAMAGAAZAAoABAAaAAgACgAMABAAGwAcAB0AHgAfACAAEwAXABQAIQAYAAoAFwAaAAQACgAQACEAGgAXABMAIgAjACQAIgAlACMAJgAnACgAJgApACcAKgArACwAKgAtACsALgAvADAAMQAyADMANAA1ADYANAA3ADUAOAA5ADoAOwA8AD0APgA/AEAAPgBBAD8AQgBDAEQARQBGAEcASABJAEoASABLAEkATABNAE4ATABPAE0AUABRAFIAUABTAFEAVABVAFYAVABXAFUA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 88,
+"vertex_data": PackedByteArray("AACAwJqZmT7NzCxAAACAwJqZmT7NzCzAmpm5v5qZmT7NzCzAAACAwJqZmb7NzCxAmpm5v5qZmb7NzCzAAACAwJqZmb7NzCzAmpm5v5qZmT4AAIDAmpm5P5qZmT4AAIDAmpm5P5qZmb4AAIDAmpm5v5qZmb4AAIDAmpm5P5qZmT7NzCzAAACIQJqZmT7NzCzAAACIQJqZmT7NzCxAmpm5P5qZmb7NzCzAAACIQJqZmb7NzCxAAACIQJqZmb7NzCzAmpmZP5qZmT7NzCxAmpmZP5qZmT5mZmZAAADgv5qZmT5mZmZAmpmZP5qZmb7NzCxAAADgv5qZmb5mZmZAmpmZP5qZmb5mZmZAAADgv5qZmT7NzCxAAADgv5qZmb7NzCxAmpm5v5qZmT7NzCzAmpm5P5qZmT4AAIDAmpm5P5qZmb7NzCzAmpm5P5qZmb7NzCzAmpmZP5qZmb7NzCxAAACIQJqZmb7NzCxAmpmZP5qZmT7NzCxAAADgv5qZmT5mZmZAAADgv5qZmT7NzCxAAADgv5qZmT7NzCxAAACAwJqZmT7NzCzAmpm5v5qZmb7NzCzAmpm5v5qZmT7NzCzAAACAwJqZmb7NzCzAmpm5v5qZmT7NzCzAmpm5v5qZmb4AAIDAmpm5v5qZmT4AAIDAmpm5v5qZmb7NzCzAmpm5v5qZmT4AAIDAmpm5P5qZmb4AAIDAmpm5P5qZmT4AAIDAmpm5v5qZmb4AAIDAmpm5P5qZmT4AAIDAmpm5P5qZmb7NzCzAmpm5P5qZmT7NzCzAmpm5P5qZmT4AAIDAmpm5P5qZmb4AAIDAmpm5P5qZmb7NzCzAmpm5P5qZmT7NzCzAAACIQJqZmb7NzCzAAACIQJqZmT7NzCzAmpm5P5qZmb7NzCzAAACIQJqZmT7NzCzAAACIQJqZmb7NzCxAAACIQJqZmT7NzCxAAACIQJqZmT7NzCzAAACIQJqZmb7NzCzAAACIQJqZmb7NzCxAAACIQJqZmT7NzCxAmpmZP5qZmb7NzCxAmpmZP5qZmT7NzCxAAACIQJqZmb7NzCxAmpmZP5qZmT7NzCxAmpmZP5qZmb5mZmZAmpmZP5qZmT5mZmZAmpmZP5qZmT7NzCxAmpmZP5qZmb7NzCxAmpmZP5qZmb5mZmZAmpmZP5qZmT5mZmZAAADgv5qZmb5mZmZAAADgv5qZmT5mZmZAmpmZP5qZmb5mZmZAAADgv5qZmT5mZmZAAADgv5qZmb7NzCxAAADgv5qZmT7NzCxAAADgv5qZmb5mZmZAAADgv5qZmT7NzCxAAACAwJqZmb7NzCxAAACAwJqZmT7NzCxAAADgv5qZmb7NzCxAAACAwJqZmT7NzCxAAACAwJqZmb7NzCzAAACAwJqZmT7NzCzAAACAwJqZmb7NzCxA/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/7//f///AAD/v/9///8AAP+//3///wAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//f///AAD/v/9///8AAP+//3///wAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//f///AAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7///////38AgP//////fwCA//////9/AID//////38AgAAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+///////9/AID//////38AgP//////fwCA//////9/AID///9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7///////38AgP//////fwCA//////9/AID//////38AgP///3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v/9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AIAAAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//v/9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78=")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_SummitShelterSidePorchRoof"]
+material = SubResource("Material_Copper")
+size = Vector3(1.65, 0.22, 2.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_SummitShelterPorchSupport"]
+material = SubResource("Material_Teal")
+size = Vector3(0.27, 1.65, 0.27)
+
+[sub_resource type="BoxMesh" id="BoxMesh_EastOverlookWindbreak"]
+material = SubResource("Material_Ochre")
+size = Vector3(6.8, 6.2, 0.38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_EastOverlookObservationSupport"]
+material = SubResource("Material_Ochre")
+size = Vector3(0.42, 6.2, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_EastOverlookBench"]
+material = SubResource("Material_Teal")
+size = Vector3(2, 0.64, 0.65)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_EastOverlookRoof"]
+_surfaces = [{
+"aabb": AABB(-4.1, -0.2, -2.4, 8.1, 0.4, 4.2),
+"format": 34359742471,
+"index_count": 72,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsACAAMAA0ADgAPABAADQARAAYADwAEAAMABgAIAA0ABAAPAA4AEgATABQAEgAVABMAFgAXABgAFgAZABcAGgAbABwAGgAdABsAHgAfACAAHgAhAB8AIgAjACQAJQAmACcAKAApACoAKAArACkALAAtAC4ALAAvAC0A"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 48,
+"vertex_data": PackedByteArray("mplJwM3MTD5mZuY/MzODwM3MTD7NzMy9zcwswM3MTD7NzAzAmplJwM3MTL5mZuY/zcwswM3MTL7NzAzAMzODwM3MTL7NzMy9zcwswM3MTD7NzAzAmpmZPs3MTD6amRnAZmY2QM3MTD4zM7O/zcwswM3MTL7NzAzAZmY2QM3MTL4zM7O/mpmZPs3MTL6amRnAAACAQM3MTD4AAIA+MzNzQM3MTD5mZuY/ZmY2QM3MTL4zM7O/MzNzQM3MTL5mZuY/AACAQM3MTL4AAIA+mplJwM3MTD5mZuY/MzODwM3MTD7NzMy9zcwswM3MTL7NzAzAzcwswM3MTD7NzAzAMzODwM3MTL7NzMy9zcwswM3MTD7NzAzAmpmZPs3MTL6amRnAmpmZPs3MTD6amRnAzcwswM3MTL7NzAzAmpmZPs3MTD6amRnAZmY2QM3MTL4zM7O/ZmY2QM3MTD4zM7O/mpmZPs3MTL6amRnAZmY2QM3MTD4zM7O/AACAQM3MTL4AAIA+AACAQM3MTD4AAIA+ZmY2QM3MTL4zM7O/AACAQM3MTD4AAIA+MzNzQM3MTL5mZuY/MzNzQM3MTD5mZuY/AACAQM3MTD4AAIA+AACAQM3MTL4AAIA+MzNzQM3MTL5mZuY/MzNzQM3MTD5mZuY/mplJwM3MTL5mZuY/mplJwM3MTD5mZuY/MzNzQM3MTL5mZuY/mplJwM3MTD5mZuY/MzODwM3MTL7NzMy9MzODwM3MTD7NzMy9mplJwM3MTL5mZuY//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9///8AAP+/AAAys5NXhrIAADKzk1eGsgAAMrOTV4ayAAAys5NXhrIAAP/3CHg/hAAA//cIeD+EAAD/9wh4P4QAAP/3CHg/hP//8Nt3oJmW///w23egmZb///Dbd6CZlv//8Nt3oJmW//+RtN6owbH//5G03qjBsf//kbTeqMGx//+RtN6owbFe8f9/lXERv17x/3+VcRG/XvH/f5VxEb9e8f9/lXERv17x/3+VcRG/XvH/f5VxEb//f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgKoq/3+RpNq2qir/f5Gk2raqKv9/kaTatqoq/3+RpNq2")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_EastOverlookDeckStep"]
+material = SubResource("Material_Alloy")
+size = Vector3(1.05, 0.46, 2.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_CrossingStoreServiceWall"]
+material = SubResource("Material_Copper")
+size = Vector3(0.46, 5.31, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_CrossingStoreRearWall"]
+material = SubResource("Material_Copper")
+size = Vector3(4.05, 5.31, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_CrossingStoreCounter"]
+material = SubResource("Material_Slate")
+size = Vector3(0.61, 0.96, 2.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_CrossingStoreServicePost"]
+material = SubResource("Material_Copper")
+size = Vector3(0.33, 5.31, 0.33)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_CrossingStoreRoof"]
+_surfaces = [{
+"aabb": AABB(-2.65, -0.22, -2.8, 5.55, 0.44, 5.35),
+"format": 34359742471,
+"index_count": 60,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsACAAMAA0ADgADAA8ADQAGAAgAAwAOAAQAEAARABIAEAATABEAFAAVABYAFAAXABUAGAAZABoAGAAbABkAHAAdAB4AHwAgACEAIgAjACQAIgAlACMAJgAnACgAJgApACcA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 42,
+"vertex_data": PackedByteArray("mpkpwK5HYT4zMyNAmpkpwK5HYT4AAADAMzPzv65HYT4zMzPAmpkpwK5HYb4zMyNAMzPzv65HYb4zMzPAmpkpwK5HYb4AAADAMzPzv65HYT4zMzPAmpn5P65HYT4zMzPAmpk5QK5HYT7NzOy/MzPzv65HYb4zMzPAmpk5QK5HYb7NzOy/mpn5P65HYb4zMzPAmpk5QK5HYT4zMyNAmpkpwK5HYT4zMyNAmpk5QK5HYb7NzOy/mpk5QK5HYb4zMyNAmpkpwK5HYT4AAADAMzPzv65HYb4zMzPAMzPzv65HYT4zMzPAmpkpwK5HYb4AAADAMzPzv65HYT4zMzPAmpn5P65HYb4zMzPAmpn5P65HYT4zMzPAMzPzv65HYb4zMzPAmpn5P65HYT4zMzPAmpk5QK5HYb7NzOy/mpk5QK5HYT7NzOy/mpn5P65HYb4zMzPAmpk5QK5HYT7NzOy/mpk5QK5HYb4zMyNAmpk5QK5HYT4zMyNAmpk5QK5HYT7NzOy/mpk5QK5HYb7NzOy/mpk5QK5HYb4zMyNAmpk5QK5HYT4zMyNAmpkpwK5HYb4zMyNAmpkpwK5HYT4zMyNAmpk5QK5HYb4zMyNAmpkpwK5HYT4zMyNAmpkpwK5HYb4AAADAmpkpwK5HYT4AAADAmpkpwK5HYb4zMyNA/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/78AAO69ZFUGrAAA7r1kVQasAADuvWRVBqwAAO69ZFUGrP//////fwCA//////9/AID//////38AgP//////fwCA////v6mqqar///+/qaqpqv///7+pqqmq////v6mqqar///9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7//f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgAAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_InfirmaryWardWall"]
+material = SubResource("Material_Teal")
+size = Vector3(0.36, 6.13, 4.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_InfirmaryRearWardWall"]
+material = SubResource("Material_Teal")
+size = Vector3(4.48, 6.13, 0.38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_InfirmaryWestPost"]
+material = SubResource("Material_Teal")
+size = Vector3(0.34, 6.13, 0.34)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_InfirmaryRoof"]
+_surfaces = [{
+"aabb": AABB(-2.85, -0.26, -2.8, 5.6, 0.52, 5.6),
+"format": 34359742471,
+"index_count": 132,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ACgAPABAAEQASABMAFAADABUAEwAWABcAAwAYAAQADAAOABkACgAaAA8AGwAcAB0AFAAYAAMAHgAMABkAHwAgACEAGQARABcAGgAYABQAFwAeABkAIgAjACQAJQAmACcAJQAoACYAKQAqACsALAAtAC4ALwAwADEALwAyADAAMwA0ADUAMwA2ADQANwA4ADkANwA6ADgAOwA8AD0APgA/AEAAQQBCAEMAQQBEAEIARQBGAEcARQBIAEYASQBKAEsASQBMAEoATQBOAE8AUABRAFIAUwBUAFUAUwBWAFQAVwBYAFkAVwBaAFgA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 91,
+"vertex_data": PackedByteArray("ZmY2wLgehT4zMzNAZmY2wLgehT4zMzPAZmamv7gehT4zMzPAZmY2wLgehb4zMzNAZmamv7gehb4zMzPAZmY2wLgehb4zMzPAmpmZP7gehT4AAADAmpmZP7gehT4zMzPAAAAwQLgehT4zMzPAmpmZP7gehb4AAADAAAAwQLgehb4zMzPAmpmZP7gehb4zMzPAAAAwQLgehT4zMzPAAAAwQLgehT4zMzNAmpmZP7gehT4zMzNAmpmZP7gehb4zMzNAAAAwQLgehb4zMzNAZmamv7gehT4zM/M/Zmamv7gehT4zMzNAZmY2wLgehT4zMzNAZmamv7gehb4zM/M/Zmamv7gehb4zMzNAZmamv7gehT4zMzPAZmamv7gehT4AAADAZmamv7gehb4AAADAmpmZP7gehT4zM/M/mpmZP7gehb4zM/M/Zmamv7gehT4zM/M/ZmY2wLgehT4zMzNAZmamv7gehT4AAADAmpmZP7gehT4AAADAmpmZP7gehb4AAADAmpmZP7gehb4zM/M/AAAwQLgehb4zMzPAZmamv7gehb4AAADAmpmZP7gehb4zM/M/mpmZP7gehb4AAADAZmY2wLgehT4zMzPAZmamv7gehb4zMzPAZmamv7gehT4zMzPAZmY2wLgehb4zMzPAZmamv7gehT4zMzPAZmamv7gehb4AAADAZmamv7gehT4AAADAZmamv7gehT4zMzPAZmamv7gehb4zMzPAZmamv7gehb4AAADAZmamv7gehT4AAADAmpmZP7gehb4AAADAmpmZP7gehT4AAADAZmamv7gehb4AAADAmpmZP7gehT4AAADAmpmZP7gehb4zMzPAmpmZP7gehT4zMzPAmpmZP7gehb4AAADAmpmZP7gehT4zMzPAAAAwQLgehb4zMzPAAAAwQLgehT4zMzPAmpmZP7gehb4zMzPAAAAwQLgehT4zMzPAAAAwQLgehb4zMzNAAAAwQLgehT4zMzNAAAAwQLgehT4zMzPAAAAwQLgehb4zMzPAAAAwQLgehb4zMzNAAAAwQLgehT4zMzNAmpmZP7gehb4zMzNAmpmZP7gehT4zMzNAAAAwQLgehb4zMzNAmpmZP7gehT4zMzNAmpmZP7gehb4zM/M/mpmZP7gehT4zM/M/mpmZP7gehb4zMzNAmpmZP7gehT4zM/M/Zmamv7gehb4zM/M/Zmamv7gehT4zM/M/mpmZP7gehb4zM/M/Zmamv7gehT4zM/M/Zmamv7gehb4zMzNAZmamv7gehT4zMzNAZmamv7gehT4zM/M/Zmamv7gehb4zM/M/Zmamv7gehb4zMzNAZmamv7gehT4zMzNAZmY2wLgehb4zMzNAZmY2wLgehT4zMzNAZmamv7gehb4zMzNAZmY2wLgehT4zMzNAZmY2wLgehb4zMzPAZmY2wLgehT4zMzPAZmY2wLgehb4zMzNA/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//f///AAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7///////38AgP//////fwCA//////9/AID//////38AgP///3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v///////fwCA//////9/AID//////38AgP//////fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//7///////38AgP//////fwCA//////9/AID//////38AgP///3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v/9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//7//f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP///3//f/+/////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v/9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCAAAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78=")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_InfirmaryTriageCanopy"]
+material = SubResource("Material_Copper")
+size = Vector3(1.2, 0.21, 2.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_InfirmaryTriageSupport"]
+material = SubResource("Material_Teal")
+size = Vector3(0.25, 1.58, 0.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_DescentShelterRearBulkhead"]
+material = SubResource("Material_Slate")
+size = Vector3(4.15, 6.53, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_DescentShelterWestBulkhead"]
+material = SubResource("Material_Slate")
+size = Vector3(0.39, 6.53, 2.95)
+
+[sub_resource type="BoxMesh" id="BoxMesh_DescentShelterEastPillar"]
+material = SubResource("Material_Copper")
+size = Vector3(0.44, 6.53, 0.44)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_DescentShelterRoof"]
+_surfaces = [{
+"aabb": AABB(-3.45, -0.31, -2.95, 6.8, 0.62, 6.1000004),
+"format": 34359742471,
+"index_count": 84,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUAAgAGAAcABAAIAAkABwAKAAsACAAMAA0ACwAOAAAADAADAA8AAAACAAcAEAARABIAEwAUABUACAADAAwAFgAXABgAFgAZABcAGgAbABwAGgAdABsAHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwAKgAtACsALgAvADAALgAxAC8AMgAzADQAMgA1ADMANgA3ADgANgA5ADcA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 58,
+"vertex_data": PackedByteArray("zcxcwFK4nj7NzMy/MzMDwFK4nj7NzDzAZmbmP1K4nj7NzDzAzcxcwFK4nr7NzMy/ZmbmP1K4nr7NzDzAMzMDwFK4nr7NzDzAZmZWQFK4nj5mZsa/ZmZWQFK4nj7NzMw/ZmZWQFK4nr7NzMw/ZmZWQFK4nr5mZsa/MzPzP1K4nj6amUlAMzPzv1K4nj6amUlAMzPzv1K4nr6amUlAMzPzP1K4nr6amUlAzcxcwFK4nj5mZsY/zcxcwFK4nr5mZsY/zcxcwFK4nr7NzMy/ZmZWQFK4nr7NzMw/ZmbmP1K4nr7NzDzAZmZWQFK4nj7NzMw/MzPzv1K4nj6amUlAzcxcwFK4nj7NzMy/MzMDwFK4nj7NzDzAZmbmP1K4nr7NzDzAZmbmP1K4nj7NzDzAMzMDwFK4nr7NzDzAZmbmP1K4nj7NzDzAZmZWQFK4nr5mZsa/ZmZWQFK4nj5mZsa/ZmbmP1K4nr7NzDzAZmZWQFK4nj5mZsa/ZmZWQFK4nr7NzMw/ZmZWQFK4nj7NzMw/ZmZWQFK4nj5mZsa/ZmZWQFK4nr5mZsa/ZmZWQFK4nr7NzMw/ZmZWQFK4nj7NzMw/MzPzP1K4nr6amUlAMzPzP1K4nj6amUlAZmZWQFK4nj7NzMw/ZmZWQFK4nr7NzMw/MzPzP1K4nr6amUlAMzPzP1K4nj6amUlAMzPzv1K4nr6amUlAMzPzv1K4nj6amUlAMzPzP1K4nr6amUlAMzPzv1K4nj6amUlAzcxcwFK4nr5mZsY/zcxcwFK4nj5mZsY/MzPzv1K4nr6amUlAzcxcwFK4nj5mZsY/zcxcwFK4nr7NzMy/zcxcwFK4nj7NzMy/zcxcwFK4nr5mZsY/zcxcwFK4nj7NzMy/MzMDwFK4nr7NzDzAMzMDwFK4nj7NzDzAzcxcwFK4nr7NzMy//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9/AAAAAP+//38AAAAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//f///AAD/v/9///8AAP+//3///wAA/7///////38AgP//////fwCA//////9/AID//////38AgP//QMOEqnWo//9Aw4Sqdaj//0DDhKp1qP//QMOEqnWo////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/IcL/f2VVEawhwv9/ZVURrCHC/39lVRGsIcL/f2VVEawhwv9/ZVURrCHC/39lVRGs/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID7Pv9/pqpWq/s+/3+mqlar+z7/f6aqVqv7Pv9/pqpWqwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAApwVlV4qkAACnBWVXiqQAAKcFZVeKpAAApwVlV4qk=")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_DescentShelterStorageNiche"]
+material = SubResource("Material_Teal")
+size = Vector3(0.8, 0.78, 0.72)
+
+[sub_resource type="BoxMesh" id="BoxMesh_SupplyLockerCargoPartition"]
+material = SubResource("Material_Slate")
+size = Vector3(0.34, 4.45, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_SupplyLockerLockerWall"]
+material = SubResource("Material_Slate")
+size = Vector3(0.42, 4.45, 3.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_SupplyLockerToolChest"]
+material = SubResource("Material_Ochre")
+size = Vector3(0.8, 1.06, 1.05)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_SupplyLockerRoof"]
+_surfaces = [{
+"aabb": AABB(-1.95, -0.2, -2.7, 4.65, 0.4, 5.25),
+"format": 34359742471,
+"index_count": 48,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgABAAJAAoACwAAAAIACQAEAAMADAANAA4ADAAPAA0AEAARABIAEwAUABUAFgAXABgAGQAaABsAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("mpn5v83MTD4AAABAmpn5v83MTD7NzCzAzcwsQM3MTD7NzKy/mpn5v83MTL4AAABAzcwsQM3MTL7NzKy/mpn5v83MTL7NzCzAzcwsQM3MTD7NzKy/MzMTQM3MTD4zM/M/AABAP83MTD4zMyNAAABAP83MTL4zMyNAMzMTQM3MTL4zM/M/AABAP83MTD4zMyNAmpn5v83MTD7NzCzAzcwsQM3MTL7NzKy/zcwsQM3MTD7NzKy/mpn5v83MTL7NzCzAzcwsQM3MTD7NzKy/MzMTQM3MTL4zM/M/MzMTQM3MTD4zM/M/zcwsQM3MTD7NzKy/zcwsQM3MTL7NzKy/MzMTQM3MTL4zM/M/MzMTQM3MTD4zM/M/AABAP83MTL4zMyNAAABAP83MTD4zMyNAMzMTQM3MTD4zM/M/MzMTQM3MTL4zM/M/AABAP83MTL4zMyNAAABAP83MTD4zMyNAmpn5v83MTL4AAABAmpn5v83MTD4AAABAAABAP83MTL4zMyNAmpn5v83MTD4AAABAmpn5v83MTL7NzCzAmpn5v83MTD7NzCzAmpn5v83MTL4AAABA/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9///8AAP+///8y4wibcJH//zLjCJtwkf//MuMIm3CR//8y4wibcJH48f9/KHIlv/jx/38ociW/+PH/fyhyJb/48f9/KHIlv/jx/38ociW/+PH/fyhyJb/Qpf9/WV7gl9Cl/39ZXuCX0KX/f1le4JfQpf9/WV7gl9Cl/39ZXuCX0KX/f1le4JdWav9/75SZjFZq/3/vlJmMVmr/f++UmYxWav9/75SZjAAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/")
+}]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ExitDispatchTicketWall"]
+material = SubResource("Material_Ochre")
+size = Vector3(0.4, 4.73, 3.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ExitDispatchCounter"]
+material = SubResource("Material_Slate")
+size = Vector3(1.75, 0.98, 0.52)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ExitDispatchSignColumn"]
+material = SubResource("Material_Ochre")
+size = Vector3(0.32, 4.73, 0.32)
+
+[sub_resource type="ArrayMesh" id="ArrayMesh_ExitDispatchRoof"]
+_surfaces = [{
+"aabb": AABB(-2.65, -0.235, -2.2, 5.3, 0.47, 5.1000004),
+"format": 34359742471,
+"index_count": 48,
+"index_data": PackedByteArray("AAABAAIAAwAEAAUABgAHAAgABAAJAAoACwAAAAIACQAEAAMADAANAA4ADAAPAA0AEAARABIAEwAUABUAFgAXABgAGQAaABsAHAAdAB4AHAAfAB0AIAAhACIAIAAjACEA"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("zcwcwNejcD7NzKw/mpkpwNejcD7NzAzAmpkpQNejcD7NzAzAzcwcwNejcL7NzKw/mpkpQNejcL7NzAzAmpkpwNejcL7NzAzAmpkpQNejcD7NzAzAzcwcQNejcD7NzKw/zczMPdejcD6amTlAzczMPdejcL6amTlAzcwcQNejcL7NzKw/zczMPdejcD6amTlAmpkpwNejcD7NzAzAmpkpQNejcL7NzAzAmpkpQNejcD7NzAzAmpkpwNejcL7NzAzAmpkpQNejcD7NzAzAzcwcQNejcL7NzKw/zcwcQNejcD7NzKw/mpkpQNejcD7NzAzAmpkpQNejcL7NzAzAzcwcQNejcL7NzKw/zcwcQNejcD7NzKw/zczMPdejcL6amTlAzczMPdejcD6amTlAzcwcQNejcD7NzKw/zcwcQNejcL7NzKw/zczMPdejcL6amTlAzczMPdejcD6amTlAzcwcwNejcL7NzKw/zcwcwNejcD7NzKw/zczMPdejcL6amTlAzcwcwNejcD7NzKw/mpkpwNejcL7NzAzAmpkpwNejcD7NzAzAzcwcwNejcL7NzKw//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9///8AAP+///////9/AID//////38AgP//////fwCA//////9/AIAr+f9/MXnOvyv5/38xec6/K/n/fzF5zr8r+f9/MXnOvyv5/38xec6/K/n/fzF5zr/esv9/sVdxod6y/3+xV3Gh3rL/f7FXcaHesv9/sVdxod6y/3+xV3Gh3rL/f7FXcaGbT/9/WKehn5tP/39Yp6Gfm0//f1inoZ+bT/9/WKehn9MG/3/Nhs6/0wb/f82Gzr/TBv9/zYbOv9MG/3/Nhs6/")
+}]
+
+[sub_resource type="BoxShape3D" id="BoxShape_ArrivalKioskCounter"]
+size = Vector3(0.65, 0.92, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ArrivalKioskServiceWall"]
+size = Vector3(3, 3.95, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ArrivalKioskPorchPost"]
+size = Vector3(0.25, 3.95, 0.25)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ArrivalKioskRoof"]
+data = PackedVector3Array(-1.9, 0.175, 1.65, -1.65, 0.175, -1.6999999, 1.5999999, 0.175, -2.3, -1.9, -0.175, 1.65, 1.5999999, -0.175, -2.3, -1.65, -0.175, -1.6999999, 1.5999999, 0.175, -2.3, 2.25, 0.175, -1.5999999, 1.75, 0.175, 1.65, 1.5999999, -0.175, -2.3, 1.75, -0.175, 1.65, 2.25, -0.175, -1.5999999, 1.75, 0.175, 1.65, -1.9, 0.175, 1.65, 1.5999999, 0.175, -2.3, 1.75, -0.175, 1.65, 1.5999999, -0.175, -2.3, -1.9, -0.175, 1.65, -1.65, 0.175, -1.6999999, 1.5999999, -0.175, -2.3, 1.5999999, 0.175, -2.3, -1.65, 0.175, -1.6999999, -1.65, -0.175, -1.6999999, 1.5999999, -0.175, -2.3, 1.5999999, 0.175, -2.3, 2.25, -0.175, -1.5999999, 2.25, 0.175, -1.5999999, 1.5999999, 0.175, -2.3, 1.5999999, -0.175, -2.3, 2.25, -0.175, -1.5999999, 2.25, 0.175, -1.5999999, 1.75, -0.175, 1.65, 1.75, 0.175, 1.65, 2.25, 0.175, -1.5999999, 2.25, -0.175, -1.5999999, 1.75, -0.175, 1.65, 1.75, 0.175, 1.65, -1.9, -0.175, 1.65, -1.9, 0.175, 1.65, 1.75, 0.175, 1.65, 1.75, -0.175, 1.65, -1.9, -0.175, 1.65, -1.9, 0.175, 1.65, -1.65, -0.175, -1.6999999, -1.65, 0.175, -1.6999999, -1.9, 0.175, 1.65, -1.9, -0.175, 1.65, -1.65, -0.175, -1.6999999)
+
+[sub_resource type="BoxShape3D" id="BoxShape_CommsOfficeRearWall"]
+size = Vector3(4.8, 5.86, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape_CommsOfficeEquipmentWall"]
+size = Vector3(0.48, 5.86, 3.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape_CommsOfficePorchPillar"]
+size = Vector3(0.32, 1.62, 0.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape_CommsOfficePorchCanopy"]
+size = Vector3(2.4, 0.16, 1.8)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_CommsOfficeRoof"]
+data = PackedVector3Array(-2.9499998, 0.26999998, 2.1, -2.6, 0.26999998, -2.1499999, 2.9499998, 0.26999998, -1.55, -2.9499998, -0.26999998, 2.1, 2.9499998, -0.26999998, -1.55, -2.6, -0.26999998, -2.1499999, 2.9499998, 0.26999998, -1.55, 2.6, 0.26999998, 2.1, -2.9499998, 0.26999998, 2.1, 2.9499998, -0.26999998, -1.55, -2.9499998, -0.26999998, 2.1, 2.6, -0.26999998, 2.1, -2.6, 0.26999998, -2.1499999, 2.9499998, -0.26999998, -1.55, 2.9499998, 0.26999998, -1.55, -2.6, 0.26999998, -2.1499999, -2.6, -0.26999998, -2.1499999, 2.9499998, -0.26999998, -1.55, 2.9499998, 0.26999998, -1.55, 2.6, -0.26999998, 2.1, 2.6, 0.26999998, 2.1, 2.9499998, 0.26999998, -1.55, 2.9499998, -0.26999998, -1.55, 2.6, -0.26999998, 2.1, 2.6, 0.26999998, 2.1, -2.9499998, -0.26999998, 2.1, -2.9499998, 0.26999998, 2.1, 2.6, 0.26999998, 2.1, 2.6, -0.26999998, 2.1, -2.9499998, -0.26999998, 2.1, -2.9499998, 0.26999998, 2.1, -2.6, -0.26999998, -2.1499999, -2.6, 0.26999998, -2.1499999, -2.9499998, 0.26999998, 2.1, -2.9499998, -0.26999998, 2.1, -2.6, -0.26999998, -2.1499999)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WestWorkshopRearWall"]
+size = Vector3(6.5, 4.85, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WestWorkshopWorkshopWall"]
+size = Vector3(0.42, 4.85, 4.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WestWorkshopToolBench"]
+size = Vector3(1.4, 0.94, 0.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WestWorkshopLoadingPost"]
+size = Vector3(0.38, 4.85, 0.42)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_WestWorkshopRoof"]
+data = PackedVector3Array(-1.5, 0.225, -2.5, -1.5, 0.225, -3.6999998, 1.3, 0.225, -3.6999998, -1.5, -0.225, -2.5, 1.3, -0.225, -3.6999998, -1.5, -0.225, -3.6999998, 1.3, 0.225, -2.5, 3.75, 0.225, -2.5, 3.75, 0.225, 2.7, 1.3, -0.225, -2.5, 3.75, -0.225, 2.7, 3.75, -0.225, -2.5, 3.75, 0.225, 2.7, -3.6, 0.225, 2.7, -3.6, 0.225, -2.5, 3.75, -0.225, 2.7, -3.6, -0.225, -2.5, -3.6, -0.225, 2.7, -1.5, 0.225, -2.5, 1.3, 0.225, -3.6999998, 1.3, 0.225, -2.5, -1.5, -0.225, -2.5, 1.3, -0.225, -2.5, 1.3, -0.225, -3.6999998, 3.75, 0.225, 2.7, -3.6, 0.225, -2.5, -1.5, 0.225, -2.5, 3.75, -0.225, 2.7, -1.5, -0.225, -2.5, -3.6, -0.225, -2.5, -1.5, 0.225, -2.5, 1.3, 0.225, -2.5, 3.75, 0.225, 2.7, -1.5, -0.225, -2.5, 3.75, -0.225, 2.7, 1.3, -0.225, -2.5, -1.5, 0.225, -3.6999998, 1.3, -0.225, -3.6999998, 1.3, 0.225, -3.6999998, -1.5, 0.225, -3.6999998, -1.5, -0.225, -3.6999998, 1.3, -0.225, -3.6999998, 1.3, 0.225, -3.6999998, 1.3, -0.225, -2.5, 1.3, 0.225, -2.5, 1.3, 0.225, -3.6999998, 1.3, -0.225, -3.6999998, 1.3, -0.225, -2.5, 1.3, 0.225, -2.5, 3.75, -0.225, -2.5, 3.75, 0.225, -2.5, 1.3, 0.225, -2.5, 1.3, -0.225, -2.5, 3.75, -0.225, -2.5, 3.75, 0.225, -2.5, 3.75, -0.225, 2.7, 3.75, 0.225, 2.7, 3.75, 0.225, -2.5, 3.75, -0.225, -2.5, 3.75, -0.225, 2.7, 3.75, 0.225, 2.7, -3.6, -0.225, 2.7, -3.6, 0.225, 2.7, 3.75, 0.225, 2.7, 3.75, -0.225, 2.7, -3.6, -0.225, 2.7, -3.6, 0.225, 2.7, -3.6, -0.225, -2.5, -3.6, 0.225, -2.5, -3.6, 0.225, 2.7, -3.6, -0.225, 2.7, -3.6, -0.225, -2.5, -3.6, 0.225, -2.5, -1.5, -0.225, -2.5, -1.5, 0.225, -2.5, -3.6, 0.225, -2.5, -3.6, -0.225, -2.5, -1.5, -0.225, -2.5, -1.5, 0.225, -2.5, -1.5, -0.225, -3.6999998, -1.5, 0.225, -3.6999998, -1.5, 0.225, -2.5, -1.5, -0.225, -2.5, -1.5, -0.225, -3.6999998)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WestWorkshopLoadingAwning"]
+size = Vector3(3.4, 0.22, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape_FuelDepotTankHousing"]
+size = Vector3(1.2, 6.4, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_FuelDepotServicePillar"]
+size = Vector3(0.44, 6.4, 0.48)
+
+[sub_resource type="BoxShape3D" id="BoxShape_FuelDepotValveCabinet"]
+size = Vector3(0.75, 1.3, 0.68)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_FuelDepotRoof"]
+data = PackedVector3Array(-2.55, 0.25, -1.65, 0, 0.25, -3.05, 2.8, 0.25, -1.6999999, -2.55, -0.25, -1.65, 2.8, -0.25, -1.6999999, 0, -0.25, -3.05, 2.8, 0.25, -1.6999999, 2.8, 0.25, 1.35, 1.1999999, 0.25, 2.55, 2.8, -0.25, -1.6999999, 1.1999999, -0.25, 2.55, 2.8, -0.25, 1.35, 1.1999999, 0.25, 2.55, -1.6999999, 0.25, 2.3, -2.75, 0.25, 0.7, 1.1999999, -0.25, 2.55, -2.75, -0.25, 0.7, -1.6999999, -0.25, 2.3, -2.75, 0.25, 0.7, -2.55, 0.25, -1.65, 2.8, 0.25, -1.6999999, -2.75, -0.25, 0.7, 2.8, -0.25, -1.6999999, -2.55, -0.25, -1.65, 2.8, 0.25, -1.6999999, 1.1999999, 0.25, 2.55, -2.75, 0.25, 0.7, 2.8, -0.25, -1.6999999, -2.75, -0.25, 0.7, 1.1999999, -0.25, 2.55, 0, 0.25, -3.05, 2.8, -0.25, -1.6999999, 2.8, 0.25, -1.6999999, 0, 0.25, -3.05, 0, -0.25, -3.05, 2.8, -0.25, -1.6999999, 2.8, 0.25, -1.6999999, 2.8, -0.25, 1.35, 2.8, 0.25, 1.35, 2.8, 0.25, -1.6999999, 2.8, -0.25, -1.6999999, 2.8, -0.25, 1.35, 2.8, 0.25, 1.35, 1.1999999, -0.25, 2.55, 1.1999999, 0.25, 2.55, 2.8, 0.25, 1.35, 2.8, -0.25, 1.35, 1.1999999, -0.25, 2.55, 1.1999999, 0.25, 2.55, -1.6999999, -0.25, 2.3, -1.6999999, 0.25, 2.3, 1.1999999, 0.25, 2.55, 1.1999999, -0.25, 2.55, -1.6999999, -0.25, 2.3, -1.6999999, 0.25, 2.3, -2.75, -0.25, 0.7, -2.75, 0.25, 0.7, -1.6999999, 0.25, 2.3, -1.6999999, -0.25, 2.3, -2.75, -0.25, 0.7, -2.75, 0.25, 0.7, -2.55, -0.25, -1.65, -2.55, 0.25, -1.65, -2.75, 0.25, 0.7, -2.75, -0.25, 0.7, -2.55, -0.25, -1.65, -2.55, 0.25, -1.65, 0, -0.25, -3.05, 0, 0.25, -3.05, -2.55, 0.25, -1.65, -2.55, -0.25, -1.65, 0, -0.25, -3.05)
+
+[sub_resource type="BoxShape3D" id="BoxShape_RelayBoothReceiverCabinet"]
+size = Vector3(0.85, 6.9, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_RelayBoothRearWing"]
+size = Vector3(2.1, 6.9, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_RelayBoothCornerColumn"]
+size = Vector3(0.22, 6.9, 0.24)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_RelayBoothRoof"]
+data = PackedVector3Array(-2.2, 0.275, 1.5999999, -2.2, 0.275, -1.8, 1.3, 0.275, -2.5, -2.2, -0.275, 1.5999999, 1.3, -0.275, -2.5, -2.2, -0.275, -1.8, 1.8, 0.275, -1.5, 2.25, 0.275, -1.5, 2.25, 0.275, 1.5999999, 1.8, -0.275, -1.5, 2.25, -0.275, 1.5999999, 2.25, -0.275, -1.5, 2.25, 0.275, 1.5999999, -0.25, 0.275, 2.1499999, -0.25, 0.275, 1.5999999, 2.25, -0.275, 1.5999999, -0.25, -0.275, 1.5999999, -0.25, -0.275, 2.1499999, -0.25, 0.275, 1.5999999, -2.2, 0.275, 1.5999999, 1.3, 0.275, -2.5, -0.25, -0.275, 1.5999999, 1.3, -0.275, -2.5, -2.2, -0.275, 1.5999999, 1.3, 0.275, -2.5, 1.8, 0.275, -1.5, 2.25, 0.275, 1.5999999, 1.3, -0.275, -2.5, 2.25, -0.275, 1.5999999, 1.8, -0.275, -1.5, 2.25, 0.275, 1.5999999, -0.25, 0.275, 1.5999999, 1.3, 0.275, -2.5, 2.25, -0.275, 1.5999999, 1.3, -0.275, -2.5, -0.25, -0.275, 1.5999999, -2.2, 0.275, -1.8, 1.3, -0.275, -2.5, 1.3, 0.275, -2.5, -2.2, 0.275, -1.8, -2.2, -0.275, -1.8, 1.3, -0.275, -2.5, 1.3, 0.275, -2.5, 1.8, -0.275, -1.5, 1.8, 0.275, -1.5, 1.3, 0.275, -2.5, 1.3, -0.275, -2.5, 1.8, -0.275, -1.5, 1.8, 0.275, -1.5, 2.25, -0.275, -1.5, 2.25, 0.275, -1.5, 1.8, 0.275, -1.5, 1.8, -0.275, -1.5, 2.25, -0.275, -1.5, 2.25, 0.275, -1.5, 2.25, -0.275, 1.5999999, 2.25, 0.275, 1.5999999, 2.25, 0.275, -1.5, 2.25, -0.275, -1.5, 2.25, -0.275, 1.5999999, 2.25, 0.275, 1.5999999, -0.25, -0.275, 2.1499999, -0.25, 0.275, 2.1499999, 2.25, 0.275, 1.5999999, 2.25, -0.275, 1.5999999, -0.25, -0.275, 2.1499999, -0.25, 0.275, 2.1499999, -0.25, -0.275, 1.5999999, -0.25, 0.275, 1.5999999, -0.25, 0.275, 2.1499999, -0.25, -0.275, 2.1499999, -0.25, -0.275, 1.5999999, -0.25, 0.275, 1.5999999, -2.2, -0.275, 1.5999999, -2.2, 0.275, 1.5999999, -0.25, 0.275, 1.5999999, -0.25, -0.275, 1.5999999, -2.2, -0.275, 1.5999999, -2.2, 0.275, 1.5999999, -2.2, -0.275, -1.8, -2.2, 0.275, -1.8, -2.2, 0.275, 1.5999999, -2.2, -0.275, 1.5999999, -2.2, -0.275, -1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WeatherLabAirIntake"]
+size = Vector3(2.4, 7.2, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WeatherLabWestColumn"]
+size = Vector3(0.42, 7.2, 0.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WeatherLabWestColumn_EastOverlook"]
+size = Vector3(0.42, 6.2, 0.42)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_WeatherLabRoof"]
+data = PackedVector3Array(2.468, 0.29999998, -1.675, 3.05, 0.29999998, 0, 2.468, 0.29999998, 1.675, 2.468, -0.29999998, -1.675, 2.468, -0.29999998, 1.675, 3.05, -0.29999998, 0, 2.468, 0.29999998, 1.675, 0.94299996, 0.29999998, 2.711, -0.94299996, 0.29999998, 2.711, 2.468, -0.29999998, 1.675, -0.94299996, -0.29999998, 2.711, 0.94299996, -0.29999998, 2.711, -0.94299996, 0.29999998, 2.711, -2.468, 0.29999998, 1.675, -3.05, 0.29999998, 0, -0.94299996, -0.29999998, 2.711, -3.05, -0.29999998, 0, -2.468, -0.29999998, 1.675, -3.05, 0.29999998, 0, -2.468, 0.29999998, -1.675, -0.94299996, 0.29999998, -2.711, -3.05, -0.29999998, 0, -0.94299996, -0.29999998, -2.711, -2.468, -0.29999998, -1.675, -0.94299996, 0.29999998, -2.711, 0.94299996, 0.29999998, -2.711, 2.468, 0.29999998, -1.675, -0.94299996, -0.29999998, -2.711, 2.468, -0.29999998, -1.675, 0.94299996, -0.29999998, -2.711, 2.468, 0.29999998, -1.675, 2.468, 0.29999998, 1.675, -0.94299996, 0.29999998, 2.711, 2.468, -0.29999998, -1.675, -0.94299996, -0.29999998, 2.711, 2.468, -0.29999998, 1.675, -0.94299996, 0.29999998, 2.711, -3.05, 0.29999998, 0, -0.94299996, 0.29999998, -2.711, -0.94299996, -0.29999998, 2.711, -0.94299996, -0.29999998, -2.711, -3.05, -0.29999998, 0, -0.94299996, 0.29999998, -2.711, 2.468, 0.29999998, -1.675, -0.94299996, 0.29999998, 2.711, -0.94299996, -0.29999998, -2.711, -0.94299996, -0.29999998, 2.711, 2.468, -0.29999998, -1.675, 3.05, 0.29999998, 0, 2.468, -0.29999998, 1.675, 2.468, 0.29999998, 1.675, 3.05, 0.29999998, 0, 3.05, -0.29999998, 0, 2.468, -0.29999998, 1.675, 2.468, 0.29999998, 1.675, 0.94299996, -0.29999998, 2.711, 0.94299996, 0.29999998, 2.711, 2.468, 0.29999998, 1.675, 2.468, -0.29999998, 1.675, 0.94299996, -0.29999998, 2.711, 0.94299996, 0.29999998, 2.711, -0.94299996, -0.29999998, 2.711, -0.94299996, 0.29999998, 2.711, 0.94299996, 0.29999998, 2.711, 0.94299996, -0.29999998, 2.711, -0.94299996, -0.29999998, 2.711, -0.94299996, 0.29999998, 2.711, -2.468, -0.29999998, 1.675, -2.468, 0.29999998, 1.675, -0.94299996, 0.29999998, 2.711, -0.94299996, -0.29999998, 2.711, -2.468, -0.29999998, 1.675, -2.468, 0.29999998, 1.675, -3.05, -0.29999998, 0, -3.05, 0.29999998, 0, -2.468, 0.29999998, 1.675, -2.468, -0.29999998, 1.675, -3.05, -0.29999998, 0, -3.05, 0.29999998, 0, -2.468, -0.29999998, -1.675, -2.468, 0.29999998, -1.675, -3.05, 0.29999998, 0, -3.05, -0.29999998, 0, -2.468, -0.29999998, -1.675, -2.468, 0.29999998, -1.675, -0.94299996, -0.29999998, -2.711, -0.94299996, 0.29999998, -2.711, -2.468, 0.29999998, -1.675, -2.468, -0.29999998, -1.675, -0.94299996, -0.29999998, -2.711, -0.94299996, 0.29999998, -2.711, 0.94299996, -0.29999998, -2.711, 0.94299996, 0.29999998, -2.711, -0.94299996, 0.29999998, -2.711, -0.94299996, -0.29999998, -2.711, 0.94299996, -0.29999998, -2.711, 0.94299996, 0.29999998, -2.711, 2.468, -0.29999998, -1.675, 2.468, 0.29999998, -1.675, 0.94299996, 0.29999998, -2.711, 0.94299996, -0.29999998, -2.711, 2.468, -0.29999998, -1.675, 2.468, 0.29999998, -1.675, 3.05, -0.29999998, 0, 3.05, 0.29999998, 0, 2.468, 0.29999998, -1.675, 2.468, -0.29999998, -1.675, 3.05, -0.29999998, 0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WestArchiveVaultWall"]
+size = Vector3(0.7, 5.62, 4.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WestArchiveRearWall"]
+size = Vector3(3.05, 5.62, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WestArchiveReadingPillar"]
+size = Vector3(0.45, 5.62, 0.38)
+
+[sub_resource type="BoxShape3D" id="BoxShape_WestArchiveEntryCanopy"]
+size = Vector3(2.2, 0.18, 1.55)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_WestArchiveRoof"]
+data = PackedVector3Array(-2.8, 0.21499999, 2.1499999, -2.8, 0.21499999, -2.8, 2.55, 0.21499999, -2.8, -2.8, -0.21499999, 2.1499999, 2.55, -0.21499999, -2.8, -2.8, -0.21499999, -2.8, 2.55, 0.21499999, -2.8, 2.55, 0.21499999, 0.29999998, 1.05, 0.21499999, 0.29999998, 2.55, -0.21499999, -2.8, 1.05, -0.21499999, 0.29999998, 2.55, -0.21499999, 0.29999998, 1.05, 0.21499999, 0.29999998, 1.05, 0.21499999, 2.1499999, -2.8, 0.21499999, 2.1499999, 1.05, -0.21499999, 0.29999998, -2.8, -0.21499999, 2.1499999, 1.05, -0.21499999, 2.1499999, -2.8, 0.21499999, 2.1499999, 2.55, 0.21499999, -2.8, 1.05, 0.21499999, 0.29999998, -2.8, -0.21499999, 2.1499999, 1.05, -0.21499999, 0.29999998, 2.55, -0.21499999, -2.8, -2.8, 0.21499999, -2.8, 2.55, -0.21499999, -2.8, 2.55, 0.21499999, -2.8, -2.8, 0.21499999, -2.8, -2.8, -0.21499999, -2.8, 2.55, -0.21499999, -2.8, 2.55, 0.21499999, -2.8, 2.55, -0.21499999, 0.29999998, 2.55, 0.21499999, 0.29999998, 2.55, 0.21499999, -2.8, 2.55, -0.21499999, -2.8, 2.55, -0.21499999, 0.29999998, 2.55, 0.21499999, 0.29999998, 1.05, -0.21499999, 0.29999998, 1.05, 0.21499999, 0.29999998, 2.55, 0.21499999, 0.29999998, 2.55, -0.21499999, 0.29999998, 1.05, -0.21499999, 0.29999998, 1.05, 0.21499999, 0.29999998, 1.05, -0.21499999, 2.1499999, 1.05, 0.21499999, 2.1499999, 1.05, 0.21499999, 0.29999998, 1.05, -0.21499999, 0.29999998, 1.05, -0.21499999, 2.1499999, 1.05, 0.21499999, 2.1499999, -2.8, -0.21499999, 2.1499999, -2.8, 0.21499999, 2.1499999, 1.05, 0.21499999, 2.1499999, 1.05, -0.21499999, 2.1499999, -2.8, -0.21499999, 2.1499999, -2.8, 0.21499999, 2.1499999, -2.8, -0.21499999, -2.8, -2.8, 0.21499999, -2.8, -2.8, 0.21499999, 2.1499999, -2.8, -0.21499999, 2.1499999, -2.8, -0.21499999, -2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape_SummitShelterWestLaboratoryWall"]
+size = Vector3(0.38, 7.45, 5.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_SummitShelterRearLaboratoryWall"]
+size = Vector3(6.62, 7.45, 0.38)
+
+[sub_resource type="BoxShape3D" id="BoxShape_SummitShelterEastSupport"]
+size = Vector3(0.4, 7.45, 0.45)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_SummitShelterRoof"]
+data = PackedVector3Array(-4, 0.29999998, 2.7, -4, 0.29999998, -2.7, -1.4499999, 0.29999998, -2.7, -4, -0.29999998, 2.7, -1.4499999, -0.29999998, -2.7, -4, -0.29999998, -2.7, -1.4499999, 0.29999998, -2.7, -1.4499999, 0.29999998, -4, 1.4499999, 0.29999998, -4, -1.4499999, -0.29999998, -2.7, 1.4499999, -0.29999998, -4, -1.4499999, -0.29999998, -4, 1.4499999, 0.29999998, -2.7, 4.25, 0.29999998, -2.7, 4.25, 0.29999998, 2.7, 1.4499999, -0.29999998, -2.7, 4.25, -0.29999998, 2.7, 4.25, -0.29999998, -2.7, 1.1999999, 0.29999998, 2.7, 1.1999999, 0.29999998, 3.6, -1.75, 0.29999998, 3.6, 1.1999999, -0.29999998, 2.7, -1.75, -0.29999998, 3.6, 1.1999999, -0.29999998, 3.6, -1.75, 0.29999998, 2.7, -4, 0.29999998, 2.7, -1.4499999, 0.29999998, -2.7, -1.75, -0.29999998, 2.7, -1.4499999, -0.29999998, -2.7, -4, -0.29999998, 2.7, -1.4499999, 0.29999998, -2.7, 1.4499999, 0.29999998, -4, 1.4499999, 0.29999998, -2.7, -1.4499999, -0.29999998, -2.7, 1.4499999, -0.29999998, -2.7, 1.4499999, -0.29999998, -4, 1.4499999, 0.29999998, -2.7, 4.25, 0.29999998, 2.7, 1.1999999, 0.29999998, 2.7, 1.4499999, -0.29999998, -2.7, 1.1999999, -0.29999998, 2.7, 4.25, -0.29999998, 2.7, 1.1999999, 0.29999998, 2.7, -1.75, 0.29999998, 3.6, -1.75, 0.29999998, 2.7, 1.1999999, -0.29999998, 2.7, -1.75, -0.29999998, 2.7, -1.75, -0.29999998, 3.6, -1.75, 0.29999998, 2.7, -1.4499999, 0.29999998, -2.7, 1.4499999, 0.29999998, -2.7, -1.75, -0.29999998, 2.7, 1.4499999, -0.29999998, -2.7, -1.4499999, -0.29999998, -2.7, 1.4499999, 0.29999998, -2.7, 1.1999999, 0.29999998, 2.7, -1.75, 0.29999998, 2.7, 1.4499999, -0.29999998, -2.7, -1.75, -0.29999998, 2.7, 1.1999999, -0.29999998, 2.7, -4, 0.29999998, -2.7, -1.4499999, -0.29999998, -2.7, -1.4499999, 0.29999998, -2.7, -4, 0.29999998, -2.7, -4, -0.29999998, -2.7, -1.4499999, -0.29999998, -2.7, -1.4499999, 0.29999998, -2.7, -1.4499999, -0.29999998, -4, -1.4499999, 0.29999998, -4, -1.4499999, 0.29999998, -2.7, -1.4499999, -0.29999998, -2.7, -1.4499999, -0.29999998, -4, -1.4499999, 0.29999998, -4, 1.4499999, -0.29999998, -4, 1.4499999, 0.29999998, -4, -1.4499999, 0.29999998, -4, -1.4499999, -0.29999998, -4, 1.4499999, -0.29999998, -4, 1.4499999, 0.29999998, -4, 1.4499999, -0.29999998, -2.7, 1.4499999, 0.29999998, -2.7, 1.4499999, 0.29999998, -4, 1.4499999, -0.29999998, -4, 1.4499999, -0.29999998, -2.7, 1.4499999, 0.29999998, -2.7, 4.25, -0.29999998, -2.7, 4.25, 0.29999998, -2.7, 1.4499999, 0.29999998, -2.7, 1.4499999, -0.29999998, -2.7, 4.25, -0.29999998, -2.7, 4.25, 0.29999998, -2.7, 4.25, -0.29999998, 2.7, 4.25, 0.29999998, 2.7, 4.25, 0.29999998, -2.7, 4.25, -0.29999998, -2.7, 4.25, -0.29999998, 2.7, 4.25, 0.29999998, 2.7, 1.1999999, -0.29999998, 2.7, 1.1999999, 0.29999998, 2.7, 4.25, 0.29999998, 2.7, 4.25, -0.29999998, 2.7, 1.1999999, -0.29999998, 2.7, 1.1999999, 0.29999998, 2.7, 1.1999999, -0.29999998, 3.6, 1.1999999, 0.29999998, 3.6, 1.1999999, 0.29999998, 2.7, 1.1999999, -0.29999998, 2.7, 1.1999999, -0.29999998, 3.6, 1.1999999, 0.29999998, 3.6, -1.75, -0.29999998, 3.6, -1.75, 0.29999998, 3.6, 1.1999999, 0.29999998, 3.6, 1.1999999, -0.29999998, 3.6, -1.75, -0.29999998, 3.6, -1.75, 0.29999998, 3.6, -1.75, -0.29999998, 2.7, -1.75, 0.29999998, 2.7, -1.75, 0.29999998, 3.6, -1.75, -0.29999998, 3.6, -1.75, -0.29999998, 2.7, -1.75, 0.29999998, 2.7, -4, -0.29999998, 2.7, -4, 0.29999998, 2.7, -1.75, 0.29999998, 2.7, -1.75, -0.29999998, 2.7, -4, -0.29999998, 2.7, -4, 0.29999998, 2.7, -4, -0.29999998, -2.7, -4, 0.29999998, -2.7, -4, 0.29999998, 2.7, -4, -0.29999998, 2.7, -4, -0.29999998, -2.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape_SummitShelterSidePorchRoof"]
+size = Vector3(1.65, 0.22, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_SummitShelterPorchSupport"]
+size = Vector3(0.27, 1.65, 0.27)
+
+[sub_resource type="BoxShape3D" id="BoxShape_EastOverlookWindbreak"]
+size = Vector3(6.8, 6.2, 0.38)
+
+[sub_resource type="BoxShape3D" id="BoxShape_EastOverlookBench"]
+size = Vector3(2, 0.64, 0.65)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_EastOverlookRoof"]
+data = PackedVector3Array(-3.1499999, 0.19999999, 1.8, -4.1, 0.19999999, -0.099999994, -2.7, 0.19999999, -2.2, -3.1499999, -0.19999999, 1.8, -2.7, -0.19999999, -2.2, -4.1, -0.19999999, -0.099999994, -2.7, 0.19999999, -2.2, 0.29999998, 0.19999999, -2.3999999, 2.85, 0.19999999, -1.4, -2.7, -0.19999999, -2.2, 2.85, -0.19999999, -1.4, 0.29999998, -0.19999999, -2.3999999, 2.85, 0.19999999, -1.4, 4, 0.19999999, 0.25, 3.8, 0.19999999, 1.8, 2.85, -0.19999999, -1.4, 3.8, -0.19999999, 1.8, 4, -0.19999999, 0.25, 3.8, 0.19999999, 1.8, -3.1499999, 0.19999999, 1.8, -2.7, 0.19999999, -2.2, 3.8, -0.19999999, 1.8, -2.7, -0.19999999, -2.2, -3.1499999, -0.19999999, 1.8, -2.7, 0.19999999, -2.2, 2.85, 0.19999999, -1.4, 3.8, 0.19999999, 1.8, -2.7, -0.19999999, -2.2, 3.8, -0.19999999, 1.8, 2.85, -0.19999999, -1.4, -4.1, 0.19999999, -0.099999994, -2.7, -0.19999999, -2.2, -2.7, 0.19999999, -2.2, -4.1, 0.19999999, -0.099999994, -4.1, -0.19999999, -0.099999994, -2.7, -0.19999999, -2.2, -2.7, 0.19999999, -2.2, 0.29999998, -0.19999999, -2.3999999, 0.29999998, 0.19999999, -2.3999999, -2.7, 0.19999999, -2.2, -2.7, -0.19999999, -2.2, 0.29999998, -0.19999999, -2.3999999, 0.29999998, 0.19999999, -2.3999999, 2.85, -0.19999999, -1.4, 2.85, 0.19999999, -1.4, 0.29999998, 0.19999999, -2.3999999, 0.29999998, -0.19999999, -2.3999999, 2.85, -0.19999999, -1.4, 2.85, 0.19999999, -1.4, 4, -0.19999999, 0.25, 4, 0.19999999, 0.25, 2.85, 0.19999999, -1.4, 2.85, -0.19999999, -1.4, 4, -0.19999999, 0.25, 4, 0.19999999, 0.25, 3.8, -0.19999999, 1.8, 3.8, 0.19999999, 1.8, 4, 0.19999999, 0.25, 4, -0.19999999, 0.25, 3.8, -0.19999999, 1.8, 3.8, 0.19999999, 1.8, -3.1499999, -0.19999999, 1.8, -3.1499999, 0.19999999, 1.8, 3.8, 0.19999999, 1.8, 3.8, -0.19999999, 1.8, -3.1499999, -0.19999999, 1.8, -3.1499999, 0.19999999, 1.8, -4.1, -0.19999999, -0.099999994, -4.1, 0.19999999, -0.099999994, -3.1499999, 0.19999999, 1.8, -3.1499999, -0.19999999, 1.8, -4.1, -0.19999999, -0.099999994)
+
+[sub_resource type="BoxShape3D" id="BoxShape_EastOverlookDeckStep"]
+size = Vector3(1.05, 0.46, 2.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape_CrossingStoreServiceWall"]
+size = Vector3(0.46, 5.31, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_CrossingStoreRearWall"]
+size = Vector3(4.05, 5.31, 0.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape_CrossingStoreCounter"]
+size = Vector3(0.61, 0.96, 2.15)
+
+[sub_resource type="BoxShape3D" id="BoxShape_CrossingStoreServicePost"]
+size = Vector3(0.33, 5.31, 0.33)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_CrossingStoreRoof"]
+data = PackedVector3Array(-2.6499999, 0.22, 2.55, -2.6499999, 0.22, -2, -1.9, 0.22, -2.8, -2.6499999, -0.22, 2.55, -1.9, -0.22, -2.8, -2.6499999, -0.22, -2, -1.9, 0.22, -2.8, 1.9499999, 0.22, -2.8, 2.8999999, 0.22, -1.8499999, -1.9, -0.22, -2.8, 2.8999999, -0.22, -1.8499999, 1.9499999, -0.22, -2.8, 2.8999999, 0.22, -1.8499999, 2.8999999, 0.22, 2.55, -2.6499999, 0.22, 2.55, 2.8999999, -0.22, -1.8499999, -2.6499999, -0.22, 2.55, 2.8999999, -0.22, 2.55, -2.6499999, 0.22, 2.55, -1.9, 0.22, -2.8, 2.8999999, 0.22, -1.8499999, -2.6499999, -0.22, 2.55, 2.8999999, -0.22, -1.8499999, -1.9, -0.22, -2.8, -2.6499999, 0.22, -2, -1.9, -0.22, -2.8, -1.9, 0.22, -2.8, -2.6499999, 0.22, -2, -2.6499999, -0.22, -2, -1.9, -0.22, -2.8, -1.9, 0.22, -2.8, 1.9499999, -0.22, -2.8, 1.9499999, 0.22, -2.8, -1.9, 0.22, -2.8, -1.9, -0.22, -2.8, 1.9499999, -0.22, -2.8, 1.9499999, 0.22, -2.8, 2.8999999, -0.22, -1.8499999, 2.8999999, 0.22, -1.8499999, 1.9499999, 0.22, -2.8, 1.9499999, -0.22, -2.8, 2.8999999, -0.22, -1.8499999, 2.8999999, 0.22, -1.8499999, 2.8999999, -0.22, 2.55, 2.8999999, 0.22, 2.55, 2.8999999, 0.22, -1.8499999, 2.8999999, -0.22, -1.8499999, 2.8999999, -0.22, 2.55, 2.8999999, 0.22, 2.55, -2.6499999, -0.22, 2.55, -2.6499999, 0.22, 2.55, 2.8999999, 0.22, 2.55, 2.8999999, -0.22, 2.55, -2.6499999, -0.22, 2.55, -2.6499999, 0.22, 2.55, -2.6499999, -0.22, -2, -2.6499999, 0.22, -2, -2.6499999, 0.22, 2.55, -2.6499999, -0.22, 2.55, -2.6499999, -0.22, -2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_InfirmaryWardWall"]
+size = Vector3(0.36, 6.13, 4.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape_InfirmaryRearWardWall"]
+size = Vector3(4.48, 6.13, 0.38)
+
+[sub_resource type="BoxShape3D" id="BoxShape_InfirmaryWestPost"]
+size = Vector3(0.34, 6.13, 0.34)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_InfirmaryRoof"]
+data = PackedVector3Array(-2.85, 0.26, 2.8, -2.85, 0.26, -2.8, -1.3, 0.26, -2.8, -2.85, -0.26, 2.8, -1.3, -0.26, -2.8, -2.85, -0.26, -2.8, 1.1999999, 0.26, -2, 1.1999999, 0.26, -2.8, 2.75, 0.26, -2.8, 1.1999999, -0.26, -2, 2.75, -0.26, -2.8, 1.1999999, -0.26, -2.8, 2.75, 0.26, -2.8, 2.75, 0.26, 2.8, 1.1999999, 0.26, 2.8, 2.75, -0.26, -2.8, 1.1999999, -0.26, 2.8, 2.75, -0.26, 2.8, -1.3, 0.26, 1.9, -1.3, 0.26, 2.8, -2.85, 0.26, 2.8, -1.3, -0.26, 1.9, -2.85, -0.26, 2.8, -1.3, -0.26, 2.8, -2.85, 0.26, 2.8, -1.3, 0.26, -2.8, -1.3, 0.26, -2, -2.85, -0.26, 2.8, -1.3, -0.26, -2, -1.3, -0.26, -2.8, 2.75, 0.26, -2.8, 1.1999999, 0.26, 2.8, 1.1999999, 0.26, 1.9, 2.75, -0.26, -2.8, 1.1999999, -0.26, 1.9, 1.1999999, -0.26, 2.8, -1.3, 0.26, 1.9, -2.85, 0.26, 2.8, -1.3, 0.26, -2, -1.3, -0.26, 1.9, -1.3, -0.26, -2, -2.85, -0.26, 2.8, 1.1999999, 0.26, -2, 2.75, 0.26, -2.8, 1.1999999, 0.26, 1.9, 1.1999999, -0.26, -2, 1.1999999, -0.26, 1.9, 2.75, -0.26, -2.8, 1.1999999, 0.26, 1.9, -1.3, 0.26, 1.9, -1.3, 0.26, -2, 1.1999999, -0.26, 1.9, -1.3, -0.26, -2, -1.3, -0.26, 1.9, -1.3, 0.26, -2, 1.1999999, 0.26, -2, 1.1999999, 0.26, 1.9, -1.3, -0.26, -2, 1.1999999, -0.26, 1.9, 1.1999999, -0.26, -2, -2.85, 0.26, -2.8, -1.3, -0.26, -2.8, -1.3, 0.26, -2.8, -2.85, 0.26, -2.8, -2.85, -0.26, -2.8, -1.3, -0.26, -2.8, -1.3, 0.26, -2.8, -1.3, -0.26, -2, -1.3, 0.26, -2, -1.3, 0.26, -2.8, -1.3, -0.26, -2.8, -1.3, -0.26, -2, -1.3, 0.26, -2, 1.1999999, -0.26, -2, 1.1999999, 0.26, -2, -1.3, 0.26, -2, -1.3, -0.26, -2, 1.1999999, -0.26, -2, 1.1999999, 0.26, -2, 1.1999999, -0.26, -2.8, 1.1999999, 0.26, -2.8, 1.1999999, 0.26, -2, 1.1999999, -0.26, -2, 1.1999999, -0.26, -2.8, 1.1999999, 0.26, -2.8, 2.75, -0.26, -2.8, 2.75, 0.26, -2.8, 1.1999999, 0.26, -2.8, 1.1999999, -0.26, -2.8, 2.75, -0.26, -2.8, 2.75, 0.26, -2.8, 2.75, -0.26, 2.8, 2.75, 0.26, 2.8, 2.75, 0.26, -2.8, 2.75, -0.26, -2.8, 2.75, -0.26, 2.8, 2.75, 0.26, 2.8, 1.1999999, -0.26, 2.8, 1.1999999, 0.26, 2.8, 2.75, 0.26, 2.8, 2.75, -0.26, 2.8, 1.1999999, -0.26, 2.8, 1.1999999, 0.26, 2.8, 1.1999999, -0.26, 1.9, 1.1999999, 0.26, 1.9, 1.1999999, 0.26, 2.8, 1.1999999, -0.26, 2.8, 1.1999999, -0.26, 1.9, 1.1999999, 0.26, 1.9, -1.3, -0.26, 1.9, -1.3, 0.26, 1.9, 1.1999999, 0.26, 1.9, 1.1999999, -0.26, 1.9, -1.3, -0.26, 1.9, -1.3, 0.26, 1.9, -1.3, -0.26, 2.8, -1.3, 0.26, 2.8, -1.3, 0.26, 1.9, -1.3, -0.26, 1.9, -1.3, -0.26, 2.8, -1.3, 0.26, 2.8, -2.85, -0.26, 2.8, -2.85, 0.26, 2.8, -1.3, 0.26, 2.8, -1.3, -0.26, 2.8, -2.85, -0.26, 2.8, -2.85, 0.26, 2.8, -2.85, -0.26, -2.8, -2.85, 0.26, -2.8, -2.85, 0.26, 2.8, -2.85, -0.26, 2.8, -2.85, -0.26, -2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape_InfirmaryTriageCanopy"]
+size = Vector3(1.2, 0.21, 2.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape_InfirmaryTriageSupport"]
+size = Vector3(0.25, 1.58, 0.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape_DescentShelterRearBulkhead"]
+size = Vector3(4.15, 6.53, 0.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape_DescentShelterWestBulkhead"]
+size = Vector3(0.39, 6.53, 2.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape_DescentShelterEastPillar"]
+size = Vector3(0.44, 6.53, 0.44)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_DescentShelterRoof"]
+data = PackedVector3Array(-3.4499998, 0.31, -1.5999999, -2.05, 0.31, -2.9499998, 1.8, 0.31, -2.9499998, -3.4499998, -0.31, -1.5999999, 1.8, -0.31, -2.9499998, -2.05, -0.31, -2.9499998, 1.8, 0.31, -2.9499998, 3.35, 0.31, -1.55, 3.35, 0.31, 1.5999999, 1.8, -0.31, -2.9499998, 3.35, -0.31, 1.5999999, 3.35, -0.31, -1.55, 3.35, 0.31, 1.5999999, 1.9, 0.31, 3.1499999, -1.9, 0.31, 3.1499999, 3.35, -0.31, 1.5999999, -1.9, -0.31, 3.1499999, 1.9, -0.31, 3.1499999, -1.9, 0.31, 3.1499999, -3.4499998, 0.31, 1.55, -3.4499998, 0.31, -1.5999999, -1.9, -0.31, 3.1499999, -3.4499998, -0.31, -1.5999999, -3.4499998, -0.31, 1.55, -3.4499998, 0.31, -1.5999999, 1.8, 0.31, -2.9499998, 3.35, 0.31, 1.5999999, -3.4499998, -0.31, -1.5999999, 3.35, -0.31, 1.5999999, 1.8, -0.31, -2.9499998, 3.35, 0.31, 1.5999999, -1.9, 0.31, 3.1499999, -3.4499998, 0.31, -1.5999999, 3.35, -0.31, 1.5999999, -3.4499998, -0.31, -1.5999999, -1.9, -0.31, 3.1499999, -2.05, 0.31, -2.9499998, 1.8, -0.31, -2.9499998, 1.8, 0.31, -2.9499998, -2.05, 0.31, -2.9499998, -2.05, -0.31, -2.9499998, 1.8, -0.31, -2.9499998, 1.8, 0.31, -2.9499998, 3.35, -0.31, -1.55, 3.35, 0.31, -1.55, 1.8, 0.31, -2.9499998, 1.8, -0.31, -2.9499998, 3.35, -0.31, -1.55, 3.35, 0.31, -1.55, 3.35, -0.31, 1.5999999, 3.35, 0.31, 1.5999999, 3.35, 0.31, -1.55, 3.35, -0.31, -1.55, 3.35, -0.31, 1.5999999, 3.35, 0.31, 1.5999999, 1.9, -0.31, 3.1499999, 1.9, 0.31, 3.1499999, 3.35, 0.31, 1.5999999, 3.35, -0.31, 1.5999999, 1.9, -0.31, 3.1499999, 1.9, 0.31, 3.1499999, -1.9, -0.31, 3.1499999, -1.9, 0.31, 3.1499999, 1.9, 0.31, 3.1499999, 1.9, -0.31, 3.1499999, -1.9, -0.31, 3.1499999, -1.9, 0.31, 3.1499999, -3.4499998, -0.31, 1.55, -3.4499998, 0.31, 1.55, -1.9, 0.31, 3.1499999, -1.9, -0.31, 3.1499999, -3.4499998, -0.31, 1.55, -3.4499998, 0.31, 1.55, -3.4499998, -0.31, -1.5999999, -3.4499998, 0.31, -1.5999999, -3.4499998, 0.31, 1.55, -3.4499998, -0.31, 1.55, -3.4499998, -0.31, -1.5999999, -3.4499998, 0.31, -1.5999999, -2.05, -0.31, -2.9499998, -2.05, 0.31, -2.9499998, -3.4499998, 0.31, -1.5999999, -3.4499998, -0.31, -1.5999999, -2.05, -0.31, -2.9499998)
+
+[sub_resource type="BoxShape3D" id="BoxShape_DescentShelterStorageNiche"]
+size = Vector3(0.8, 0.78, 0.72)
+
+[sub_resource type="BoxShape3D" id="BoxShape_SupplyLockerCargoPartition"]
+size = Vector3(0.34, 4.45, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_SupplyLockerLockerWall"]
+size = Vector3(0.42, 4.45, 3.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape_SupplyLockerToolChest"]
+size = Vector3(0.8, 1.06, 1.05)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_SupplyLockerRoof"]
+data = PackedVector3Array(-1.9499999, 0.19999999, 2, -1.9499999, 0.19999999, -2.7, 2.7, 0.19999999, -1.35, -1.9499999, -0.19999999, 2, 2.7, -0.19999999, -1.35, -1.9499999, -0.19999999, -2.7, 2.7, 0.19999999, -1.35, 2.3, 0.19999999, 1.9, 0.75, 0.19999999, 2.55, 2.7, -0.19999999, -1.35, 0.75, -0.19999999, 2.55, 2.3, -0.19999999, 1.9, 0.75, 0.19999999, 2.55, -1.9499999, 0.19999999, 2, 2.7, 0.19999999, -1.35, 0.75, -0.19999999, 2.55, 2.7, -0.19999999, -1.35, -1.9499999, -0.19999999, 2, -1.9499999, 0.19999999, -2.7, 2.7, -0.19999999, -1.35, 2.7, 0.19999999, -1.35, -1.9499999, 0.19999999, -2.7, -1.9499999, -0.19999999, -2.7, 2.7, -0.19999999, -1.35, 2.7, 0.19999999, -1.35, 2.3, -0.19999999, 1.9, 2.3, 0.19999999, 1.9, 2.7, 0.19999999, -1.35, 2.7, -0.19999999, -1.35, 2.3, -0.19999999, 1.9, 2.3, 0.19999999, 1.9, 0.75, -0.19999999, 2.55, 0.75, 0.19999999, 2.55, 2.3, 0.19999999, 1.9, 2.3, -0.19999999, 1.9, 0.75, -0.19999999, 2.55, 0.75, 0.19999999, 2.55, -1.9499999, -0.19999999, 2, -1.9499999, 0.19999999, 2, 0.75, 0.19999999, 2.55, 0.75, -0.19999999, 2.55, -1.9499999, -0.19999999, 2, -1.9499999, 0.19999999, 2, -1.9499999, -0.19999999, -2.7, -1.9499999, 0.19999999, -2.7, -1.9499999, 0.19999999, 2, -1.9499999, -0.19999999, 2, -1.9499999, -0.19999999, -2.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ExitDispatchTicketWall"]
+size = Vector3(0.4, 4.73, 3.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ExitDispatchCounter"]
+size = Vector3(1.75, 0.98, 0.52)
+
+[sub_resource type="BoxShape3D" id="BoxShape_ExitDispatchSignColumn"]
+size = Vector3(0.32, 4.73, 0.32)
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_ExitDispatchRoof"]
+data = PackedVector3Array(-2.45, 0.235, 1.35, -2.6499999, 0.235, -2.2, 2.6499999, 0.235, -2.2, -2.45, -0.235, 1.35, 2.6499999, -0.235, -2.2, -2.6499999, -0.235, -2.2, 2.6499999, 0.235, -2.2, 2.45, 0.235, 1.35, 0.099999994, 0.235, 2.8999999, 2.6499999, -0.235, -2.2, 0.099999994, -0.235, 2.8999999, 2.45, -0.235, 1.35, 0.099999994, 0.235, 2.8999999, -2.45, 0.235, 1.35, 2.6499999, 0.235, -2.2, 0.099999994, -0.235, 2.8999999, 2.6499999, -0.235, -2.2, -2.45, -0.235, 1.35, -2.6499999, 0.235, -2.2, 2.6499999, -0.235, -2.2, 2.6499999, 0.235, -2.2, -2.6499999, 0.235, -2.2, -2.6499999, -0.235, -2.2, 2.6499999, -0.235, -2.2, 2.6499999, 0.235, -2.2, 2.45, -0.235, 1.35, 2.45, 0.235, 1.35, 2.6499999, 0.235, -2.2, 2.6499999, -0.235, -2.2, 2.45, -0.235, 1.35, 2.45, 0.235, 1.35, 0.099999994, -0.235, 2.8999999, 0.099999994, 0.235, 2.8999999, 2.45, 0.235, 1.35, 2.45, -0.235, 1.35, 0.099999994, -0.235, 2.8999999, 0.099999994, 0.235, 2.8999999, -2.45, -0.235, 1.35, -2.45, 0.235, 1.35, 0.099999994, 0.235, 2.8999999, 0.099999994, -0.235, 2.8999999, -2.45, -0.235, 1.35, -2.45, 0.235, 1.35, -2.6499999, -0.235, -2.2, -2.6499999, 0.235, -2.2, -2.45, 0.235, 1.35, -2.45, -0.235, 1.35, -2.6499999, -0.235, -2.2)
+
+[node name="Buildings" type="Node3D" unique_id=370002001]
+
+[node name="ApproachShelter" parent="." unique_id=370000043 instance=ExtResource("1_approach")]
+transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, -4, 4.145, 39)
+
+[node name="ArrivalKiosk" type="StaticBody3D" parent="." unique_id=370002010]
+transform = Transform3D(0.25882, 0, -0.96593, 0, 1, 0, 0.96593, 0, 0.25882, -13.5, 3.32, 15.75)
+collision_mask = 0
+
+[node name="Counter" type="MeshInstance3D" parent="ArrivalKiosk" unique_id=370002011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 0.46, 0.45)
+mesh = SubResource("BoxMesh_ArrivalKioskCounter")
+
+[node name="CounterShape" type="CollisionShape3D" parent="ArrivalKiosk" unique_id=370002012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 0.46, 0.45)
+shape = SubResource("BoxShape_ArrivalKioskCounter")
+
+[node name="ServiceWall" type="MeshInstance3D" parent="ArrivalKiosk" unique_id=370002013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.975, 1.35)
+mesh = SubResource("BoxMesh_ArrivalKioskServiceWall")
+
+[node name="ServiceWallShape" type="CollisionShape3D" parent="ArrivalKiosk" unique_id=370002014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.975, 1.35)
+shape = SubResource("BoxShape_ArrivalKioskServiceWall")
+
+[node name="PorchPost" type="MeshInstance3D" parent="ArrivalKiosk" unique_id=370002015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.975, -0.85)
+mesh = SubResource("BoxMesh_ArrivalKioskPorchPost")
+
+[node name="PorchPostShape" type="CollisionShape3D" parent="ArrivalKiosk" unique_id=370002016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.975, -0.85)
+shape = SubResource("BoxShape_ArrivalKioskPorchPost")
+
+[node name="Canopy" type="MeshInstance3D" parent="ArrivalKiosk" unique_id=370002017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.125, 0)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_ArrivalKioskRoof")
+
+[node name="CanopyShape" type="CollisionShape3D" parent="ArrivalKiosk" unique_id=370002018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.125, 0)
+shape = SubResource("ConcavePolygonShape3D_ArrivalKioskRoof")
+
+[node name="CommsOffice" type="StaticBody3D" parent="." unique_id=370002019]
+transform = Transform3D(0.92718, 0, 0.37461, 0, 1, 0, -0.37461, 0, 0.92718, 17.5, 4.145, 29.5)
+collision_mask = 0
+
+[node name="RearWall" type="MeshInstance3D" parent="CommsOffice" unique_id=370002020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.93, 1.85)
+mesh = SubResource("BoxMesh_CommsOfficeRearWall")
+
+[node name="RearWallShape" type="CollisionShape3D" parent="CommsOffice" unique_id=370002021]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.93, 1.85)
+shape = SubResource("BoxShape_CommsOfficeRearWall")
+
+[node name="EquipmentWall" type="MeshInstance3D" parent="CommsOffice" unique_id=370002022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.67, 2.93, 0)
+mesh = SubResource("BoxMesh_CommsOfficeEquipmentWall")
+
+[node name="EquipmentWallShape" type="CollisionShape3D" parent="CommsOffice" unique_id=370002023]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.67, 2.93, 0)
+shape = SubResource("BoxShape_CommsOfficeEquipmentWall")
+
+[node name="PorchPillar" type="MeshInstance3D" parent="CommsOffice" unique_id=370002024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 0.81, -2.3)
+mesh = SubResource("BoxMesh_CommsOfficePorchPillar")
+
+[node name="PorchPillarShape" type="CollisionShape3D" parent="CommsOffice" unique_id=370002025]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 0.81, -2.3)
+shape = SubResource("BoxShape_CommsOfficePorchPillar")
+
+[node name="PorchCanopy" type="MeshInstance3D" parent="CommsOffice" unique_id=370002026]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 1.7, -1.95)
+mesh = SubResource("BoxMesh_CommsOfficePorchCanopy")
+
+[node name="PorchCanopyShape" type="CollisionShape3D" parent="CommsOffice" unique_id=370002027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 1.7, -1.95)
+shape = SubResource("BoxShape_CommsOfficePorchCanopy")
+
+[node name="OfficeRoof" type="MeshInstance3D" parent="CommsOffice" unique_id=370002028]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.13, 0.35)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_CommsOfficeRoof")
+
+[node name="OfficeRoofShape" type="CollisionShape3D" parent="CommsOffice" unique_id=370002029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.13, 0.35)
+shape = SubResource("ConcavePolygonShape3D_CommsOfficeRoof")
+
+[node name="WestWorkshop" type="StaticBody3D" parent="." unique_id=370002030]
+transform = Transform3D(0.97815, 0, -0.20791, 0, 1, 0, 0.20791, 0, 0.97815, -20.5, 4.145, 54.5)
+collision_mask = 0
+
+[node name="RearWall" type="MeshInstance3D" parent="WestWorkshop" unique_id=370002031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.425, 2.8)
+mesh = SubResource("BoxMesh_WestWorkshopRearWall")
+
+[node name="RearWallShape" type="CollisionShape3D" parent="WestWorkshop" unique_id=370002032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.425, 2.8)
+shape = SubResource("BoxShape_WestWorkshopRearWall")
+
+[node name="WorkshopWall" type="MeshInstance3D" parent="WestWorkshop" unique_id=370002033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 2.425, 0.25)
+mesh = SubResource("BoxMesh_WestWorkshopWorkshopWall")
+
+[node name="WorkshopWallShape" type="CollisionShape3D" parent="WestWorkshop" unique_id=370002034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 2.425, 0.25)
+shape = SubResource("BoxShape_WestWorkshopWorkshopWall")
+
+[node name="ToolBench" type="MeshInstance3D" parent="WestWorkshop" unique_id=370002035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.47, 1.1)
+mesh = SubResource("BoxMesh_WestWorkshopToolBench")
+
+[node name="ToolBenchShape" type="CollisionShape3D" parent="WestWorkshop" unique_id=370002036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0.47, 1.1)
+shape = SubResource("BoxShape_WestWorkshopToolBench")
+
+[node name="LoadingPost" type="MeshInstance3D" parent="WestWorkshop" unique_id=370002037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 2.425, -1.75)
+mesh = SubResource("BoxMesh_WestWorkshopLoadingPost")
+
+[node name="LoadingPostShape" type="CollisionShape3D" parent="WestWorkshop" unique_id=370002038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 2.425, -1.75)
+shape = SubResource("BoxShape_WestWorkshopLoadingPost")
+
+[node name="BayRoof" type="MeshInstance3D" parent="WestWorkshop" unique_id=370002039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 5.075, 0.65)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_WestWorkshopRoof")
+
+[node name="BayRoofShape" type="CollisionShape3D" parent="WestWorkshop" unique_id=370002040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 5.075, 0.65)
+shape = SubResource("ConcavePolygonShape3D_WestWorkshopRoof")
+
+[node name="LoadingAwning" type="MeshInstance3D" parent="WestWorkshop" unique_id=370002041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.69, -2.45)
+mesh = SubResource("BoxMesh_WestWorkshopLoadingAwning")
+
+[node name="LoadingAwningShape" type="CollisionShape3D" parent="WestWorkshop" unique_id=370002042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 1.69, -2.45)
+shape = SubResource("BoxShape_WestWorkshopLoadingAwning")
+
+[node name="FuelDepot" type="StaticBody3D" parent="." unique_id=370002043]
+transform = Transform3D(-0.95106, 0, -0.30902, 0, 1, 0, 0.30902, 0, -0.95106, 20, 4.145, 48.5)
+collision_mask = 0
+
+[node name="TankHousing" type="MeshInstance3D" parent="FuelDepot" unique_id=370002044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 3.2, 0.45)
+mesh = SubResource("BoxMesh_FuelDepotTankHousing")
+
+[node name="TankHousingShape" type="CollisionShape3D" parent="FuelDepot" unique_id=370002045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 3.2, 0.45)
+shape = SubResource("BoxShape_FuelDepotTankHousing")
+
+[node name="ServicePillar" type="MeshInstance3D" parent="FuelDepot" unique_id=370002046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 3.2, -1.45)
+mesh = SubResource("BoxMesh_FuelDepotServicePillar")
+
+[node name="ServicePillarShape" type="CollisionShape3D" parent="FuelDepot" unique_id=370002047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 3.2, -1.45)
+shape = SubResource("BoxShape_FuelDepotServicePillar")
+
+[node name="ValveCabinet" type="MeshInstance3D" parent="FuelDepot" unique_id=370002048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.65, 1.25)
+mesh = SubResource("BoxMesh_FuelDepotValveCabinet")
+
+[node name="ValveCabinetShape" type="CollisionShape3D" parent="FuelDepot" unique_id=370002049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 0.65, 1.25)
+shape = SubResource("BoxShape_FuelDepotValveCabinet")
+
+[node name="DepotRoof" type="MeshInstance3D" parent="FuelDepot" unique_id=370002050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.65, 0)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_FuelDepotRoof")
+
+[node name="DepotRoofShape" type="CollisionShape3D" parent="FuelDepot" unique_id=370002051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.65, 0)
+shape = SubResource("ConcavePolygonShape3D_FuelDepotRoof")
+
+[node name="RelayBooth" type="StaticBody3D" parent="." unique_id=370002052]
+transform = Transform3D(0.37461, 0, 0.92718, 0, 1, 0, -0.92718, 0, 0.37461, -11, 4.55357, 67.5)
+collision_mask = 0
+
+[node name="ReceiverCabinet" type="MeshInstance3D" parent="RelayBooth" unique_id=370002053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 3.45, 0.4)
+mesh = SubResource("BoxMesh_RelayBoothReceiverCabinet")
+
+[node name="ReceiverCabinetShape" type="CollisionShape3D" parent="RelayBooth" unique_id=370002054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 3.45, 0.4)
+shape = SubResource("BoxShape_RelayBoothReceiverCabinet")
+
+[node name="RearWing" type="MeshInstance3D" parent="RelayBooth" unique_id=370002055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 3.45, 1.55)
+mesh = SubResource("BoxMesh_RelayBoothRearWing")
+
+[node name="RearWingShape" type="CollisionShape3D" parent="RelayBooth" unique_id=370002056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 3.45, 1.55)
+shape = SubResource("BoxShape_RelayBoothRearWing")
+
+[node name="CornerColumn" type="MeshInstance3D" parent="RelayBooth" unique_id=370002057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 3.45, -1.24)
+mesh = SubResource("BoxMesh_RelayBoothCornerColumn")
+
+[node name="CornerColumnShape" type="CollisionShape3D" parent="RelayBooth" unique_id=370002058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.38, 3.45, -1.24)
+shape = SubResource("BoxShape_RelayBoothCornerColumn")
+
+[node name="RelayRoof" type="MeshInstance3D" parent="RelayBooth" unique_id=370002059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 7.175, 0.16)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_RelayBoothRoof")
+
+[node name="RelayRoofShape" type="CollisionShape3D" parent="RelayBooth" unique_id=370002060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 7.175, 0.16)
+shape = SubResource("ConcavePolygonShape3D_RelayBoothRoof")
+
+[node name="WeatherLab" type="StaticBody3D" parent="." unique_id=370002061]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 13, 5.11071, 82.5)
+collision_mask = 0
+
+[node name="AirIntake" type="MeshInstance3D" parent="WeatherLab" unique_id=370002062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 1.45)
+mesh = SubResource("BoxMesh_WeatherLabAirIntake")
+
+[node name="AirIntakeShape" type="CollisionShape3D" parent="WeatherLab" unique_id=370002063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 1.45)
+shape = SubResource("BoxShape_WeatherLabAirIntake")
+
+[node name="WestColumn" type="MeshInstance3D" parent="WeatherLab" unique_id=370002064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 3.6, -0.7)
+mesh = SubResource("BoxMesh_WeatherLabWestColumn")
+
+[node name="WestColumnShape" type="CollisionShape3D" parent="WeatherLab" unique_id=370002065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 3.6, -0.7)
+shape = SubResource("BoxShape_WeatherLabWestColumn")
+
+[node name="EastColumn" type="MeshInstance3D" parent="WeatherLab" unique_id=370002066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 3.6, -0.7)
+mesh = SubResource("BoxMesh_WeatherLabWestColumn")
+
+[node name="EastColumnShape" type="CollisionShape3D" parent="WeatherLab" unique_id=370002067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 3.6, -0.7)
+shape = SubResource("BoxShape_WeatherLabWestColumn")
+
+[node name="DomeDeck" type="MeshInstance3D" parent="WeatherLab" unique_id=370002068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 0)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_WeatherLabRoof")
+
+[node name="DomeDeckShape" type="CollisionShape3D" parent="WeatherLab" unique_id=370002069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 0)
+shape = SubResource("ConcavePolygonShape3D_WeatherLabRoof")
+
+[node name="WestArchive" type="StaticBody3D" parent="." unique_id=370002070]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -24, 5.12, 98)
+collision_mask = 0
+
+[node name="VaultWall" type="MeshInstance3D" parent="WestArchive" unique_id=370002071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 2.81, 0.85)
+mesh = SubResource("BoxMesh_WestArchiveVaultWall")
+
+[node name="VaultWallShape" type="CollisionShape3D" parent="WestArchive" unique_id=370002072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.75, 2.81, 0.85)
+shape = SubResource("BoxShape_WestArchiveVaultWall")
+
+[node name="RearWall" type="MeshInstance3D" parent="WestArchive" unique_id=370002073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 2.81, 2.85)
+mesh = SubResource("BoxMesh_WestArchiveRearWall")
+
+[node name="RearWallShape" type="CollisionShape3D" parent="WestArchive" unique_id=370002074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 2.81, 2.85)
+shape = SubResource("BoxShape_WestArchiveRearWall")
+
+[node name="ReadingPillar" type="MeshInstance3D" parent="WestArchive" unique_id=370002075]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 2.81, 0.12)
+mesh = SubResource("BoxMesh_WestArchiveReadingPillar")
+
+[node name="ReadingPillarShape" type="CollisionShape3D" parent="WestArchive" unique_id=370002076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 2.81, 0.12)
+shape = SubResource("BoxShape_WestArchiveReadingPillar")
+
+[node name="EntryCanopy" type="MeshInstance3D" parent="WestArchive" unique_id=370002077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.66, 1.67, -1.8)
+mesh = SubResource("BoxMesh_WestArchiveEntryCanopy")
+
+[node name="EntryCanopyShape" type="CollisionShape3D" parent="WestArchive" unique_id=370002078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.66, 1.67, -1.8)
+shape = SubResource("BoxShape_WestArchiveEntryCanopy")
+
+[node name="StackRoof" type="MeshInstance3D" parent="WestArchive" unique_id=370002079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 5.835, 1.05)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_WestArchiveRoof")
+
+[node name="StackRoofShape" type="CollisionShape3D" parent="WestArchive" unique_id=370002080]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 5.835, 1.05)
+shape = SubResource("ConcavePolygonShape3D_WestArchiveRoof")
+
+[node name="SummitShelter" type="StaticBody3D" parent="." unique_id=370002081]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, 1.75, 5.12, 112)
+collision_mask = 0
+
+[node name="WestLaboratoryWall" type="MeshInstance3D" parent="SummitShelter" unique_id=370002082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.45, 3.725, -0.2)
+mesh = SubResource("BoxMesh_SummitShelterWestLaboratoryWall")
+
+[node name="WestLaboratoryWallShape" type="CollisionShape3D" parent="SummitShelter" unique_id=370002083]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.45, 3.725, -0.2)
+shape = SubResource("BoxShape_SummitShelterWestLaboratoryWall")
+
+[node name="RearLaboratoryWall" type="MeshInstance3D" parent="SummitShelter" unique_id=370002084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 3.725, 2.65)
+mesh = SubResource("BoxMesh_SummitShelterRearLaboratoryWall")
+
+[node name="RearLaboratoryWallShape" type="CollisionShape3D" parent="SummitShelter" unique_id=370002085]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.33, 3.725, 2.65)
+shape = SubResource("BoxShape_SummitShelterRearLaboratoryWall")
+
+[node name="EastSupport" type="MeshInstance3D" parent="SummitShelter" unique_id=370002086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.88, 3.725, -0.75)
+mesh = SubResource("BoxMesh_SummitShelterEastSupport")
+
+[node name="EastSupportShape" type="CollisionShape3D" parent="SummitShelter" unique_id=370002087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.88, 3.725, -0.75)
+shape = SubResource("BoxShape_SummitShelterEastSupport")
+
+[node name="MainRoof" type="MeshInstance3D" parent="SummitShelter" unique_id=370002088]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 7.75, -0.1)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_SummitShelterRoof")
+
+[node name="MainRoofShape" type="CollisionShape3D" parent="SummitShelter" unique_id=370002089]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 7.75, -0.1)
+shape = SubResource("ConcavePolygonShape3D_SummitShelterRoof")
+
+[node name="SidePorchRoof" type="MeshInstance3D" parent="SummitShelter" unique_id=370002090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.12, 1.76, 0.7)
+mesh = SubResource("BoxMesh_SummitShelterSidePorchRoof")
+
+[node name="SidePorchRoofShape" type="CollisionShape3D" parent="SummitShelter" unique_id=370002091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.12, 1.76, 0.7)
+shape = SubResource("BoxShape_SummitShelterSidePorchRoof")
+
+[node name="PorchSupport" type="MeshInstance3D" parent="SummitShelter" unique_id=370002092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.68, 0.825, 1.48)
+mesh = SubResource("BoxMesh_SummitShelterPorchSupport")
+
+[node name="PorchSupportShape" type="CollisionShape3D" parent="SummitShelter" unique_id=370002093]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.68, 0.825, 1.48)
+shape = SubResource("BoxShape_SummitShelterPorchSupport")
+
+[node name="EastOverlook" type="StaticBody3D" parent="." unique_id=370002094]
+transform = Transform3D(-0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, -0.34202, 23, 5.12, 125)
+collision_mask = 0
+
+[node name="Windbreak" type="MeshInstance3D" parent="EastOverlook" unique_id=370002095]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 1.4)
+mesh = SubResource("BoxMesh_EastOverlookWindbreak")
+
+[node name="WindbreakShape" type="CollisionShape3D" parent="EastOverlook" unique_id=370002096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 1.4)
+shape = SubResource("BoxShape_EastOverlookWindbreak")
+
+[node name="ObservationSupport" type="MeshInstance3D" parent="EastOverlook" unique_id=370002097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 3.1, -1)
+mesh = SubResource("BoxMesh_EastOverlookObservationSupport")
+
+[node name="ObservationSupportShape" type="CollisionShape3D" parent="EastOverlook" unique_id=370002098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 3.1, -1)
+shape = SubResource("BoxShape_WeatherLabWestColumn_EastOverlook")
+
+[node name="Bench" type="MeshInstance3D" parent="EastOverlook" unique_id=370002099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0.32, 0.3)
+mesh = SubResource("BoxMesh_EastOverlookBench")
+
+[node name="BenchShape" type="CollisionShape3D" parent="EastOverlook" unique_id=370002100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.75, 0.32, 0.3)
+shape = SubResource("BoxShape_EastOverlookBench")
+
+[node name="ObservationRoof" type="MeshInstance3D" parent="EastOverlook" unique_id=370002101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 6.4, 0.14)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_EastOverlookRoof")
+
+[node name="ObservationRoofShape" type="CollisionShape3D" parent="EastOverlook" unique_id=370002102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 6.4, 0.14)
+shape = SubResource("ConcavePolygonShape3D_EastOverlookRoof")
+
+[node name="DeckStep" type="MeshInstance3D" parent="EastOverlook" unique_id=370002103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0.23, 0.2)
+mesh = SubResource("BoxMesh_EastOverlookDeckStep")
+
+[node name="DeckStepShape" type="CollisionShape3D" parent="EastOverlook" unique_id=370002104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0.23, 0.2)
+shape = SubResource("BoxShape_EastOverlookDeckStep")
+
+[node name="CrossingStore" type="StaticBody3D" parent="." unique_id=370002105]
+transform = Transform3D(0.85717, 0, 0.51504, 0, 1, 0, -0.51504, 0, 0.85717, -18, 4.845, 137)
+collision_mask = 0
+
+[node name="ServiceWall" type="MeshInstance3D" parent="CrossingStore" unique_id=370002106]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 2.655, 0.25)
+mesh = SubResource("BoxMesh_CrossingStoreServiceWall")
+
+[node name="ServiceWallShape" type="CollisionShape3D" parent="CrossingStore" unique_id=370002107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 2.655, 0.25)
+shape = SubResource("BoxShape_CrossingStoreServiceWall")
+
+[node name="RearWall" type="MeshInstance3D" parent="CrossingStore" unique_id=370002108]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.655, 2.2)
+mesh = SubResource("BoxMesh_CrossingStoreRearWall")
+
+[node name="RearWallShape" type="CollisionShape3D" parent="CrossingStore" unique_id=370002109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.655, 2.2)
+shape = SubResource("BoxShape_CrossingStoreRearWall")
+
+[node name="Counter" type="MeshInstance3D" parent="CrossingStore" unique_id=370002110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.08, 0.48, -0.25)
+mesh = SubResource("BoxMesh_CrossingStoreCounter")
+
+[node name="CounterShape" type="CollisionShape3D" parent="CrossingStore" unique_id=370002111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.08, 0.48, -0.25)
+shape = SubResource("BoxShape_CrossingStoreCounter")
+
+[node name="ServicePost" type="MeshInstance3D" parent="CrossingStore" unique_id=370002112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 2.655, -1.7)
+mesh = SubResource("BoxMesh_CrossingStoreServicePost")
+
+[node name="ServicePostShape" type="CollisionShape3D" parent="CrossingStore" unique_id=370002113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 2.655, -1.7)
+shape = SubResource("BoxShape_CrossingStoreServicePost")
+
+[node name="StoreRoof" type="MeshInstance3D" parent="CrossingStore" unique_id=370002114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.53, 0.1)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_CrossingStoreRoof")
+
+[node name="StoreRoofShape" type="CollisionShape3D" parent="CrossingStore" unique_id=370002115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.53, 0.1)
+shape = SubResource("ConcavePolygonShape3D_CrossingStoreRoof")
+
+[node name="Infirmary" type="StaticBody3D" parent="." unique_id=370002116]
+transform = Transform3D(0.93358, 0, -0.35837, 0, 1, 0, 0.35837, 0, 0.93358, 9.5, 4.22, 152)
+collision_mask = 0
+
+[node name="WardWall" type="MeshInstance3D" parent="Infirmary" unique_id=370002117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.88, 3.065, 0.42)
+mesh = SubResource("BoxMesh_InfirmaryWardWall")
+
+[node name="WardWallShape" type="CollisionShape3D" parent="Infirmary" unique_id=370002118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.88, 3.065, 0.42)
+shape = SubResource("BoxShape_InfirmaryWardWall")
+
+[node name="RearWardWall" type="MeshInstance3D" parent="Infirmary" unique_id=370002119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 3.065, 2.54)
+mesh = SubResource("BoxMesh_InfirmaryRearWardWall")
+
+[node name="RearWardWallShape" type="CollisionShape3D" parent="Infirmary" unique_id=370002120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18, 3.065, 2.54)
+shape = SubResource("BoxShape_InfirmaryRearWardWall")
+
+[node name="WestPost" type="MeshInstance3D" parent="Infirmary" unique_id=370002121]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 3.065, -1.8)
+mesh = SubResource("BoxMesh_InfirmaryWestPost")
+
+[node name="WestPostShape" type="CollisionShape3D" parent="Infirmary" unique_id=370002122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 3.065, -1.8)
+shape = SubResource("BoxShape_InfirmaryWestPost")
+
+[node name="WardRoof" type="MeshInstance3D" parent="Infirmary" unique_id=370002123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.39, 0.25)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_InfirmaryRoof")
+
+[node name="WardRoofShape" type="CollisionShape3D" parent="Infirmary" unique_id=370002124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.39, 0.25)
+shape = SubResource("ConcavePolygonShape3D_InfirmaryRoof")
+
+[node name="TriageCanopy" type="MeshInstance3D" parent="Infirmary" unique_id=370002125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.17, 1.7, 0.12)
+mesh = SubResource("BoxMesh_InfirmaryTriageCanopy")
+
+[node name="TriageCanopyShape" type="CollisionShape3D" parent="Infirmary" unique_id=370002126]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.17, 1.7, 0.12)
+shape = SubResource("BoxShape_InfirmaryTriageCanopy")
+
+[node name="TriageSupport" type="MeshInstance3D" parent="Infirmary" unique_id=370002127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.59, 0.79, 0.98)
+mesh = SubResource("BoxMesh_InfirmaryTriageSupport")
+
+[node name="TriageSupportShape" type="CollisionShape3D" parent="Infirmary" unique_id=370002128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.59, 0.79, 0.98)
+shape = SubResource("BoxShape_InfirmaryTriageSupport")
+
+[node name="DescentShelter" type="StaticBody3D" parent="." unique_id=370002129]
+transform = Transform3D(0.78801, 0, 0.61566, 0, 1, 0, -0.61566, 0, 0.78801, -12, 4.22, 166.5)
+collision_mask = 0
+
+[node name="RearBulkhead" type="MeshInstance3D" parent="DescentShelter" unique_id=370002130]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.265, 2.18)
+mesh = SubResource("BoxMesh_DescentShelterRearBulkhead")
+
+[node name="RearBulkheadShape" type="CollisionShape3D" parent="DescentShelter" unique_id=370002131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.265, 2.18)
+shape = SubResource("BoxShape_DescentShelterRearBulkhead")
+
+[node name="WestBulkhead" type="MeshInstance3D" parent="DescentShelter" unique_id=370002132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.13, 3.265, 0.48)
+mesh = SubResource("BoxMesh_DescentShelterWestBulkhead")
+
+[node name="WestBulkheadShape" type="CollisionShape3D" parent="DescentShelter" unique_id=370002133]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.13, 3.265, 0.48)
+shape = SubResource("BoxShape_DescentShelterWestBulkhead")
+
+[node name="EastPillar" type="MeshInstance3D" parent="DescentShelter" unique_id=370002134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 3.265, -0.95)
+mesh = SubResource("BoxMesh_DescentShelterEastPillar")
+
+[node name="EastPillarShape" type="CollisionShape3D" parent="DescentShelter" unique_id=370002135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 3.265, -0.95)
+shape = SubResource("BoxShape_DescentShelterEastPillar")
+
+[node name="HabitatDeck" type="MeshInstance3D" parent="DescentShelter" unique_id=370002136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.84, 0)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_DescentShelterRoof")
+
+[node name="HabitatDeckShape" type="CollisionShape3D" parent="DescentShelter" unique_id=370002137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.84, 0)
+shape = SubResource("ConcavePolygonShape3D_DescentShelterRoof")
+
+[node name="StorageNiche" type="MeshInstance3D" parent="DescentShelter" unique_id=370002138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.39, 1.26)
+mesh = SubResource("BoxMesh_DescentShelterStorageNiche")
+
+[node name="StorageNicheShape" type="CollisionShape3D" parent="DescentShelter" unique_id=370002139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 0.39, 1.26)
+shape = SubResource("BoxShape_DescentShelterStorageNiche")
+
+[node name="SupplyLocker" type="StaticBody3D" parent="." unique_id=370002140]
+transform = Transform3D(0.96126, 0, 0.27564, 0, 1, 0, -0.27564, 0, 0.96126, 18, 4.21, 185)
+collision_mask = 0
+
+[node name="CargoPartition" type="MeshInstance3D" parent="SupplyLocker" unique_id=370002141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 2.225, 0.5)
+mesh = SubResource("BoxMesh_SupplyLockerCargoPartition")
+
+[node name="CargoPartitionShape" type="CollisionShape3D" parent="SupplyLocker" unique_id=370002142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.87, 2.225, 0.5)
+shape = SubResource("BoxShape_SupplyLockerCargoPartition")
+
+[node name="LockerWall" type="MeshInstance3D" parent="SupplyLocker" unique_id=370002143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 2.225, 0.85)
+mesh = SubResource("BoxMesh_SupplyLockerLockerWall")
+
+[node name="LockerWallShape" type="CollisionShape3D" parent="SupplyLocker" unique_id=370002144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 2.225, 0.85)
+shape = SubResource("BoxShape_SupplyLockerLockerWall")
+
+[node name="ToolChest" type="MeshInstance3D" parent="SupplyLocker" unique_id=370002145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0.53, 1)
+mesh = SubResource("BoxMesh_SupplyLockerToolChest")
+
+[node name="ToolChestShape" type="CollisionShape3D" parent="SupplyLocker" unique_id=370002146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0.53, 1)
+shape = SubResource("BoxShape_SupplyLockerToolChest")
+
+[node name="CargoRoof" type="MeshInstance3D" parent="SupplyLocker" unique_id=370002147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 4.65, 0.43)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_SupplyLockerRoof")
+
+[node name="CargoRoofShape" type="CollisionShape3D" parent="SupplyLocker" unique_id=370002148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 4.65, 0.43)
+shape = SubResource("ConcavePolygonShape3D_SupplyLockerRoof")
+
+[node name="ExitDispatch" type="StaticBody3D" parent="." unique_id=370002149]
+transform = Transform3D(-0.74314, 0, -0.66913, 0, 1, 0, 0.66913, 0, -0.74314, -9.5, 3.32, 212)
+collision_mask = 0
+
+[node name="TicketWall" type="MeshInstance3D" parent="ExitDispatch" unique_id=370002150]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.365, 0)
+mesh = SubResource("BoxMesh_ExitDispatchTicketWall")
+
+[node name="TicketWallShape" type="CollisionShape3D" parent="ExitDispatch" unique_id=370002151]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.365, 0)
+shape = SubResource("BoxShape_ExitDispatchTicketWall")
+
+[node name="Counter" type="MeshInstance3D" parent="ExitDispatch" unique_id=370002152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0.49, 0.97)
+mesh = SubResource("BoxMesh_ExitDispatchCounter")
+
+[node name="CounterShape" type="CollisionShape3D" parent="ExitDispatch" unique_id=370002153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 0.49, 0.97)
+shape = SubResource("BoxShape_ExitDispatchCounter")
+
+[node name="SignColumn" type="MeshInstance3D" parent="ExitDispatch" unique_id=370002154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 2.365, -1.45)
+mesh = SubResource("BoxMesh_ExitDispatchSignColumn")
+
+[node name="SignColumnShape" type="CollisionShape3D" parent="ExitDispatch" unique_id=370002155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 2.365, -1.45)
+shape = SubResource("BoxShape_ExitDispatchSignColumn")
+
+[node name="DispatchRoof" type="MeshInstance3D" parent="ExitDispatch" unique_id=370002156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 4.965, 0)
+material_override = SubResource("Material_Alloy")
+mesh = SubResource("ArrayMesh_ExitDispatchRoof")
+
+[node name="DispatchRoofShape" type="CollisionShape3D" parent="ExitDispatch" unique_id=370002157]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 4.965, 0)
+shape = SubResource("ConcavePolygonShape3D_ExitDispatchRoof")
