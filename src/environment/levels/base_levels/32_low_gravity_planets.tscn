@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dgadbylu8p54i" path="res://src/environment/mechanics/environment_zone_3d.tscn" id="6_upyos"]
 [ext_resource type="Environment" uid="uid://dajjvm7dcqc5h" path="res://src/environment/mechanics/outer_space/outer_space_environment.tres" id="7_b17fi"]
 [ext_resource type="PackedScene" uid="uid://c8f86k2vkvgrb" path="res://src/environment/levels/assets/outer_space/planet/planet.tscn" id="9_dk2sp"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_j6rds"]
 size = Vector3(63, 84, 135.5)
@@ -68,3 +69,13 @@ transform = Transform3D(-2.4, 0, 0, 0, 2.4, 0, 0, 0, -2.4, 4, 4, 113)
 
 [node name="ExitPlanet" parent="." unique_id=227897065 instance=ExtResource("9_dk2sp")]
 transform = Transform3D(0, 0, -3.3, 0, 3.3, 0, 3.3, 0, 0, 0, -2.3, 136)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=736218917]
+
+[node name="ThirdPlanetCoin" parent="Collectibles" unique_id=1003564696 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.45, 47)
+placement_id = &"4949add26e7b09c9b9920b927e3d0d9f"
+
+[node name="FifthPlanetCoin" parent="Collectibles" unique_id=1992834528 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 5.237, 91)
+placement_id = &"eec4b2d61c23ab4de3b66b56b98b6fff"

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="6_71ha2"]
 [ext_resource type="PackedScene" uid="uid://bmhb7wjnaqbtx" path="res://src/environment/mechanics/spring/spring.tscn" id="6_xyw6i"]
 [ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="7_7cl11"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [node name="04ShortGrassRight" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_spnry")
@@ -54,3 +55,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 1, 38)
 
 [node name="GrassPlatform10" parent="." unique_id=1924209665 instance=ExtResource("6_71ha2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 4, 53)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=2072491902]
+
+[node name="CornerCoin" parent="Collectibles" unique_id=1240707204 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 5.18, 38)
+placement_id = &"a60957e190af9e5aa6e1e5825b53328f"

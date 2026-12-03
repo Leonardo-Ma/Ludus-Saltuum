@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://jqe7b8io8fum" path="res://src/environment/mechanics/checkpoint/checkpoint.gd" id="10_2fx6d"]
 [ext_resource type="PackedScene" uid="uid://dtuht3gos28nm" path="res://src/environment/mechanics/car/car_exit_zone.tscn" id="10_b5qn7"]
 [ext_resource type="PackedScene" uid="uid://0qrtv0g7tptr" path="res://src/environment/assets/kenney_city_kit_roads/scenes/construction_barrier.tscn" id="10_jpc7b"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7gjje"]
 size = Vector3(4, 3, 9)
@@ -71,3 +72,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 11, 291.22556)
 
 [node name="Car" parent="." unique_id=977934045 instance=ExtResource("5_k6ka0")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.647183, 0.87317705, 2.8251863)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=240864840]
+
+[node name="FinishWalkCoin" parent="Collectibles" unique_id=1457917388 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 12.1, 283)
+placement_id = &"50f0ed16e4a71f45e3102273646d55e4"

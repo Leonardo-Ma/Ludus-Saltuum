@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://cfm0nge5vjc0d" path="res://src/environment/mechanics/collectible/unlock_skill/unlock_skill.tscn" id="7_tjswu"]
 [ext_resource type="Resource" uid="uid://dw6jynnbqeedp" path="res://src/entities/player/skills/active_skills/double_jump.tres" id="8_8mpxv"]
 [ext_resource type="Script" uid="uid://si0x0kj8w7kf" path="res://src/systems/collectibles/collectibles_data/skill_collectible.gd" id="8_rx0ml"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [sub_resource type="Resource" id="Resource_iqpq7"]
 script = ExtResource("8_rx0ml")
@@ -55,3 +56,13 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3, 11, 59)
 
 [node name="HexagonGrassPlatform5" parent="Map" unique_id=1939451919 instance=ExtResource("5_67730")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3, -8, 77)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=1878398662]
+
+[node name="UpperPracticeCoin" parent="Collectibles" unique_id=1799236458 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 13.904, 56)
+placement_id = &"26c36f3dca4328a09f7e1db37a784514"
+
+[node name="FinalLandingCoin" parent="Collectibles" unique_id=1279556151 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.904, 77)
+placement_id = &"99c4fa1cc14577c6a16eb77d984c342b"

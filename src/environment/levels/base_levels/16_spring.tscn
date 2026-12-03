@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://bmhb7wjnaqbtx" path="res://src/environment/mechanics/spring/spring.tscn" id="6_ja35m"]
 [ext_resource type="PackedScene" uid="uid://cmhy34flmgu50" path="res://src/environment/levels/assets/platforms/disappearing_platforms/hexagon_orange.tscn" id="8_o5rm8"]
 [ext_resource type="PackedScene" uid="uid://7ugwdowsimwr" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_stone.tscn" id="9_xwbkv"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [node name="16Spring" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_mfioh")
@@ -195,3 +196,41 @@ transform = Transform3D(-0.499308, -0.023029901, 0.012694411, -0.022989955, 0.49
 transform = Transform3D(9.999998, 7.508788e-09, -2.9802322e-08, -5.203765e-08, 10.000001, -1.4901161e-08, 2.9802322e-08, 1.8626451e-09, 10, -0.02432251, 4.1938457, -0.32728577)
 launch_velocity = 30.0
 squash_duration = 0.5
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=1174346451]
+
+[node name="UpperLaunchCoin" parent="Collectibles" unique_id=1794430156 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 23.904, 75)
+placement_id = &"6447ee565158dfbe8ab836cd2443aec4"
+
+[node name="WestRouteCoin" parent="Collectibles" unique_id=2052787679 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 15.908, 130)
+placement_id = &"dc85dc424393dc4520eb403edee3a399"
+
+[node name="EastRouteCoin" parent="Collectibles" unique_id=944880669 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.03784, 20.361, 100.82497)
+placement_id = &"124c9276f261e5057ee2112a1482f782"
+
+[node name="EastRouteCoin2" parent="Collectibles" unique_id=1971537253 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.03784, 22.361, 100.82497)
+placement_id = &"b4facfc4a7a583fc940291d5ff4f19ff"
+
+[node name="EastRouteCoin3" parent="Collectibles" unique_id=505197725 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.03784, 24.361, 100.82497)
+placement_id = &"54c22ac12c6e2961de61bd3b0447721c"
+
+[node name="ReturnRouteCoin" parent="Collectibles" unique_id=1499473361 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 21.456, 172)
+placement_id = &"a2c257edeaf65ab37936b5e1f1e6f120"
+
+[node name="ReturnRouteCoin2" parent="Collectibles" unique_id=2134257162 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 23.456, 172)
+placement_id = &"c565ac8cd63f9bca37128af35a132c8d"
+
+[node name="ReturnRouteCoin3" parent="Collectibles" unique_id=1517945342 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 25.456, 172)
+placement_id = &"fa4030474a6eea78fca878c6d091e2b3"
+
+[node name="FinalLandingCoin" parent="Collectibles" unique_id=191707598 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 33.904, 198)
+placement_id = &"1ce4dabaacc2897d372bd390fa0d0eca"

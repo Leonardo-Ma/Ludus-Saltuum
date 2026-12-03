@@ -129,3 +129,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 100.77859)
 
 [node name="GrassPlatform16" parent="." unique_id=825643355 instance=ExtResource("5_nvqb6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 104.77859)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=1062511218]
+
+[node name="LowerTrailCoin" parent="Collectibles" unique_id=1580144914 instance=ExtResource("6_00qwv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 42)
+placement_id = &"26cb4fab26a7fb99a8af35ef9a66eb97"
+
+[node name="WestRidgeCoin" parent="Collectibles" unique_id=1804988526 instance=ExtResource("6_00qwv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 4.18, 76.78)
+placement_id = &"67eeebb47d3236a6ab596777ea9157d9"
+
+[node name="EastRidgeCoin" parent="Collectibles" unique_id=482790640 instance=ExtResource("6_00qwv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 4.18, 76.78)
+placement_id = &"473ec44375ff50215b360d40bdfe8139"
+
+[node name="UpperTrailCoin" parent="Collectibles" unique_id=1261125590 instance=ExtResource("6_00qwv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 10.18, 151)
+placement_id = &"65841e5079707a4e11cfbf9a3afff673"

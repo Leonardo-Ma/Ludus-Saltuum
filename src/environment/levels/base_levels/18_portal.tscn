@@ -203,3 +203,45 @@ transform = Transform3D(0.51763815, 0, 1.9318516, 0, 2, 0, -1.9318516, 0, 0.5176
 
 [node name="HexagonGrassPlatform16" parent="RightPath" unique_id=1060123941 instance=ExtResource("9_fnf3c")]
 transform = Transform3D(-0.7994945, 0, -0.60067314, 0, 1, 0, 0.60067314, 0, -0.7994945, -1, -2, 154.92302)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=1412298748]
+
+[node name="PortalJunctionCoin" parent="Collectibles" unique_id=2005042482 instance=ExtResource("8_j5615")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.542, 45)
+placement_id = &"685e4e3db62b3b184e3bf6a688a41779"
+
+[node name="LeftArrivalCoin" parent="Collectibles" unique_id=144856742 instance=ExtResource("8_j5615")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 2.542, 63)
+placement_id = &"bb70b87e3016862851cd7f6f018f4dd7"
+
+[node name="LeftTrailCoin" parent="Collectibles" unique_id=1414845961 instance=ExtResource("8_j5615")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 3.542, 63)
+placement_id = &"939cc11f63af2bec95cb4399388117db"
+
+[node name="LeftAscentCoin" parent="Collectibles" unique_id=639044002 instance=ExtResource("8_j5615")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, 4.542, 63)
+placement_id = &"780d1e3ab9fac055635fedf28000d1c5"
+
+[node name="LeftClearingCoin" parent="Collectibles" unique_id=1599391999 instance=ExtResource("8_j5615")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.3, 5.542, 63)
+placement_id = &"ad00566ad95f4adb034defd03eb4ee94"
+
+[node name="LeftPortalApproachCoin" parent="Collectibles" unique_id=389998792 instance=ExtResource("8_j5615")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.3, 4.608, 79)
+placement_id = &"692dba5dcdc57c9d2278b5830874fea3"
+
+[node name="RightStairCoin" parent="Collectibles" unique_id=871884853 instance=ExtResource("8_j5615")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 29.544, 56)
+placement_id = &"7bfc38e084824134cac90efaddbfee41"
+
+[node name="RightLedgeCoin" parent="Collectibles" unique_id=284367951 instance=ExtResource("8_j5615")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 30.544, 70)
+placement_id = &"915c42321e78157d6077299fbb0a6bc6"
+
+[node name="HighBridgeCoin" parent="Collectibles" unique_id=918008855 instance=ExtResource("8_j5615")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63, 40.544, 106.82)
+placement_id = &"178b150361dedd10f5d266b4e13c4a1a"
+
+[node name="LastLandingCoin" parent="Collectibles" unique_id=2002822990 instance=ExtResource("8_j5615")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, -1.456, 154.92)
+placement_id = &"157f84bfdf7f3292d60247c6f0d02ec6"

@@ -78,6 +78,24 @@ skill_reference = ExtResource("4_an4we")
 transform = Transform3D(-5, 0, 7.5497906e-07, 0, 5, 0, -7.5497906e-07, 0, -5, 0.5, 1.5, 1.5)
 skill_reference = ExtResource("3_ym71w")
 
+[node name="Collectibles" type="Node3D" parent="." unique_id=248571001]
+
+[node name="TakeoffCoin" parent="Collectibles" unique_id=1556892662 instance=ExtResource("11_8sqsm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 8.904, 19)
+placement_id = &"57c0d85af8cb07ae7fca6503320ad20c"
+
+[node name="GlideLaunchCoin" parent="Collectibles" unique_id=713133553 instance=ExtResource("11_8sqsm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 28.18, 49)
+placement_id = &"21ac57c3ea832b2b513362fb7e9ad63d"
+
+[node name="ReturnLandingCoin" parent="Collectibles" unique_id=950186539 instance=ExtResource("11_8sqsm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47, 14.571, 60)
+placement_id = &"df47d5a940f7bbb08f18a4b5d5de0f34"
+
+[node name="FinalLandingCoin" parent="Collectibles" unique_id=256839267 instance=ExtResource("11_8sqsm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 4.18, 71)
+placement_id = &"c3855f84c44f4c2d1ff0985b095aadf0"
+
 [node name="HexagonGrassPlatform2" parent="." unique_id=351246465 instance=ExtResource("11_at0dq")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2, 0, 19)
 

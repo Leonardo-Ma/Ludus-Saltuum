@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_0v7le"]
 [ext_resource type="PackedScene" uid="uid://y5l0u6fifvpy" path="res://src/environment/mechanics/hazard/tornado/tornado.tscn" id="6_3puk4"]
 [ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="7_e2ode"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [node name="21Tornado" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_lml15")
@@ -96,3 +97,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 8, 125)
 
 [node name="GrassPlatform7" parent="." unique_id=282625127 instance=ExtResource("4_shvy7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -6, 154)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=918278723]
+
+[node name="FirstLandingCoin" parent="Collectibles" unique_id=2122750312 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 10.18, 21)
+placement_id = &"fece3e0a04a682d773628cd6dc422e27"
+
+[node name="UpperLandingCoin" parent="Collectibles" unique_id=1890215637 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 25.18, 66)
+placement_id = &"996bec6d37cf5d8c227288e831c3d266"
+
+[node name="FinalLandingCoin" parent="Collectibles" unique_id=1559354826 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -1.82, 153)
+placement_id = &"025d5996a29624f638db88027c6b91fd"

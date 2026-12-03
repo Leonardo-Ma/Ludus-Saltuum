@@ -105,3 +105,53 @@ transform = Transform3D(-1, -1.7763566e-15, 1.9272301e-07, -1.7763568e-15, 1.000
 
 [node name="ConveyorBelt15" parent="." unique_id=401964700 instance=ExtResource("6_nof5m")]
 transform = Transform3D(1, 1.7763567e-15, -1.0530023e-07, -1.7763568e-15, 1.0000001, 2.524355e-29, 1.0530024e-07, -2.470749e-23, 1.0000001, -22, -1.9999995, 89)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=1389193527]
+
+[node name="FirstBeltCoin" parent="Collectibles" unique_id=2020262414 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 12)
+placement_id = &"8bae3280c9e6fa542cfce8be06c22316"
+
+[node name="LowerBeltCoin" parent="Collectibles" unique_id=1340222116 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 19)
+placement_id = &"170c7724f8bd49221da0a1b4d6a645b7"
+
+[node name="RampFootCoin" parent="Collectibles" unique_id=339408729 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.003, 26)
+placement_id = &"d2d769346d055f462900601962cef363"
+
+[node name="RampMiddleCoin" parent="Collectibles" unique_id=409698289 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.839, 32.755)
+placement_id = &"5ddc7008bee074914878a250f8aaeff2"
+
+[node name="RampCrestCoin" parent="Collectibles" unique_id=2022508525 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.639, 39.526)
+placement_id = &"99b51a0e11049aed6a6f19ccaef3cdf6"
+
+[node name="RampExitCoin" parent="Collectibles" unique_id=355746914 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.475, 46.28)
+placement_id = &"e7f2838a08dd26ebd544371ca6c0e4c1"
+
+[node name="UpperTraverseCoin" parent="Collectibles" unique_id=1830717525 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.29, 4.18, 58.09)
+placement_id = &"d00f5b34d69f2d19ad82587f99dd34bc"
+
+[node name="UpperTurnCoin" parent="Collectibles" unique_id=971740651 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 4.18, 66)
+placement_id = &"9cacedf8bd178b7a9981a1b86c41a571"
+
+[node name="FarBeltCoin" parent="Collectibles" unique_id=2058828057 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -0.82, 75)
+placement_id = &"7b180e620886afb2d67853edce51164e"
+
+[node name="FarTraverseCoin" parent="Collectibles" unique_id=1241177912 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.72, -0.82, 81.1)
+placement_id = &"433a83ad8f1dfc2ee619648f213f4969"
+
+[node name="FarTurnCoin" parent="Collectibles" unique_id=416673775 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, -0.82, 89)
+placement_id = &"b7822a1a64b751e170087687bf4c73d0"
+
+[node name="ExitBeltCoin" parent="Collectibles" unique_id=1587137922 instance=ExtResource("7_xs87h")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.951, 90.7)
+placement_id = &"ce420d9c549644e65ba35acba9e2094a"

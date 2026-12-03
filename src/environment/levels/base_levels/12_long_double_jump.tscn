@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="5_xufyi"]
 [ext_resource type="PackedScene" uid="uid://cvcxve456vw1e" path="res://src/environment/mechanics/collectible/speed_up/speed_up.tscn" id="6_xufyi"]
 [ext_resource type="PackedScene" uid="uid://bpdjybjlyk4kn" path="res://src/environment/levels/assets/skill_sign_reminder/skill_sign_reminder.tscn" id="8_sfx64"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [node name="12DoubleJump" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_siqpa")
@@ -70,3 +71,17 @@ transform = Transform3D(1.4142135, 0, -1.4142135, 0, 2, 0, 1.4142135, 0, 1.41421
 
 [node name="HexagonGrassPlatform14" parent="." unique_id=1904350627 instance=ExtResource("5_wpoxf")]
 transform = Transform3D(1.4142135, 0, -1.4142135, 0, 2, 0, 1.4142135, 0, 1.4142135, 7, 25, 198)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=665309328]
+
+[node name="LowerAscentCoin" parent="Collectibles" unique_id=1367910195 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 16.904, 36)
+placement_id = &"399e16b66403b7becb84ad849c4a77c8"
+
+[node name="UpperAscentCoin" parent="Collectibles" unique_id=368117074 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 28.904, 98)
+placement_id = &"f44b5efd2bf0fcf856db3d45c99f1ff9"
+
+[node name="DescentCoin" parent="Collectibles" unique_id=1742576541 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 33.904, 198)
+placement_id = &"a9515cc288b38cbcd9179a109856bbd6"

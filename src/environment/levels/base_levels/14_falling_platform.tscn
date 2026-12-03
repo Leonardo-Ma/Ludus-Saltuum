@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://cmhy34flmgu50" path="res://src/environment/levels/assets/platforms/disappearing_platforms/hexagon_orange.tscn" id="5_gbj1j"]
 [ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="6_c02qk"]
 [ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="7_ix5br"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [node name="14FallingPlatform" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_2qulf")
@@ -143,3 +144,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 156)
 
 [node name="HexagonOrangePlatform30" parent="." unique_id=1118931932 instance=ExtResource("5_gbj1j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 156)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=680237431]
+
+[node name="FirstCheckpointCoin" parent="Collectibles" unique_id=1416844355 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.544, 64)
+placement_id = &"dfa4b8424f2bd17dc28777e228fc523e"
+
+[node name="SecondCheckpointCoin" parent="Collectibles" unique_id=1394956825 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.544, 125)
+placement_id = &"eabcdc496b55b49f9befe07fbabc217a"

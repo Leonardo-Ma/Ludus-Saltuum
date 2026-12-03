@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://si0x0kj8w7kf" path="res://src/systems/collectibles/collectibles_data/skill_collectible.gd" id="7_vpwyn"]
 [ext_resource type="PackedScene" uid="uid://c5advesecca53" path="res://src/environment/mechanics/ground_button/button_rounded.tscn" id="9_tfs21"]
 [ext_resource type="PackedScene" uid="uid://pngs12a0famd" path="res://src/environment/mechanics/door/large_door.tscn" id="10_4fd3v"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [sub_resource type="Resource" id="Resource_5h0lt"]
 script = ExtResource("7_vpwyn")
@@ -38,9 +39,9 @@ transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, -1, 4)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 14)
 
 [node name="UnlockSkill" parent="Map/HexagonStonePlatform" unique_id=707485280 instance=ExtResource("6_uipk1")]
-placement_id = &"3ff9f449a40b5bb00b7725f7861cf4e6"
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2, 2)
 data = SubResource("Resource_5h0lt")
+placement_id = &"3ff9f449a40b5bb00b7725f7861cf4e6"
 
 [node name="HexagonStonePlatform2" parent="Map" unique_id=509696061 instance=ExtResource("5_vb56a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 24)
@@ -79,3 +80,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 89)
 
 [node name="HexagonStonePlatform11" parent="Map" unique_id=1201211531 instance=ExtResource("5_vb56a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 98)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=965194235]
+
+[node name="FirstPracticeCoin" parent="Collectibles" unique_id=1990087196 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.544, 33)
+placement_id = &"99ffd550ad427f6beaf849fe3c280ea0"
+
+[node name="FinalPracticeCoin" parent="Collectibles" unique_id=1781200838 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.544, 89)
+placement_id = &"5e6b12529e4367808a108f5b7ce7f203"

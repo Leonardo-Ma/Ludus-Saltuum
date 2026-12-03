@@ -142,3 +142,29 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 27.6573, 17, 120.21836)
 [node name="Traps" type="Node3D" parent="." unique_id=669077855]
 
 [node name="Props" type="Node3D" parent="." unique_id=1124199125]
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=364859444]
+
+[node name="FirstTurnCoin" parent="Collectibles" unique_id=1042385663 instance=ExtResource("5_pn68p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 1.18, 18.64)
+placement_id = &"a5349df120ea0ad5e359347d043c960e"
+
+[node name="SpringApproachCoin" parent="Collectibles" unique_id=1210654213 instance=ExtResource("5_pn68p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 4.18, 41.64)
+placement_id = &"e65793749f64303f625b6ff24edbff01"
+
+[node name="HighTraverseCoin" parent="Collectibles" unique_id=874755717 instance=ExtResource("5_pn68p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 11.18, 71.96)
+placement_id = &"f7b2dc8453f87b5b3c139d36f2de800e"
+
+[node name="IceShelfCoin" parent="Collectibles" unique_id=1705506677 instance=ExtResource("5_pn68p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 16.18, 109.96)
+placement_id = &"44f0cf751ea7bdb36b82267f07587f4e"
+
+[node name="HighBendCoin" parent="Collectibles" unique_id=279466373 instance=ExtResource("5_pn68p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 17.18, 121.96)
+placement_id = &"2bb74039197d468a3116d8b4d1d9958f"
+
+[node name="FinalDescentCoin" parent="Collectibles" unique_id=217871060 instance=ExtResource("5_pn68p")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 22.18, 165.96)
+placement_id = &"252a9bb428cf1a48c44baf0e38fd7d08"

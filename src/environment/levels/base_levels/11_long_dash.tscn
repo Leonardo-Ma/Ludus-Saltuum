@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_kqh8w"]
 [ext_resource type="PackedScene" uid="uid://c5advesecca53" path="res://src/environment/mechanics/ground_button/button_rounded.tscn" id="6_vglmt"]
 [ext_resource type="PackedScene" uid="uid://pngs12a0famd" path="res://src/environment/mechanics/door/large_door.tscn" id="7_hayea"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [node name="11LongDash" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_6xsp5")
@@ -96,3 +97,21 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -2, 42)
 
 [node name="HexagonStonePlatform14" parent="." unique_id=1587572562 instance=ExtResource("4_f7573")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, -2, 37)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=830031971]
+
+[node name="EastBranchCoin" parent="Collectibles" unique_id=965027437 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -1.456, 25)
+placement_id = &"513e383615832259a6f40dbf529f8d26"
+
+[node name="EastBranchCoin2" parent="Collectibles" unique_id=1971537253 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, -1.456, 25)
+placement_id = &"2ec003cd843af71eef1bc3b6cce1403f"
+
+[node name="EastBranchCoin3" parent="Collectibles" unique_id=320655804 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11, -1.456, 25)
+placement_id = &"0fff986b71f7d2405f940d0af54ad5a1"
+
+[node name="FinalStretchCoin" parent="Collectibles" unique_id=2111055717 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, -1.456, 90)
+placement_id = &"1cb0ec816f21bcc224cc324c72707f4f"

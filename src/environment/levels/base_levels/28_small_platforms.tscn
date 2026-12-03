@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_qvuhg"]
 [ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_rlgev"]
 [ext_resource type="PackedScene" uid="uid://7ugwdowsimwr" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_stone.tscn" id="6_y412o"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [node name="28SmallPlatforms" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_wwkwj")
@@ -352,3 +353,13 @@ transform = Transform3D(-0.09204875, 0, -0.03907234, 0, 0.099999994, 0, 0.039072
 
 [node name="HexagonStonePlatform108" parent="Floor" unique_id=269581216 instance=ExtResource("6_y412o")]
 transform = Transform3D(-0.09204875, 0, -0.03907234, 0, 0.099999994, 0, 0.03907234, 0, -0.09204875, 0.6699705, -1, 32.256668)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=932879819]
+
+[node name="SteppingStonesCoin" parent="Collectibles" unique_id=1856085876 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.784, 23)
+placement_id = &"336d67b52cc1af06651d34e40a667911"
+
+[node name="SteppingStonesCoin2" parent="Collectibles" unique_id=1971537253 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.757373, -0.784, 31.886425)
+placement_id = &"593b6d5143e1e4b7c7c4adde0913baf6"

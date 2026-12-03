@@ -618,5 +618,21 @@ placement_id = &"586c2142885edcc1a44be51bc395509b"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.308853, 2.3183827, 11.502682)
 placement_id = &"a886c26d051b3711b2fdcdb68c7be652"
 
+[node name="EntranceHallCoin" parent="Collectibles" unique_id=693940529 instance=ExtResource("14_qm0tq")]
+transform = Transform3D(0, 0, 0.714286, 0, 0.714286, 0, -0.714286, 0, 0, 26.429, 0.251, 7.143)
+placement_id = &"3fc1229c152f0c057ccbb4ef5ca1f2e8"
+
+[node name="TrapApproachCoin" parent="Collectibles" unique_id=1613354288 instance=ExtResource("14_qm0tq")]
+transform = Transform3D(0, 0, 0.714286, 0, 0.714286, 0, -0.714286, 0, 0, 20, 0.251, 7.857)
+placement_id = &"40081adc71e3865321f892ce7945b3b1"
+
+[node name="WestPassageCoin" parent="Collectibles" unique_id=152542160 instance=ExtResource("14_qm0tq")]
+transform = Transform3D(0, 0, 0.714286, 0, 0.714286, 0, -0.714286, 0, 0, 6.429, 0.251, 0.714)
+placement_id = &"e6f6e639e0b5de4a7c1c77777c714c7e"
+
+[node name="ExitHallCoin" parent="Collectibles" unique_id=1827295410 instance=ExtResource("14_qm0tq")]
+transform = Transform3D(0, 0, 0.714286, 0, 0.714286, 0, -0.714286, 0, 0, -2.143, 0.251, 7.857)
+placement_id = &"a28553387151edda871bc8b3170a90c1"
+
 [node name="ArrowSign" parent="." unique_id=975612369 instance=ExtResource("15_6mv47")]
 transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 5.0634236, 0.20004511, 3.1272554)

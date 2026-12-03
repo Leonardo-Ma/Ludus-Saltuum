@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_v2lf7"]
 [ext_resource type="PackedScene" uid="uid://bqlyqci0544p3" path="res://src/environment/levels/assets/platforms/rotating_platforms/rotating_platform.tscn" id="6_th5dm"]
 [ext_resource type="PackedScene" uid="uid://c6on7cp5w028m" path="res://src/environment/mechanics/traps/spikes/spikes.tscn" id="7_q7d2a"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [node name="24Spinning" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_th5dm")
@@ -188,6 +189,10 @@ transform = Transform3D(-24.14815, 6.470462, 2.8283324e-07, 3.0767415e-14, -1.09
 [node name="Spike47" parent="RotatingPlatform" unique_id=131649431 instance=ExtResource("7_q7d2a")]
 transform = Transform3D(-24.14815, 6.470462, 2.8283324e-07, 3.0767415e-14, -1.0927847e-06, 25, 6.470462, 24.14815, 1.0555491e-06, 1.021709, 0.35100004, -1.3785868)
 
+[node name="FirstDiscCoin" parent="RotatingPlatform" unique_id=299965359 instance=ExtResource("gold_coin")]
+transform = Transform3D(0.184809, 0, 0.07655, 0, 0.2, 0, -0.07655, 0, 0.184809, 0, 0.4, 0)
+placement_id = &"077a8f77695c5a28505870f1c4be0a6d"
+
 [node name="RotatingPlatform2" parent="." unique_id=465836803 instance=ExtResource("6_th5dm")]
 transform = Transform3D(4.6185713, 0, 1.9130651, 0, 5, 0, -1.9130651, 0, 4.6185713, 0, 0, 90)
 spin_enabled = true
@@ -344,3 +349,7 @@ transform = Transform3D(-24.14815, 6.470462, 2.8283324e-07, 3.0767415e-14, -1.09
 
 [node name="Spike47" parent="RotatingPlatform2" unique_id=980603265 instance=ExtResource("7_q7d2a")]
 transform = Transform3D(-24.14815, 6.470462, 2.8283324e-07, 3.0767415e-14, -1.0927847e-06, 25, 6.470462, 24.14815, 1.0555491e-06, 1.021709, 0.35100004, -1.3785868)
+
+[node name="SecondDiscCoin" parent="RotatingPlatform2" unique_id=1134696353 instance=ExtResource("gold_coin")]
+transform = Transform3D(0.184809, 0, 0.07655, 0, 0.2, 0, -0.07655, 0, 0.184809, 0, 0.4, 0)
+placement_id = &"9e454c7f2a28ea56cd7d4bec0f0f594d"

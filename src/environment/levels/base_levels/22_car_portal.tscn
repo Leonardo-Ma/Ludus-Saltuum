@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dtuht3gos28nm" path="res://src/environment/mechanics/car/car_exit_zone.tscn" id="7_b3gi7"]
 [ext_resource type="PackedScene" uid="uid://0qrtv0g7tptr" path="res://src/environment/assets/kenney_city_kit_roads/scenes/construction_barrier.tscn" id="9_30k40"]
 [ext_resource type="PackedScene" uid="uid://c32lde0fr367t" path="res://src/environment/mechanics/portal/portal.tscn" id="9_ewmlm"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bi0kh"]
 size = Vector3(4, 3, 9)
@@ -74,3 +75,9 @@ transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 0)
 
 [node name="ConstructionBarrier2" parent="Maps/MapInSky/Props" unique_id=134060736 instance=ExtResource("9_30k40")]
 transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0, 3)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=922503019]
+
+[node name="FinishWalkCoin" parent="Collectibles" unique_id=1925886875 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 107, 0.9, 183)
+placement_id = &"f86da5094bb6b374021c05a9f636a90a"

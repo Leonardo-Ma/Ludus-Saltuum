@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://c84gu3er5ft07" path="res://src/environment/mechanics/traps/spikes/static/floor_spikes_4x4.tscn" id="13_spikes_wide"]
 [ext_resource type="PackedScene" uid="uid://blyy4t50loem6" path="res://src/environment/assets/kaykit_platformer/assets/barriers/barrier_4x1x2_blue.fbx" id="14_wall"]
 [ext_resource type="PackedScene" uid="uid://dhsemst4staml" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_arrow_4x4x1_blue.fbx" id="15_arrow_step"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [node name="35Blueway" type="Node3D" unique_id=566764400]
 script = ExtResource("1_chunk")
@@ -219,3 +220,25 @@ transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 3, 7.355, 224.75)
 
 [node name="FinishRamp" parent="Finish" unique_id=1083869926 instance=ExtResource("6_slope")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 3, 0, 234.5)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=1584445602]
+
+[node name="SlalomExitCoin" parent="Collectibles" unique_id=291791702 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 2.18, 32)
+placement_id = &"7e368f82e6c6c94274e0a09a60b66648"
+
+[node name="GalleryCoin" parent="Collectibles" unique_id=1283481078 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 5.18, 68)
+placement_id = &"1b854708e47f538c47635174dfbbbf5b"
+
+[node name="TurnLandingCoin" parent="Collectibles" unique_id=958470469 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 12.18, 112)
+placement_id = &"16eeefd888223efe1e98d793abb52089"
+
+[node name="CrestCoin" parent="Collectibles" unique_id=1789480066 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.3, 18.18, 135.3)
+placement_id = &"aa9af52c80f4a142340743fd9d180cb2"
+
+[node name="LowerBridgeCoin" parent="Collectibles" unique_id=1491162157 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 8.18, 205)
+placement_id = &"1045e6102c9ae845dbe489181b2efb1d"

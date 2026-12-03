@@ -80,3 +80,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.89469004, 94)
 
 [node name="SnowPlatform" parent="." unique_id=1825772833 instance=ExtResource("6_t3dyd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 106)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=1296785664]
+
+[node name="WestTrailCoin" parent="Collectibles" unique_id=1444170897 instance=ExtResource("7_w2knr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 3.075, 35)
+placement_id = &"3dbe283384dc196a1137f66f3a18ad99"
+
+[node name="ReturnTrailCoin" parent="Collectibles" unique_id=325913297 instance=ExtResource("7_w2knr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 5.075, 94)
+placement_id = &"05fbc96a5aad139a94b827e6a296d02f"

@@ -18,6 +18,7 @@
 [ext_resource type="Material" uid="uid://8e3vjwwj2c70" path="res://src/environment/levels/assets/castle/castle_paving.tres" id="17_paving"]
 [ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/resources/enemy_definitions/barbarian_definition.tres" id="barbarian_definition"]
 [ext_resource type="Resource" uid="uid://bs2nf1swis8cm" path="res://src/entities/enemies/resources/enemy_definitions/skeleton_mage_definition.tres" id="mage_definition"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_foundation"]
 material = ExtResource("17_paving")
@@ -295,3 +296,17 @@ placement_id = &"002ce9b8816782603780fa5548d589a3"
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 2.09, 102)
 definition = ExtResource("barbarian_definition")
 placement_id = &"d40400b18b9c2f052aeb2ed20281df8b"
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=2068948794]
+
+[node name="MageCourtyardCoin" parent="Collectibles" unique_id=430064467 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.27, 30)
+placement_id = &"55081d6fc76fcde9821d32aaac36fffd"
+
+[node name="CourtyardGateCoin" parent="Collectibles" unique_id=994506446 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.27, 69)
+placement_id = &"be858959842d4f677b3bf7d71dbf68f4"
+
+[node name="BarbarianCourtyardCoin" parent="Collectibles" unique_id=2019045959 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.27, 99)
+placement_id = &"7d7906543d337bf240a9c008f479e7ce"

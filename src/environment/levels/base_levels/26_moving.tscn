@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_qv3hh"]
 [ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_qk614"]
 [ext_resource type="PackedScene" uid="uid://bneqpm1wdlci3" path="res://src/environment/levels/assets/platforms/moving_plaforms/moving_platform_orange.tscn" id="6_i01ne"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [node name="26Moving" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_f6lqh")
@@ -38,3 +39,11 @@ transform = Transform3D(1.5, 0, 2.5980766, 0, 3, 0, -2.5980766, 0, 1.5, -38.5, -
 
 [node name="MovingPlatformOrange4" parent="." unique_id=1100000004 instance=ExtResource("6_i01ne")]
 transform = Transform3D(3.0000002, 0, 0, 0, 3, 0, 0, 0, 3.0000002, -5, -2, 60)
+
+[node name="LiftCoin" parent="MovingPlatformOrange2" unique_id=1581752880 instance=ExtResource("gold_coin")]
+transform = Transform3D(0, -0.166667, -0.288675, 0, 0.288675, -0.166667, 0.333333, 0, 0, 0, 0.352, -0.203)
+placement_id = &"54226f1a5bc0dfc0723b5ed8032dcab2"
+
+[node name="LastShuttleCoin" parent="MovingPlatformOrange4" unique_id=615277121 instance=ExtResource("gold_coin")]
+transform = Transform3D(0.333333, 0, 0, 0, 0.333333, 0, 0, 0, 0.333333, 0, 0.36, 0)
+placement_id = &"93841db9a2db5ac5ad9dfe8941d70114"

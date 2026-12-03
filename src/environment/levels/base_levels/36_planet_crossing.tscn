@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" uid="uid://igvmy73gp0tm" path="res://src/environment/assets/ultimate_space_kit/planets/cancri.fbx" id="16_cancri"]
 [ext_resource type="PackedScene" uid="uid://ceomdfqgnp8us" path="res://src/environment/assets/ultimate_space_kit/planets/phobos.fbx" id="17_phobos"]
 [ext_resource type="PackedScene" uid="uid://bk5bva0kcpqv" path="res://src/environment/assets/ultimate_space_kit/planets/expoplanet.fbx" id="18_exoplanet"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_space"]
 size = Vector3(63, 84, 177.5)
@@ -93,3 +94,17 @@ transform = Transform3D(2.45, 0, 0, 0, 2.45, 0, 0, 0, 2.45, 4.5, -0.4, 156)
 
 [node name="Exoplanet" parent="." unique_id=360000023 instance=ExtResource("18_exoplanet")]
 transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, -2.8, 178)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=282194396]
+
+[node name="JupiterCoin" parent="Collectibles" unique_id=1246901727 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.561, 69)
+placement_id = &"dc7ceb9c17f2e92bb9655e259022f810"
+
+[node name="SaturnCoin" parent="Collectibles" unique_id=1356282821 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 6.994, 112)
+placement_id = &"fc56ebba59ce86de6d202d91dafe6326"
+
+[node name="PhobosCoin" parent="Collectibles" unique_id=372350604 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.667, 156)
+placement_id = &"6e10e9328fb74fbcd7d8241bf5e197c7"
