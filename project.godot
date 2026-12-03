@@ -603,6 +603,13 @@ interact={
 "location": 0,
 "echo": false,
 "script": null
+), Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 4,
+"axis_value": 1.0,
+"script": null
 )]
 }
 teleport={

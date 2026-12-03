@@ -16,7 +16,7 @@ const REBINDABLE_ACTIONS: Dictionary[StringName, Array] = {
 	&"jump": [Icons.JUMP],
 	&"crouch": [Icons.CHARACTER_MOVEMENT, Icons.ARROW_DOWN],
 	&"attack": [Icons.ATTACK],
-	#&"interact": [ , ],
+	&"interact": [Icons.INTERACT],
 	#&"ui_accept": [ , ],
 	#&"ui_cancel": [ , ],
 	&"return_to_checkpoint": [Icons.UNDO, Icons.FLAG],

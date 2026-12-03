@@ -4,6 +4,7 @@ class_name InputController extends Node
 ## Player related inputs. Specific UI input is handled in respective feature
 
 signal attack_pressed
+signal interact_pressed
 
 @onready var _camera: CameraController = %CamRoot
 
@@ -48,3 +49,8 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("attack"):
 		attack_pressed.emit()
 		get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _is_ui_interacting() and Input.is_action_just_pressed_by_event(&"interact", event):
+		interact_pressed.emit()
