@@ -1,6 +1,9 @@
 class_name PlayerEntity
 extends AggressiveEntity
 
+## Emitted after movement and external forces update velocity, before collision resolution
+signal velocity_prepared(delta: float)
+
 enum PlayerState {
 	INACTIVE = 0, ## Not playing (menus)
 	ACTIVE = 1,
@@ -47,6 +50,7 @@ func _physics_process(delta: float) -> void:
 	assert(_movement, "PlayerMovementComponent missing in " + name)
 	_movement.move(delta)
 	velocity += _movement.consume_external_force()
+	velocity_prepared.emit(delta)
 	move_and_slide()
 	var push_force: float = _movement.get_speed() * 0.1
 	for index: int in get_slide_collision_count():

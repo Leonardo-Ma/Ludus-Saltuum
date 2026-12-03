@@ -8,6 +8,7 @@ const UNAVAILABLE_TINT: Color = Color(0.6, 0.6, 0.6, 0.8)
 var _tracked_skill: BaseSkill
 var _connections: Array[Dictionary] = []
 var _tweens: Array[Tween] = []
+var _charge_tween: Tween
 
 @onready var skill_icon: TextureRect = %Skill
 @onready var cooldown_progress: TextureProgressBar = %CooldownProgress
@@ -17,6 +18,7 @@ var _tweens: Array[Tween] = []
 @onready var skill_sufix_label: Label = %SkillSufixLabel
 
 @onready var _active_outline: Panel = %ActiveOutline
+@onready var _charge_meter: ProgressBar = %ChargeMeter
 
 
 func setup(skill: BaseSkill) -> void:
@@ -55,9 +57,13 @@ func _connect_skill_signals(skill: BaseSkill, mode: BaseSkill.HUDMode) -> void:
 			_connect_and_track(skill.charges_updated, _update_charge_display)
 			_connect_and_track(skill.cooldown_soft_started, _start_cooldown_unblocked)
 
-		BaseSkill.HUDMode.TOGGLE:
+		BaseSkill.HUDMode.TOGGLE, BaseSkill.HUDMode.TOGGLE_METER:
 			_connect_and_track(skill.toggled, _update_toggle_display)
 			_update_toggle_display(skill.is_toggled_on())
+			if mode == BaseSkill.HUDMode.TOGGLE_METER:
+				_connect_and_track(skill.charge_rate_changed, _animate_charge)
+				_animate_charge(skill.get_charge_rate())
+				_charge_meter.show()
 
 		BaseSkill.HUDMode.NONE:
 			pass
@@ -101,6 +107,8 @@ func cleanup() -> void:
 	modulate = Color.WHITE
 	scale = Vector2.ONE
 	cooldown_progress.value = 0.0
+	_stop_charge_tween()
+	_charge_meter.hide()
 	_active_outline.hide()
 	_update_availability_display(true)
 
@@ -109,6 +117,27 @@ func cleanup() -> void:
 
 func _update_toggle_display(active: bool) -> void:
 	_active_outline.visible = active
+
+
+#region Charge meter
+func _animate_charge(rate: float) -> void:
+	_stop_charge_tween()
+	var charge_ratio: float = _tracked_skill.get_charge_ratio()
+	_charge_meter.value = charge_ratio
+	if rate == 0.0:
+		return
+
+	var target: float = 1.0 if rate > 0.0 else 0.0
+	var duration: float = (target - charge_ratio) / rate
+	_charge_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP).set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_charge_tween.tween_property(_charge_meter, "value", target, duration)
+
+
+func _stop_charge_tween() -> void:
+	if _charge_tween:
+		_charge_tween.kill()
+		_charge_tween = null
+#endregion
 
 
 #region Skills slots animations

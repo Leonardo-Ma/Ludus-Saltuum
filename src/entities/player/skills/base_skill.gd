@@ -14,6 +14,8 @@ signal cooldown_soft_started(duration: float)
 signal charges_updated(charges: int)
 @warning_ignore("unused_signal")
 signal toggled(active: bool)
+@warning_ignore("unused_signal")
+signal charge_rate_changed(rate: float)
 
 enum HUDMode {
 	COOLDOWN = 0, ## Progress bar drains over a duration; blocks input while active
@@ -21,6 +23,7 @@ enum HUDMode {
 	CHARGES = 2, ## Numeric charge counter; slot dims at zero
 	TOGGLE = 3, ## Slot shows an outline while active
 	NONE = 4, ## Icon only; no state display
+	TOGGLE_METER = 5, ## Active outline and remaining charge fill
 }
 
 ## Injected by SkillsController immediately after add_child()
@@ -42,6 +45,16 @@ func get_hud_mode() -> HUDMode:
 ## Current state for HUD bindings that attach after activation
 func is_toggled_on() -> bool:
 	return false
+
+
+## Remaining charge as a fraction for HUD bindings that attach during use or recharge
+func get_charge_ratio() -> float:
+	return 0.0
+
+
+## Signed change in charge fraction per second
+func get_charge_rate() -> float:
+	return 0.0
 
 
 ## Called every physics frame by SkillsController

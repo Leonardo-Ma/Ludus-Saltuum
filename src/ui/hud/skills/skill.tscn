@@ -5,6 +5,15 @@
 [ext_resource type="Texture2D" uid="uid://c0tjkdmr7kj73" path="res://src/ui/assets/kenney_input-prompts/keyboard_and_mouse_double/keyboard_ctrl_outline.png" id="3_ev6f6"]
 [ext_resource type="Script" uid="uid://cj7q6x6qfonxd" path="res://src/ui/menus/shared/prompt_icon.gd" id="4_04ier"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_charge_background"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_charge_fill"]
+bg_color = Color(0.4, 0.66, 0.56, 0.92)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_active_outline"]
 draw_center = false
 border_width_left = 2
@@ -34,6 +43,23 @@ theme_override_constants/margin_bottom = 15
 [node name="Panel" type="Panel" parent="MarginContainer" unique_id=1537607538]
 self_modulate = Color(1, 1, 1, 0.8784314)
 layout_mode = 2
+
+[node name="ChargeMeter" type="ProgressBar" parent="MarginContainer/Panel" unique_id=1025977175]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_charge_background")
+theme_override_styles/fill = SubResource("StyleBoxFlat_charge_fill")
+max_value = 1.0
+step = 0.0
+fill_mode = 3
+show_percentage = false
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=905764905]
 layout_mode = 2
