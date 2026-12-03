@@ -1,6 +1,8 @@
 class_name PauseCosmeticsButton
 extends UIButton
 
+## Highlights Cosmetics button when player can afford unowned cosmetic
+
 const OUTLINE_COLOR_DIM: Color = Color(1.0, 0.85, 0.3, 0.35)
 const OUTLINE_COLOR_BRIGHT: Color = Color(1.0, 1.0, 0.85, 1.0)
 const OUTLINE_COLOR_HIDDEN: Color = Color(1.0, 0.85, 0.3, 0.0)
@@ -20,6 +22,7 @@ func _button_ready() -> void:
 	_outline_style = _outline.get_theme_stylebox(&"panel") as StyleBoxFlat
 	ApplicationStateManager.gameplay_paused.connect(_on_gameplay_paused)
 	ApplicationStateManager.gameplay_resumed.connect(_stop_outline)
+	UIManager.hud_visibility_changed.connect(_on_hud_visibility_changed)
 
 
 func _button_pressed() -> void:
@@ -28,10 +31,15 @@ func _button_pressed() -> void:
 
 
 func _on_gameplay_paused() -> void:
-	if not is_instance_valid(_cosmetics) or not _cosmetics.consume_reminder():
+	if not UIManager.hud_visible or not is_instance_valid(_cosmetics) or not _cosmetics.consume_reminder():
 		return
 
 	_play_outline()
+
+
+func _on_hud_visibility_changed(hud_visible: bool) -> void:
+	if not hud_visible:
+		_stop_outline()
 
 
 ## Clears reminder animation when assigned player changes

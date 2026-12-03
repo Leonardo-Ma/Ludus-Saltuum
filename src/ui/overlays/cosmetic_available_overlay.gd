@@ -10,18 +10,34 @@ var _tween: Tween
 var _cosmetics: CosmeticsController
 
 
+func _ready() -> void:
+	UIManager.hud_visibility_changed.connect(_on_hud_visibility_changed)
+
+
 func bind_cosmetics(cosmetics: CosmeticsController) -> void:
 	if is_instance_valid(_cosmetics):
 		_cosmetics.affordable_cosmetic_reminded.disconnect(_on_reminder)
-	if _tween != null:
-		_tween.kill()
-	hide()
+	_dismiss()
 	_cosmetics = cosmetics
 	if _cosmetics != null:
 		_cosmetics.affordable_cosmetic_reminded.connect(_on_reminder)
 
 
+func _on_hud_visibility_changed(hud_visible: bool) -> void:
+	if not hud_visible:
+		_dismiss()
+
+
+func _dismiss() -> void:
+	if _tween != null:
+		_tween.kill()
+	hide()
+
+
 func _on_reminder() -> void:
+	if not UIManager.hud_visible:
+		return
+
 	if _tween != null:
 		_tween.kill()
 
