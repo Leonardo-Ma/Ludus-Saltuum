@@ -48,7 +48,7 @@ func _can_extra_jump() -> bool:
 	# One jump per physics frame (prevents double‑process of same press)
 	if Engine.get_physics_frames() == _frame_of_last_jump:
 		return false
-	if not skills_controller.movement_controller.movement_enabled:
+	if not skills_controller.movement_controller.allows_movement_input():
 		return false
 	return true
 

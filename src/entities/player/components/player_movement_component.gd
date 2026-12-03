@@ -8,6 +8,8 @@ signal jumped # emitted only in first ground jump
 signal in_air
 signal landed
 signal crouch_toggled(active: bool)
+## Emitted when external movement lock takes over
+signal movement_locked
 
 const COYOTE_TIME: float = 0.05
 const DEADZONE: float = 0.3 # gamepad joystick deadzone to prevent drift
@@ -18,7 +20,11 @@ const CROUCH_SPEED_MULTIPLIER: float = 0.5
 var coyote_timer: float = 0.0
 
 var is_crouching: bool = false
+var traversal_active: bool:
+	get:
+		return is_instance_valid(_traversal_owner)
 
+var _traversal_owner: Node
 var _was_on_floor: bool = false
 
 @onready var _player: PlayerEntity = owner
@@ -30,11 +36,42 @@ func _child_ready() -> void:
 
 
 func _move(delta: float) -> void:
-	var can_move: bool = movement_enabled and not _player.is_respawning
+	var can_move: bool = allows_movement_input() and not _player.is_respawning
 	if can_move:
 		_crouch_logic()
 		movement_logic()
 	jump_air_logic(delta, can_move)
+
+
+#region Traversal and movement locks
+## Reports when locomotion and movement skills can supply velocity
+func allows_movement_input() -> bool:
+	return movement_enabled and not traversal_active
+
+
+## Grants exclusive traversal velocity to source while movement is available
+func try_begin_traversal(source: Node) -> bool:
+	assert(source != null, "Traversal owner missing in " + name)
+	if not allows_movement_input():
+		return false
+	_traversal_owner = source
+	movement_direction_changed.emit(Vector2.ZERO, 0.0)
+	return _traversal_owner == source
+
+
+## Releases exclusive traversal velocity if source still owns it
+func release_traversal(source: Node) -> bool:
+	if _traversal_owner != source:
+		return false
+	_traversal_owner = null
+	return true
+
+
+func disable_movement(duration: float) -> void:
+	_traversal_owner = null
+	super(duration)
+	movement_locked.emit()
+#endregion
 
 
 # TODO Possibly multiply by delta? This breaks any size change (shrink/gigantify) though
@@ -86,12 +123,13 @@ func jump_air_logic(delta: float, can_move: bool) -> void:
 		coyote_timer -= delta
 		if _was_on_floor:
 			in_air.emit()
-		var gravity_scale: float = gravity_multiplier
+		if not traversal_active:
+			var gravity_scale: float = gravity_multiplier
 
-		if owner.velocity.y < 0.0:
-			gravity_scale *= fall_gravity_multiplier
+			if owner.velocity.y < 0.0:
+				gravity_scale *= fall_gravity_multiplier
 
-		owner.velocity += owner.get_gravity() * gravity_scale * delta
+			owner.velocity += owner.get_gravity() * gravity_scale * delta
 
 		# Jump cutting: if jump button is released while moving upwards, cut velocity
 		#if Input.is_action_just_released("jump") and owner.velocity.y > 0.0:

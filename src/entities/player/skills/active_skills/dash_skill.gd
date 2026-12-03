@@ -45,7 +45,7 @@ func _physics_process(delta: float) -> void:
 
 
 func process_input() -> void:
-	if skills_controller.is_sliding or not skills_controller.movement_controller.movement_enabled or _dash_cooldown > 0.0:
+	if skills_controller.is_sliding or not skills_controller.movement_controller.allows_movement_input() or _dash_cooldown > 0.0:
 		return
 
 	if Input.is_action_just_pressed("dash"):

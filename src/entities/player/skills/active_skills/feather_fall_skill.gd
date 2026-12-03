@@ -50,7 +50,7 @@ func process_input() -> void:
 	if _is_toggled:
 		_set_toggled(false)
 		return
-	if not is_available or skills_controller.is_sliding or not skills_controller.movement_controller.movement_enabled:
+	if not is_available or skills_controller.is_sliding or not skills_controller.movement_controller.allows_movement_input():
 		return
 	_set_toggled(true)
 
@@ -70,7 +70,7 @@ func _on_velocity_prepared(delta: float) -> void:
 		return
 
 	var is_using: bool = (
-		_is_toggled and player.velocity.y < 0.0 and not skills_controller.is_sliding and skills_controller.movement_controller.movement_enabled
+		_is_toggled and player.velocity.y < 0.0 and not skills_controller.is_sliding and skills_controller.movement_controller.allows_movement_input()
 	)
 	if is_using:
 		player.velocity.y = maxf(player.velocity.y, -max_fall_speed)
