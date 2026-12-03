@@ -1,0 +1,160 @@
+[gd_scene format=3 uid="uid://51ce6tr85aff"]
+
+[ext_resource type="PackedScene" uid="uid://pw00l1dbonu4" path="res://src/entities/enemies/monsters/monster_template.tscn" id="1_monster"]
+[ext_resource type="PackedScene" uid="uid://dj5qmbd0oelod" path="res://src/entities/meshes/characters/monster/quaternius_monster_pack/slime.fbx" id="2_visual"]
+[ext_resource type="Resource" uid="uid://s3fofst4fjky" path="res://src/entities/enemies/monsters/single_melee_animation_profile.tres" id="3_profile"]
+
+[sub_resource type="CylinderShape3D" id="BodyShape"]
+height = 0.6
+radius = 0.37
+
+[sub_resource type="AnimationNodeAnimation" id="Death"]
+animation = &"Armature|Slime_Death"
+
+[sub_resource type="AnimationNodeAnimation" id="Idle"]
+animation = &"Armature|Slime_Idle"
+use_custom_timeline = true
+timeline_length = 2.5
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="Walk"]
+animation = &"Armature|Slime_Walk"
+use_custom_timeline = true
+timeline_length = 0.83333333333333
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="Standing"]
+blend_point_0/node = SubResource("Idle")
+blend_point_0/pos = Vector2(0, 0)
+blend_point_0/name = &"0"
+blend_point_1/node = SubResource("Walk")
+blend_point_1/pos = Vector2(0, 1)
+blend_point_1/name = &"1"
+blend_point_2/node = SubResource("Idle")
+blend_point_2/pos = Vector2(1, 0)
+blend_point_2/name = &"2"
+triangles = PackedInt32Array(0, 1, 2)
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="ToStanding"]
+advance_mode = 2
+advance_condition = &"standing"
+
+[sub_resource type="AnimationNodeStateMachine" id="Body"]
+states/dead/node = SubResource("Death")
+states/dead/position = Vector2(420, 210)
+states/standing/node = SubResource("Standing")
+states/standing/position = Vector2(420, 100)
+transitions = ["Start", "standing", SubResource("ToStanding")]
+
+[sub_resource type="AnimationNodeOneShot" id="MeleeOneShot"]
+sync = true
+fadein_time = 0.04
+fadeout_time = 0.06
+
+[sub_resource type="AnimationNodeTransition" id="MeleeSelect"]
+input_0/name = "strike"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+
+[sub_resource type="AnimationNodeTimeScale" id="MeleeSpeed"]
+
+[sub_resource type="AnimationNodeAnimation" id="Strike"]
+animation = &"Armature|Slime_Attack"
+
+[sub_resource type="AnimationNodeAdd2" id="StrikeContact"]
+filter_enabled = true
+filters = ["../%MeleeCombatController"]
+
+[sub_resource type="AnimationNodeAnimation" id="StrikeCue"]
+animation = &"melee_cues/strike"
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationTree"]
+nodes/output/position = Vector2(1300, 160)
+nodes/body/node = SubResource("Body")
+nodes/body/position = Vector2(80, 80)
+nodes/strike/node = SubResource("Strike")
+nodes/strike/position = Vector2(80, 260)
+nodes/strike_cue/node = SubResource("StrikeCue")
+nodes/strike_cue/position = Vector2(80, 440)
+nodes/strike_contact/node = SubResource("StrikeContact")
+nodes/strike_contact/position = Vector2(360, 260)
+nodes/full_body_select/node = SubResource("MeleeSelect")
+nodes/full_body_select/position = Vector2(560, 260)
+nodes/full_body_speed/node = SubResource("MeleeSpeed")
+nodes/full_body_speed/position = Vector2(780, 260)
+nodes/full_body/node = SubResource("MeleeOneShot")
+nodes/full_body/position = Vector2(1020, 160)
+node_connections = [&"output", 0, &"full_body", &"strike_contact", 0, &"strike", &"strike_contact", 1, &"strike_cue", &"full_body_select", 0, &"strike_contact", &"full_body_speed", 0, &"full_body_select", &"full_body", 0, &"body", &"full_body", 1, &"full_body_speed"]
+
+[sub_resource type="BoxShape3D" id="StrikeShape"]
+size = Vector3(1.04, 0.8, 1.16)
+
+[sub_resource type="CylinderShape3D" id="HurtShape"]
+height = 0.72
+
+[sub_resource type="Animation" id="StrikeWindow"]
+resource_name = "strike"
+length = 0.625
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("../%MeleeCombatController")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0.25, 0.41666666),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"open_attack_window"
+}, {
+"args": [],
+"method": &"close_attack_window"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="MeleeCues"]
+_data = {
+&"strike": SubResource("StrikeWindow")
+}
+
+[node name="Slime" unique_id=199462111 instance=ExtResource("1_monster")]
+
+[node name="CollisionShape3D" parent="." index="0" unique_id=199462112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("BodyShape")
+
+[node name="AnimationTree" parent="." index="1" unique_id=199462113]
+root_node = NodePath("%Visual")
+tree_root = SubResource("AnimationTree")
+
+[node name="AnimationController" parent="Controllers" parent_id_path=PackedInt32Array(199462119) index="5" unique_id=199462125]
+profile = ExtResource("3_profile")
+
+[node name="NavigationAgent3D" parent="." index="4" unique_id=199462127]
+radius = 0.43
+
+[node name="CollisionShape3D" parent="Hitbox" parent_id_path=PackedInt32Array(199462128) index="0" unique_id=199462129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.73)
+shape = SubResource("StrikeShape")
+
+[node name="CollisionShape3D" parent="Hurtbox" parent_id_path=PackedInt32Array(199462130) index="0" unique_id=199462131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+shape = SubResource("HurtShape")
+
+[node name="HealthbarBillboard" parent="." index="7" unique_id=199462132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+
+[node name="Visual" parent="." index="8" unique_id=199462136 instance=ExtResource("2_visual")]
+unique_name_in_owner = true
+transform = Transform3D(0, 0, -0.32, 0, 0.32, 0, 0.32, 0, 0, 0, 0, 0)
+
+[node name="AnimationPlayer" parent="Visual" index="1" unique_id=2053082296]
+libraries/melee_cues = SubResource("MeleeCues")
+
+[editable path="Visual"]

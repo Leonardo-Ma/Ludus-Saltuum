@@ -8,6 +8,8 @@ const DINO: PackedScene = preload("uid://w8wt0va6yzhl") # dino.tscn
 const FROG: PackedScene = preload("uid://zi5jvhp65sfl") # frog.tscn
 const NINJA: PackedScene = preload("uid://2flyiiitgtsy") # ninja.tscn
 const ORC: PackedScene = preload("uid://4av4vqdu7hp3") # orc.tscn
+const SKELETON: PackedScene = preload("uid://bgorq0jq10mcm") # skeleton.tscn
+const SLIME: PackedScene = preload("uid://51ce6tr85aff") # slime.tscn
 const ARMABEE: PackedScene = preload("uid://wdnc5s2ydfhn") # armabee.tscn
 const DRAGON: PackedScene = preload("uid://z2yj3vpts60s") # dragon.tscn
 const GOLELING: PackedScene = preload("uid://d022kmomylci") # goleling.tscn
@@ -22,15 +24,20 @@ func run_tests() -> void:
 	var was_paused: bool = get_tree().paused
 	get_tree().paused = false
 
-	for scene: PackedScene in [FROG, ARMABEE]:
+	for scene: PackedScene in [FROG, ARMABEE, SKELETON, SLIME]:
 		_test_instance_stats(scene)
+	_test_slime_facing()
 	for scene: PackedScene in [BUNNY, CACTORO, DINO, FROG, NINJA, ORC, ARMABEE, DRAGON, GOLELING, SQUIDLE]:
 		await _test_animations(scene)
+	await _test_animations(SKELETON, ^"SkeletonArmature/Skeleton3D")
+	await _test_animations(SLIME, ^"Armature/Skeleton3D", &"Hand.L")
 
 	_add_arena()
 	var target: CombatTarget = _add_target()
 	await _test_pursuit(FROG, target, false)
 	await _test_pursuit(ARMABEE, target, true)
+	await _test_pursuit(SKELETON, target, false)
+	await _test_pursuit(SLIME, target, false)
 	await _test_flee_at_navmesh_edge(FROG, target)
 	await _test_flee_at_navmesh_edge(ARMABEE, target)
 	await _test_flee_between_enemies(target)
@@ -61,22 +68,38 @@ func _test_instance_stats(scene: PackedScene) -> void:
 
 
 #region Animation
-func _test_animations(scene: PackedScene) -> void:
+func _test_slime_facing() -> void:
+	var slime: NPCEntity = SLIME.instantiate()
+	add_child(slime)
+	var visual: Node3D = slime.get_node(^"%Visual")
+	var rig: Skeleton3D = visual.get_node(^"Armature/Skeleton3D")
+	var head: Vector3 = rig.get_bone_global_pose(rig.find_bone(&"Head")).origin
+	var left_eye: Vector3 = rig.get_bone_global_pose(rig.find_bone(&"LeftEye")).origin
+	var right_eye: Vector3 = rig.get_bone_global_pose(rig.find_bone(&"RightEye")).origin
+	var face_direction: Vector3 = rig.global_basis * (left_eye.lerp(right_eye, 0.5) - head)
+	var strike_offset: Vector3 = slime.melee_combat_controller.ground_shape.global_position - slime.global_position
+	slime.free()
+	assert(face_direction.z > 0.0 and strike_offset.z > 0.0, "Slime visual and melee shape must face +Z in " + name)
+
+
+func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmature/Skeleton3D", idle_bone: StringName = &"Head") -> void:
 	var monster: NPCEntity = scene.instantiate()
 	var visual: Node3D = monster.get_node(^"%Visual")
 	var tree: AnimationTree = monster.get_node(^"%AnimationTree")
 	var melee: MeleeCombatController = monster.melee_combat_controller
 	var attack_component: AttackComponent = monster.get_node(^"%AttackComponent")
 	var player: AnimationPlayer = tree.get_node(tree.anim_player)
-	var skeleton: Skeleton3D = visual.get_node(^"CharacterArmature/Skeleton3D")
-	var head: int = skeleton.find_bone(&"Head")
-	var imported_pose: Transform3D = skeleton.get_bone_pose(head)
+	var skeleton: Skeleton3D = visual.get_node(rig_path)
+	var bone: int = skeleton.find_bone(idle_bone)
+	var imported_pose: Transform3D = skeleton.get_bone_pose(bone)
 	assert(monster.is_editable_instance(visual), "Imported rig is hidden in editor for " + monster.name)
 	assert(player.has_animation(&"RESET"), "Missing imported rest pose in " + monster.name)
 	assert(player.has_animation_library(&"melee_cues"), "Melee cue library missing from authored scene in " + monster.name)
 
 	var graph: AnimationNodeBlendTree = tree.tree_root
 	var body: AnimationNodeStateMachine = graph.get_node(AnimParams.BODY)
+	var death: AnimationNodeAnimation = body.get_node(AnimParams.DEAD)
+	assert(player.has_animation(death.animation), "Death clip missing from imported player in " + monster.name)
 	var standing: AnimationNodeBlendSpace2D = body.get_node(AnimKeys.STANDING)
 	for point: int in [0, 1]:
 		var clip: AnimationNodeAnimation = standing.get_blend_point_node(point)
@@ -101,8 +124,9 @@ func _test_animations(scene: PackedScene) -> void:
 	assert(healthbar.texture.get_size() == Vector2(healthbar_viewport.size), "Health bar texture missed its viewport in " + monster.name)
 
 	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	tree.advance(0.02)
-	assert(not imported_pose.is_equal_approx(skeleton.get_bone_pose(head)), "Idle clip did not pose imported rig in " + monster.name)
+	tree.advance(0.0)
+	tree.advance(0.25)
+	assert(not imported_pose.is_equal_approx(skeleton.get_bone_pose(bone)), "Idle clip did not pose imported rig in " + monster.name)
 
 	for strike: int in 2:
 		assert(melee.try_attack(), "Melee rejected in " + monster.name)

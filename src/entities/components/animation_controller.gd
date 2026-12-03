@@ -152,6 +152,11 @@ func abort_action(action_id: StringName) -> void:
 		_stop_layer(definition.layer)
 
 
+## Whether the animation profile declares this action
+func has_action(action_id: StringName) -> bool:
+	return _definitions.has(action_id)
+
+
 func is_action_running(action_id: StringName) -> bool:
 	return _running.values().has(action_id)
 
