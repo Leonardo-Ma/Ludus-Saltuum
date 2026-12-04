@@ -1,0 +1,126 @@
+[gd_scene format=3 uid="uid://bvkdq7abwrl8c"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://dtfr7m08cgo0y" path="res://src/environment/mechanics/grapple/grapple_bar.tscn" id="4_bar"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="5_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="6_coin"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_deck"]
+albedo_color = Color(0.23, 0.29, 0.31, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_deck"]
+material = SubResource("StandardMaterial3D_deck")
+size = Vector3(8, 0.75, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_deck"]
+size = Vector3(8, 0.75, 10)
+
+[node name="39GrappleAscent" type="Node3D" unique_id=390000001]
+script = ExtResource("1_chunk")
+min_score = 50
+completion_score = 15
+features = Array[int]([16])
+
+[node name="EntranceTrigger" parent="." unique_id=390000002 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -1)
+
+[node name="ExitTrigger" parent="." unique_id=390000003 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 47.6, 97.61372)
+
+[node name="EntranceDeck" type="StaticBody3D" parent="." unique_id=390000010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.375, 2)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="EntranceDeck" unique_id=390000011]
+mesh = SubResource("BoxMesh_deck")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EntranceDeck" unique_id=390000012]
+shape = SubResource("BoxShape3D_deck")
+
+[node name="GrappleBars" type="Node3D" parent="." unique_id=390000020]
+
+[node name="Bar01" parent="GrappleBars" unique_id=390000021 instance=ExtResource("4_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.8, 9.8)
+
+[node name="Bar02" parent="GrappleBars" unique_id=390000022 instance=ExtResource("4_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 4.9, 17.4)
+
+[node name="Bar03" parent="GrappleBars" unique_id=390000023 instance=ExtResource("4_bar")]
+transform = Transform3D(0.34202, 0, -0.939693, 0, 1, 0, 0.939693, 0, 0.34202, -4.5, 11, 15)
+
+[node name="Bar04" parent="GrappleBars" unique_id=390000024 instance=ExtResource("4_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 15.1, 23.5)
+
+[node name="Bar05" parent="GrappleBars" unique_id=390000025 instance=ExtResource("4_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 20.5, 31.3)
+
+[node name="Bar06" parent="GrappleBars" unique_id=390000026 instance=ExtResource("4_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 19.4, 39.5)
+
+[node name="Bar07" parent="GrappleBars" unique_id=390000027 instance=ExtResource("4_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 23.7, 53.2)
+
+[node name="Bar08" parent="GrappleBars" unique_id=390000028 instance=ExtResource("4_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 28.4, 61.6)
+
+[node name="Bar09" parent="GrappleBars" unique_id=390000029 instance=ExtResource("4_bar")]
+transform = Transform3D(0.34202, 0, -0.939693, 0, 1, 0, 0.939693, 0, 0.34202, -4.2, 32.1, 59.1)
+
+[node name="Bar10" parent="GrappleBars" unique_id=390000030 instance=ExtResource("4_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 36.8, 67.5)
+
+[node name="Bar11" parent="GrappleBars" unique_id=390000031 instance=ExtResource("4_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 39.8, 75.8)
+
+[node name="Bar12" parent="GrappleBars" unique_id=390000032 instance=ExtResource("4_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 45, 84.3)
+
+[node name="CheckpointDeck" type="StaticBody3D" parent="." unique_id=390000040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 18.595, 45.35)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CheckpointDeck" unique_id=390000041]
+mesh = SubResource("BoxMesh_deck")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CheckpointDeck" unique_id=390000042]
+shape = SubResource("BoxShape3D_deck")
+
+[node name="Checkpoint" parent="CheckpointDeck" unique_id=390000043 instance=ExtResource("5_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0.375, -1.35)
+
+[node name="ExitDeck" type="StaticBody3D" parent="." unique_id=390000050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 44.225, 90.15)
+collision_mask = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ExitDeck" unique_id=390000051]
+mesh = SubResource("BoxMesh_deck")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ExitDeck" unique_id=390000052]
+shape = SubResource("BoxShape3D_deck")
+
+[node name="Coins" type="Node3D" parent="." unique_id=390000060]
+
+[node name="FirstBarCoin" parent="Coins" unique_id=390000061 instance=ExtResource("6_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 2.23, 9.8)
+placement_id = &"52704f2e5ba94efd90b4dd8191f48976"
+
+[node name="LowerBarCoin" parent="Coins" unique_id=390000062 instance=ExtResource("6_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 15.53, 23.5)
+placement_id = &"14c8f8ab4d9f4124a6a8000afc75ef53"
+
+[node name="CheckpointCoin" parent="Coins" unique_id=390000063 instance=ExtResource("6_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 19.27, 47.35)
+placement_id = &"cd9b0aef28cb481f86d14f3c7d6eb21f"
+
+[node name="UpperBarCoin" parent="Coins" unique_id=390000064 instance=ExtResource("6_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 28.83, 61.6)
+placement_id = &"ac017e3112b04199af84d48893d2bafc"
+
+[node name="SummitBarCoin" parent="Coins" unique_id=390000065 instance=ExtResource("6_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.65, 40.23, 75.8)
+placement_id = &"f0f5c09c816e414f8237250fa0a1a12a"

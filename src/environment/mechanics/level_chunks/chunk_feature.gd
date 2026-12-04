@@ -17,4 +17,5 @@ enum Feature {
 	CONVEYOR_BELT = 13,
 	SPINNER = 14,
 	LOW_GRAVITY = 15,
+	GRAPPLE_PULL = 16,
 }
