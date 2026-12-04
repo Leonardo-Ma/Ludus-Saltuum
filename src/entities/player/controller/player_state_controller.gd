@@ -4,11 +4,15 @@ extends Node
 ## Player activity state (menus, gameplay, vehicle) and every system toggled by it
 
 signal control_disabled
+## Emitted when on-foot control changed
+signal local_control_changed(enabled: bool)
 
 var state: PlayerEntity.PlayerState = PlayerEntity.PlayerState.INACTIVE
 
 var _player: PlayerEntity
 var _initialized: bool = false
+var _gameplay_control_enabled: bool = false
+var _has_local_control: bool = false
 
 @onready var _input: InputController = %InputController
 @onready var _skills: SkillsController = %SkillsController
@@ -22,6 +26,7 @@ func initialize() -> void:
 	assert(_input and _skills and _camera and _vehicle_rider, "State dependencies missing in " + name)
 	_initialized = true
 	ApplicationStateManager.state_changed.connect(_on_application_state_changed)
+	ControlledEntityEvents.controlled_entity_changed.connect(_refresh_local_control.unbind(1))
 	refresh_state()
 
 
@@ -35,6 +40,7 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	var is_run_paused: bool = new_state == PlayerEntity.PlayerState.INACTIVE and ApplicationStateManager.has_active_run()
 	var keep_body_collidable: bool = is_alive and (is_active or is_run_paused)
 	var can_control: bool = simulate_physics and not _player.is_respawning
+	_gameplay_control_enabled = can_control
 	if not can_control:
 		control_disabled.emit()
 	if is_active:
@@ -57,6 +63,20 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	_skills.set_input_enabled(can_control)
 	if is_active and ControlledEntityEvents.controlled_entity != _player:
 		ControlledEntityEvents.set_controlled_player(_player)
+	_refresh_local_control()
+
+
+## Whether player currently owns local on-foot control
+func has_local_control() -> bool:
+	return _has_local_control
+
+
+func _refresh_local_control() -> void:
+	var enabled: bool = _gameplay_control_enabled and ControlledEntityEvents.controlled_entity == _player
+	if enabled == _has_local_control:
+		return
+	_has_local_control = enabled
+	local_control_changed.emit(enabled)
 
 
 func refresh_state() -> void:

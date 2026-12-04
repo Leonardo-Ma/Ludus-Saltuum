@@ -47,6 +47,8 @@
 [ext_resource type="Script" uid="uid://cbmvswr7bttut" path="res://src/entities/player/controller/player_combat_controller.gd" id="43_hvei5"]
 [ext_resource type="Resource" uid="uid://fcuvxgh84u61" path="res://src/entities/resources/cosmetic_catalogs.tres" id="43_l2t0n"]
 [ext_resource type="Resource" uid="uid://bgdv4xkrfy3vg" path="res://src/entities/resources/weapons/stone_sword.tres" id="default_weapon"]
+[ext_resource type="Script" uid="uid://btss26xd4y3mu" path="res://src/entities/player/controller/grapple_controller.gd" id="grapple_controller"]
+[ext_resource type="PackedScene" uid="uid://dfkon8k7mqpyt" path="res://src/entities/player/visual/grapple_visual.tscn" id="grapple_visual"]
 [ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="melee_controller"]
 [ext_resource type="Script" uid="uid://0qabyveq1ul1" path="res://src/entities/components/weapon_controller.gd" id="weapon_controller"]
 
@@ -459,6 +461,9 @@ radius = 0.3
 script = ExtResource("4_oyxv6")
 metadata/_custom_type_script = "uid://dlbf4w8moqj2j"
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_grapple_proximity"]
+radius = 4.0
+
 [sub_resource type="Resource" id="Resource_oyxv6"]
 script = ExtResource("3_7vsgj")
 metadata/_custom_type_script = "uid://njkofl5g11k7"
@@ -599,6 +604,9 @@ bones/21/scale = Vector3(1, 1.0000008, 0.99999875)
 bones/22/rotation = Quaternion(4.775981e-08, 0.92035496, -0.3910841, 5.8015768e-08)
 bones/22/scale = Vector3(1, 0.9999966, 1.0000037)
 
+[node name="GrappleHand" type="Marker3D" parent="Visual/Rig_Medium/Skeleton3D/RightHandAttachment" parent_id_path=PackedInt32Array(1937025669, 693373327) index="2" unique_id=1185607651]
+unique_name_in_owner = true
+
 [node name="WeaponVisual" type="Node3D" parent="Visual" unique_id=1756660595 node_paths=PackedStringArray("socket", "swing_trail")]
 unique_name_in_owner = true
 script = ExtResource("20_l2t0n")
@@ -637,6 +645,28 @@ script = ExtResource("16_b2jeh")
 [node name="CheckpointReturnInput" type="Node" parent="Controls" unique_id=981874245]
 unique_name_in_owner = true
 script = ExtResource("17_checkpoint_input")
+
+[node name="GrappleController" type="Node" parent="Controls" unique_id=804791848 node_paths=PackedStringArray("proximity", "hand", "visual")]
+unique_name_in_owner = true
+script = ExtResource("grapple_controller")
+obstruction_mask = 9
+proximity = NodePath("../../GrappleProximity")
+hand = NodePath("../../Visual/Rig_Medium/Skeleton3D/RightHandAttachment/GrappleHand")
+visual = NodePath("../../GrappleVisual")
+
+[node name="GrappleProximity" type="Area3D" parent="." unique_id=1641015762]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+collision_layer = 0
+collision_mask = 16
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GrappleProximity" unique_id=1170628854]
+shape = SubResource("SphereShape3D_grapple_proximity")
+debug_color = Color(0.70196074, 0.418132, 0, 1)
+
+[node name="GrappleVisual" parent="." unique_id=701822402 instance=ExtResource("grapple_visual")]
+unique_name_in_owner = true
 
 [node name="Combat" type="Node" parent="." unique_id=170493514]
 

@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://btrql0nb5dkl0"]
+
+[ext_resource type="Script" uid="uid://vfapngfmcpm1" path="res://tests/grapple_playground.gd" id="1_playground"]
+[ext_resource type="PackedScene" uid="uid://dwxbechemu2kl" path="res://src/entities/player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://dtfr7m08cgo0y" path="res://src/environment/mechanics/grapple/grapple_bar.tscn" id="3_bar"]
+
+[sub_resource type="Environment" id="Environment_playground"]
+background_mode = 1
+background_color = Color(0.47, 0.62, 0.73, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.82, 0.92, 1)
+ambient_light_energy = 0.75
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.23, 0.29, 0.31, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(24, 0.5, 36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(24, 0.5, 36)
+
+[node name="GrapplePlayground" type="Node3D" unique_id=1388232130]
+script = ExtResource("1_playground")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=896119591]
+environment = SubResource("Environment_playground")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1132995694]
+transform = Transform3D(0.90630776, -0.3237444, 0.2716538, 0, 0.64278764, 0.76604444, -0.42261827, -0.69427204, 0.5825634, 0, 0, 0)
+light_energy = 0.8
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=420182637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 10)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=452873169]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=481349216]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="NearbyBar" parent="." unique_id=55455856 instance=ExtResource("3_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.8, 3.3)
+
+[node name="SecondBar" parent="." unique_id=657756548 instance=ExtResource("3_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 3.1, 7.5)
+
+[node name="DistantBar" parent="." unique_id=272746548 instance=ExtResource("3_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 4.6, 15)
+
+[node name="Player" parent="." unique_id=24808237 instance=ExtResource("2_player")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)

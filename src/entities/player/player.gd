@@ -1,8 +1,14 @@
 class_name PlayerEntity
 extends AggressiveEntity
 
+## Emitted before locomotion reads input and applies gravity
+signal motion_preparing(delta: float)
 ## Emitted after movement and external forces update velocity, before collision resolution
 signal velocity_prepared(delta: float)
+## Emitted after velocity modifiers, immediately before collision resolution
+signal motion_resolving(delta: float, external_force: Vector3)
+## Emitted when this step's floor and slide collision results are available
+signal motion_resolved
 
 enum PlayerState {
 	INACTIVE = 0, ## Not playing (menus)
@@ -48,10 +54,18 @@ func _child_ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	assert(_movement, "PlayerMovementComponent missing in " + name)
+
+	motion_preparing.emit(delta)
 	_movement.move(delta)
-	velocity += _movement.consume_external_force()
+
+	var external_force: Vector3 = _movement.consume_external_force()
+	velocity += external_force
 	velocity_prepared.emit(delta)
+	motion_resolving.emit(delta, external_force)
+
 	move_and_slide()
+	motion_resolved.emit()
+
 	var push_force: float = _movement.get_speed() * 0.1
 	for index: int in get_slide_collision_count():
 		_push_rigid_body(get_slide_collision(index), push_force)

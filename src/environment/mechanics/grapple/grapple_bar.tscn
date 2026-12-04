@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://dtfr7m08cgo0y"]
+
+[ext_resource type="Script" uid="uid://dotaeabm6gwb2" path="res://src/environment/mechanics/grapple/grapple_bar.gd" id="1_bar"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bar"]
+albedo_color = Color(0.26, 0.35, 0.38, 1)
+metallic = 0.55
+roughness = 0.42
+
+[sub_resource type="BoxMesh" id="BoxMesh_bar"]
+material = SubResource("StandardMaterial3D_bar")
+size = Vector3(2.2, 0.24, 0.64)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brass"]
+albedo_color = Color(0.91, 0.59, 0.24, 1)
+metallic = 0.5
+roughness = 0.43
+
+[sub_resource type="BoxMesh" id="BoxMesh_band"]
+material = SubResource("StandardMaterial3D_brass")
+size = Vector3(0.16, 0.26, 0.66)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bar"]
+size = Vector3(2.2, 0.26, 0.66)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_target"]
+size = Vector3(2.32, 0.66, 0.78)
+
+[node name="GrappleBar" type="StaticBody3D" unique_id=612836430 node_paths=PackedStringArray("hook_point", "prompt_point", "landing_point", "approach_points")]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("1_bar")
+hook_point = NodePath("HookPoint")
+prompt_point = NodePath("PromptPoint")
+landing_point = NodePath("LandingPoint")
+approach_points = [NodePath("FrontApproach"), NodePath("BackApproach")]
+
+[node name="Beam" type="MeshInstance3D" parent="." unique_id=570453771]
+mesh = SubResource("BoxMesh_bar")
+
+[node name="LeftBand" type="MeshInstance3D" parent="." unique_id=546236623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94, 0, 0)
+mesh = SubResource("BoxMesh_band")
+
+[node name="RightBand" type="MeshInstance3D" parent="." unique_id=1705659713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.94, 0, 0)
+mesh = SubResource("BoxMesh_band")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2031158081]
+shape = SubResource("BoxShape3D_bar")
+
+[node name="TargetVolume" type="Area3D" parent="." unique_id=63830869]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TargetVolume" unique_id=2008350788]
+shape = SubResource("BoxShape3D_target")
+
+[node name="HookPoint" type="Marker3D" parent="." unique_id=303356067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
+
+[node name="PromptPoint" type="Marker3D" parent="." unique_id=1696216203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+
+[node name="LandingPoint" type="Marker3D" parent="." unique_id=383712803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0)
+
+[node name="FrontApproach" type="Marker3D" parent="." unique_id=1586094043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.95)
+
+[node name="BackApproach" type="Marker3D" parent="." unique_id=61142188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, -0.95)
