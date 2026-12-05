@@ -22,7 +22,6 @@ func _ready() -> void:
 	_animation.action_interrupted.connect(_on_action_ended)
 	skills_controller.movement_controller.jumped.connect(_cancel_cast)
 	skills_controller.movement_controller.in_air.connect(_cancel_cast)
-	skills_controller.entity.health.damaged.connect(_cancel_cast.unbind(1))
 	skills_controller.input_enabled_changed.connect(_on_input_enabled_changed)
 	is_available = _can_activate()
 

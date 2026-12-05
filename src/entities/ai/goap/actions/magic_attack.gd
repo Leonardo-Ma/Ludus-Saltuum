@@ -1,9 +1,17 @@
 class_name MagicAttack
 extends GoapAction
 
+## Fires NPC projectiles when their cast animation is accepted
+
 const AIM_HEIGHT: float = 1.0
 
+var _animation: AnimationController
 var _cooldown_timer: SceneTreeTimer = null
+
+
+## Binds actor's animation controller before GOAP starts
+func setup(animation: AnimationController) -> void:
+	_animation = animation
 
 
 func get_custom_class_name() -> String:
@@ -41,6 +49,8 @@ func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
 		entity.global_rotation.y = lerp_angle(entity.global_rotation.y, target_rotation_y, 10.0 * _delta)
 
 	if _cooldown_timer != null and _cooldown_timer.time_left > 0.0:
+		return false
+	if not _animation.request_action(AnimKeys.MAGIC):
 		return false
 
 	entity.magic_casted.emit()

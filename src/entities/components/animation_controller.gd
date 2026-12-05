@@ -115,6 +115,7 @@ func set_dead(dead: bool) -> void:
 
 ## Optional duration scales selected clip and its event tracks together
 ## Optional variant selects a named input from this action
+## Hit reactions cancel attacks and block new attacks until reaction ends
 func request_action(action_id: StringName, duration: float = 0.0, variant: StringName = &"") -> bool:
 	var definition: AnimationActionDefinition = _definitions.get(action_id)
 	assert(definition, "Action '%s' missing in AnimationProfile of %s" % [action_id, name])
@@ -125,6 +126,8 @@ func request_action(action_id: StringName, duration: float = 0.0, variant: Strin
 	if _is_dead or (definition.ground_only and _is_airborne and not airborne_melee):
 		return false
 	if action_id == AnimKeys.MELEE and _playback.get_current_node() == AnimParams.RESPAWN:
+		return false
+	if (action_id == AnimKeys.MELEE or action_id == AnimKeys.MAGIC) and is_action_running(AnimKeys.HIT):
 		return false
 	var previous_action: StringName = _running.get(definition.layer, &"")
 	if previous_action != &"" and not definition.interrupt_active:
@@ -139,6 +142,10 @@ func request_action(action_id: StringName, duration: float = 0.0, variant: Strin
 	_set_action_speed(definition.layer, variant, duration)
 	_running[definition.layer] = action_id
 	_tree.set(AnimParams.layer_request(definition.layer), AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
+	if action_id == AnimKeys.HIT:
+		_combo_index.erase(AnimKeys.MELEE)
+		abort_action(AnimKeys.MELEE)
+		abort_action(AnimKeys.MAGIC)
 	if previous_action != &"":
 		_finished_msec[previous_action] = Time.get_ticks_msec()
 		action_interrupted.emit(previous_action)

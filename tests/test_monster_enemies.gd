@@ -86,6 +86,7 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 	var monster: NPCEntity = scene.instantiate()
 	var visual: Node3D = monster.get_node(^"%Visual")
 	var tree: AnimationTree = monster.get_node(^"%AnimationTree")
+	var animation: AnimationController = monster.get_node(^"%AnimationController")
 	var melee: MeleeCombatController = monster.melee_combat_controller
 	var attack_component: AttackComponent = monster.get_node(^"%AttackComponent")
 	var player: AnimationPlayer = tree.get_node(tree.anim_player)
@@ -144,8 +145,16 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 		await get_tree().process_frame
 		assert(not melee.ground_shape.disabled and monster.hitbox.attack == attack, "Melee missed contact in " + monster.name)
 		if strike == 0:
-			melee.interrupt_attack()
+			if animation.has_action(AnimKeys.HIT):
+				var hit: Attack = Attack.new()
+				hit.damage = 1
+				monster.health.take_damage(hit)
+				assert(animation.is_action_running(AnimKeys.HIT), "Damage did not start hit reaction in " + monster.name)
+			else:
+				melee.interrupt_attack()
+			assert(not animation.is_action_running(AnimKeys.MELEE), "Interruption retained melee playback in " + monster.name)
 			assert(monster.hitbox.attack == null, "Interruption retained damage in " + monster.name)
+			tree.advance(0.01)
 		else:
 			var recovery: float = (contact_end + motion_duration) * 0.5
 			tree.advance(attack.rate * (recovery - midpoint) / motion_duration)
@@ -154,6 +163,7 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 		tree.advance(attack.rate)
 		await get_tree().process_frame
 		assert(melee.ground_shape.disabled and monster.hitbox.attack == null, "Interrupted or completed melee left attack armed in " + monster.name)
+		assert(not tree.get(&"parameters/full_body/active"), "Interrupted or completed melee clip stayed active in " + monster.name)
 		attack_component.reset_cooldown()
 	monster.free()
 #endregion

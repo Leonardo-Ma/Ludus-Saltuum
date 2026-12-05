@@ -22,7 +22,7 @@ func _ready() -> void:
 
 
 func _on_damaged(_attack: Attack) -> void:
-	if _controller.has_action(AnimKeys.HIT):
+	if _health.current_health > 0 and _controller.has_action(AnimKeys.HIT):
 		_controller.request_action(AnimKeys.HIT)
 
 

@@ -162,8 +162,37 @@ func _test_enemy_healthbars() -> void:
 	assert(barbarian_billboard.visible, "Lethal damage at full health missed its death effect in " + name)
 	barbarian.revive()
 	assert(not barbarian_billboard.visible, "Reviving during shatter left the enemy bar visible in " + name)
+	_test_mage_hit_reaction(mage, hit)
 	barbarian.queue_free()
 	mage.queue_free()
+
+
+func _test_mage_hit_reaction(mage: HumanoidEnemy, hit: Attack) -> void:
+	mage.goap_agent.set_process(false)
+	var magic: MagicAttack
+	for action: GoapAction in mage.goap_agent._action_planner._actions:
+		if action is MagicAttack:
+			magic = action
+			break
+	assert(magic, "Mage GOAP did not configure a cast in " + name)
+	var animation: AnimationController = mage.get_node(^"%AnimationController")
+	var tree: AnimationTree = mage.get_node(^"%AnimationTree")
+	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	var blackboard: Dictionary = { GoapKeys.ENEMY_POSITION: mage.global_position + Vector3.FORWARD * 5.0 }
+	var projectiles: Array[Projectile] = []
+	var on_projectile_spawned: Callable = func(child: Node) -> void:
+		if child is Projectile:
+			projectiles.append(child)
+	var world: Node = get_tree().current_scene
+	world.child_entered_tree.connect(on_projectile_spawned)
+	mage.health.take_damage(hit)
+	tree.advance(0.01)
+	assert(not magic.perform(mage, 0.01, blackboard) and projectiles.is_empty(), "Mage cast while reacting to damage in " + name)
+	tree.advance(2.0)
+	assert(magic.perform(mage, 0.01, blackboard) and projectiles.size() == 1, "Mage did not cast after recovery in " + name)
+	assert(animation.is_action_running(AnimKeys.MAGIC), "Mage fired without accepted cast animation in " + name)
+	world.child_entered_tree.disconnect(on_projectile_spawned)
+	projectiles[0].queue_free()
 
 
 func _test_first_death(player: PlayerEntity, boundary: Area3D) -> void:
