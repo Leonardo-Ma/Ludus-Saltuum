@@ -27,6 +27,7 @@ func _test_save_migration(path: String) -> void:
 	var migrated: bool = SaveManager._migrate(data)
 	assert(migrated, "Save migration failed: %s in %s" % [path, name])
 	assert(data.save_version == SaveManager.CURRENT_SAVE_VERSION, "Save not at current version: %s in %s" % [path, name])
+	assert(data.world.broken_prop_ids.is_empty(), "Legacy save gained broken props: %s in %s" % [path, name])
 
 	_test_player(data.player, path)
 	_test_chunks(data.chunks, data.checkpoint, path)

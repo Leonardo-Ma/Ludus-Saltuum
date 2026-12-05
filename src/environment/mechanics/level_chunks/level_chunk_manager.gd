@@ -356,7 +356,7 @@ func _align_chunk_to_transform(chunk: LevelChunk, target_transform: Transform3D)
 	chunk.global_transform = target_transform * rel_entrance.affine_inverse()
 
 
-## Assigns deterministic collectible_id/enemy_id from chunk identity and authored placement
+## Assigns deterministic entity IDs from chunk identity and authored placement
 func _prepare_chunk_entities(chunk: LevelChunk, world_seed: int) -> void:
 	for node: Node in chunk.find_children("*", "", true, false):
 		if node is Collectible:
@@ -369,6 +369,11 @@ func _prepare_chunk_entities(chunk: LevelChunk, world_seed: int) -> void:
 			var placement_id: StringName = AuthoredEntityId.resolve(enemy, enemy.placement_id, chunk)
 			if placement_id != &"":
 				enemy.assign_procedural_id(ProceduralId.spawn_id(world_seed, chunk.chunk_key, placement_id))
+		elif node is BreakableProp:
+			var prop: BreakableProp = node
+			var placement_id: StringName = AuthoredEntityId.resolve(prop, prop.placement_id, chunk)
+			if placement_id != &"":
+				prop.assign_procedural_id(ProceduralId.spawn_id(world_seed, chunk.chunk_key, placement_id))
 		elif node is Checkpoint:
 			# Checkpoints outside chunks have no parent LevelChunk
 			var checkpoint: Checkpoint = node

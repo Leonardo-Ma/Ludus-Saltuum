@@ -7,6 +7,7 @@ const FAST_WEAPON: WeaponAsset = preload("uid://cr636gvdsdnu3") # stone_katana.t
 const SLOW_WEAPON: WeaponAsset = preload("uid://6m8vbwphmr1c") # stone_spiked_club.tres
 const FIREBALL: SkillDefinition = preload("uid://bqq32jxlbtgpc") # fireball.tres
 const HUD_SKILL_SLOT: PackedScene = preload("uid://dih45d4ygmyww") # skill.tscn
+const BREAKABLE_BARREL: PackedScene = preload("uid://52vfalpro4du") # breakable_barrel.tscn
 
 var _accepted: int = 0
 var _attack_sounds: int = 0
@@ -61,6 +62,7 @@ func run_tests() -> void:
 	await _test_timing_and_damage(player, animation)
 	await _test_airborne_attack(player, animation, tree)
 	await _test_fireball(player, movement, animation, tree)
+	await _test_breakable_barrel(player, animation)
 	var projectile: Projectile = _test_projectile_source(player)
 	await _test_lifecycle(player, animation)
 
@@ -324,6 +326,106 @@ func _press_fireball() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	Input.action_release(FIREBALL.input_action)
+
+
+func _test_breakable_barrel(player: PlayerEntity, animation: AnimationController) -> void:
+	var input: InputController = player.get_node(^"%InputController")
+	var melee: MeleeCombatController = player.get_node(^"%MeleeCombatController")
+	var weapons: WeaponController = player.get_node(^"%WeaponController")
+	var economy: EconomyController = player.get_node(^"%EconomyController")
+	var gold_before: int = economy.gold
+	var barrel: BreakableProp = BREAKABLE_BARREL.instantiate()
+	barrel.position = Vector3(8.0, 30.0, 0.0)
+	barrel.gravity_scale = 0.0
+	add_child(barrel)
+	assert(barrel.health.max_health == 1, "Barrel did not start at one health in " + name)
+	var start_position: Vector3 = barrel.global_position
+	barrel.apply_central_impulse(Vector3.RIGHT)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert(barrel.global_position.x > start_position.x and not barrel.is_broken(), "Push did not move intact barrel in " + name)
+	barrel.linear_velocity = Vector3.ZERO
+	barrel.global_position = melee.ground_shape.global_position
+	weapons.equip_weapon(FAST_WEAPON)
+	input.attack_pressed.emit()
+	while animation.is_action_running(AnimKeys.MELEE):
+		await get_tree().physics_frame
+	assert(barrel.is_broken(), "Melee did not break solid barrel in one hit in " + name)
+	assert(economy.gold == gold_before + 5, "Melee did not grant five gold in " + name)
+	var grounded_fragments: FractureScatter3D = barrel.get_node(^"Fragments")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	assert(is_zero_approx(grounded_fragments._floor_y), "Fragments missed the world floor in " + name)
+	var grounded_piece: MeshInstance3D = grounded_fragments.get_node(^"Fragment1")
+	grounded_fragments._move_fragments(0.9)
+	var resting_pose: Transform3D = grounded_piece.global_transform
+	var lowest_point: float = INF
+	for vertex: Vector3 in grounded_piece.mesh.get_faces():
+		lowest_point = minf(lowest_point, (resting_pose * vertex).y)
+	assert(is_zero_approx(lowest_point), "Fragment mesh floated above the floor in " + name)
+	grounded_fragments._move_fragments(1.2)
+	assert(grounded_piece.global_transform.is_equal_approx(resting_pose), "Fragment kept moving after landing in " + name)
+
+	barrel.apply_saved_broken_state(false)
+	barrel.global_position = Vector3(8.0, 30.0, 0.0)
+	barrel.global_rotation = Vector3(0.0, 0.0, PI / 4.0)
+	var damage_events: Array[Attack] = []
+	barrel.health.damaged.connect(
+		func(attack: Attack) -> void:
+			damage_events.append(attack),
+	)
+	await _fireball_at_barrel(player, barrel.global_position + Vector3(0, 0, 3))
+	assert(damage_events.size() == 1 and barrel.is_broken(), "Direct Fireball did not break barrel with one hit in " + name)
+	assert(economy.gold == gold_before + 10, "Fireball did not credit shooter with five gold in " + name)
+	var fragments: FractureScatter3D = barrel.get_node(^"Fragments")
+	assert(fragments.visible and fragments.get_child_count() == 16, "Barrel did not scatter sixteen fragments in " + name)
+	var first_fragment: MeshInstance3D = fragments.get_node(^"Fragment1")
+	fragments._move_fragments(0.0)
+	var starting_height: float = first_fragment.global_position.y
+	fragments._move_fragments(0.2)
+	assert(
+		is_equal_approx(starting_height - first_fragment.global_position.y, 0.196),
+		"Debris from tilted barrel did not fall in world space in " + name,
+	)
+	var first_scatter_pose: Transform3D = first_fragment.transform
+	var minimum_lifetime: SceneTreeTimer = get_tree().create_timer(FractureScatter3D.DURATION - FractureScatter3D.SHRINK_DURATION)
+	await fragments.tree_exited
+	assert(minimum_lifetime.time_left <= 0.0, "Barrel fragments disappeared before shrink in " + name)
+	await get_tree().process_frame
+	assert(not is_instance_valid(fragments), "Barrel fragments survived the effect in " + name)
+	barrel.apply_saved_broken_state(false)
+	await _fireball_at_barrel(player, barrel.global_position + Vector3(0.65, 0, 3))
+	assert(damage_events.size() == 2 and barrel.is_broken(), "Glancing Fireball did not break barrel with one hit in " + name)
+	fragments = barrel.get_node(^"Fragments")
+	first_fragment = fragments.get_node(^"Fragment1")
+	fragments._move_fragments(0.2)
+	assert(not first_fragment.transform.is_equal_approx(first_scatter_pose), "Barrel repeated the same scatter in " + name)
+
+	barrel.apply_saved_broken_state(false)
+	barrel.global_rotation = Vector3.ZERO
+	var wall: StaticBody3D = StaticBody3D.new()
+	var wall_collision: CollisionShape3D = CollisionShape3D.new()
+	var wall_shape: BoxShape3D = BoxShape3D.new()
+	wall_shape.size = Vector3(2.5, 2.5, 0.5)
+	wall_collision.shape = wall_shape
+	wall.add_child(wall_collision)
+	add_child(wall)
+	wall.global_position = barrel.global_position + Vector3(0, 0, 1.8)
+	await _fireball_at_barrel(player, barrel.global_position + Vector3(0, 0, 3))
+	assert(damage_events.size() == 2 and not barrel.is_broken(), "Fireball damaged barrel through a wall in " + name)
+	wall.queue_free()
+	barrel.queue_free()
+
+
+func _fireball_at_barrel(player: PlayerEntity, origin: Vector3) -> void:
+	var projectile_attack: ProjectileAttackComponent = player.get_node(^"%ProjectileAttackComponent")
+	var attack: ProjectileAttack = projectile_attack.projectile_attack
+	var projectile: Projectile = attack.projectile_scene.instantiate()
+	projectile.position = origin
+	add_child(projectile)
+	projectile.launch(attack, player, Vector3.FORWARD)
+	await projectile.tree_exited
+	await get_tree().process_frame
 
 
 func _hitbox_contains(hitbox: Hitbox, local_point: Vector3) -> bool:

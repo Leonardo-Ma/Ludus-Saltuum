@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://52vfalpro4du"]
+
+[ext_resource type="PackedScene" uid="uid://dk1p03hrgbdyt" path="res://src/environment/mechanics/breakable_prop/breakable_prop.tscn" id="1_prop"]
+[ext_resource type="ArrayMesh" uid="uid://clxiq3vvpsxql" path="res://src/environment/assets/dungeon_assets/meshes/barrel_001.tres" id="2_barrel"]
+[ext_resource type="PackedScene" uid="uid://cw3stdfxpiy1j" path="res://src/environment/levels/assets/props/barrel_break_fragments.tscn" id="3_fragments"]
+[ext_resource type="AudioStream" uid="uid://npmjgmdb3p1r" path="res://src/sound/sfx/props/100_cc0_sfx_2/wood_hit_01.ogg" id="4_break_audio"]
+[ext_resource type="Material" uid="uid://dai3vqs1fsydr" path="res://src/environment/levels/assets/props/barrel_brass.tres" id="5_brass"]
+[ext_resource type="Script" uid="uid://njkofl5g11k7" path="res://src/entities/components/combat/health.gd" id="6_health"]
+[ext_resource type="Script" uid="uid://b8ep5o7wy6wpg" path="res://src/environment/mechanics/breakable_prop/breakable_prop_reward.gd" id="7_reward"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_barrel"]
+height = 1.4775391
+radius = 0.67529297
+
+[sub_resource type="Resource" id="Resource_barrel_health"]
+script = ExtResource("6_health")
+max_health = 1
+health_regen = 0.0
+invulnerability_duration = 0.0
+
+[node name="BreakableBarrel" unique_id=1595151787 instance=ExtResource("1_prop")]
+break_effect = ExtResource("3_fragments")
+break_sound = ExtResource("4_break_audio")
+
+[node name="BarrelMesh" type="MeshInstance3D" parent="IntactVisual" parent_id_path=PackedInt32Array(1620112808) index="0" unique_id=1456610454]
+transform = Transform3D(100, 0, 0, 0, 0, 100, 0, -100, 0, 0, 0, 0)
+mesh = ExtResource("2_barrel")
+surface_material_override/0 = ExtResource("5_brass")
+
+[node name="SolidShape" parent="." index="1" unique_id=1810018463]
+shape = SubResource("CylinderShape3D_barrel")
+
+[node name="HurtboxShape" parent="Hurtbox" parent_id_path=PackedInt32Array(1694940920) index="0" unique_id=837542676]
+shape = SubResource("CylinderShape3D_barrel")
+
+[node name="HealthComponent" parent="." index="3" unique_id=1479266639]
+health = SubResource("Resource_barrel_health")
+
+[node name="BreakReward" type="Node" parent="." index="4" unique_id=1330842895 node_paths=PackedStringArray("hurtbox")]
+script = ExtResource("7_reward")
+hurtbox = NodePath("../Hurtbox")

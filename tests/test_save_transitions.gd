@@ -43,6 +43,7 @@ func run_tests() -> void:
 	await _test_recycled_route(player, world)
 	_test_nested_placements(world)
 	await _test_world_states(world)
+	await _test_breakable_prop_states(player)
 
 	ApplicationStateManager.main_menu_requested.connect(_on_main_menu_requested, CONNECT_ONE_SHOT)
 	ApplicationStateManager.request_main_menu()
@@ -401,6 +402,10 @@ func _test_world_states(world: Node) -> void:
 	assert(GameLoadManager.apply_save_data(consumed), "Second consumed snapshot failed in " + name)
 	WorldSaveController.initialize_new_save_data()
 	assert(not coin.collected and coin.visible and mage.visible, "Reset missed consumed entities in " + name)
+	edited_parent.queue_free()
+	second_coin.queue_free()
+	mage.queue_free()
+	await get_tree().process_frame
 
 
 func _test_previous_entity_keys_reset() -> void:
@@ -412,3 +417,79 @@ func _test_previous_entity_keys_reset() -> void:
 	WorldSaveController.build_save_data(updated)
 	assert(updated.entity_id_version != legacy.entity_id_version, "Entity identity version was not updated in " + name)
 	assert(updated.collected_collectible_ids.is_empty() and updated.killed_enemy_ids.is_empty(), "Previous entity keys survived upgrade in " + name)
+
+
+func _test_breakable_prop_states(player: PlayerEntity) -> void:
+	if ApplicationStateManager.is_in_overlay_menu():
+		ApplicationStateManager.request_close_menu()
+	if ApplicationStateManager.is_paused():
+		ApplicationStateManager.request_resume()
+	var intact: SaveData = SaveManager._build_save_data(MANUAL_SLOT, false)
+	intact.checkpoint.has_checkpoint_position = false
+	intact.chunks.has_first_chunk_transform = false
+	intact.chunks.active_chunk_keys = [0, 1]
+	intact.chunks.next_chunk_key = 2
+	intact.chunks.scored_chunk_keys = { }
+	intact.chunks.chunk_key_to_scene_uid = {
+		0: "uid://dokj03gad5hdg", # 07_dungeon.tscn
+		1: "uid://dokj03gad5hdg", # 07_dungeon.tscn
+	}
+	assert(GameLoadManager.apply_save_data(intact), "Could not restore two dungeons in " + name)
+	var first_dungeon: LevelChunk = ChunkManager.get_chunk_by_key(0)
+	var barrels: Node3D = first_dungeon.get_node(^"Props/Barrels")
+	assert(barrels.get_child_count() == 5, "Dungeon barrel placements changed in " + name)
+	for child: Node in barrels.get_children():
+		assert(child is BreakableProp, "Dungeon barrel is not breakable in " + name)
+		var barrel: BreakableProp = child
+		assert(barrel.health.max_health == 1 and not barrel.freeze, "Dungeon barrel is not a one-hit rigid body in " + name)
+		assert(barrel.break_effect != null, "Dungeon barrel is missing its break effect in " + name)
+	var first: BreakableProp = first_dungeon.get_node(^"Props/Barrels/Barrel_02")
+	var second: BreakableProp = ChunkManager.get_chunk_by_key(1).get_node(^"Props/Barrels/Barrel_02")
+	var prop_id: StringName = first.prop_id
+	assert(prop_id != &"" and prop_id != second.prop_id, "Repeated dungeons shared barrel identity in " + name)
+	await get_tree().process_frame
+	var economy: EconomyController = player.get_node(^"%EconomyController")
+	var gold_before: int = economy.gold
+
+	var lethal: Attack = Attack.new()
+	lethal.damage = first.health.max_health
+	var breaks: Array[bool] = []
+	first.broken.connect(
+		func() -> void:
+			breaks.append(true),
+	)
+	var noises: Array[Vector3] = []
+	var record_noise: Callable = func(position: Vector3) -> void:
+		noises.append(position)
+	AudioManager.sound_played.connect(record_noise)
+	var hurtbox: Hurtbox = first.get_node(^"Hurtbox")
+	var hitbox: Hitbox = player.hitbox
+	var previous_attack: Attack = hitbox.attack
+	hitbox.attack = lethal
+	hurtbox.area_entered.emit(hitbox)
+	hurtbox.area_entered.emit(hitbox)
+	hitbox.attack = previous_attack
+	AudioManager.sound_played.disconnect(record_noise)
+	assert(breaks.size() == 1 and economy.gold == gold_before + 5, "Lethal hits did not grant five gold exactly once in " + name)
+	assert(noises.size() == 1 and noises[0] == first.global_position, "Barrel did not emit one hearing stimulus in " + name)
+	assert(first.has_node(^"Fragments"), "Live break did not scatter fragments in " + name)
+	assert(not second.is_broken(), "Breaking one barrel affected another dungeon in " + name)
+	var broken: SaveData = SaveManager._build_save_data(MANUAL_SLOT, false)
+	assert(broken.world.broken_prop_ids.has(prop_id) and broken.player.gold == gold_before + 5, "Snapshot lost broken barrel or gold in " + name)
+	assert(ResourceSaver.save(broken, SaveManager._slot_path(MANUAL_SLOT)) == OK, "Could not save barrel and gold in " + name)
+	assert(SaveManager.load_from_slot(MANUAL_SLOT), "Broken barrel snapshot did not load in " + name)
+	assert(economy.gold == broken.player.gold, "Load granted barrel gold again in " + name)
+	first = ChunkManager.get_chunk_by_key(0).get_node(^"Props/Barrels/Barrel_02")
+	second = ChunkManager.get_chunk_by_key(1).get_node(^"Props/Barrels/Barrel_02")
+	await get_tree().process_frame
+	var solid: CollisionShape3D = first.get_node(^"%SolidShape")
+	var hurtbox_shape: CollisionShape3D = first.get_node(^"%HurtboxShape")
+	assert(first.is_broken() and first.freeze and solid.disabled and hurtbox_shape.disabled, "Restored barrel can still move or collide in " + name)
+	assert(not first.has_node(^"Fragments"), "Load replayed break debris in " + name)
+	assert(second.health.current_health == 1 and not second.is_broken(), "Reload changed barrel in another dungeon in " + name)
+
+	assert(GameLoadManager.apply_save_data(intact), "Intact snapshot did not load in " + name)
+	first = ChunkManager.get_chunk_by_key(0).get_node(^"Props/Barrels/Barrel_02")
+	await get_tree().process_frame
+	solid = first.get_node(^"%SolidShape")
+	assert(not first.is_broken() and not first.freeze and not solid.disabled, "Intact snapshot left barrel broken in " + name)
