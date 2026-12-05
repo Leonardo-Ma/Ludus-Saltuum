@@ -12,30 +12,19 @@ signal broken
 @export var break_effect: PackedScene
 @export var break_sound: AudioStream
 
-var prop_id: StringName
 var _broken: bool = false
 var _active_effect: Node3D
 
 @onready var health: HealthComponent = %HealthComponent
+@onready var persistent_state: PersistentState = %PersistentState
 @onready var _intact_visual: Node3D = %IntactVisual
 @onready var _solid_shape: CollisionShape3D = %SolidShape
 @onready var _hurtbox_shape: CollisionShape3D = %HurtboxShape
 
 
 func _ready() -> void:
-	if prop_id == &"":
-		prop_id = AuthoredEntityId.resolve(self, placement_id)
-		assert(owner == null or prop_id != &"", "Placement ID or enclosing scope missing in " + name)
-	add_to_group(Groups.BREAKABLE_PROPS)
 	health.died.connect(_on_died)
-
-
-#region Placement Identity
-## Assigns chunk-qualified placement ID before entering tree
-func assign_procedural_id(id: StringName) -> void:
-	assert(not is_inside_tree() and prop_id == &"" and id != &"", "Invalid procedural ID assignment in " + name)
-	prop_id = id
-#endregion
+	persistent_state.bind(_restore_state)
 
 
 #region Destruction and Restoration
@@ -44,7 +33,8 @@ func is_broken() -> bool:
 
 
 ## Restores saved state without playing break feedback or reporting destruction
-func apply_saved_broken_state(saved_broken: bool) -> void:
+func _restore_state(state: Dictionary) -> void:
+	var saved_broken: bool = state[&"broken"]
 	_set_broken_state(saved_broken)
 	if saved_broken:
 		health.current_health = 0
@@ -59,8 +49,7 @@ func _on_died() -> void:
 	if _broken:
 		return
 	_set_broken_state(true)
-	if prop_id != &"":
-		CombatEvents.prop_broken.emit(prop_id)
+	persistent_state.set_value(&"broken", true)
 	if break_sound:
 		AudioManager.play_sound(break_sound, AudioManager.SoundBus.SFX, global_position)
 	if break_effect:

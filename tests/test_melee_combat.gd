@@ -366,7 +366,7 @@ func _test_breakable_barrel(player: PlayerEntity, animation: AnimationController
 	grounded_fragments._move_fragments(1.2)
 	assert(grounded_piece.global_transform.is_equal_approx(resting_pose), "Fragment kept moving after landing in " + name)
 
-	barrel.apply_saved_broken_state(false)
+	barrel.persistent_state.restore_state({ })
 	barrel.global_position = Vector3(8.0, 30.0, 0.0)
 	barrel.global_rotation = Vector3(0.0, 0.0, PI / 4.0)
 	var damage_events: Array[Attack] = []
@@ -393,7 +393,7 @@ func _test_breakable_barrel(player: PlayerEntity, animation: AnimationController
 	assert(minimum_lifetime.time_left <= 0.0, "Barrel fragments disappeared before shrink in " + name)
 	await get_tree().process_frame
 	assert(not is_instance_valid(fragments), "Barrel fragments survived the effect in " + name)
-	barrel.apply_saved_broken_state(false)
+	barrel.persistent_state.restore_state({ })
 	await _fireball_at_barrel(player, barrel.global_position + Vector3(0.65, 0, 3))
 	assert(damage_events.size() == 2 and barrel.is_broken(), "Glancing Fireball did not break barrel with one hit in " + name)
 	fragments = barrel.get_node(^"Fragments")
@@ -401,7 +401,7 @@ func _test_breakable_barrel(player: PlayerEntity, animation: AnimationController
 	fragments._move_fragments(0.2)
 	assert(not first_fragment.transform.is_equal_approx(first_scatter_pose), "Barrel repeated the same scatter in " + name)
 
-	barrel.apply_saved_broken_state(false)
+	barrel.persistent_state.restore_state({ })
 	barrel.global_rotation = Vector3.ZERO
 	var wall: StaticBody3D = StaticBody3D.new()
 	var wall_collision: CollisionShape3D = CollisionShape3D.new()

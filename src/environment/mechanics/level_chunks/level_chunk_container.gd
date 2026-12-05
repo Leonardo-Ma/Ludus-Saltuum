@@ -19,9 +19,4 @@ func _exit_tree() -> void:
 
 
 func _register() -> void:
-	var valid_ids: bool = WorldSaveController.has_valid_entity_ids()
-	assert(valid_ids, "Persistent entity IDs must be nonempty and unique in " + name)
-	if not valid_ids:
-		get_tree().quit(1)
-		return
 	ChunkManager.register_chunk_container(self)

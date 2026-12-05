@@ -16,17 +16,14 @@ const TURN_SPEED: float = 10.0
 ## Required when an AI configuration includes MeleeAttack
 @export var melee_combat_controller: MeleeCombatController
 
-## Unique across authored and procedural placements
-var enemy_id: StringName = &""
-
 var goap_agent: GoapAgent
 
 var _brain: NPCBrainController
-var _is_procedurally_spawned: bool = false
 
 @onready var npc_movement_controller: NPCMovementController = %NPCMovementController
 @onready var goap_controller: GoapMemory = %GoapController
 @onready var perception_system: PerceptionSystem = %PerceptionSystem
+@onready var persistent_state: PersistentState = %PersistentState
 
 # TODO Decouple from here, GOAP requires a reference from entity
 var projectile_attack_component: ProjectileAttackComponent
@@ -84,10 +81,6 @@ func _child_ready() -> void:
 		"ProjectileAttackComponent must be assigned for MagicAttack action to work for " + name,
 	)
 
-	if not _is_procedurally_spawned:
-		enemy_id = AuthoredEntityId.resolve(self, placement_id)
-		assert(owner == null or enemy_id != &"", "Placement ID or enclosing scope missing in " + name)
-
 	var goals: Array[GoapGoal] = ai_config.create_goals()
 	var actions: Array[GoapAction] = ai_config.create_actions()
 	for action: GoapAction in actions:
@@ -106,12 +99,14 @@ func _child_ready() -> void:
 	hurtbox.hit_received.connect(_on_hit_received)
 
 	add_to_group(Groups.ENEMIES)
+	persistent_state.bind(_restore_state)
 
 
 func _on_dying() -> void:
 	print("Disabling GOAP agent ", goap_agent.name)
 	_stop_ai()
-	CombatEvents.enemy_killed.emit(enemy_id)
+	persistent_state.set_value(&"killed", true)
+	CombatEvents.enemy_killed.emit(persistent_state.entity_id)
 
 
 func _on_revived() -> void:
@@ -120,8 +115,8 @@ func _on_revived() -> void:
 	_brain.set_active(true)
 
 
-func apply_saved_killed_state(killed: bool) -> void:
-	if killed:
+func _restore_state(state: Dictionary) -> void:
+	if state[&"killed"]:
 		_stop_ai()
 		_lifecycle.restore_dead()
 	else:
@@ -135,20 +130,11 @@ func _stop_ai() -> void:
 
 
 func _on_death_complete() -> void:
-	if _is_procedurally_spawned:
+	if persistent_state.is_generated():
 		queue_free()
 
 
 func _on_hit_received(attacker: Node3D) -> void:
 	assert(attacker != null, "Hit source missing in " + name)
 	perception_system.report_hit(attacker)
-#endregion
-
-
-#region Placement Identity
-## Marks a chunk placement and assigns its unique ID before entering the tree
-func assign_procedural_id(id: StringName) -> void:
-	assert(not is_inside_tree() and enemy_id == &"" and id != &"", "Invalid procedural ID assignment in " + name)
-	_is_procedurally_spawned = true
-	enemy_id = id
 #endregion

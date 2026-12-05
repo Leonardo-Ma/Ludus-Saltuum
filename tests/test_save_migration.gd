@@ -17,6 +17,7 @@ func run_tests() -> void:
 			saves += 1
 
 	assert(saves > 0, "No save found in " + name)
+	_test_v2_stable_placements()
 	print("Save version test completed (%d version)." % saves)
 
 
@@ -27,10 +28,30 @@ func _test_save_migration(path: String) -> void:
 	var migrated: bool = SaveManager._migrate(data)
 	assert(migrated, "Save migration failed: %s in %s" % [path, name])
 	assert(data.save_version == SaveManager.CURRENT_SAVE_VERSION, "Save not at current version: %s in %s" % [path, name])
-	assert(data.world.broken_prop_ids.is_empty(), "Legacy save gained broken props: %s in %s" % [path, name])
+	assert(data.world.entity_states.is_empty(), "Path-based world state survived migration: %s in %s" % [path, name])
 
 	_test_player(data.player, path)
 	_test_chunks(data.chunks, data.checkpoint, path)
+
+
+func _test_v2_stable_placements() -> void:
+	var legacy: SaveData = SaveData.new()
+	legacy.player.gold = 23
+	legacy.world.entity_id_version = 1
+	legacy.world.collected_collectible_ids[&"coin"] = true
+	legacy.world.killed_enemy_ids[&"enemy"] = true
+	legacy.world.broken_prop_ids[&"barrel"] = true
+	var file: FileAccess = FileAccess.create_temp(FileAccess.WRITE, "ludus-v2-world", "tres")
+	assert(file != null, "Could not create temporary V2 save in " + name)
+	var path: String = file.get_path_absolute()
+	assert(ResourceSaver.save(legacy, path) == OK, "Could not write V2 save in " + name)
+	assert(not FileAccess.get_file_as_string(path).contains("save_version"), "V2 fixture unexpectedly serialized its default version in " + name)
+	var loaded: SaveData = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+	assert(loaded != null and SaveManager._migrate(loaded), "V2 migration failed in " + name)
+	assert(loaded.player.gold == 23, "V2 migration changed player data in " + name)
+	assert(loaded.world.entity_states[&"coin"] == { &"collected": true }, "V2 migration lost collected state in " + name)
+	assert(loaded.world.entity_states[&"enemy"] == { &"killed": true }, "V2 migration lost killed state in " + name)
+	assert(loaded.world.entity_states[&"barrel"] == { &"broken": true }, "V2 migration lost broken state in " + name)
 
 
 func _test_player(player: PlayerSaveData, path: String) -> void:

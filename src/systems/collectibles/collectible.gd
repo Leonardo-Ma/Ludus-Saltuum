@@ -14,14 +14,13 @@ extends Area3D
 ## Storage keeps it out of Inspector
 @export_storage var placement_id: StringName
 
-## Unique across authored and procedural placements
-var collectible_id: StringName = &""
-
 var float_tween: Tween
 var rot_tween: Tween
 var _respawn_tween: Tween
 
 var collected: bool = false
+
+@onready var persistent_state: PersistentState = %PersistentState
 
 
 ## Children should override this instead of _ready()
@@ -33,34 +32,28 @@ func _ready() -> void:
 	assert(data != null, "Collectible data missing on " + name)
 	data.validate_external_resource()
 
-	if collectible_id == &"":
-		collectible_id = AuthoredEntityId.resolve(self, placement_id)
-		assert(owner == null or collectible_id != &"", "Placement ID or enclosing scope missing in " + name)
-
 	body_entered.connect(_on_body_entered)
-	add_to_group(Groups.COLLECTIBLES)
 	_child_ready()
 	assert(not collect_sounds.is_empty() and not collect_sounds.has(null), "Collect sounds missing on " + name)
 
 	_setup_float_animation()
+	persistent_state.bind(_restore_state)
 
 
-## Assigns a unique chunk placement ID before entering the tree
-func assign_procedural_id(id: StringName) -> void:
-	assert(not is_inside_tree() and collectible_id == &"" and id != &"", "Invalid procedural ID assignment in " + name)
-	collectible_id = id
+#region Collection
+func _restore_state(state: Dictionary) -> void:
+	set_collected_state(not (data is StatusCollectible) and state[&"collected"])
 
 
 func _on_body_entered(body: Node3D) -> void:
 	if visible and body.is_in_group(Groups.CONTROLLED):
-		AudioManager.play_sound(collect_sounds.pick_random(), AudioManager.SoundBus.SFX, global_position)
-		_apply_effect(body)
 		if data is StatusCollectible:
 			_respawn_collectible()
 		else:
 			set_collected_state(true)
-			if collectible_id != &"":
-				CollectiblesEvents.collectible_collected.emit(collectible_id)
+			persistent_state.set_value(&"collected", true)
+		AudioManager.play_sound(collect_sounds.pick_random(), AudioManager.SoundBus.SFX, global_position)
+		_apply_effect(body)
 
 
 func _apply_effect(player: Node3D) -> void:
@@ -79,8 +72,10 @@ func set_collected_state(is_collected: bool) -> void:
 	else:
 		float_tween.play()
 		rot_tween.play()
+#endregion
 
 
+#region Animation and timed respawn
 # TODO: Transform this into an exportable variable bool
 # That rotates vertically or horizontally
 func _setup_float_animation() -> void:
@@ -103,3 +98,4 @@ func _respawn_collectible() -> void:
 	_respawn_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_respawn_tween.tween_interval(respawn_delay)
 	_respawn_tween.tween_callback(set_collected_state.bind(false))
+#endregion

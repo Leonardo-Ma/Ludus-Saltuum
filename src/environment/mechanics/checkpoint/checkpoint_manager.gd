@@ -13,6 +13,7 @@ var _has_valid_position: bool = false
 
 
 func _ready() -> void:
+	ChunkManager.chunk_activated.connect(_on_chunk_activated)
 	ChunkManager.chunk_recycled.connect(_on_chunk_recycled)
 
 
@@ -35,10 +36,19 @@ func on_checkpoint_activated(new_checkpoint: Checkpoint) -> void:
 	checkpoint_activated.emit(get_respawn_position())
 
 
+#region Chunk lifecycle
+func _on_chunk_activated(chunk: LevelChunk) -> void:
+	for node: Node in chunk.find_children("*", "", true, false):
+		if node is Checkpoint:
+			# Checkpoints outside chunks have no parent LevelChunk
+			node.parent_chunk = chunk
+
+
 # TODO Check if argument is necessary
 func _on_chunk_recycled(recycled_chunk: LevelChunk) -> void:
 	if _checkpoint_chunk_key == recycled_chunk.chunk_key:
 		reset_checkpoint()
+#endregion
 
 
 func get_respawn_transform() -> Transform3D:

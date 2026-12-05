@@ -5,6 +5,7 @@ extends Node
 
 signal level_loaded()
 
+signal chunk_activated(chunk: LevelChunk)
 signal chunk_recycled(recycled_chunk: LevelChunk)
 
 const CHUNK_CATALOG: ChunkCatalog = preload("uid://dwe2glcvgdfgs") # chunk_catalog.tres
@@ -92,10 +93,7 @@ func _load_chunk_metadata_from_catalog() -> void:
 		assert(chunk != null, "Catalog scene is not a LevelChunk in " + name)
 		assert(chunk.completion_score > 0, "Completion score must be positive for " + chunk.name + " in " + name)
 
-		var checkpoints: Array[Node] = chunk.find_children("*", "Checkpoint", true, false)
 		var data: ChunkData = ChunkData.new()
-
-		data.has_checkpoint = not checkpoints.is_empty()
 
 		var entrance_trigger: Node3D = chunk.get_node("%EntranceTrigger")
 		var exit_trigger: Node3D = chunk.get_node("%ExitTrigger")
@@ -206,25 +204,19 @@ func prepare_saved_chunks(data: ChunkSaveData) -> Array[LevelChunk]:
 
 	var chunks: Array[LevelChunk] = []
 	for chunk_key: int in data.active_chunk_keys:
-		var chunk: LevelChunk = _instantiate_chunk_data(catalog_entries[chunk_key])
+		var chunk: LevelChunk = _instantiate_chunk_data(catalog_entries[chunk_key], data.world_seed, chunk_key)
 		if chunk == null:
 			for prepared_chunk: LevelChunk in chunks:
 				prepared_chunk.queue_free()
 			return []
 		chunk.chunk_key = chunk_key
 		chunk.is_scored = data.scored_chunk_keys.has(chunk_key)
-		_prepare_chunk_entities(chunk, data.world_seed)
 		chunks.append(chunk)
-	if not WorldSaveController.has_valid_entity_ids(chunks, _chunk_container):
-		for chunk: LevelChunk in chunks:
-			chunk.queue_free()
-		return []
 	return chunks
 
 
-## Replaces active chunks with persisted ones, emits level_loaded when done
+## Mounts persisted chunks after previous route was cleared, emits level_loaded when done
 func restore_level(data: ChunkSaveData, chunks: Array[LevelChunk], player: PlayerEntity) -> void:
-	clear_level()
 	procedural_seed = data.world_seed
 	_chunk_key_to_scene_uid = data.chunk_key_to_scene_uid.duplicate()
 	_player = player
@@ -301,9 +293,7 @@ func recycle_oldest_chunk() -> void:
 	var newest: LevelChunk = _active_chunks.back()
 	var target_transform: Transform3D = newest.exit_trigger.global_transform
 	# Snap the new chunk to the exit trigger of the current newest
-	var next_chunk: LevelChunk = _append_generated_chunk(target_transform)
-	if next_chunk != null:
-		WorldSaveController.apply_saved_entity_states(next_chunk)
+	_append_generated_chunk(target_transform)
 
 
 func get_active_chunks() -> Array[LevelChunk]:
@@ -356,40 +346,9 @@ func _align_chunk_to_transform(chunk: LevelChunk, target_transform: Transform3D)
 	chunk.global_transform = target_transform * rel_entrance.affine_inverse()
 
 
-## Assigns deterministic entity IDs from chunk identity and authored placement
-func _prepare_chunk_entities(chunk: LevelChunk, world_seed: int) -> void:
-	for node: Node in chunk.find_children("*", "", true, false):
-		if node is Collectible:
-			var collectible: Collectible = node
-			var placement_id: StringName = AuthoredEntityId.resolve(collectible, collectible.placement_id, chunk)
-			if placement_id != &"":
-				collectible.assign_procedural_id(ProceduralId.spawn_id(world_seed, chunk.chunk_key, placement_id))
-		elif node is NPCEntity:
-			var enemy: NPCEntity = node
-			var placement_id: StringName = AuthoredEntityId.resolve(enemy, enemy.placement_id, chunk)
-			if placement_id != &"":
-				enemy.assign_procedural_id(ProceduralId.spawn_id(world_seed, chunk.chunk_key, placement_id))
-		elif node is BreakableProp:
-			var prop: BreakableProp = node
-			var placement_id: StringName = AuthoredEntityId.resolve(prop, prop.placement_id, chunk)
-			if placement_id != &"":
-				prop.assign_procedural_id(ProceduralId.spawn_id(world_seed, chunk.chunk_key, placement_id))
-		elif node is Checkpoint:
-			# Checkpoints outside chunks have no parent LevelChunk
-			var checkpoint: Checkpoint = node
-			checkpoint.parent_chunk = chunk
-
-
 func _append_generated_chunk(target_transform: Transform3D) -> LevelChunk:
 	var chunk: LevelChunk = _generate_new_chunk()
 	if chunk == null:
-		return null
-	_prepare_chunk_entities(chunk, procedural_seed)
-	var valid_ids: bool = WorldSaveController.has_valid_entity_ids([chunk])
-	if not valid_ids:
-		chunk.queue_free()
-		assert(false, "Persistent entity IDs must be nonempty and unique in " + chunk.name)
-		get_tree().quit(1)
 		return null
 	# Chunks are currently instantiated fresh before they enter the tree
 	_chunk_container.add_child(chunk)
@@ -403,6 +362,7 @@ func _activate_chunk(chunk: LevelChunk) -> void:
 	chunk.visible = true
 	_active_chunks.push_back(chunk)
 	_setup_chunk_trigger(chunk)
+	chunk_activated.emit(chunk)
 
 
 func _setup_chunk_trigger(chunk: LevelChunk) -> void:
@@ -490,16 +450,19 @@ func _generate_new_chunk() -> LevelChunk:
 		assert(false, "No eligible chunk for key %d in %s" % [chunk_key, name])
 		return null
 
+	var chunk: LevelChunk = _instantiate_chunk_data(chosen_data, procedural_seed, chunk_key)
+	if chunk == null:
+		get_tree().quit(1)
+		assert(false, "Could not instantiate chunk %s in %s" % [chosen_data.scene_path, name])
+		return null
+	chunk.chunk_key = chunk_key
 	_next_chunk_key += 1
 	_chunk_key_to_scene_uid[chunk_key] = chosen_data.scene_uid
-
-	var chunk: LevelChunk = _instantiate_chunk_data(chosen_data)
-	chunk.chunk_key = chunk_key
 
 	return chunk
 
 
-func _instantiate_chunk_data(chunk_data: ChunkData) -> LevelChunk:
+func _instantiate_chunk_data(chunk_data: ChunkData, world_seed: int, chunk_key: int) -> LevelChunk:
 	var load_status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(chunk_data.scene_path)
 	var scene: PackedScene
 	if load_status == ResourceLoader.THREAD_LOAD_LOADED:
@@ -507,7 +470,12 @@ func _instantiate_chunk_data(chunk_data: ChunkData) -> LevelChunk:
 	else:
 		scene = load(chunk_data.scene_path) as PackedScene
 	assert(scene != null, "ChunkManager: chunk scene not found '%s'" % chunk_data.scene_path)
-	return scene.instantiate() as LevelChunk
+	var instance: Node = WorldInstance.instantiate(scene, ProceduralId.instance_id(world_seed, chunk_key))
+	if instance is LevelChunk:
+		return instance
+	if instance != null:
+		instance.free()
+	return null
 
 
 func get_chunk_data_by_uid(uid: String) -> ChunkData:

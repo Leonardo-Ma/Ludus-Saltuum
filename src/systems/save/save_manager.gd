@@ -21,7 +21,7 @@ const MANUAL_SLOTS: int = 2
 const AUTO_SLOTS: int = 2
 const TOTAL_SLOTS: int = MANUAL_SLOTS + AUTO_SLOTS
 const AUTO_SAVE_INTERVAL: float = 120.0
-const CURRENT_SAVE_VERSION: int = 2
+const CURRENT_SAVE_VERSION: int = 3
 const LOADING: StringName = &"loading"
 const NEW_GAME: StringName = &"new_game"
 const WRITING: StringName = &"writing"
@@ -336,6 +336,9 @@ func _migrate(data: SaveData) -> bool:
 			if definition == null:
 				return false
 		_migrate_v1_to_v2(data)
+	if data.save_version == 2:
+		data.world.migrate_legacy_entity_states()
+		data.save_version = 3
 	return data.save_version == CURRENT_SAVE_VERSION
 
 

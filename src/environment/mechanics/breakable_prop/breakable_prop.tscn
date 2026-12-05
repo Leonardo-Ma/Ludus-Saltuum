@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://wqopxvagomo6" path="res://src/entities/components/combat/hurtbox.gd" id="2_hurtbox"]
 [ext_resource type="Script" uid="uid://p7nksncfrnax" path="res://src/entities/components/combat/health_component.gd" id="3_health_component"]
 [ext_resource type="Script" uid="uid://njkofl5g11k7" path="res://src/entities/components/combat/health.gd" id="4_health"]
+[ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/persistent_state.gd" id="persistent_state"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_prop"]
 
@@ -17,6 +18,13 @@ invulnerability_duration = 0.0
 collision_layer = 8
 collision_mask = 15
 script = ExtResource("1_breakable_prop")
+
+[node name="PersistentState" type="Node" parent="." unique_id=1034113077]
+unique_name_in_owner = true
+script = ExtResource("persistent_state")
+defaults = Dictionary[StringName, Variant]({
+&"broken": false
+})
 
 [node name="IntactVisual" type="Node3D" parent="." unique_id=1620112808]
 unique_name_in_owner = true

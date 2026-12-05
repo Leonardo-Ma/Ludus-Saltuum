@@ -8,5 +8,5 @@ static func chunk_seed(world_seed: int, chunk_key: int) -> int:
 	return hash(PackedInt64Array([world_seed, chunk_key]))
 
 
-static func spawn_id(world_seed: int, chunk_key: int, placement_id: StringName) -> StringName:
-	return StringName("%d:%d:%s" % [world_seed, chunk_key, placement_id])
+static func instance_id(world_seed: int, chunk_key: int) -> StringName:
+	return StringName("%d:%d" % [world_seed, chunk_key])

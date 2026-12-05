@@ -18,11 +18,19 @@ func apply_save_data(data: SaveData) -> bool:
 	var chunks: Array[LevelChunk] = ChunkManager.prepare_saved_chunks(data.chunks)
 	if chunks.is_empty():
 		return false
+	var staged: Array[Node] = []
+	staged.assign(chunks)
+	var outgoing: Array[Node] = []
+	outgoing.assign(ChunkManager.get_active_chunks())
+	if not WorldSaveController.can_apply_save_data(data.world, staged, outgoing):
+		for chunk: LevelChunk in chunks:
+			chunk.free()
+		return false
 
 	CheckpointManager.reset_checkpoint()
+	ChunkManager.clear_level()
 	WorldSaveController.apply_save_data(data.world)
 	ChunkManager.restore_level(data.chunks, chunks, player)
-	WorldSaveController.apply_saved_entity_states()
 	CheckpointSaveController.apply_save_data(data.checkpoint, data.chunks.active_chunk_keys)
 
 	player_save.exit_vehicle_for_load()

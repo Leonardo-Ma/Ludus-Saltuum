@@ -42,6 +42,7 @@ func run_tests() -> void:
 	_test_previous_entity_keys_reset()
 	await _test_recycled_route(player, world)
 	_test_nested_placements(world)
+	_test_generic_world_state(world)
 	await _test_world_states(world)
 	await _test_breakable_prop_states(player)
 
@@ -92,7 +93,7 @@ func _test_invalid_loads(player: PlayerEntity) -> void:
 	var live_chunk: LevelChunk = ChunkManager.get_active_chunks()[0]
 	var live_transform: Transform3D = player.global_transform
 	snapshot.player.gold = 200
-	snapshot.world.collected_collectible_ids[&"rejected_load"] = true
+	snapshot.world.entity_states[&"rejected_load"] = { &"collected": true }
 	snapshot.chunks.generation_version = -1
 	_assert_rejected(snapshot)
 	snapshot.chunks.generation_version = ChunkManager.GENERATION_VERSION
@@ -123,7 +124,7 @@ func _test_invalid_loads(player: PlayerEntity) -> void:
 	snapshot.checkpoint.checkpoint_chunk_key = snapshot.chunks.next_chunk_key
 	assert(ChunkManager.get_active_chunks()[0] == live_chunk, "Failed load replaced live route in " + name)
 	assert(player.global_transform == live_transform and economy.gold == 0, "Failed load changed player in " + name)
-	assert(not WorldSaveController.is_collectible_collected(&"rejected_load"), "Failed load changed world in " + name)
+	assert(WorldSaveController.get_entity_state(&"rejected_load").is_empty(), "Failed load changed world in " + name)
 	assert(SaveManager.save_to_quick_slot(), "Failed load changed manual destination in " + name)
 	assert(SaveManager.get_slot_data(MANUAL_SLOT).player.gold == 0, "Manual slot was not written in " + name)
 	assert(SaveManager.rename_slot(MANUAL_SLOT, "霧の谷 🦊"), "Manual rename failed in " + name)
@@ -244,13 +245,12 @@ func _test_recycled_route(player: PlayerEntity, world: Node) -> void:
 	var chunk_checkpoint: Checkpoint = first_survivor.get_node("GrassPlatform19/Checkpoint")
 	var coin: Collectible = first_survivor.get_node("GrassPlatform17/GoldCoin")
 	var enemy: NPCEntity = ChunkManager.get_chunk_by_key(2).get_node("Barbarian")
-	var coin_id: StringName = coin.collectible_id
-	var enemy_id: StringName = enemy.enemy_id
+	var coin_id: StringName = coin.persistent_state.entity_id
+	var enemy_id: StringName = enemy.persistent_state.entity_id
 	var retired_planner: WeakRef = weakref(enemy.goap_agent._action_planner)
 	assert(coin_id != &"" and enemy_id != &"", "Procedural entities entered with missing IDs in " + name)
 	assert(
-		coin_id == ProceduralId.spawn_id(fixture.chunks.world_seed, first_survivor.chunk_key, coin.placement_id)
-		and coin_id != ProceduralId.spawn_id(fixture.chunks.world_seed, first_survivor.chunk_key + 1, coin.placement_id),
+		coin_id == StringName("%d:%d:%s" % [fixture.chunks.world_seed, first_survivor.chunk_key, coin.placement_id]),
 		"Chunk instances share a placement identity in " + name,
 	)
 	CheckpointManager.on_checkpoint_activated(chunk_checkpoint)
@@ -265,9 +265,14 @@ func _test_recycled_route(player: PlayerEntity, world: Node) -> void:
 	static_checkpoint.position = Vector3(18, 5, -12)
 	world.add_child(static_checkpoint)
 	CheckpointManager.on_checkpoint_activated(static_checkpoint)
+	enemy.health.current_health = 0
+	enemy.health.died.emit()
+	enemy._lifecycle._finish_death()
+	await get_tree().process_frame
+	assert(not is_instance_valid(enemy), "Defeated procedural enemy was not freed in " + name)
 	var static_snapshot: SaveData = SaveManager._build_save_data(MANUAL_SLOT, false)
-	static_snapshot.world.collected_collectible_ids[coin_id] = true
-	static_snapshot.world.killed_enemy_ids[enemy_id] = true
+	static_snapshot.world.entity_states[coin_id] = { &"collected": true }
+	assert(static_snapshot.world.entity_states[enemy_id][&"killed"], "Freed enemy lost its saved state in " + name)
 	assert(GameLoadManager.apply_save_data(static_snapshot), "Static checkpoint restore failed in " + name)
 	assert(player.global_position.is_equal_approx(static_checkpoint.global_position), "Static checkpoint moved with route in " + name)
 	assert(ChunkManager.get_chunk_by_key(1).global_transform.is_equal_approx(survivor_transform), "Static checkpoint load moved route in " + name)
@@ -275,8 +280,8 @@ func _test_recycled_route(player: PlayerEntity, world: Node) -> void:
 	first_survivor = ChunkManager.get_chunk_by_key(1)
 	coin = first_survivor.get_node("GrassPlatform17/GoldCoin")
 	enemy = ChunkManager.get_chunk_by_key(2).get_node("Barbarian")
-	assert(coin.collectible_id == coin_id and coin.collected, "Reload missed collected procedural coin in " + name)
-	assert(enemy.enemy_id == enemy_id and enemy.health.current_health == 0, "Reload missed killed procedural enemy in " + name)
+	assert(coin.persistent_state.entity_id == coin_id and coin.collected, "Reload missed collected procedural coin in " + name)
+	assert(enemy.persistent_state.entity_id == enemy_id and enemy.health.current_health == 0, "Reload missed killed procedural enemy in " + name)
 	await get_tree().process_frame
 	assert(retired_planner.get_ref() == null, "Reload leaked retired enemy planner in " + name)
 	chunk_checkpoint = first_survivor.get_node("GrassPlatform19/Checkpoint")
@@ -304,26 +309,25 @@ func _test_nested_placements(world: Node) -> void:
 	var first: Collectible = _add_nested_coin(outer, placement_id)
 	var second: Collectible = _add_nested_coin(outer, placement_id)
 	world.add_child(authored_root)
-	assert(String(first.collectible_id).get_slice_count("/") == 3, "Nested authored identity missed a scope in " + name)
-	assert(first.collectible_id != second.collectible_id, "Nested authored copies share an identity in " + name)
-	assert(WorldSaveController.has_valid_entity_ids(), "Nested authored copies failed validation in " + name)
+	var first_id: StringName = first.persistent_state.entity_id
+	assert(String(first_id).get_slice_count("/") == 3, "Nested authored identity missed a scope in " + name)
+	assert(first_id != second.persistent_state.entity_id, "Nested authored copies share an identity in " + name)
 
 	var snapshot: WorldSaveData = WorldSaveData.new()
-	WorldSaveController.build_save_data(snapshot)
-	snapshot.collected_collectible_ids[first.collectible_id] = true
+	snapshot.entity_states[first_id] = { &"collected": true }
 	WorldSaveController.apply_save_data(snapshot)
-	WorldSaveController.apply_saved_entity_states()
 	assert(first.collected and not second.collected, "Nested authored copies shared saved state in " + name)
 	authored_root.queue_free()
 	WorldSaveController.initialize_new_save_data()
 
-	var chunk: LevelChunk = LevelChunk.new()
+	var chunk: Node3D = Node3D.new()
 	outer = _add_scoped_instance(chunk)
 	first = _add_nested_coin(outer, placement_id)
 	second = _add_nested_coin(outer, placement_id)
-	ChunkManager._prepare_chunk_entities(chunk, 12)
-	assert(first.collectible_id != second.collectible_id, "Nested procedural copies share an identity in " + name)
-	assert(WorldSaveController.has_valid_entity_ids([chunk]), "Nested procedural copies failed validation in " + name)
+	assert(WorldInstance.assign_placement_ids(chunk, ProceduralId.instance_id(12, 0)), "Nested procedural copies failed validation in " + name)
+	var first_state: PersistentState = first.get_node(^"PersistentState")
+	var second_state: PersistentState = second.get_node(^"PersistentState")
+	assert(first_state.entity_id != second_state.entity_id, "Nested procedural copies share an identity in " + name)
 	chunk.free()
 
 
@@ -347,6 +351,46 @@ func _add_scoped_instance(scene_root: Node3D) -> Node3D:
 	return instance_root
 
 
+func _test_generic_world_state(world: Node) -> void:
+	var template: Node3D = Node3D.new()
+	var state: PersistentState = PersistentState.new()
+	state.name = &"PersistentState"
+	state.placement_id = AuthoredEntityId.generate()
+	state.defaults = { &"opened": false, &"target": &"" }
+	template.add_child(state)
+	state.owner = template
+	var packed: PackedScene = PackedScene.new()
+	assert(packed.pack(template) == OK, "Could not pack generic world object in " + name)
+	template.free()
+
+	var instance_id: StringName = &"test_instance"
+	var instance: Node = WorldInstance.instantiate(packed, instance_id)
+	world.add_child(instance)
+	state = instance.get_node(^"PersistentState")
+	var applied: Array[Dictionary] = []
+	state.bind(
+		func(record: Dictionary) -> void:
+			applied.append(record),
+	)
+	state.set_value(&"opened", true)
+	var entity_id: StringName = state.entity_id
+	instance.free()
+	var snapshot: SaveData = SaveManager._build_save_data(MANUAL_SLOT, false)
+	assert(snapshot.world.entity_states[entity_id] == { &"opened": true }, "Unloaded record lost its change or stored defaults in " + name)
+
+	instance = WorldInstance.instantiate(packed, instance_id)
+	world.add_child(instance)
+	state = instance.get_node(^"PersistentState")
+	state.bind(
+		func(record: Dictionary) -> void:
+			applied.append(record),
+	)
+	assert(applied.size() == 1 and applied[0][&"opened"] and applied[0][&"target"] == &"", "Generic record did not restore in " + name)
+	state.set_value(&"opened", false)
+	assert(WorldSaveController.get_entity_state(entity_id).is_empty(), "Default record remained in " + name)
+	instance.free()
+
+
 func _test_world_states(world: Node) -> void:
 	var coin: Collectible = COIN_SCENE.instantiate()
 	coin.placement_id = AuthoredEntityId.generate()
@@ -361,13 +405,14 @@ func _test_world_states(world: Node) -> void:
 	var projectile: ProjectileAttackComponent = mage.projectile_attack_component
 	assert(projectile and projectile.projectile_attack, "Projectile configuration missing in " + name)
 	assert(projectile.projectile_attack != MAGE_DEFINITION.projectile_attack, "Projectile stats shared with definition in " + name)
-	assert(WorldSaveController.has_valid_entity_ids(), "Authored entities have invalid identities in " + name)
-	assert(coin.collectible_id != second_coin.collectible_id, "Two placements of one collectible shared an ID in " + name)
+	var coin_id: StringName = coin.persistent_state.entity_id
+	var enemy_id: StringName = mage.persistent_state.entity_id
+	assert(coin_id != second_coin.persistent_state.entity_id, "Two placements of one collectible shared an ID in " + name)
 
 	var alive: SaveData = SaveManager._build_save_data(MANUAL_SLOT, false)
 	var consumed: SaveData = SaveManager._build_save_data(MANUAL_SLOT, false)
-	consumed.world.collected_collectible_ids[coin.collectible_id] = true
-	consumed.world.killed_enemy_ids[mage.enemy_id] = true
+	consumed.world.entity_states[coin_id] = { &"collected": true }
+	consumed.world.entity_states[enemy_id] = { &"killed": true }
 	var edited_parent: Node3D = Node3D.new()
 	world.add_child(edited_parent)
 	edited_parent.owner = world
@@ -378,11 +423,12 @@ func _test_world_states(world: Node) -> void:
 	assert(packed.pack(world) == OK, "Could not pack renamed placement in " + name)
 	var reopened: Node = packed.instantiate()
 	var renamed_coin: Collectible = reopened.get_node(world.get_path_to(coin))
-	assert(renamed_coin.placement_id == coin.collectible_id, "Scene edit changed persistent placement ID in " + name)
+	assert(renamed_coin.placement_id == coin_id, "Scene edit changed persistent placement ID in " + name)
+	assert(coin.persistent_state.entity_id == coin_id, "Reparenting changed live placement ID in " + name)
 	reopened.free()
 	mage.health.current_health = 0
 	mage.health.died.emit()
-	assert(WorldSaveController.is_enemy_killed(mage.enemy_id), "Death was missing during its animation in " + name)
+	assert(WorldSaveController.get_entity_state(enemy_id).get(&"killed", false), "Death was missing during its animation in " + name)
 	assert(GameLoadManager.apply_save_data(alive), "Alive snapshot failed during death animation in " + name)
 	assert(mage.visible and mage.health.current_health == mage.health.max_health, "Interrupted death did not revive enemy in " + name)
 	assert(GameLoadManager.apply_save_data(consumed), "Consumed snapshot failed in " + name)
@@ -409,14 +455,11 @@ func _test_world_states(world: Node) -> void:
 
 
 func _test_previous_entity_keys_reset() -> void:
-	var legacy: WorldSaveData = WorldSaveData.new()
-	legacy.collected_collectible_ids[&"tutorial_gold_0"] = true
-	legacy.killed_enemy_ids[&"tutorial_enemy_0"] = true
-	WorldSaveController.apply_save_data(legacy)
-	var updated: WorldSaveData = WorldSaveData.new()
-	WorldSaveController.build_save_data(updated)
-	assert(updated.entity_id_version != legacy.entity_id_version, "Entity identity version was not updated in " + name)
-	assert(updated.collected_collectible_ids.is_empty() and updated.killed_enemy_ids.is_empty(), "Previous entity keys survived upgrade in " + name)
+	var legacy: SaveData = SaveData.new()
+	legacy.world.collected_collectible_ids[&"tutorial_gold_0"] = true
+	legacy.world.killed_enemy_ids[&"tutorial_enemy_0"] = true
+	assert(SaveManager._migrate(legacy), "Legacy entity keys prevented save migration in " + name)
+	assert(legacy.world.entity_states.is_empty(), "Previous entity keys survived upgrade in " + name)
 
 
 func _test_breakable_prop_states(player: PlayerEntity) -> void:
@@ -445,8 +488,12 @@ func _test_breakable_prop_states(player: PlayerEntity) -> void:
 		assert(barrel.break_effect != null, "Dungeon barrel is missing its break effect in " + name)
 	var first: BreakableProp = first_dungeon.get_node(^"Props/Barrels/Barrel_02")
 	var second: BreakableProp = ChunkManager.get_chunk_by_key(1).get_node(^"Props/Barrels/Barrel_02")
-	var prop_id: StringName = first.prop_id
-	assert(prop_id != &"" and prop_id != second.prop_id, "Repeated dungeons shared barrel identity in " + name)
+	var prop_id: StringName = first.persistent_state.entity_id
+	assert(prop_id != &"" and prop_id != second.persistent_state.entity_id, "Repeated dungeons shared barrel identity in " + name)
+	var malformed: SaveData = SaveManager._build_save_data(MANUAL_SLOT, false)
+	malformed.world.entity_states[prop_id] = { &"broken": 1 }
+	assert(not GameLoadManager.apply_save_data(malformed), "Invalid barrel state loaded in " + name)
+	assert(ChunkManager.get_chunk_by_key(0) == first_dungeon and not first.is_broken(), "Rejected load changed live barrel in " + name)
 	await get_tree().process_frame
 	var economy: EconomyController = player.get_node(^"%EconomyController")
 	var gold_before: int = economy.gold
@@ -475,7 +522,7 @@ func _test_breakable_prop_states(player: PlayerEntity) -> void:
 	assert(first.has_node(^"Fragments"), "Live break did not scatter fragments in " + name)
 	assert(not second.is_broken(), "Breaking one barrel affected another dungeon in " + name)
 	var broken: SaveData = SaveManager._build_save_data(MANUAL_SLOT, false)
-	assert(broken.world.broken_prop_ids.has(prop_id) and broken.player.gold == gold_before + 5, "Snapshot lost broken barrel or gold in " + name)
+	assert(broken.world.entity_states[prop_id][&"broken"] and broken.player.gold == gold_before + 5, "Snapshot lost broken barrel or gold in " + name)
 	assert(ResourceSaver.save(broken, SaveManager._slot_path(MANUAL_SLOT)) == OK, "Could not save barrel and gold in " + name)
 	assert(SaveManager.load_from_slot(MANUAL_SLOT), "Broken barrel snapshot did not load in " + name)
 	assert(economy.gold == broken.player.gold, "Load granted barrel gold again in " + name)

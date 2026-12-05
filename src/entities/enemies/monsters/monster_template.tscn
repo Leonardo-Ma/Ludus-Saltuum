@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" uid="uid://cl08sw3u54ny7" path="res://src/ui/hud/healthbar.tscn" id="23_healthbar"]
 [ext_resource type="Script" uid="uid://btb03md4oot7n" path="res://src/ui/hud/world_healthbar.gd" id="24_world_healthbar"]
 [ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="25_melee_controller"]
+[ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/persistent_state.gd" id="persistent_state"]
 
 [sub_resource type="Resource" id="VisualConfig"]
 script = ExtResource("4_visual_config")
@@ -60,6 +61,13 @@ script = ExtResource("1_npc_entity")
 perception_config = SubResource("PerceptionConfig")
 ai_config = ExtResource("2_ai")
 melee_combat_controller = NodePath("Controllers/MeleeCombatController")
+
+[node name="PersistentState" type="Node" parent="." unique_id=1946992628]
+unique_name_in_owner = true
+script = ExtResource("persistent_state")
+defaults = Dictionary[StringName, Variant]({
+&"killed": false
+})
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=199462112]
 unique_name_in_owner = true

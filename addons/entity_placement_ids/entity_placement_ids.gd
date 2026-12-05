@@ -94,7 +94,7 @@ func _assign_added_placements() -> void:
 	var changed: bool = false
 	for reference: WeakRef in _added_nodes:
 		var node: Node = reference.get_ref()
-		if node == null or not is_instance_valid(_scene_root) or not _scene_root.is_ancestor_of(node):
+		if node == null or not is_instance_valid(_scene_root) or not _scene_root.is_ancestor_of(node) or not _is_placement(node):
 			continue
 		if _assign_placement(node, true):
 			changed = true
@@ -171,6 +171,12 @@ func _validate_placements() -> bool:
 
 
 func _is_placement(node: Node) -> bool:
+	if node is PersistentState and node.owner != null and _has_placement_property(node.owner):
+		return false
+	return _has_placement_property(node)
+
+
+func _has_placement_property(node: Node) -> bool:
 	var script: Script = node.get_script()
 	if script == null:
 		return false

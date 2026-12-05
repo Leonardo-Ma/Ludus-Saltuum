@@ -11,7 +11,6 @@ var entrance_transform: Transform3D
 
 var height_shift: float = 0.0
 var is_turn: bool = false
-var has_checkpoint: bool = false
 
 var features: Array[ChunkFeature.Feature] = []
 
