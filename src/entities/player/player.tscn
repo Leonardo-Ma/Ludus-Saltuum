@@ -479,6 +479,7 @@ script = ExtResource("27_orc7i")
 projectile_scene = ExtResource("26_l2t0n")
 type = 2
 damage = 35
+hits_caster = true
 metadata/_custom_type_script = "uid://b14wamm35ys53"
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_p2pe3"]

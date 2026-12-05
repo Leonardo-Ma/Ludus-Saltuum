@@ -63,7 +63,7 @@ func run_tests() -> void:
 	await _test_airborne_attack(player, animation, tree)
 	await _test_fireball(player, movement, animation, tree)
 	await _test_breakable_barrel(player, animation)
-	var projectile: Projectile = _test_projectile_source(player)
+	var projectile: Projectile = _test_projectile_source(player, animation)
 	await _test_lifecycle(player, animation)
 
 	ApplicationStateManager.request_main_menu()
@@ -419,13 +419,17 @@ func _test_breakable_barrel(player: PlayerEntity, animation: AnimationController
 
 func _fireball_at_barrel(player: PlayerEntity, origin: Vector3) -> void:
 	var projectile_attack: ProjectileAttackComponent = player.get_node(^"%ProjectileAttackComponent")
-	var attack: ProjectileAttack = projectile_attack.projectile_attack
+	var projectile: Projectile = _launch_test_projectile(player, projectile_attack.projectile_attack, origin)
+	await projectile.tree_exited
+	await get_tree().process_frame
+
+
+func _launch_test_projectile(player: PlayerEntity, attack: ProjectileAttack, origin: Vector3) -> Projectile:
 	var projectile: Projectile = attack.projectile_scene.instantiate()
 	projectile.position = origin
 	add_child(projectile)
 	projectile.launch(attack, player, Vector3.FORWARD)
-	await projectile.tree_exited
-	await get_tree().process_frame
+	return projectile
 
 
 func _hitbox_contains(hitbox: Hitbox, local_point: Vector3) -> bool:
@@ -444,19 +448,30 @@ func _on_attack_sound(_position: Vector3) -> void:
 	_attack_sounds += 1
 
 
-func _test_projectile_source(player: PlayerEntity) -> Projectile:
+func _test_projectile_source(player: PlayerEntity, animation: AnimationController) -> Projectile:
 	var projectile_attack: ProjectileAttackComponent = player.get_node(^"%ProjectileAttackComponent")
 	var attack: ProjectileAttack = projectile_attack.projectile_attack
-	var projectile: Projectile = attack.projectile_scene.instantiate()
-	projectile.position = Vector3.UP * 30.0
-	add_child(projectile)
-	projectile.launch(attack, player, Vector3.FORWARD)
+	var attack_ignoring_source: ProjectileAttack = ProjectileAttack.new()
+	attack_ignoring_source.projectile_scene = attack.projectile_scene
+	attack_ignoring_source.damage = attack.damage
+	var origin: Vector3 = Vector3.UP * 30.0
+	var projectile: Projectile = _launch_test_projectile(player, attack_ignoring_source, origin)
 	projectile.set_physics_process(false)
 	var hitbox: Hitbox = projectile.get_node("%Hitbox")
 	assert(hitbox.source_override == player, "Projectile lost caster attribution in " + name)
 	var health_before: int = player.health.current_health
 	player.hurtbox.area_entered.emit(hitbox)
-	assert(player.health.current_health == health_before and not projectile.is_queued_for_deletion(), "Projectile hit its caster in " + name)
+	assert(player.health.current_health == health_before and not projectile.is_queued_for_deletion(), "Default projectile hit its caster in " + name)
+
+	var fireball: Projectile = _launch_test_projectile(player, attack, origin)
+	var fireball_hitbox: Hitbox = fireball.get_node("%Hitbox")
+	player.hurtbox.area_entered.emit(fireball_hitbox)
+	assert(
+		player.health.current_health == health_before - attack.damage and fireball.is_queued_for_deletion(),
+		"Fireball missed its caster in " + name,
+	)
+	player.health.reset()
+	animation.abort_action(AnimKeys.HIT)
 	return projectile
 
 

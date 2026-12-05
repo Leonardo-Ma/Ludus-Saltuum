@@ -27,6 +27,7 @@ script = ExtResource("8_b45vw")
 projectile_scene = ExtResource("7_k1dhd")
 type = 2
 damage = 25
+hits_caster = true
 metadata/_custom_type_script = "uid://b14wamm35ys53"
 
 [resource]

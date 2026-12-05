@@ -22,7 +22,7 @@ func _on_area_entered(hitbox: Hitbox) -> void:
 	if not attack_used:
 		return
 	var hit_source: Node3D = hitbox.source_override if hitbox.source_override else hitbox.owner
-	if hit_source == owner:
+	if hit_source == owner and not attack_used.hits_caster:
 		return
 	assert(hit_source, "Hit source missing in " + hitbox.name + " at " + name)
 	health.take_damage(attack_used)

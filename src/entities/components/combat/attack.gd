@@ -13,3 +13,5 @@ extends Resource
 @export_range(0.1, 10, 0.1, "suffix:Seconds/attack") var rate: float = 1.5
 #@export var attack_position: Vector2
 @export var hitkill: bool
+## Hits whoever casted this
+@export var hits_caster: bool = false
