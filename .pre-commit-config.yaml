@@ -297,7 +297,7 @@ repos:
         language: pygrep
         entry: 'ResourceSaver\.save\('
         files: \.gd$
-        exclude: ^(src/systems/save/save_manager\.gd|src/globals/settings_manager\.gd|tests/)
+        exclude: ^(src/systems/save/save_manager\.gd|src/globals/settings_manager\.gd|tests/|tools/)
 
       - id: no-code-collision-layer-or-mask
         name: "ban defining collision layer or mask by code | Fail prone | Do by editor only"

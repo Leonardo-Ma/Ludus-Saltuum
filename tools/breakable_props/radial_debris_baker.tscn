@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://c0r876aj56kly"]
+
+[ext_resource type="Script" uid="uid://cy6h0pra6wvp" path="res://tools/breakable_props/radial_debris_baker.gd" id="1_pgmf5"]
+[ext_resource type="ArrayMesh" uid="uid://clxiq3vvpsxql" path="res://src/environment/assets/dungeon_assets/meshes/barrel_001.tres" id="2_ur0is"]
+[ext_resource type="Material" uid="uid://dai3vqs1fsydr" path="res://src/environment/levels/assets/props/barrel_brass.tres" id="3_wksvm"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cut"]
+albedo_color = Color(0.58, 0.35, 0.18, 1)
+roughness = 0.94
+
+[node name="RadialDebrisBaker" type="Node3D" unique_id=2047272807 node_paths=PackedStringArray("source")]
+script = ExtResource("1_pgmf5")
+source = NodePath("BarrelMesh")
+cut_material = SubResource("StandardMaterial3D_cut")
+height_layers = 2
+seam_angle = 0.24
+output_scene = "res://src/environment/levels/assets/props/barrel_break_fragments.tscn"
+
+[node name="BarrelMesh" type="MeshInstance3D" parent="." unique_id=505340041]
+transform = Transform3D(100, 0, 0, 0, 0, 100, 0, -100, 0, 0, 0, 0)
+mesh = ExtResource("2_ur0is")
+surface_material_override/0 = ExtResource("3_wksvm")
