@@ -143,7 +143,7 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 		var midpoint: float = (contact.track_get_key_time(0, 0) + contact_end) * 0.5
 		tree.advance(attack.rate * midpoint / motion_duration)
 		await get_tree().process_frame
-		assert(not melee.ground_shape.disabled and monster.hitbox.attack == attack, "Melee missed contact in " + monster.name)
+		assert(not melee.ground_shape.disabled and monster.hitbox.attack.get_definition() == attack, "Melee missed contact in " + monster.name)
 		if strike == 0:
 			if animation.has_action(AnimKeys.HIT):
 				var hit: Attack = Attack.new()

@@ -26,7 +26,7 @@ func launch(projectile_attack: ProjectileAttack, new_shooter: AggressiveEntity, 
 	_velocity = direction * projectile_attack.projectile_speed
 	_time_left = projectile_attack.projectile_lifetime
 	_hitbox.source_override = new_shooter
-	_hitbox.attack = projectile_attack
+	_hitbox.attack = projectile_attack.with_delivery(HitDelivery.Approach.ALONG_TRAVEL, null, direction)
 	new_shooter.tree_exiting.connect(_on_shooter_exiting, CONNECT_ONE_SHOT)
 	scale = new_shooter.global_basis.get_scale()
 
@@ -46,8 +46,10 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
-# NOTE When hitting an world object without hurtbox
-func _on_body_entered(_body: Node3D) -> void:
+# NOTE World contact may arrive before damage contact in the same physics step
+func _on_body_entered(body: Node3D) -> void:
+	if body is AggressiveEntity and body.hurtbox.monitoring:
+		return
 	queue_free()
 
 
@@ -56,4 +58,6 @@ func _on_shooter_exiting() -> void:
 
 
 func _on_hit_landed(_hurtbox: Hurtbox) -> void:
+	set_physics_process(false)
+	_hitbox.attack = null
 	queue_free()

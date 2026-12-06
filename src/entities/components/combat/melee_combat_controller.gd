@@ -53,9 +53,11 @@ func interrupt_attack() -> void:
 func open_attack_window(airborne: bool = false) -> void:
 	if not _active_attack or _contact_shape:
 		return
+	var attacker: AggressiveEntity = owner
+	var delivered_attack: Attack = _active_attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
 	_contact_shape = airborne_shape if airborne else ground_shape
+	_hitbox.attack = delivered_attack
 	_contact_shape.set_deferred(&"disabled", false)
-	_hitbox.attack = _active_attack
 
 
 ## Closes contact at its animation key or when a blend or interruption skips that key

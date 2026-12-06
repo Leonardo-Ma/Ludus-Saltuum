@@ -101,7 +101,7 @@ func _test_rejection_and_interruption(player: PlayerEntity, animation: Animation
 	while melee.ground_shape.disabled and elapsed < rate:
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
-	assert(not melee.ground_shape.disabled and player.hitbox.attack == attack, "Swing never opened hitbox in " + name)
+	assert(not melee.ground_shape.disabled and player.hitbox.attack.get_definition() == attack, "Swing never opened hitbox in " + name)
 	assert(trail.emitting, "Swing reached contact without trail in " + name)
 	var weapons: WeaponController = player.get_node(^"%WeaponController")
 	var previous_head: Vector3 = weapon_visual.socket.to_local(trail.global_position)
@@ -217,7 +217,7 @@ func _test_airborne_attack(player: PlayerEntity, animation: AnimationController,
 			await get_tree().process_frame
 			assert(melee.ground_shape.disabled, "Airborne attack opened ground hitbox in " + name)
 			if not collision_checked and not jump_chop_shape.disabled and _hitbox_contains(player.hitbox, jump_chop_shape.position):
-				assert(player.hitbox.attack == _attack_component.get_effective_attack(), "Jump chop hitbox missing damage in " + name)
+				assert(player.hitbox.attack.get_definition() == _attack_component.get_effective_attack(), "Wrong jump chop attack in " + name)
 				assert(not _hitbox_contains(player.hitbox, Vector3(0.0, 0.7, 0.8)), "Jump chop reached behind player in " + name)
 				assert(trail.emitting, "Jump chop reached contact without trail in " + name)
 				collision_checked = true
@@ -459,6 +459,21 @@ func _test_breakable_barrel(player: PlayerEntity, animation: AnimationController
 	await _fireball_at_barrel(player, barrel.global_position + Vector3(0, 0, 3))
 	assert(damage_events.size() == 2 and not barrel.is_broken(), "Fireball damaged barrel through a wall in " + name)
 	wall.queue_free()
+
+	var hit_results: Array[HitResult] = []
+	barrel.health.hit_resolved.connect(
+		func(result: HitResult) -> void:
+			hit_results.append(result),
+	)
+	var attack_component: ProjectileAttackComponent = player.get_node(^"%ProjectileAttackComponent")
+	var projectile: Projectile = _launch_test_projectile(player, attack_component.projectile_attack, barrel.global_position + Vector3.BACK)
+	var hitbox: Hitbox = projectile.get_node(^"%Hitbox")
+	var hurtbox: Hurtbox = barrel.get_node(^"Hurtbox")
+	projectile.body_entered.emit(barrel)
+	hurtbox.area_entered.emit(hitbox)
+	hurtbox.area_entered.emit(hitbox)
+	assert(damage_events.size() == 3 and barrel.is_broken() and hitbox.attack == null, "Body-first fireball failed in " + name)
+	assert(hit_results.size() == 1 and hit_results[0].health_lost == 1, "Fireball overkill exceeded barrel health in " + name)
 	barrel.queue_free()
 
 

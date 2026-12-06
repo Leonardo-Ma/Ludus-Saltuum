@@ -15,3 +15,17 @@ extends Resource
 @export var hitkill: bool
 ## Hits whoever casted this
 @export var hits_caster: bool = false
+
+## Optional runtime approach on attacks delivered by a weapon or projectile
+var delivery: HitDelivery
+
+
+## Attaches per-strike data without changing a shared attack resource
+func with_delivery(approach: HitDelivery.Approach, source: Node3D, travel_direction: Vector3 = Vector3.ZERO) -> Attack:
+	var active_attack: Attack = duplicate()
+	active_attack.delivery = HitDelivery.new(get_definition(), approach, source, travel_direction)
+	return active_attack
+
+
+func get_definition() -> Attack:
+	return delivery.definition if delivery else self
