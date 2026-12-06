@@ -6,7 +6,4 @@
 [resource]
 script = ExtResource("2_hbmjq")
 character_mesh = ExtResource("1_8kkam")
-cosmetic_id = &"character.druid"
-display_name = "Druid"
-price = 250
 metadata/_custom_type_script = "uid://dxpdc7nvj48k7"

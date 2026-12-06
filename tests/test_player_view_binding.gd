@@ -7,6 +7,8 @@ const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const SKILL_CATALOGUE: SkillCatalogue = preload("uid://6ygr0ieawafb") # skill_catalogue.tres
 const FEATHER_FALL: SkillDefinition = preload("uid://dcw2dwhnvq7ri") # feather_fall.tres
 const SPEED_BUFF: StatusEffect = preload("uid://62y38laatth2") # speed_up.tres
+const MAGE_CHARACTER: CharacterEntityAsset = preload("uid://cq06jgmjen48") # mage.tres
+const MAGE_COSMETIC_ID: StringName = &"character.mage"
 
 
 func run_tests() -> void:
@@ -153,6 +155,7 @@ func _test_cosmetics(ui: UIView, economy: EconomyController) -> void:
 	assert(not button.has_theme_color_override(&"font_disabled_color"), "Unbound cosmetic retained affordability color in " + name)
 	ControlledEntityEvents.set_controlled_player(controlled_player)
 	_test_off_hand_shop(cosmetics_menu, economy, cosmetics)
+	_test_character_shop(cosmetics_menu, controlled_player)
 
 
 func _test_off_hand_shop(menu: CosmeticsMenuView, economy: EconomyController, cosmetics: CosmeticsController) -> void:
@@ -172,3 +175,52 @@ func _test_off_hand_shop(menu: CosmeticsMenuView, economy: EconomyController, co
 	assert(cosmetics.get_equipped_id(CosmeticAsset.Slot.OFF_HAND) == shield_card.asset.cosmetic_id, "Off-hand card did not equip purchase in " + name)
 	empty_button.pressed.emit()
 	assert(cosmetics.get_equipped_id(CosmeticAsset.Slot.OFF_HAND) == empty_card.asset.cosmetic_id, "Shield stayed equipped in " + name)
+
+
+func _test_character_shop(menu: CosmeticsMenuView, player: PlayerEntity) -> void:
+	var costumes: CosmeticSlotTab = menu.get_node(^"%CostumesTab")
+	var mage_card: CosmeticCard
+	for card: CosmeticCard in costumes.get_children():
+		if card.asset.cosmetic_id == MAGE_COSMETIC_ID:
+			mage_card = card
+			break
+	assert(mage_card != null, "Mage cosmetic card missing in " + name)
+
+	var mage_model: Node3D = MAGE_CHARACTER.character_mesh.instantiate()
+	var mage_skeleton: Skeleton3D = mage_model.get_node(^"Rig_Medium/Skeleton3D")
+	var mage_meshes: Array[Mesh] = _get_body_meshes(mage_skeleton)
+	mage_model.free()
+
+	var viewport: SubViewportContainer = mage_card.get_node(^"%SubViewportContainer")
+	var preview_meshes: Array[Mesh] = []
+	for instance: MeshInstance3D in viewport.find_children("*", "MeshInstance3D", true, false):
+		preview_meshes.append(instance.mesh)
+	for mesh: Mesh in mage_meshes:
+		assert(preview_meshes.has(mesh), "Mage card preview missing body mesh in " + name)
+
+	var visual: CharacterVisual = player.get_node(^"%Visual")
+	var skeleton: Skeleton3D = visual.get_node(^"%Skeleton3D")
+	var knight_meshes: Array[Mesh] = _get_body_meshes(skeleton)
+	assert(not mage_meshes.is_empty() and mage_meshes != knight_meshes, "Character test meshes are indistinguishable in " + name)
+
+	var save_controller: PlayerSaveController = player.get_node(^"%PlayerSaveController")
+	save_controller.economy_controller.add_gold(mage_card.asset.price)
+	var buy_button: BuyCosmeticButton = mage_card.get_node(^"%BuyCosmetic")
+	buy_button.pressed.emit()
+	assert(_get_body_meshes(skeleton) == mage_meshes, "Buying Mage did not replace Knight meshes in " + name)
+
+	var saved: PlayerSaveData = PlayerSaveData.new()
+	save_controller.build_save_data(saved)
+	assert(saved.equipped_ids[CosmeticAsset.Slot.CHARACTER] == MAGE_COSMETIC_ID, "Save missed equipped Mage in " + name)
+	assert(save_controller.cosmetics_controller.equip(&"character.knight"), "Could not re-equip Knight in " + name)
+	assert(_get_body_meshes(skeleton) == knight_meshes, "Re-equipping Knight did not restore its meshes in " + name)
+	save_controller.apply_save_data(saved)
+	assert(_get_body_meshes(skeleton) == mage_meshes, "Applying save did not restore Mage meshes in " + name)
+
+
+func _get_body_meshes(skeleton: Skeleton3D) -> Array[Mesh]:
+	var meshes: Array[Mesh] = []
+	for child: Node in skeleton.get_children():
+		if child is MeshInstance3D:
+			meshes.append(child.mesh)
+	return meshes

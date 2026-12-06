@@ -2,7 +2,9 @@ extends ProjectTest
 
 ## Verifies CosmeticsController slots, ownership, equip rules, defaults and acquired/equipped ids surviving slot save round trip
 
-const COSMETIC_CATALOGS: CosmeticCatalog = preload("uid://fcuvxgh84u61")
+const COSMETIC_CATALOGS: CosmeticCatalog = preload("uid://fcuvxgh84u61") # cosmetic_catalogs.tres
+const KNIGHT_CHARACTER: CharacterEntityAsset = preload("uid://c6f3xuf0j77dc") # knight.tres
+const MAGE_CHARACTER: CharacterEntityAsset = preload("uid://cq06jgmjen48") # mage.tres
 const LEGACY_SAVE_PATH: String = "res://tests/saves/slot_0.tres"
 const TEST_SLOT: int = 2
 
@@ -38,11 +40,12 @@ func run_tests() -> void:
 	print("✅ Cosmetics test completed.")
 
 
-func _make_character(id: StringName, price: int, is_default: bool) -> CharacterEntityAsset:
-	var asset: CharacterEntityAsset = CharacterEntityAsset.new()
+func _make_character(id: StringName, price: int, is_default: bool, character: CharacterEntityAsset) -> CharacterCosmetic:
+	var asset: CharacterCosmetic = CharacterCosmetic.new()
 	asset.cosmetic_id = id
 	asset.price = price
 	asset.is_default = is_default
+	asset.character = character
 	return asset
 
 
@@ -58,7 +61,7 @@ func _make_weapon(id: StringName, price: int, is_default: bool) -> WeaponCosmeti
 func _make_catalog() -> CosmeticCatalog:
 	var characters: CosmeticSlotCatalog = CosmeticSlotCatalog.new()
 	characters.slot = CosmeticAsset.Slot.CHARACTER
-	characters.assets = [_make_character(KNIGHT, 0, true), _make_character(MAGE, 250, false)]
+	characters.assets = [_make_character(KNIGHT, 0, true, KNIGHT_CHARACTER), _make_character(MAGE, 250, false, MAGE_CHARACTER)]
 
 	var weapons: CosmeticSlotCatalog = CosmeticSlotCatalog.new()
 	weapons.slot = CosmeticAsset.Slot.WEAPON

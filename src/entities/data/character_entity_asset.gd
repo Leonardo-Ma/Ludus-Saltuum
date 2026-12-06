@@ -1,6 +1,8 @@
 @tool
 class_name CharacterEntityAsset
-extends CosmeticAsset
+extends Resource
+
+## Character mesh and classification for humanoid entities
 
 enum CharacterType {
 	PLAYER = 0,
@@ -13,7 +15,3 @@ enum CharacterType {
 		character_mesh = value
 		emit_changed()
 @export var character_type: CharacterType = CharacterType.PLAYER
-
-
-func get_slot() -> Slot:
-	return Slot.CHARACTER

@@ -7,6 +7,4 @@
 script = ExtResource("2_vpd6l")
 character_mesh = ExtResource("1_et31l")
 character_type = 2
-cosmetic_id = &"character.skeleton_rogue"
-display_name = "Skeleton Rogue"
 metadata/_custom_type_script = "uid://dxpdc7nvj48k7"

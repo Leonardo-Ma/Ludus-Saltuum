@@ -34,8 +34,8 @@ func _refresh() -> void:
 	weapon_pivot.hide()
 
 	var asset: CosmeticAsset = _card.asset
-	if asset is CharacterEntityAsset:
-		_show_character(asset)
+	if asset is CharacterCosmetic:
+		_show_character(asset.character)
 	elif asset is WeaponCosmetic and asset.weapon:
 		_show_held_item(asset.weapon.weapon_scene)
 	elif asset is OffHandCosmetic and asset.equipment:

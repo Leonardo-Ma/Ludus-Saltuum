@@ -8,8 +8,56 @@
 [ext_resource type="Resource" uid="uid://cq06jgmjen48" path="res://src/entities/resources/characters/humans/mage.tres" id="5_bp0hk"]
 [ext_resource type="Resource" uid="uid://b0qrs6n5261tg" path="res://src/entities/resources/characters/humans/ranger.tres" id="6_ii00w"]
 [ext_resource type="Resource" uid="uid://bki4s7nheq5kh" path="res://src/entities/resources/characters/humans/rogue.tres" id="7_ufcfw"]
+[ext_resource type="Script" uid="uid://c6qb0snbb3qd" path="res://src/entities/data/character_cosmetic.gd" id="character_cosmetic"]
+
+[sub_resource type="Resource" id="Cosmetic_barbarian"]
+resource_name = "Barbarian"
+script = ExtResource("character_cosmetic")
+character = ExtResource("2_n3ell")
+cosmetic_id = &"character.barbarian"
+display_name = "Barbarian"
+price = 90
+
+[sub_resource type="Resource" id="Cosmetic_druid"]
+resource_name = "Druid"
+script = ExtResource("character_cosmetic")
+character = ExtResource("3_s3p8k")
+cosmetic_id = &"character.druid"
+display_name = "Druid"
+price = 250
+
+[sub_resource type="Resource" id="Cosmetic_knight"]
+resource_name = "Knight"
+script = ExtResource("character_cosmetic")
+character = ExtResource("4_6cw4m")
+cosmetic_id = &"character.knight"
+display_name = "Knight"
+is_default = true
+
+[sub_resource type="Resource" id="Cosmetic_mage"]
+resource_name = "Mage"
+script = ExtResource("character_cosmetic")
+character = ExtResource("5_bp0hk")
+cosmetic_id = &"character.mage"
+display_name = "Mage"
+price = 250
+
+[sub_resource type="Resource" id="Cosmetic_ranger"]
+resource_name = "Ranger"
+script = ExtResource("character_cosmetic")
+character = ExtResource("6_ii00w")
+cosmetic_id = &"character.ranger"
+display_name = "Ranger"
+price = 120
+
+[sub_resource type="Resource" id="Cosmetic_rogue"]
+resource_name = "Rogue"
+script = ExtResource("character_cosmetic")
+character = ExtResource("7_ufcfw")
+cosmetic_id = &"character.rogue"
+display_name = "Rogue"
 
 [resource]
 script = ExtResource("2_m8yur")
-assets = Array[ExtResource("1_wtab8")]([ExtResource("2_n3ell"), ExtResource("3_s3p8k"), ExtResource("4_6cw4m"), ExtResource("5_bp0hk"), ExtResource("6_ii00w"), ExtResource("7_ufcfw")])
+assets = Array[ExtResource("1_wtab8")]([SubResource("Cosmetic_barbarian"), SubResource("Cosmetic_druid"), SubResource("Cosmetic_knight"), SubResource("Cosmetic_mage"), SubResource("Cosmetic_ranger"), SubResource("Cosmetic_rogue")])
 metadata/_custom_type_script = "uid://d3lng2e8754rw"

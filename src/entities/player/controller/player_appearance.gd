@@ -27,8 +27,8 @@ func initialize() -> void:
 
 
 func _on_equipped_changed(asset: CosmeticAsset) -> void:
-	if asset is CharacterEntityAsset:
-		_visual.replace_character_visual(asset.character_mesh)
+	if asset is CharacterCosmetic:
+		_visual.replace_character_visual(asset.character.character_mesh)
 	elif asset is WeaponCosmetic:
 		_weapons.equip_weapon(asset.weapon)
 	elif asset is OffHandCosmetic:
