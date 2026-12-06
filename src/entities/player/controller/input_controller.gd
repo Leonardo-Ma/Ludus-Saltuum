@@ -5,6 +5,8 @@ class_name InputController extends Node
 
 signal attack_pressed
 signal interact_pressed
+signal guard_pressed
+signal guard_released
 
 @onready var _camera: CameraController = %CamRoot
 
@@ -44,7 +46,14 @@ func _is_ui_interacting() -> bool:
 
 # This may be better as _unhandled_input but camera controller keeps overriding
 func _input(event: InputEvent) -> void:
+	if event.is_action_released(&"guard"):
+		guard_released.emit()
+		return
 	if _is_ui_interacting():
+		return
+	if event.is_action_pressed(&"guard"):
+		guard_pressed.emit()
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("attack"):
 		attack_pressed.emit()

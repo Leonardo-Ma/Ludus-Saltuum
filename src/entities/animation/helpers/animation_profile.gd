@@ -17,6 +17,7 @@ extends Resource
 ## Death Transition inputs, empty for a single authored death clip
 @export var death_inputs: Array[StringName] = []
 @export var has_respawn: bool = false
+@export var has_guard: bool = false
 
 
 func validate(owner_name: String) -> void:

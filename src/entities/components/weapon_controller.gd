@@ -4,6 +4,8 @@ extends Node
 
 ## Equips one weapon per wielder and previews first loadout entry in editor
 
+signal weapon_equipped(weapon: WeaponAsset)
+
 ## Optional, empty list keeps socket empty
 @export var weapons: Array[WeaponAsset] = []:
 	set(value):
@@ -46,6 +48,7 @@ func equip_weapon(weapon: WeaponAsset) -> void:
 	var speed_multiplier: float = weapon.attack_speed_multiplier if apply_weapon_attack_rate else 1.0
 	_attack.set_multipliers(damage_multiplier, speed_multiplier)
 	_visual.replace_weapon_visual(weapon)
+	weapon_equipped.emit(weapon)
 #endregion
 
 

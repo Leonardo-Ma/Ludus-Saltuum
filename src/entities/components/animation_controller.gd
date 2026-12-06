@@ -8,6 +8,8 @@ signal action_finished(action_id: StringName)
 signal action_interrupted(action_id: StringName)
 signal action_cue_reached(action_id: StringName)
 
+const GUARD_BLEND_DURATION: float = 0.05
+
 @export var profile: AnimationProfile
 
 var _is_dead: bool = false
@@ -20,6 +22,7 @@ var _definitions: Dictionary[StringName, AnimationActionDefinition] = { }
 var _running: Dictionary[AnimationActionDefinition.Layer, StringName] = { }
 var _combo_index: Dictionary[StringName, int] = { }
 var _finished_msec: Dictionary[StringName, int] = { }
+var _guard_blend: Tween
 
 @onready var _tree: AnimationTree = %AnimationTree
 
@@ -80,6 +83,7 @@ func jump() -> void:
 	if _is_dead:
 		return
 	abort_action(AnimKeys.MELEE)
+	abort_action(AnimKeys.BLOCK_ATTACK)
 	_playback.start(AnimParams.JUMP)
 
 
@@ -91,6 +95,7 @@ func set_airborne(airborne: bool) -> void:
 		return
 	if airborne:
 		abort_action(AnimKeys.MELEE)
+		abort_action(AnimKeys.BLOCK_ATTACK)
 	_playback.travel(AnimParams.FALL if airborne else _stance)
 
 
@@ -117,6 +122,8 @@ func set_dead(dead: bool) -> void:
 ## Optional variant selects a named input from this action
 ## Hit reactions cancel attacks and block new attacks until reaction ends
 func request_action(action_id: StringName, duration: float = 0.0, variant: StringName = &"") -> bool:
+	if action_id == AnimKeys.GUARD:
+		return _try_start_guard()
 	var definition: AnimationActionDefinition = _definitions.get(action_id)
 	assert(definition, "Action '%s' missing in AnimationProfile of %s" % [action_id, name])
 	assert(variant == &"" or definition.inputs.has(variant), "Variant '%s' missing for action '%s' in %s" % [variant, action_id, name])
@@ -127,7 +134,12 @@ func request_action(action_id: StringName, duration: float = 0.0, variant: Strin
 		return false
 	if action_id == AnimKeys.MELEE and _playback.get_current_node() == AnimParams.RESPAWN:
 		return false
-	if (action_id == AnimKeys.MELEE or action_id == AnimKeys.MAGIC) and is_action_running(AnimKeys.HIT):
+	if action_id in [AnimKeys.MELEE, AnimKeys.BLOCK_ATTACK, AnimKeys.MAGIC] and _running.has(AnimationActionDefinition.Layer.REACTION):
+		return false
+	var guarding: bool = is_action_running(AnimKeys.GUARD)
+	if (action_id == AnimKeys.MELEE or action_id == AnimKeys.MAGIC) and guarding:
+		return false
+	if (action_id == AnimKeys.BLOCK_ATTACK or action_id == AnimKeys.BLOCK_HIT) and not guarding:
 		return false
 	var previous_action: StringName = _running.get(definition.layer, &"")
 	if previous_action != &"" and not definition.interrupt_active:
@@ -146,6 +158,10 @@ func request_action(action_id: StringName, duration: float = 0.0, variant: Strin
 		_combo_index.erase(AnimKeys.MELEE)
 		abort_action(AnimKeys.MELEE)
 		abort_action(AnimKeys.MAGIC)
+	if action_id == AnimKeys.HIT or action_id == AnimKeys.BLOCK_HIT:
+		abort_action(AnimKeys.BLOCK_ATTACK)
+	if action_id == AnimKeys.HIT or action_id == AnimKeys.DODGE:
+		abort_action(AnimKeys.GUARD)
 	if previous_action != &"":
 		_finished_msec[previous_action] = Time.get_ticks_msec()
 		action_interrupted.emit(previous_action)
@@ -154,6 +170,9 @@ func request_action(action_id: StringName, duration: float = 0.0, variant: Strin
 
 ## No action_finished emitted, used for held actions (block, bow hold)
 func abort_action(action_id: StringName) -> void:
+	if action_id == AnimKeys.GUARD and is_action_running(action_id):
+		_stop_layer(AnimationActionDefinition.Layer.UPPER_BODY)
+		return
 	var definition: AnimationActionDefinition = _definitions.get(action_id)
 	if definition != null and _running.get(definition.layer) == action_id:
 		_stop_layer(definition.layer)
@@ -161,6 +180,8 @@ func abort_action(action_id: StringName) -> void:
 
 ## Whether the animation profile declares this action
 func has_action(action_id: StringName) -> bool:
+	if action_id == AnimKeys.GUARD:
+		return profile.has_guard
 	return _definitions.has(action_id)
 
 
@@ -178,6 +199,17 @@ func notify_action_cue(action_id: StringName) -> void:
 	if is_action_running(action_id):
 		action_cue_reached.emit(action_id)
 #endregion
+
+
+# Blends to the held pose while locomotion continues underneath
+func _try_start_guard() -> bool:
+	assert(profile.has_guard, "Guard pose missing in " + name)
+	if _is_airborne or not can_start_exclusive_action():
+		return false
+	_running[AnimationActionDefinition.Layer.UPPER_BODY] = AnimKeys.GUARD
+	_guard_blend = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_guard_blend.tween_property(_tree, NodePath(AnimParams.GUARD_BLEND_AMOUNT), 1.0, GUARD_BLEND_DURATION)
+	return true
 
 
 func _set_action_speed(layer: AnimationActionDefinition.Layer, variant: StringName, duration: float) -> void:
@@ -214,7 +246,11 @@ func _is_combo_expired(definition: AnimationActionDefinition) -> bool:
 
 
 func _stop_layer(layer: AnimationActionDefinition.Layer) -> void:
-	_tree.set(AnimParams.layer_request(layer), AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+	if _running[layer] == AnimKeys.GUARD:
+		_guard_blend.kill()
+		_tree.set(AnimParams.GUARD_BLEND_AMOUNT, 0.0)
+	else:
+		_tree.set(AnimParams.layer_request(layer), AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
 	action_interrupted.emit(_clear_layer(layer))
 
 
@@ -242,6 +278,10 @@ func _validate_graph() -> void:
 	assert(not profile.has_air_states or (body.has_node(AnimParams.JUMP) and body.has_node(AnimParams.FALL)), "Air states missing in " + name)
 	assert(not profile.has_death or body.has_node(AnimParams.DEAD), "Dead state missing in " + name)
 	assert(not profile.has_respawn or body.has_node(AnimParams.RESPAWN), "Respawn state missing in " + name)
+	if profile.has_guard:
+		assert(root.has_node(AnimParams.GUARD_BLEND), "Guard blend missing in " + name)
+		var guard_blend: AnimationNodeBlend2 = root.get_node(AnimParams.GUARD_BLEND)
+		assert(guard_blend.filter_enabled, "Guard blend filter disabled in " + name)
 	if not profile.death_inputs.is_empty():
 		assert(body.get_node(AnimParams.DEAD) is AnimationNodeBlendTree, "Death BlendTree missing in " + name)
 		var death: AnimationNodeBlendTree = body.get_node(AnimParams.DEAD)

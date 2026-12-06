@@ -11,7 +11,7 @@ extends Node
 func _ready() -> void:
 	assert(_entity, "AggressiveEntity owner missing in " + name)
 	assert(_controller and _health, "Animation bridge dependencies missing in " + name)
-	_health.damaged.connect(_on_damaged)
+	_health.hit_resolved.connect(_on_hit_resolved)
 	_health.died.connect(_on_died)
 	_health.revived.connect(_on_revived)
 	_child_ready()
@@ -21,9 +21,17 @@ func _ready() -> void:
 @abstract func _child_ready() -> void
 
 
-func _on_damaged(_attack: Attack) -> void:
-	if _health.current_health > 0 and _controller.has_action(AnimKeys.HIT):
-		_controller.request_action(AnimKeys.HIT)
+func _on_hit_resolved(result: HitResult) -> void:
+	var action: StringName
+	match result.outcome:
+		HitResult.Outcome.HIT:
+			action = AnimKeys.HIT
+		HitResult.Outcome.BLOCK:
+			action = AnimKeys.BLOCK_HIT
+		_:
+			return
+	if _health.current_health > 0 and _controller.has_action(action):
+		_controller.request_action(action)
 
 
 func _on_died() -> void:

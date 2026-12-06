@@ -21,7 +21,6 @@
 [ext_resource type="Script" uid="uid://bec2j40w0vk0m" path="res://src/environment/mechanics/checkpoint/checkpoint_return_input.gd" id="17_checkpoint_input"]
 [ext_resource type="Script" uid="uid://rpbdsks54nbp" path="res://src/entities/components/stat_modifier/status_manager.gd" id="19_s033l"]
 [ext_resource type="Script" uid="uid://brwdwpotcaxaj" path="res://src/entities/components/weapon_visual.gd" id="20_l2t0n"]
-[ext_resource type="Script" uid="uid://p7nksncfrnax" path="res://src/entities/components/combat/health_component.gd" id="21_2a6xp"]
 [ext_resource type="Script" uid="uid://cx0jguneos6kp" path="res://src/entities/data/weapon_asset.gd" id="23_y8r58"]
 [ext_resource type="Script" uid="uid://cxqsapbic2imr" path="res://src/entities/components/combat/attack.gd" id="24_hvei5"]
 [ext_resource type="Script" uid="uid://dm8nwmbpvtayk" path="res://src/entities/components/combat/projectile_attack_component.gd" id="25_oyxv6"]
@@ -49,7 +48,10 @@
 [ext_resource type="Resource" uid="uid://bgdv4xkrfy3vg" path="res://src/entities/resources/weapons/stone_sword.tres" id="default_weapon"]
 [ext_resource type="Script" uid="uid://btss26xd4y3mu" path="res://src/entities/player/controller/grapple_controller.gd" id="grapple_controller"]
 [ext_resource type="PackedScene" uid="uid://dfkon8k7mqpyt" path="res://src/entities/player/visual/grapple_visual.tscn" id="grapple_visual"]
+[ext_resource type="Script" uid="uid://bagp760gr6uhu" path="res://src/entities/components/combat/guarded_health_component.gd" id="guarded_health"]
+[ext_resource type="Script" uid="uid://bd0e6tjtofd5s" path="res://src/entities/components/combat/guard_controller.gd" id="guard_controller"]
 [ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="melee_controller"]
+[ext_resource type="Script" uid="uid://b6jx60d5y0uqa" path="res://src/entities/components/off_hand_visual.gd" id="off_hand_visual"]
 [ext_resource type="Script" uid="uid://0qabyveq1ul1" path="res://src/entities/components/weapon_controller.gd" id="weapon_controller"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_wjvoe"]
@@ -449,9 +451,30 @@ tracks/54/interp = 1
 tracks/54/loop_wrap = true
 tracks/54/keys = PackedFloat32Array(0, 1, 0.99999994, 1, 0.99999994)
 
+[sub_resource type="Animation" id="Animation_block_attack_cues"]
+length = 1.0666667
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("../%MeleeCombatController")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0.4, 0.56),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"open_attack_window"
+}, {
+"args": [],
+"method": &"close_attack_window"
+}]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_wjvoe"]
 _data = {
-&"RESET": SubResource("Animation_qo2tj")
+&"RESET": SubResource("Animation_qo2tj"),
+&"block_attack_cues": SubResource("Animation_block_attack_cues")
 }
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_jhkml"]
@@ -487,6 +510,9 @@ size = Vector3(1, 1.083667, 0.562427)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_e1l2u"]
 size = Vector3(1.0959473, 1.637207, 0.62564087)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_block_attack"]
+size = Vector3(0.56, 0.62, 0.4)
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_mocrw"]
 height = 1.2686714
@@ -547,6 +573,8 @@ parameters/reaction/active = false
 parameters/reaction/internal_active = false
 parameters/reaction/request = 0
 parameters/reaction/observer = null
+parameters/guard_blend/blend_amount = 0.0
+parameters/block_attack_blend/add_amount = 1.0
 
 [node name="Visual" parent="." unique_id=1937025669 instance=ExtResource("11_2a6xp")]
 unique_name_in_owner = true
@@ -607,6 +635,15 @@ bones/22/scale = Vector3(1, 0.9999966, 1.0000037)
 
 [node name="GrappleHand" type="Marker3D" parent="Visual/Rig_Medium/Skeleton3D/RightHandAttachment" parent_id_path=PackedInt32Array(1937025669, 693373327) index="2" unique_id=1185607651]
 unique_name_in_owner = true
+
+[node name="LeftHandAttachment" type="BoneAttachment3D" parent="Visual/Rig_Medium/Skeleton3D" index="1" unique_id=1297535105]
+bone_name = "handslot.l"
+bone_idx = 8
+
+[node name="OffHandVisual" type="Node" parent="Visual" unique_id=1138667811 node_paths=PackedStringArray("socket")]
+unique_name_in_owner = true
+script = ExtResource("off_hand_visual")
+socket = NodePath("../Rig_Medium/Skeleton3D/LeftHandAttachment")
 
 [node name="WeaponVisual" type="Node3D" parent="Visual" unique_id=1756660595 node_paths=PackedStringArray("socket", "swing_trail")]
 unique_name_in_owner = true
@@ -673,7 +710,7 @@ unique_name_in_owner = true
 
 [node name="HealthComponent" type="Node" parent="Combat" unique_id=503190779]
 unique_name_in_owner = true
-script = ExtResource("21_2a6xp")
+script = ExtResource("guarded_health")
 health = SubResource("Resource_oyxv6")
 
 [node name="AttackComponent" type="Node" parent="Combat" unique_id=1685017726]
@@ -695,11 +732,23 @@ weapons = Array[ExtResource("23_y8r58")]([ExtResource("default_weapon")])
 unique_name_in_owner = true
 script = ExtResource("43_hvei5")
 
-[node name="MeleeCombatController" type="Node" parent="Combat" unique_id=1732832391 node_paths=PackedStringArray("ground_shape", "airborne_shape")]
+[node name="GuardController" type="Node" parent="Combat" unique_id=891922290 node_paths=PackedStringArray("facing", "perfect_window_timer")]
+unique_name_in_owner = true
+script = ExtResource("guard_controller")
+facing = NodePath("../../Visual")
+perfect_window_timer = NodePath("PerfectWindowTimer")
+
+[node name="PerfectWindowTimer" type="Timer" parent="Combat/GuardController" unique_id=959473122]
+process_mode = 1
+process_callback = 0
+one_shot = true
+
+[node name="MeleeCombatController" type="Node" parent="Combat" unique_id=1732832391 node_paths=PackedStringArray("ground_shape", "airborne_shape", "block_attack_shape")]
 unique_name_in_owner = true
 script = ExtResource("melee_controller")
 ground_shape = NodePath("../../Hitbox/CollisionShape3D")
 airborne_shape = NodePath("../../Hitbox/JumpChopShape")
+block_attack_shape = NodePath("../../Hitbox/BlockAttackShape")
 
 [node name="Presentation" type="Node" parent="." unique_id=1598503833]
 
@@ -707,10 +756,11 @@ airborne_shape = NodePath("../../Hitbox/JumpChopShape")
 unique_name_in_owner = true
 script = ExtResource("31_gxh5t")
 
-[node name="EntityDamageFeedback" type="Node" parent="Presentation" unique_id=1979702343 node_paths=PackedStringArray("weapon_visual")]
+[node name="EntityDamageFeedback" type="Node" parent="Presentation" unique_id=1979702343 node_paths=PackedStringArray("weapon_visual", "off_hand_visual")]
 unique_name_in_owner = true
 script = ExtResource("39_pg6a0")
 weapon_visual = NodePath("../../Visual/WeaponVisual")
+off_hand_visual = NodePath("../../Visual/OffHandVisual")
 
 [node name="EntityCombatAudio" type="Node" parent="Presentation" unique_id=506053907]
 unique_name_in_owner = true
@@ -801,6 +851,11 @@ disabled = true
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 0.9898484, 0.14212741, 0, -0.14212741, 0.9898484, -0.012084892, 0.38899937, -0.724012)
 shape = SubResource("BoxShape3D_e1l2u")
+disabled = true
+
+[node name="BlockAttackShape" type="CollisionShape3D" parent="Hitbox" unique_id=1728554572]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12, 0.49, -0.62)
+shape = SubResource("BoxShape3D_block_attack")
 disabled = true
 
 [node name="Hurtbox" type="Area3D" parent="." unique_id=379449344 node_paths=PackedStringArray("health")]

@@ -8,6 +8,8 @@ const FALL: StringName = &"fall"
 const DEAD: StringName = &"dead"
 const RESPAWN: StringName = &"respawn"
 const DEATH_SELECT: StringName = &"death_select"
+const GUARD_BLEND: StringName = &"guard_blend"
+const GUARD_BLEND_AMOUNT: StringName = &"parameters/guard_blend/blend_amount"
 
 const LAYER_NAMES: Dictionary[AnimationActionDefinition.Layer, StringName] = {
 	AnimationActionDefinition.Layer.UPPER_BODY: &"upper_body",

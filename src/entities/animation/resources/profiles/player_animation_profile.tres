@@ -12,13 +12,27 @@ id = &"dodge"
 inputs = Array[StringName]([&"dodge_forward", &"dodge_backward", &"dodge_left", &"dodge_right"])
 interrupt_active = true
 
+[sub_resource type="Resource" id="BlockAttack"]
+script = ExtResource("3")
+id = &"block_attack"
+inputs = Array[StringName]([&"block_attack"])
+ground_only = true
+
+[sub_resource type="Resource" id="BlockHit"]
+script = ExtResource("3")
+id = &"block_hit"
+inputs = Array[StringName]([&"block_hit"])
+layer = 2
+interrupt_active = true
+
 [resource]
 script = ExtResource("1")
 stances = Array[StringName]([&"standing", &"crouching"])
-actions = Array[ExtResource("3")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), SubResource("Dodge")])
+actions = Array[ExtResource("3")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), SubResource("Dodge"), SubResource("BlockAttack"), SubResource("BlockHit")])
 has_air_states = true
 airborne_melee_input = &"jump_chop"
 has_death = true
 death_inputs = Array[StringName]([&"death_a", &"death_b"])
 has_respawn = true
+has_guard = true
 metadata/_custom_type_script = "uid://luu758ppfiq8"

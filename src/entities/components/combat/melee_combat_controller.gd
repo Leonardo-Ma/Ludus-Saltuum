@@ -6,12 +6,17 @@ extends Node
 ## Emitted after a swing is accepted and consumes its cooldown
 signal attack_started
 
+const BLOCK_ATTACK_DAMAGE_MULTIPLIER: float = 0.5
+
 ## Ground collision shape selected by attack clips
 @export var ground_shape: CollisionShape3D
 ## Optional collision shape for airborne melee
 @export var airborne_shape: CollisionShape3D
+## Optional shield attack shape
+@export var block_attack_shape: CollisionShape3D
 
 var _active_attack: Attack
+var _active_action: StringName
 var _contact_shape: CollisionShape3D
 
 @onready var _animation: AnimationController = %AnimationController
@@ -23,6 +28,7 @@ var _contact_shape: CollisionShape3D
 func _ready() -> void:
 	assert(ground_shape and ground_shape.shape and ground_shape.disabled, "Invalid ground melee shape in " + name)
 	assert(not airborne_shape or (airborne_shape.shape and airborne_shape.disabled), "Invalid airborne melee shape in " + name)
+	assert(not block_attack_shape or (block_attack_shape.shape and block_attack_shape.disabled), "Invalid block attack shape in " + name)
 	_animation.action_finished.connect(_on_action_ended)
 	_animation.action_interrupted.connect(_on_action_ended)
 	_lifecycle.disabling.connect(interrupt_attack)
@@ -33,11 +39,14 @@ func _ready() -> void:
 func try_attack() -> bool:
 	if not can_process() or not _lifecycle.is_alive() or not _attack_component.can_attack():
 		return false
+	var action_id: StringName = AnimKeys.BLOCK_ATTACK if _animation.is_action_running(AnimKeys.GUARD) else AnimKeys.MELEE
+	assert(action_id != AnimKeys.BLOCK_ATTACK or block_attack_shape, "Block attack shape missing in " + name)
 	var attack: Attack = _attack_component.get_effective_attack()
-	if not _animation.request_action(AnimKeys.MELEE, attack.rate):
+	if not _animation.request_action(action_id, attack.rate):
 		return false
 
 	_active_attack = attack
+	_active_action = action_id
 	_attack_component.start_cooldown(attack.rate)
 	attack_started.emit()
 	return true
@@ -46,6 +55,7 @@ func try_attack() -> bool:
 ## Cancels windup, contact, or recovery while preserving attack cooldown
 func interrupt_attack() -> void:
 	_animation.abort_action(AnimKeys.MELEE)
+	_animation.abort_action(AnimKeys.BLOCK_ATTACK)
 
 
 ## Called by animation keys when an accepted attack reaches contact
@@ -56,6 +66,9 @@ func open_attack_window(airborne: bool = false) -> void:
 	var attacker: AggressiveEntity = owner
 	var delivered_attack: Attack = _active_attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
 	_contact_shape = airborne_shape if airborne else ground_shape
+	if _active_action == AnimKeys.BLOCK_ATTACK:
+		_contact_shape = block_attack_shape
+		delivered_attack.damage = roundi(delivered_attack.damage * BLOCK_ATTACK_DAMAGE_MULTIPLIER)
 	_hitbox.attack = delivered_attack
 	_contact_shape.set_deferred(&"disabled", false)
 
@@ -70,8 +83,9 @@ func close_attack_window() -> void:
 
 
 func _on_action_ended(action_id: StringName) -> void:
-	if action_id == AnimKeys.MELEE:
+	if action_id == _active_action:
 		_active_attack = null
+		_active_action = &""
 		close_attack_window()
 
 

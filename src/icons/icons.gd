@@ -9,6 +9,7 @@ const ARROW_DOWN: CompressedTexture2D = preload("uid://cahb5jj7i2am0")
 const ARROW_UP: CompressedTexture2D = preload("uid://c1xeqab3tfrlw")
 const JUMP: CompressedTexture2D = preload("uid://01223baevlix")
 const ATTACK: CompressedTexture2D = preload("uid://cdm1p42bwmr10")
+const SHIELD: CompressedTexture2D = preload("uid://t0g2m4upiw1x") # shield.png
 const INTERACT: CompressedTexture2D = preload("uid://bjapyg8fuoc5g")
 const FLAG: CompressedTexture2D = preload("uid://bf5rf38myhsic")
 const UNDO: CompressedTexture2D = preload("uid://lhp1fou4j25j")

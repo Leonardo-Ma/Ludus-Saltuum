@@ -40,6 +40,8 @@ enum WeaponMaterial {
 @export_category("Category")
 @export var weapon_type: WeaponType = WeaponType.UNDEFINED
 @export var weapon_material: WeaponMaterial = WeaponMaterial.UNDEFINED
+## Blocks off hand
+@export var requires_both_hands: bool = false
 
 @export_category("Attack Modifiers")
 @export_range(0.1, 10.0, 0.05, "suffix:x") var damage_multiplier: float = 1.0

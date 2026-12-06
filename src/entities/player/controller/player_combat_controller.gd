@@ -10,6 +10,8 @@ var _player: PlayerEntity
 @onready var _animation: AnimationController = %AnimationController
 @onready var _melee: MeleeCombatController = %MeleeCombatController
 @onready var _state_controller: PlayerStateController = %PlayerStateController
+@onready var _guard: GuardController = %GuardController
+@onready var _lifecycle: EntityLifecycleController = %EntityLifecycleController
 
 
 func initialize() -> void:
@@ -19,7 +21,16 @@ func initialize() -> void:
 
 	# Receives from input controller, routes accepted attacks through animation controller
 	_input.attack_pressed.connect(_on_attack_pressed)
+	_input.guard_pressed.connect(_on_guard_pressed)
+	_input.guard_released.connect(_guard.cancel)
 	_state_controller.control_disabled.connect(_melee.interrupt_attack)
+	_state_controller.control_disabled.connect(_guard.cancel)
+	_state_controller.local_control_changed.connect(_on_local_control_changed)
+	_movement.jumped.connect(_guard.cancel)
+	_movement.in_air.connect(_guard.cancel)
+	_movement.movement_locked.connect(_guard.cancel)
+	_lifecycle.disabling.connect(_guard.cancel)
+	_lifecycle.reviving.connect(_guard.cancel)
 
 	_player.health.damaged.connect(_on_damaged_vibration)
 	_player.health.died.connect(_movement.disable_movement.bind(INF))
@@ -35,3 +46,14 @@ func _on_attack_pressed() -> void:
 		return
 	_animation.set_airborne(not _player.is_on_floor())
 	_melee.try_attack()
+
+
+func _on_guard_pressed() -> void:
+	if _state_controller.has_local_control() and _lifecycle.is_alive() and _player.is_on_floor() and _movement.allows_movement_input():
+		_animation.set_airborne(false)
+		_guard.try_start()
+
+
+func _on_local_control_changed(enabled: bool) -> void:
+	if not enabled:
+		_guard.cancel()

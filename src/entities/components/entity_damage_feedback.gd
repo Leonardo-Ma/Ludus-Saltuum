@@ -11,6 +11,7 @@ const HEAL_FLASH_DURATION: float = 1.5
 
 ## Optional source of equipped mesh changes
 @export var weapon_visual: WeaponVisual
+@export var off_hand_visual: OffHandVisual
 
 @onready var _entity: CharacterBody3D = owner
 @onready var _visual: Node3D = %Visual
@@ -38,10 +39,12 @@ func initialize() -> void:
 		character_visual.meshes_replaced.connect(refresh_meshes)
 	if weapon_visual:
 		weapon_visual.weapon_replaced.connect(refresh_meshes)
+	if off_hand_visual:
+		off_hand_visual.equipment_replaced.connect(refresh_meshes)
 
 	_prev_health = _health.current_health
 	_health.died.connect(_kill_tween)
-	_health.damaged.connect(_on_damaged)
+	_health.hit_resolved.connect(_on_hit_resolved)
 	_health.health_changed.connect(_on_health_changed)
 
 
@@ -53,10 +56,13 @@ func refresh_meshes() -> void:
 		node.material_overlay = _material
 
 
-func _on_damaged(_attack: Attack) -> void:
+func _on_hit_resolved(result: HitResult) -> void:
+	if result.outcome != HitResult.Outcome.HIT:
+		return
 	_kill_tween()
-
 	_material.albedo_color = DAMAGE_FLASH_COLOR
+	if _health.current_health <= 0:
+		return
 	_tween = create_tween()
 	_tween.tween_property(_material, "albedo_color:a", 0.0, DAMAGE_FLASH_DURATION).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
