@@ -8,7 +8,7 @@ extends Resource
 enum Layer {
 	UPPER_BODY = 0, ## Filtered by OneShot, locomotion keeps playing
 	FULL_BODY = 1,
-	REACTION = 2,
+	REACTION = 2, ## OneShot Add mode with normalized weights keeps both poses contributing
 }
 
 enum VariantMode {

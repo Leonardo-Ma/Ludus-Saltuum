@@ -12,7 +12,6 @@ inputs = Array[StringName]([&"alternate_strike"])
 script = ExtResource("1_action")
 id = &"hit"
 layer = 2
-interrupt_active = true
 
 [resource]
 script = ExtResource("2_profile")

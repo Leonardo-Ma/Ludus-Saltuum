@@ -144,18 +144,25 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 		tree.advance(attack.rate * midpoint / motion_duration)
 		await get_tree().process_frame
 		assert(not melee.ground_shape.disabled and monster.hitbox.attack.get_definition() == attack, "Melee missed contact in " + monster.name)
-		if strike == 0:
-			if animation.has_action(AnimKeys.HIT):
-				var hit: Attack = Attack.new()
-				hit.damage = 1
-				monster.health.take_damage(hit)
-				assert(animation.is_action_running(AnimKeys.HIT), "Damage did not start hit reaction in " + monster.name)
-			else:
-				melee.interrupt_attack()
+		if strike == 0 and not animation.has_action(AnimKeys.HIT):
+			melee.interrupt_attack()
 			assert(not animation.is_action_running(AnimKeys.MELEE), "Interruption retained melee playback in " + monster.name)
 			assert(monster.hitbox.attack == null, "Interruption retained damage in " + monster.name)
 			tree.advance(0.01)
 		else:
+			if strike == 0:
+				var hit: Attack = Attack.new()
+				hit.damage = 1
+				monster.health.take_damage(hit)
+				tree.advance(0.01)
+				assert(
+					animation.is_action_running(AnimKeys.HIT) and tree.get(&"parameters/reaction/active"),
+					"Damage did not start hit reaction in " + monster.name,
+				)
+				assert(
+					animation.is_action_running(AnimKeys.MELEE) and monster.hitbox.attack != null,
+					"Hit interrupted melee contact in " + monster.name,
+				)
 			var recovery: float = (contact_end + motion_duration) * 0.5
 			tree.advance(attack.rate * (recovery - midpoint) / motion_duration)
 			await get_tree().process_frame

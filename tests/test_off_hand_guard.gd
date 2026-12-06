@@ -166,7 +166,7 @@ func _test_block_timing() -> void:
 	_contact(Vector3.FORWARD)
 	assert(_hit_results[-1].outcome == HitResult.Outcome.HIT, "Guard stopped a rear hit in " + name)
 	assert(_player.health.current_health == full_health - 25, "Rear hit lost damage in " + name)
-	assert(not _animation.is_action_running(AnimKeys.GUARD), "Unguarded hit did not interrupt guard in " + name)
+	assert(_animation.is_action_running(AnimKeys.GUARD), "Rear hit interrupted held guard in " + name)
 	_send_guard(false)
 	while _animation.is_action_running(AnimKeys.HIT):
 		await get_tree().physics_frame
@@ -213,8 +213,12 @@ func _test_block_attack() -> void:
 	assert(_player.hitbox.attack != null, "Repeated block attack never reached contact in " + name)
 	_contact(Vector3.BACK)
 	assert(_animation.is_action_running(AnimKeys.BLOCK_HIT), "Chip damage during block attack missed reaction in " + name)
-	assert(not _animation.is_action_running(AnimKeys.BLOCK_ATTACK), "Block reaction kept the shield attack active in " + name)
-	assert(_player.hitbox.attack == null, "Block reaction kept the shield hitbox active in " + name)
+	assert(_animation.is_action_running(AnimKeys.BLOCK_ATTACK), "Block reaction interrupted the shield attack in " + name)
+	assert(_player.hitbox.attack != null, "Block reaction closed the shield contact early in " + name)
+	while _animation.is_action_running(AnimKeys.BLOCK_ATTACK):
+		await get_tree().physics_frame
+	assert(melee.block_attack_shape.disabled and _player.hitbox.attack == null, "Shield contact stayed open after recovery in " + name)
+	assert(_animation.is_action_running(AnimKeys.GUARD), "Block reaction dropped held guard in " + name)
 	_send_guard(false)
 	while _animation.is_action_running(AnimKeys.BLOCK_HIT):
 		await get_tree().physics_frame

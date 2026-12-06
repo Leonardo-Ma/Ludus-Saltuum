@@ -23,7 +23,6 @@ script = ExtResource("3")
 id = &"block_hit"
 inputs = Array[StringName]([&"block_hit"])
 layer = 2
-interrupt_active = true
 
 [resource]
 script = ExtResource("1")

@@ -7,5 +7,4 @@ script = ExtResource("1_3vfws")
 id = &"hit"
 inputs = Array[StringName]([&"hit_a", &"hit_b"])
 layer = 2
-interrupt_active = true
 metadata/_custom_type_script = "uid://d2bboswwem0jy"

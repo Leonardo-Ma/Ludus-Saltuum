@@ -160,6 +160,9 @@ animation = &"magic/Ranged_Magic_Shoot"
 
 [sub_resource type="AnimationNodeOneShot" id="Reaction"]
 sync = true
+mix_mode = 1
+fadein_time = 0.04
+fadeout_time = 0.08
 
 [sub_resource type="AnimationNodeTransition" id="ReactionSelect"]
 input_0/name = "hit_a"

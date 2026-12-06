@@ -74,6 +74,7 @@ animation = &"CharacterArmature|HitReact"
 
 [sub_resource type="AnimationNodeOneShot" id="HitOneShot"]
 sync = true
+mix_mode = 1
 fadein_time = 0.04
 fadeout_time = 0.08
 
@@ -84,13 +85,13 @@ animation = &"CharacterArmature|Headbutt"
 animation = &"melee_cues/headbutt"
 
 [resource]
-nodes/output/position = Vector2(1100, 160)
+nodes/output/position = Vector2(1310, 160)
 nodes/body/node = SubResource("Body")
 nodes/body/position = Vector2(80, 80)
 nodes/hit/node = SubResource("Hit")
 nodes/hit/position = Vector2(80, 260)
 nodes/reaction/node = SubResource("HitOneShot")
-nodes/reaction/position = Vector2(310, 100)
+nodes/reaction/position = Vector2(1100, 160)
 nodes/strike/node = SubResource("Melee")
 nodes/strike/position = Vector2(80, 460)
 nodes/strike_cue/node = SubResource("MeleeCue")
@@ -109,4 +110,4 @@ nodes/full_body_speed/node = SubResource("MeleeSpeed")
 nodes/full_body_speed/position = Vector2(780, 440)
 nodes/full_body/node = SubResource("MeleeOneShot")
 nodes/full_body/position = Vector2(820, 160)
-node_connections = [&"output", 0, &"full_body", &"reaction", 0, &"body", &"reaction", 1, &"hit", &"strike_contact", 0, &"strike", &"strike_contact", 1, &"strike_cue", &"alternate_contact", 0, &"alternate_strike", &"alternate_contact", 1, &"alternate_cue", &"full_body_select", 0, &"strike_contact", &"full_body_select", 1, &"alternate_contact", &"full_body_speed", 0, &"full_body_select", &"full_body", 0, &"reaction", &"full_body", 1, &"full_body_speed"]
+node_connections = [&"output", 0, &"reaction", &"reaction", 0, &"full_body", &"reaction", 1, &"hit", &"strike_contact", 0, &"strike", &"strike_contact", 1, &"strike_cue", &"alternate_contact", 0, &"alternate_strike", &"alternate_contact", 1, &"alternate_cue", &"full_body_select", 0, &"strike_contact", &"full_body_select", 1, &"alternate_contact", &"full_body_speed", 0, &"full_body_select", &"full_body", 0, &"body", &"full_body", 1, &"full_body_speed"]
