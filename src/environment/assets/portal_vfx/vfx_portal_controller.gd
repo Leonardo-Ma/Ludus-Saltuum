@@ -107,11 +107,11 @@ extends Node3D
 	set(v):
 		open_amount = v
 		if _check_mesh():
-			particles.scale = Vector3(open_amount, open_amount, 1.0)
 			light.omni_range = pow(open_amount, 0.4) * 5.0
 			if open_amount == 0.0:
 				particles.hide()
 			else:
+				particles.scale = Vector3(open_amount, open_amount, 1.0)
 				particles.show()
 			set_portal_param("open_amount", open_amount)
 
