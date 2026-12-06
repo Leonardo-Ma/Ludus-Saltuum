@@ -28,6 +28,10 @@ func get_assets(slot: CosmeticAsset.Slot) -> Array[CosmeticAsset]:
 	return slot_catalog.assets.duplicate()
 
 
+func has_slot(slot: CosmeticAsset.Slot) -> bool:
+	return _find_slot_catalog(slot) != null
+
+
 func get_all_assets() -> Array[CosmeticAsset]:
 	var result: Array[CosmeticAsset] = []
 	for slot_catalog: CosmeticSlotCatalog in slots:

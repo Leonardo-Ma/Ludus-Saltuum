@@ -48,7 +48,7 @@ func bind_player_features(economy: EconomyController, cosmetics: CosmeticsContro
 
 func _update_button() -> void:
 	var asset: CosmeticAsset = _card.asset if _card != null else null
-	if not is_instance_valid(_cosmetics) or not is_instance_valid(_economy) or asset == null:
+	if not is_instance_valid(_cosmetics) or not is_instance_valid(_economy) or asset == null or not _cosmetics.catalog.find_asset(asset.cosmetic_id):
 		icon = _purchase_icon
 		icon_alignment = _purchase_icon_alignment
 		text = str(asset.price) if asset != null else ""

@@ -105,7 +105,7 @@ func get_equipped_asset(slot: CosmeticAsset.Slot) -> CosmeticAsset:
 func get_equipped_ids() -> Dictionary[int, StringName]:
 	var ids: Dictionary[int, StringName] = { }
 	for slot: CosmeticAsset.Slot in CosmeticAsset.Slot.values():
-		if not catalog.get_assets(slot).is_empty():
+		if catalog.has_slot(slot):
 			ids[slot] = get_equipped_id(slot)
 	return ids
 
@@ -113,7 +113,7 @@ func get_equipped_ids() -> Dictionary[int, StringName]:
 ## Missing, unowned or wrong slot ids fall back to slot default
 func set_equipped_ids(ids: Dictionary[int, StringName]) -> void:
 	for slot: CosmeticAsset.Slot in CosmeticAsset.Slot.values():
-		if catalog.get_assets(slot).is_empty():
+		if not catalog.has_slot(slot):
 			continue
 
 		var saved_id: StringName = ids.get(slot, &"")
