@@ -12,7 +12,7 @@ const FLEE_SAFE_DISTANCE: float = 30.0
 
 var _search_target: KnownEntityData
 var _search_position: Vector3
-var _flee_threats: Dictionary[Node3D, Vector3]
+var _flee_threats: Dictionary[int, Vector3]
 
 
 func init(actor: Node) -> void:

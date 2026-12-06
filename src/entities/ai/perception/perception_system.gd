@@ -21,7 +21,7 @@ var sight_yaw_offset: float = 0.0
 
 var config: PerceptionConfig
 var known_entities: Dictionary = { } # Node3D -> KnownEntityData
-var _combat_reports: Dictionary[Node3D, KnownEntityData]
+var _combat_reports: Dictionary[int, KnownEntityData]
 ## Place to search, meaningful only while has_investigation_point() is true
 var investigation_position: Vector3 = Vector3.ZERO
 var _visual_processor: VisualProcessor
@@ -148,23 +148,24 @@ func has_valid_target() -> bool:
 	return get_best_target_data() != null
 
 
-## Refreshes enemy and combat positions, retaining last sightings supplied by caller
-func refresh_threat_positions(positions: Dictionary[Node3D, Vector3]) -> void:
-	for source: Variant in positions.keys():
-		if not is_instance_valid(source) or _purge_if_dead(source):
-			positions.erase(source)
+## Refreshes enemy and combat positions by instance ID, retaining last sightings supplied by caller
+func refresh_threat_positions(positions: Dictionary[int, Vector3]) -> void:
+	for source_id: int in positions.keys():
+		var source: Node3D = instance_from_id(source_id)
+		if source == null or _purge_if_dead(source):
+			positions.erase(source_id)
 
 	var now: float = Time.get_ticks_msec() / 1000.0
 	_prune_combat_reports(now)
-	for source: Node3D in _combat_reports:
-		positions[source] = _combat_reports[source].last_known_position
+	for source_id: int in _combat_reports:
+		positions[source_id] = _combat_reports[source_id].last_known_position
 
 	for target: Variant in known_entities.keys():
 		if not is_instance_valid(target) or _purge_if_dead(target):
 			continue
 		var known: KnownEntityData = known_entities[target]
 		if known.is_valid(now, config.memory_duration):
-			positions[target] = known.last_known_position
+			positions[target.get_instance_id()] = known.last_known_position
 #endregion
 
 
@@ -237,18 +238,20 @@ func report_attack() -> void:
 
 
 func _remember_combat(source: Node3D, position: Vector3) -> void:
-	var report: KnownEntityData = _combat_reports.get(source)
+	var source_id: int = source.get_instance_id()
+	var report: KnownEntityData = _combat_reports.get(source_id)
 	if report:
 		report.update(position, 1.0)
 	else:
 		_prune_combat_reports(Time.get_ticks_msec() / 1000.0)
-		_combat_reports[source] = KnownEntityData.new(source, position, 1.0)
+		_combat_reports[source_id] = KnownEntityData.new(source, position, 1.0)
 
 
 func _prune_combat_reports(now: float) -> void:
-	for source: Variant in _combat_reports.keys():
-		if not is_instance_valid(source) or _purge_if_dead(source) or not _combat_reports[source].is_valid(now, config.memory_duration):
-			_combat_reports.erase(source)
+	for source_id: int in _combat_reports.keys():
+		var source: Node3D = instance_from_id(source_id)
+		if source == null or _purge_if_dead(source) or not _combat_reports[source_id].is_valid(now, config.memory_duration):
+			_combat_reports.erase(source_id)
 
 
 func _alert_allies(alert_position: Vector3, radius: float, kind: AllyAlert) -> void:

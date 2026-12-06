@@ -294,7 +294,15 @@ func _test_flee_waits_for_all_threats(target: CombatTarget) -> void:
 	memory._refresh_blackboard()
 	assert(not blackboard[GoapKeys.NEEDS_TO_FLEE], "Retreat continued after clearing every threat by 30 m in " + name)
 
+	ally.position = monster.position
+	ally.perception_system.report_attack()
+	monster.health.current_health = 1
+	memory._refresh_blackboard()
+	assert(blackboard[GoapKeys.NEEDS_TO_FLEE], "Nearby combat did not restart retreat in " + name)
 	ally.free()
+	memory._refresh_blackboard()
+	assert(not blackboard[GoapKeys.NEEDS_TO_FLEE], "Freed combat source kept retreat active in " + name)
+
 	monster.free()
 	second_target.free()
 
