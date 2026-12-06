@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="OffHandCosmetic" format=3 uid="uid://dvnejujqoin5e"]
+
+[ext_resource type="Script" uid="uid://c8lohickub78n" path="res://src/entities/data/off_hand_cosmetic.gd" id="1_cosmetic"]
+[ext_resource type="Script" uid="uid://qosxhekkh1ub" path="res://src/entities/data/off_hand_equipment.gd" id="2_equipment"]
+[ext_resource type="Script" uid="uid://c81sxrs1rutpc" path="res://src/entities/data/shield_guard_profile.gd" id="3_guard"]
+[ext_resource type="PackedScene" uid="uid://ed50nw7hnmfc" path="res://src/entities/meshes/shields/wooden_shield.fbx" id="4_shield"]
+
+[sub_resource type="Resource" id="WoodGuard"]
+script = ExtResource("3_guard")
+
+[sub_resource type="Resource" id="WoodEquipment"]
+script = ExtResource("2_equipment")
+held_scene = ExtResource("4_shield")
+grip = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+guard = SubResource("WoodGuard")
+
+[resource]
+resource_name = "Wooden Shield"
+script = ExtResource("1_cosmetic")
+equipment = SubResource("WoodEquipment")
+cosmetic_id = &"off_hand.wooden_shield"
+display_name = "Wooden Shield"
+price = 150

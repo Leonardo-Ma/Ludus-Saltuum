@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="OffHandCosmetic" format=3 uid="uid://eoxrdwnhc84n"]
+
+[ext_resource type="Script" uid="uid://c8lohickub78n" path="res://src/entities/data/off_hand_cosmetic.gd" id="1_cosmetic"]
+[ext_resource type="Script" uid="uid://qosxhekkh1ub" path="res://src/entities/data/off_hand_equipment.gd" id="2_equipment"]
+[ext_resource type="PackedScene" uid="uid://bia5i6foxwvsu" path="res://src/entities/meshes/weapons/wands/water_wand.fbx" id="3_wand"]
+
+[sub_resource type="Resource" id="WandEquipment"]
+script = ExtResource("2_equipment")
+held_scene = ExtResource("3_wand")
+
+[resource]
+resource_name = "Water Wand"
+script = ExtResource("1_cosmetic")
+equipment = SubResource("WandEquipment")
+cosmetic_id = &"off_hand.water_wand"
+display_name = "Water Wand"
+price = 200

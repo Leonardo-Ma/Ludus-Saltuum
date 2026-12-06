@@ -6,11 +6,13 @@ extends MenuScreen
 
 @onready var _costume_cards: CosmeticSlotTab = %CostumesTab
 @onready var _weapon_cards: CosmeticSlotTab = %WeaponsTab
+@onready var _off_hand_cards: CosmeticSlotTab = %OffHandTab
 @onready var _gold: GoldView = %Gold
 
 
-## Assigns sources for both cosmetic slots and balance display
+## Assigns sources for cosmetic slots and balance display
 func bind_player_features(economy: EconomyController, cosmetics: CosmeticsController) -> void:
 	_costume_cards.bind_player_features(economy, cosmetics)
 	_weapon_cards.bind_player_features(economy, cosmetics)
+	_off_hand_cards.bind_player_features(economy, cosmetics)
 	_gold.bind_economy(economy)

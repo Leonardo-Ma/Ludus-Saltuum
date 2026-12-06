@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="OffHandCosmetic" format=3 uid="uid://p4oeoq06ov1c"]
+
+[ext_resource type="Script" uid="uid://c8lohickub78n" path="res://src/entities/data/off_hand_cosmetic.gd" id="1_cosmetic"]
+[ext_resource type="Script" uid="uid://qosxhekkh1ub" path="res://src/entities/data/off_hand_equipment.gd" id="2_equipment"]
+[ext_resource type="Script" uid="uid://c81sxrs1rutpc" path="res://src/entities/data/shield_guard_profile.gd" id="3_guard"]
+[ext_resource type="PackedScene" uid="uid://csh15y1qlimbo" path="res://src/entities/meshes/shields/stone_shield.fbx" id="4_shield"]
+
+[sub_resource type="Resource" id="StoneGuard"]
+script = ExtResource("3_guard")
+perfect_window = 0.1
+damage_reduction_percent = 75
+
+[sub_resource type="Resource" id="StoneEquipment"]
+script = ExtResource("2_equipment")
+held_scene = ExtResource("4_shield")
+grip = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.12)
+guard = SubResource("StoneGuard")
+
+[resource]
+resource_name = "Stone Shield"
+script = ExtResource("1_cosmetic")
+equipment = SubResource("StoneEquipment")
+cosmetic_id = &"off_hand.stone_shield"
+display_name = "Stone Shield"
+price = 300

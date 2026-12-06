@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CosmeticSlotCatalog" format=3 uid="uid://dy284tdy0g37r"]
+
+[ext_resource type="Script" uid="uid://d3lng2e8754rw" path="res://src/entities/data/cosmetic_slot_catalog.gd" id="1_slot"]
+[ext_resource type="Script" uid="uid://mvpsia1e36qv" path="res://src/entities/data/cosmetic_asset.gd" id="2_asset"]
+[ext_resource type="Resource" uid="uid://dwbje6wqvwc0h" path="res://src/entities/resources/off_hand/empty_hand.tres" id="3_empty"]
+[ext_resource type="Resource" uid="uid://dvnejujqoin5e" path="res://src/entities/resources/off_hand/wooden_shield.tres" id="4_wood"]
+[ext_resource type="Resource" uid="uid://p4oeoq06ov1c" path="res://src/entities/resources/off_hand/stone_shield.tres" id="5_stone"]
+[ext_resource type="Resource" uid="uid://eoxrdwnhc84n" path="res://src/entities/resources/off_hand/water_wand.tres" id="6_wand"]
+
+[resource]
+script = ExtResource("1_slot")
+slot = 2
+assets = Array[ExtResource("2_asset")]([ExtResource("3_empty"), ExtResource("4_wood"), ExtResource("5_stone"), ExtResource("6_wand")])

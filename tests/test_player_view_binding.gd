@@ -152,3 +152,23 @@ func _test_cosmetics(ui: UIView, economy: EconomyController) -> void:
 	assert(button.disabled and button.text == str(price), "Unbound cosmetic did not show a disabled price in " + name)
 	assert(not button.has_theme_color_override(&"font_disabled_color"), "Unbound cosmetic retained affordability color in " + name)
 	ControlledEntityEvents.set_controlled_player(controlled_player)
+	_test_off_hand_shop(cosmetics_menu, economy, cosmetics)
+
+
+func _test_off_hand_shop(menu: CosmeticsMenuView, economy: EconomyController, cosmetics: CosmeticsController) -> void:
+	var off_hand_cards: CosmeticSlotTab = menu.get_node(^"%OffHandTab")
+	var empty_card: CosmeticCard = off_hand_cards.get_child(0)
+	var shield_card: CosmeticCard = off_hand_cards.get_child(1)
+	var shield_button: BuyCosmeticButton = shield_card.get_node(^"%BuyCosmetic")
+	var empty_button: BuyCosmeticButton = empty_card.get_node(^"%BuyCosmetic")
+	var guard_stats: Control = shield_card.get_node(^"%GuardStats")
+	var empty_icon: TextureRect = empty_card.get_node(^"%EmptyIcon")
+	assert(guard_stats.visible and empty_icon.visible, "Off-hand cards missed their shield stats or empty icon in " + name)
+	assert(shield_button.disabled and empty_button.disabled, "Shop enabled unaffordable or equipped gear in " + name)
+	var gold_before_purchase: int = economy.gold
+	economy.add_gold(shield_card.asset.price)
+	shield_button.pressed.emit()
+	assert(economy.gold == gold_before_purchase, "Off-hand shop charged the wrong amount in " + name)
+	assert(cosmetics.get_equipped_id(CosmeticAsset.Slot.OFF_HAND) == shield_card.asset.cosmetic_id, "Off-hand card did not equip purchase in " + name)
+	empty_button.pressed.emit()
+	assert(cosmetics.get_equipped_id(CosmeticAsset.Slot.OFF_HAND) == empty_card.asset.cosmetic_id, "Shield stayed equipped in " + name)

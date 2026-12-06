@@ -38,6 +38,8 @@ func _refresh() -> void:
 		_show_character(asset)
 	elif asset is WeaponCosmetic and asset.weapon:
 		_show_held_item(asset.weapon.weapon_scene)
+	elif asset is OffHandCosmetic and asset.equipment:
+		_show_held_item(asset.equipment.held_scene)
 
 
 ## Editor hides, runtime frees

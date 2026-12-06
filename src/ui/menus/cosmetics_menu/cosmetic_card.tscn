@@ -8,6 +8,8 @@
 [ext_resource type="Script" uid="uid://bukngg3g2rqfr" path="res://src/ui/menus/cosmetics_menu/buy_cosmetic.gd" id="7_3q51y"]
 [ext_resource type="Texture2D" uid="uid://dtv1qvjg5f6xo" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/user_check.png" id="7_ampx7"]
 [ext_resource type="Texture2D" uid="uid://r8ac5it4c01m" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/tick.png" id="8_ampx7"]
+[ext_resource type="Texture2D" uid="uid://8oobpjog6je2" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/12_misc/five_pointed_star.png" id="10_perfect"]
+[ext_resource type="Texture2D" uid="uid://cj4aarbpr2nbv" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/3_gear/shield-02.png" id="11_reduction"]
 
 [sub_resource type="World3D" id="World3D_pf6m2"]
 environment = ExtResource("3_k5mty")
@@ -41,12 +43,22 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=1550612032]
+[node name="PreviewArea" type="Control" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=1858602143]
 custom_minimum_size = Vector2(150, 200)
 layout_mode = 2
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea" unique_id=1550612032]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 200)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 stretch = true
 
-[node name="SubViewport" type="SubViewport" parent="MarginContainer/PanelContainer/VBoxContainer/SubViewportContainer" unique_id=800031720]
+[node name="SubViewport" type="SubViewport" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/SubViewportContainer" unique_id=800031720]
 own_world_3d = true
 world_3d = SubResource("World3D_pf6m2")
 transparent_bg = true
@@ -54,7 +66,68 @@ handle_input_locally = false
 size = Vector2i(150, 200)
 render_target_update_mode = 4
 
-[node name="CosmeticPreview" parent="MarginContainer/PanelContainer/VBoxContainer/SubViewportContainer/SubViewport" unique_id=1221664186 instance=ExtResource("3_pf6m2")]
+[node name="CosmeticPreview" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/SubViewportContainer/SubViewport" unique_id=1221664186 instance=ExtResource("3_pf6m2")]
+
+[node name="EmptyIcon" type="TextureRect" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea" unique_id=1988967340]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(150, 200)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GuardStats" type="HBoxContainer" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea" unique_id=772364100]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Perfect" type="HBoxContainer" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/GuardStats" unique_id=2065170865]
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/GuardStats/Perfect" unique_id=869911614]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture = ExtResource("10_perfect")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PerfectWindow" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/GuardStats/Perfect" unique_id=497916117]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 11
+
+[node name="Reduction" type="HBoxContainer" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/GuardStats" unique_id=1387800302]
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/GuardStats/Reduction" unique_id=1808086240]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+texture = ExtResource("11_reduction")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DamageReduction" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/GuardStats/Reduction" unique_id=244483496]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 11
 
 [node name="MarginContainer" type="MarginContainer" parent="MarginContainer/PanelContainer/VBoxContainer" unique_id=206970817]
 layout_mode = 2

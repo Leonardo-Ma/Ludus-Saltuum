@@ -7,6 +7,7 @@ extends Resource
 enum Slot {
 	CHARACTER = 0,
 	WEAPON = 1,
+	OFF_HAND = 2,
 }
 
 ## NOTE Do not change after being set under any circumstance
