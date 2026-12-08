@@ -6,6 +6,8 @@ extends Node
 
 signal avatar_loaded(user_id: int, avatar_size: int, avatar_buffer: PackedByteArray)
 signal text_keyboard_dismissed
+signal cloud_file_read_completed(bytes: PackedByteArray)
+signal cloud_file_write_completed(succeeded: bool)
 
 const DEMO_APP_ID: int = 5131920
 const FULL_GAME_APP_ID: int = 4832410
@@ -52,6 +54,8 @@ func initialize() -> bool:
 	Steam.overlay_toggled.connect(_on_overlay_toggled)
 	Steam.avatar_loaded.connect(_on_avatar_loaded)
 	Steam.floating_gamepad_text_input_dismissed.connect(_on_text_keyboard_dismissed)
+	Steam.file_read_async_complete.connect(_on_cloud_file_read_complete)
+	Steam.file_write_async_complete.connect(_on_cloud_file_write_complete)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(true)
 
@@ -66,6 +70,10 @@ func _process(_delta: float) -> void:
 
 func get_persona_name() -> String:
 	return Steam.getPersonaName()
+
+
+func get_user_id() -> int:
+	return Steam.getSteamID()
 
 
 func request_small_avatar() -> void:
@@ -106,8 +114,30 @@ func _on_overlay_toggled(active: bool, _user_initiated: bool, _app_id: int) -> v
 
 
 #region Cloud
+func is_cloud_enabled() -> bool:
+	return Steam.isCloudEnabledForAccount() and Steam.isCloudEnabledForApp()
+
+
+func release_cloud_thread_memory() -> void:
+	Steam.releaseCurrentThreadMemory()
+
+
+func cloud_list_files() -> PackedStringArray:
+	var files: PackedStringArray = PackedStringArray()
+	for index: int in Steam.getFileCount():
+		var info: Dictionary = Steam.getFileNameAndSize(index)
+		var filename: String = info.get("name", "")
+		if not filename.is_empty():
+			files.append(filename)
+	return files
+
+
 func cloud_file_write(filename: String, data: PackedByteArray) -> bool:
 	return Steam.fileWrite(filename, data)
+
+
+func cloud_file_write_async(filename: String, data: PackedByteArray) -> void:
+	Steam.fileWriteAsync(filename, data, data.size())
 
 
 func cloud_file_exists(filename: String) -> bool:
@@ -120,6 +150,21 @@ func cloud_file_size(filename: String) -> int:
 
 func cloud_file_read(filename: String, size: int) -> Dictionary:
 	return Steam.fileRead(filename, size)
+
+
+func cloud_file_read_async(filename: String, size: int) -> void:
+	Steam.fileReadAsync(filename, 0, size)
+
+
+func _on_cloud_file_read_complete(result: Dictionary) -> void:
+	var bytes: PackedByteArray = PackedByteArray()
+	if result.get("result") == Steam.RESULT_OK and result.get("complete", false):
+		bytes = result.get("buffer", PackedByteArray())
+	cloud_file_read_completed.emit(bytes)
+
+
+func _on_cloud_file_write_complete(result: int) -> void:
+	cloud_file_write_completed.emit(result == Steam.RESULT_OK)
 
 
 func cloud_file_delete(filename: String) -> bool:

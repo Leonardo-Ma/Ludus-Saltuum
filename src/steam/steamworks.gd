@@ -6,6 +6,8 @@ extends Node
 
 signal avatar_loaded(user_id: int, avatar_size: int, avatar_buffer: PackedByteArray)
 signal text_keyboard_dismissed
+signal cloud_file_read_completed(bytes: PackedByteArray)
+signal cloud_file_write_completed(succeeded: bool)
 
 var steam_enabled: bool = false
 
@@ -24,6 +26,8 @@ func _ready() -> void:
 
 	_provider.avatar_loaded.connect(_on_avatar_loaded)
 	_provider.text_keyboard_dismissed.connect(text_keyboard_dismissed.emit)
+	_provider.cloud_file_read_completed.connect(cloud_file_read_completed.emit)
+	_provider.cloud_file_write_completed.connect(cloud_file_write_completed.emit)
 	steam_enabled = _provider.initialize()
 
 
@@ -32,6 +36,10 @@ func get_persona_name() -> String:
 		return ""
 
 	return _provider.get_persona_name()
+
+
+func get_user_id() -> int:
+	return _provider.get_user_id() if steam_enabled else 0
 
 
 func request_small_avatar() -> void:
@@ -59,10 +67,27 @@ func _on_avatar_loaded(user_id: int, avatar_size: int, avatar_buffer: PackedByte
 
 
 #region Cloud
+func is_cloud_enabled() -> bool:
+	return steam_enabled and _provider.is_cloud_enabled()
+
+
+func release_cloud_thread_memory() -> void:
+	if steam_enabled:
+		_provider.release_cloud_thread_memory()
+
+
+func cloud_list_files() -> PackedStringArray:
+	return _provider.cloud_list_files() if steam_enabled else PackedStringArray()
+
+
 func cloud_file_write(filename: String, data: PackedByteArray) -> bool:
 	if not steam_enabled:
 		return false
 	return _provider.cloud_file_write(filename, data)
+
+
+func cloud_file_write_async(filename: String, data: PackedByteArray) -> void:
+	_provider.cloud_file_write_async(filename, data)
 
 
 func cloud_file_exists(filename: String) -> bool:
@@ -81,6 +106,10 @@ func cloud_file_read(filename: String, size: int) -> Dictionary:
 	if not steam_enabled:
 		return { "ret": false, "buf": PackedByteArray() }
 	return _provider.cloud_file_read(filename, size)
+
+
+func cloud_file_read_async(filename: String, size: int) -> void:
+	_provider.cloud_file_read_async(filename, size)
 
 
 func cloud_file_delete(filename: String) -> bool:

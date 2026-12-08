@@ -17,3 +17,18 @@ extends RefCounted
 
 
 @abstract func has_remote_save(cloud_filename: String) -> bool
+
+
+## Lists cloud filenames available for discovery
+func list_save_files() -> PackedStringArray:
+	return PackedStringArray()
+
+
+## Releases provider state associated with a completed background job
+func finish_background_io() -> void:
+	pass
+
+
+## Wakes any background I/O waiting for a provider callback during shutdown
+func cancel_background_io() -> void:
+	pass
