@@ -14,7 +14,6 @@ signal guard_released
 func _ready() -> void:
 	assert(_camera, "CameraController missing in " + name)
 	_camera.capture_mouse_requested.connect(_on_capture_mouse_requested)
-	_camera.release_mouse_requested.connect(_on_release_mouse_requested)
 
 
 func _on_capture_mouse_requested() -> void:
@@ -24,11 +23,6 @@ func _on_capture_mouse_requested() -> void:
 
 	MouseModeManager.request_mode(MouseModeManager.Source.GAMEPLAY, Input.MOUSE_MODE_CAPTURED)
 	print_debug("Mouse captured by " + name)
-
-
-func _on_release_mouse_requested() -> void:
-	MouseModeManager.release(MouseModeManager.Source.GAMEPLAY)
-	print_debug("Mouse released by " + name)
 
 
 func set_gameplay_input_enabled(enabled: bool) -> void:

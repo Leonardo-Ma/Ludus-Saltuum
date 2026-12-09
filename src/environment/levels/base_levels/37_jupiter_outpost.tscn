@@ -94,39 +94,45 @@ shape = SubResource("BoxShape3D_space")
 [node name="BackgroundPlanets" type="Node3D" parent="." unique_id=370000067]
 
 [node name="Jupiter" parent="BackgroundPlanets" unique_id=370000012 instance=ExtResource("8_jupiter")]
-transform = Transform3D(16, 0, 0, 0, 16, 0, 0, 0, 16, -86, 47, 144)
+transform = Transform3D(16, 0, 0, 0, 16, 0, 0, 0, 16, -86, 47, 96)
+metadata/_edit_group_ = true
 
-[node name="CollisionShape3D" parent="BackgroundPlanets/Jupiter/Planet_6/StaticBody3D" parent_id_path=PackedInt32Array(370000012, 474372417) index="0" unique_id=1764318978]
+[node name="CollisionShape3D" parent="BackgroundPlanets/Jupiter/Planet_6/StaticBody3D" parent_id_path=PackedInt32Array(370000012, 1810585519) index="0" unique_id=1040288242]
 disabled = true
 
 [node name="Saturn" parent="BackgroundPlanets" unique_id=370000070 instance=ExtResource("18_saturn")]
-transform = Transform3D(16, 0, 0, 0, 16, 0, 0, 0, 16, 155, 124, 319)
+transform = Transform3D(16, 0, 0, 0, 16, 0, 0, 0, 16, 107, -4, 79)
+metadata/_edit_group_ = true
 
-[node name="CollisionShape3D" parent="BackgroundPlanets/Saturn/Planet_9/StaticBody3D" parent_id_path=PackedInt32Array(370000070, 812348925) index="0" unique_id=799332265]
+[node name="CollisionShape3D" parent="BackgroundPlanets/Saturn/Planet_9/StaticBody3D" parent_id_path=PackedInt32Array(370000070, 336718805) index="0" unique_id=342027743]
 disabled = true
 
 [node name="Earth" parent="BackgroundPlanets" unique_id=370000071 instance=ExtResource("19_earth")]
-transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, -105, 105, 300)
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, -105, 105, 30)
+metadata/_edit_group_ = true
 
-[node name="CollisionShape3D" parent="BackgroundPlanets/Earth/Planet_1/StaticBody3D" parent_id_path=PackedInt32Array(370000071, 1913883440) index="0" unique_id=1553514247]
+[node name="CollisionShape3D" parent="BackgroundPlanets/Earth/Planet_1/StaticBody3D" parent_id_path=PackedInt32Array(370000071, 70920801) index="0" unique_id=1983220464]
 disabled = true
 
 [node name="Neptune" parent="BackgroundPlanets" unique_id=370000072 instance=ExtResource("20_neptune")]
-transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 93, 38, 216)
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 93, 38, 186)
+metadata/_edit_group_ = true
 
-[node name="CollisionShape3D" parent="BackgroundPlanets/Neptune/Planet_7/StaticBody3D" parent_id_path=PackedInt32Array(370000072, 2007155118) index="0" unique_id=2098049073]
+[node name="CollisionShape3D" parent="BackgroundPlanets/Neptune/Planet_7/StaticBody3D" parent_id_path=PackedInt32Array(370000072, 1515758696) index="0" unique_id=2099668824]
 disabled = true
 
 [node name="Cancri" parent="BackgroundPlanets" unique_id=370000073 instance=ExtResource("21_cancri")]
-transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, -60, 70, 437)
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, -60, 70, 199)
+metadata/_edit_group_ = true
 
-[node name="CollisionShape3D" parent="BackgroundPlanets/Cancri/Planet_11/StaticBody3D" parent_id_path=PackedInt32Array(370000073, 465892704) index="0" unique_id=1138070113]
+[node name="CollisionShape3D" parent="BackgroundPlanets/Cancri/Planet_11/StaticBody3D" parent_id_path=PackedInt32Array(370000073, 1723648701) index="0" unique_id=1166666042]
 disabled = true
 
 [node name="Mercury" parent="BackgroundPlanets" unique_id=370000074 instance=ExtResource("22_mercury")]
-transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 26, 33, 372)
+transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 61, 82, 141)
+metadata/_edit_group_ = true
 
-[node name="CollisionShape3D" parent="BackgroundPlanets/Mercury/Planet_3/StaticBody3D" parent_id_path=PackedInt32Array(370000074, 1444866936) index="0" unique_id=2054063011]
+[node name="CollisionShape3D" parent="BackgroundPlanets/Mercury/Planet_3/StaticBody3D" parent_id_path=PackedInt32Array(370000074, 1099376246) index="0" unique_id=1112427802]
 disabled = true
 
 [node name="PlanetSurface" type="NavigationRegion3D" parent="." unique_id=370000011]

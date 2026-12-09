@@ -103,7 +103,7 @@ func _resolve_mode() -> GameplayMode:
 	if _vehicle_requests.has(actor):
 		return _vehicle_requests[actor]
 
-	var best: AreaRequest
+	var best: AreaRequest = null
 	for request: AreaRequest in _area_requests.values():
 		if not request.occupants.has(actor):
 			continue

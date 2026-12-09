@@ -4,7 +4,6 @@ class_name CameraController
 extends Node3D
 
 signal capture_mouse_requested
-signal release_mouse_requested
 
 @export var gamepad_look_invert_y: bool = false
 @export var player: CharacterBody3D

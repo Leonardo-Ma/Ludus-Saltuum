@@ -121,6 +121,8 @@ parameters/reaction/active = false
 parameters/reaction/internal_active = false
 parameters/reaction/request = 0
 parameters/reaction/observer = null
+parameters/guard_blend/blend_amount = 0.0
+parameters/block_attack_blend/add_amount = 0.0
 
 [node name="Visual" parent="." unique_id=1937025669 instance=ExtResource("14_qurdx")]
 unique_name_in_owner = true
