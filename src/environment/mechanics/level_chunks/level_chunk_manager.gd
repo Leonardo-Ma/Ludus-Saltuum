@@ -399,7 +399,7 @@ func _on_chunk_exit_reached(body: Node3D, passed_chunk: LevelChunk) -> void:
 	if not passed_chunk.is_scored:
 		passed_chunk.is_scored = true
 
-		AudioManager.play_sound(LEVEL_COMPLETE_SOUNDS.pick_random() as AudioStream, AudioManager.SoundBus.SFX, body.global_position)
+		AudioManager.play_sound(LEVEL_COMPLETE_SOUNDS.pick_random(), AudioManager.SoundBus.SFX, body.global_position)
 
 		var economy: EconomyController = _player.get_node(^"%EconomyController")
 		economy.add_score(passed_chunk.completion_score)

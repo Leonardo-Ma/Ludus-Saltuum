@@ -276,6 +276,7 @@ func _is_segment_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vect
 		var hit: Dictionary = space.intersect_ray(query)
 		if hit.is_empty():
 			return true
+		# TODO Double check this cast
 		var character: CharacterBody3D = hit.collider as CharacterBody3D
 		if character == null:
 			return false

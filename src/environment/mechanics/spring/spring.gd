@@ -22,13 +22,14 @@ func _ready() -> void:
 
 
 func _on_surface_entered(body: Node3D) -> void:
+	# TODO Double check this cast
 	var char_body: CharacterBody3D = body as CharacterBody3D
 	# Only bounce when falling onto the surface (velocity.y <= 0)
 	if char_body == null or char_body.velocity.y > 1.0:
 		return
 	char_body.velocity.y = launch_velocity
 	_play_squash()
-	AudioManager.play_sound(SPRING_SOUNDS.pick_random() as AudioStream, AudioManager.SoundBus.SFX, body.global_position)
+	AudioManager.play_sound(SPRING_SOUNDS.pick_random(), AudioManager.SoundBus.SFX, body.global_position)
 
 
 func _play_squash() -> void:
