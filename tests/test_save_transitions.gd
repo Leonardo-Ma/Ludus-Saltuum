@@ -184,12 +184,6 @@ func _test_quit_destinations(player: PlayerEntity) -> void:
 	SaveManager.release_save_block(&"player_respawning")
 	assert(SaveManager.get_slot_data(MANUAL_SLOT).player.gold == 30, "Quit saved an incomplete respawn in " + name)
 
-	var quick_save: InputEventAction = InputEventAction.new()
-	quick_save.action = &"quick_save"
-	quick_save.pressed = true
-	SaveManager._unhandled_input(quick_save)
-	assert(SaveManager.get_slot_data(MANUAL_SLOT).player.gold == 40, "Quick save missed manual slot in " + name)
-
 	snapshot.manual_slot_index = -1
 	snapshot.checkpoint.checkpoint_chunk_index = CheckpointSaveData.WORLD_CHECKPOINT_INDEX
 	var world_position: Vector3 = Vector3(18, 5, -12)

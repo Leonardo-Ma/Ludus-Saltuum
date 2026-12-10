@@ -229,11 +229,6 @@ func is_save_blocked() -> bool:
 #endregion
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("quick_save") and save_to_quick_slot():
-		get_viewport().set_input_as_handled()
-
-
 #region Private helpers
 func _on_auto_save() -> void:
 	var target_slot: int = MANUAL_SLOTS + _next_auto_slot
