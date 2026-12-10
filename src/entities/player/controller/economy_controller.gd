@@ -47,4 +47,4 @@ func remove_gold(amount: int) -> bool:
 
 
 func _on_enemy_killed(_entity_id: StringName) -> void:
-	add_score(5)
+	add_gold(5)
