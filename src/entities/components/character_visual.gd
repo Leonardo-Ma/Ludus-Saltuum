@@ -29,6 +29,7 @@ func _ready() -> void:
 		preview_character(_initial_character)
 	else:
 		assert(_initial_character, "Initial character missing in " + name)
+		_assert_unscaled_hierarchy(self)
 		replace_character_visual(_initial_character.character_mesh)
 
 
@@ -234,3 +235,24 @@ func _refresh_editor_preview() -> void:
 		_remove_previous_attachments(true)
 		_remove_previous_meshes(true)
 #endregion
+
+
+func _assert_unscaled_hierarchy(root_node: Node3D) -> void:
+	assert(
+		root_node.scale.is_equal_approx(Vector3.ONE),
+		"Do not scale any visual, breaks physics for " + root_node.name
+		+ ". If asset scale is wrong, select asset > import > root scale -> 0.01 (or 0.1...) > reimport",
+	)
+	if root_node is Skeleton3D:
+		assert(
+			root_node.motion_scale == 1.0,
+			"""
+			This scaling is for animation retargeting
+			E.g. 2m human animation playing properly in a dwarf half the size
+			If that's the case, reconsider this assert
+		""",
+		)
+
+	for child: Node in root_node.get_children():
+		if child is Node3D:
+			_assert_unscaled_hierarchy(child)

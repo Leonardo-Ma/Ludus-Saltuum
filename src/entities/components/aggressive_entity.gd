@@ -4,6 +4,7 @@ extends CharacterBody3D
 ## Generic abstract class for entities that take damage and attack [br]
 ## Refer to subclass sandbox https://gameprogrammingpatterns.com/subclass-sandbox.html
 
+# TODO Remove this from here, find better way to reference
 @warning_ignore("unused_signal")
 signal magic_casted
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		set_physics_process(false)
 		return
+	assert(scale.is_equal_approx(Vector3.ONE), "Do not change root rotation or scale, may break physics or scale for " + name)
 
 	assert(collision_shape.shape, "CollisionShape missing in " + name)
 	assert(hurtbox, "Hurtbox incorrect for " + name)
