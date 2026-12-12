@@ -2,7 +2,10 @@ class_name NullCloudSaveBackend
 extends CloudSaveBackend
 
 ## This is used so save manager doesn't care about cloud
-## TODO Decouple cloud operations to a CloudSaveSyncService
+
+
+func is_configured() -> bool:
+	return false
 
 
 func is_available() -> bool:

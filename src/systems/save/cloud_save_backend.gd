@@ -4,6 +4,11 @@ extends RefCounted
 ## Interface for cloud save synchronization backends
 
 
+## Reports whether cloud sync is configured, including when provider is offline
+func is_configured() -> bool:
+	return true
+
+
 @abstract func is_available() -> bool
 
 
