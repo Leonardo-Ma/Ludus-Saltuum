@@ -13,6 +13,7 @@ var _accepted: int = 0
 var _attack_sounds: int = 0
 var _hit_source: Node3D
 var _attack_component: AttackComponent
+var _hitbox_point_result: PhysicsIntersectPointResult3D = PhysicsIntersectPointResult3D.new()
 
 
 func run_tests() -> void:
@@ -21,14 +22,14 @@ func run_tests() -> void:
 	MusicController.stop(0.0)
 	var was_paused: bool = get_tree().paused
 
-	var floor: StaticBody3D = StaticBody3D.new()
+	var floor_body: StaticBody3D = StaticBody3D.new()
 	var floor_collision: CollisionShape3D = CollisionShape3D.new()
 	var floor_shape: BoxShape3D = BoxShape3D.new()
 	floor_shape.size = Vector3(24.0, 1.0, 24.0)
 	floor_collision.shape = floor_shape
 	floor_collision.position.y = -0.5
-	floor.add_child(floor_collision)
-	add_child(floor)
+	floor_body.add_child(floor_collision)
+	add_child(floor_body)
 
 	var player: PlayerEntity = PLAYER.instantiate()
 	_attack_component = player.get_node(^"%AttackComponent")
@@ -501,8 +502,10 @@ func _hitbox_contains(hitbox: Hitbox, local_point: Vector3) -> bool:
 	query.collision_mask = hitbox.collision_layer
 	query.collide_with_bodies = false
 	query.collide_with_areas = true
-	for result: Dictionary in hitbox.get_world_3d().direct_space_state.intersect_point(query):
-		if result[&"collider"] == hitbox:
+	if not hitbox.get_world_3d().direct_space_state.intersect_point_into(query, _hitbox_point_result):
+		return false
+	for index: int in _hitbox_point_result.get_intersection_count():
+		if _hitbox_point_result.get_collider(index) == hitbox:
 			return true
 	return false
 

@@ -57,10 +57,9 @@ func _physics_process(_delta: float) -> void:
 		source_position + Vector3.DOWN * fall_distance,
 		WORLD_MASK,
 	)
-	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(ray)
-	if not hit.is_empty():
-		var floor_position: Vector3 = hit[&"position"]
-		_floor_y = floor_position.y
+	var hit: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
+	if get_world_3d().direct_space_state.intersect_ray_into(ray, hit):
+		_floor_y = hit.position.y
 
 	var scatter: Tween = create_tween()
 	scatter.tween_method(_move_fragments, 0.0, DURATION, DURATION)

@@ -61,6 +61,8 @@ var _waypoint: int = 0
 var _reached_step_goal: bool = false
 var _floor_contact: KinematicCollision3D = KinematicCollision3D.new()
 var _aim_cone_query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+var _aim_cone_result: PhysicsIntersectShapeResult3D = PhysicsIntersectShapeResult3D.new()
+var _ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
 
 @onready var _player: PlayerEntity = owner
 @onready var _camera: Camera3D = %Camera3D
@@ -181,22 +183,24 @@ func _get_aimed_bar(floor_contact: KinematicCollision3D) -> GrappleBar:
 	)
 	ray.hit_from_inside = true
 	var space: PhysicsDirectSpaceState3D = _player.get_world_3d().direct_space_state
-	var hit: Dictionary = space.intersect_ray(ray)
-	var collider: Object = hit.get("collider")
 	# Prefer a direct hit on a visible beam, including out-of-reach previews
-	if collider is GrappleBar and _can_target_bar(collider, floor_contact):
-		return collider
+	if space.intersect_ray_into(ray, _ray_result):
+		var collider: Object = _ray_result.collider
+		if collider is GrappleBar and _can_target_bar(collider, floor_contact):
+			return collider
 	return _get_assisted_bar(space, origin, direction, floor_contact)
 
 
 func _get_assisted_bar(space: PhysicsDirectSpaceState3D, origin: Vector3, direction: Vector3, floor_contact: KinematicCollision3D) -> GrappleBar:
 	_aim_cone_query.transform = Transform3D(Basis.looking_at(direction, _camera.global_basis.y), origin)
 	_aim_cone_query.collision_mask = proximity.collision_mask
+	if not space.intersect_shape_into(_aim_cone_query, _aim_cone_result):
+		return null
 	var best_bar: GrappleBar
 	var best_angle: float = INF
 	var retained_angle: float = INF
-	for hit: Dictionary in space.intersect_shape(_aim_cone_query):
-		var collider: Object = hit.get("collider")
+	for index: int in _aim_cone_result.get_intersection_count():
+		var collider: Object = _aim_cone_result.get_collider(index)
 		if not (collider is Area3D and collider.owner is GrappleBar):
 			continue
 		var bar: GrappleBar = collider.owner
@@ -247,8 +251,8 @@ func _can_reach(bar: GrappleBar) -> bool:
 func _clear_hook_path(origin: Vector3, endpoint: Vector3, bar: GrappleBar) -> bool:
 	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(origin, endpoint, obstruction_mask, [_player.get_rid()])
 	ray.hit_from_inside = true
-	var hit: Dictionary = _player.get_world_3d().direct_space_state.intersect_ray(ray)
-	return hit.is_empty() or hit.get("collider") == bar
+	var space: PhysicsDirectSpaceState3D = _player.get_world_3d().direct_space_state
+	return not space.intersect_ray_into(ray, _ray_result) or _ray_result.collider == bar
 
 
 func _set_offer(bar: GrappleBar, enabled: bool) -> void:

@@ -27,6 +27,9 @@ var _has_route: bool = false
 var _detour_active: bool = false
 var _blocked: bool = false
 var _requires_body_clearance: bool = false
+var _obstacle_ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
+var _body_overlap_result: PhysicsIntersectShapeResult3D = PhysicsIntersectShapeResult3D.new()
+var _body_motion_result: PhysicsCastMotionResult3D = PhysicsCastMotionResult3D.new()
 
 @onready var _navigation_agent: NavigationAgent3D = %NavigationAgent3D
 @onready var _character_owner: NPCEntity = owner
@@ -36,6 +39,7 @@ func _child_ready() -> void:
 	assert(_navigation_agent, "NavigationAgent3D is missing in " + owner.name)
 	assert(_character_owner, "NPCMovementController owner must be an NPCEntity in " + owner.name)
 
+	_body_overlap_result.max_intersections = 1
 	_navigation_agent.velocity_computed.connect(_on_navigation_agent_3d_velocity_computed)
 	_navigation_agent.target_reached.connect(_on_navigation_agent_3d_target_reached)
 	_navigation_agent.navigation_finished.connect(_on_navigation_agent_3d_navigation_finished)
@@ -253,11 +257,11 @@ func _has_body_clearance(space: PhysicsDirectSpaceState3D, path: PackedVector3Ar
 	for index: int in path.size():
 		query.transform = Transform3D(collider.global_basis, path[index] + offset)
 		query.motion = Vector3.ZERO
-		if not space.intersect_shape(query, 1).is_empty():
+		if space.intersect_shape_into(query, _body_overlap_result):
 			return false
 		if index + 1 < path.size():
 			query.motion = path[index + 1] - path[index]
-			if space.cast_motion(query)[0] < 1.0:
+			if space.cast_motion_into(query, _body_motion_result):
 				return false
 	return true
 
@@ -273,11 +277,10 @@ func _is_segment_clear(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vect
 
 	for _attempt: int in MAX_SKIPPED_CHARACTERS + 1:
 		query.exclude = excluded
-		var hit: Dictionary = space.intersect_ray(query)
-		if hit.is_empty():
+		if not space.intersect_ray_into(query, _obstacle_ray_result):
 			return true
 		# TODO Double check this cast
-		var character: CharacterBody3D = hit.collider as CharacterBody3D
+		var character: CharacterBody3D = _obstacle_ray_result.collider as CharacterBody3D
 		if character == null:
 			return false
 		excluded.append(character.get_rid())

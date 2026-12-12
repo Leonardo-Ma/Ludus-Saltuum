@@ -199,6 +199,12 @@ repos:
         # ----------------------------------------------------------
         # Physics / timing
         # ----------------------------------------------------------
+      - id: no-allocating-physics-queries
+        name: "ban allocating direct space queries | use *_into() with a reusable result"
+        language: pygrep
+        entry: '\b(intersect_(ray|point|shape)|cast_motion|collide_shape|get_rest_info)\s*\('
+        files: \.gd$
+
       - id: no-super-ready
         name: "ban super._ready() | fail prone | use @abstract func _child_ready()"
         language: pygrep

@@ -5,6 +5,8 @@ extends RefCounted
 
 var config: VisualConfig
 
+var _ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
+
 
 func _init(config_data: VisualConfig) -> void:
 	assert(config_data.awareness_radius <= config_data.visual_range, "VisualProcessor: awareness_radius exceeds visual_range")
@@ -78,13 +80,9 @@ func _has_line_of_sight(owner_node: Node3D, target: Node3D) -> bool:
 		query.exclude = [owner_node.get_rid()]
 
 	var space_state: PhysicsDirectSpaceState3D = owner_node.get_world_3d().direct_space_state
-	var ray_result: Dictionary = space_state.intersect_ray(query)
 
 	# If hit nothing, or hit the target
-	if ray_result.is_empty() or ray_result.collider == target:
-		return true
-
-	return false
+	return not space_state.intersect_ray_into(query, _ray_result) or _ray_result.collider == target
 
 
 func _calculate_stealth_penalty(target: Node3D) -> float:
