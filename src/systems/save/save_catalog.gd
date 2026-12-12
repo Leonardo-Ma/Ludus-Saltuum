@@ -22,6 +22,8 @@ class SaveEntry:
 	var play_time_seconds: float
 	var score: int
 	var gold: int
+	var display_name: String
+	var display_name_modified_at_usec: int
 
 
 var _entries: Dictionary[int, SaveEntry] = { }
@@ -79,6 +81,15 @@ static func playthrough_id_for(data: SaveData) -> int:
 static func revision_usec(data: SaveData) -> int:
 	return maxi(data.save_modified_at_usec, data.save_timestamp * 1_000_000)
 
+
+static func compare_snapshot_revisions(left: SaveData, right: SaveData) -> int:
+	var gameplay_revision: int = signi(revision_usec(left) - revision_usec(right))
+	if gameplay_revision != 0:
+		return gameplay_revision
+	if left.save_timestamp != right.save_timestamp:
+		return signi(left.save_timestamp - right.save_timestamp)
+	return signi(left.display_name_modified_at_usec - right.display_name_modified_at_usec)
+
 #endregion
 
 
@@ -95,6 +106,8 @@ func index_snapshot(data: SaveData) -> void:
 	entry.play_time_seconds = data.play_time_seconds
 	entry.score = data.player.score
 	entry.gold = data.player.gold
+	entry.display_name = data.display_name
+	entry.display_name_modified_at_usec = data.display_name_modified_at_usec
 	_entries[entry.slot_index] = entry
 
 
@@ -103,9 +116,12 @@ func erase_slot(slot_index: int) -> void:
 
 
 func retire_playthrough(playthrough_id: int) -> void:
-	for entry: SaveEntry in _entries.values():
-		if entry.playthrough_id == playthrough_id:
-			_entries.erase(entry.slot_index)
+	var slots_to_erase: Array[int] = []
+	for slot_index: int in _entries:
+		if _entries[slot_index].playthrough_id == playthrough_id:
+			slots_to_erase.append(slot_index)
+	for slot_index: int in slots_to_erase:
+		_entries.erase(slot_index)
 
 
 func has_entries() -> bool:
@@ -149,6 +165,19 @@ func get_latest_entry(playthrough_id: int = -1) -> SaveEntry:
 		if playthrough_id >= 0 and entry.playthrough_id != playthrough_id:
 			continue
 		if latest == null or _newest_first(entry, latest):
+			latest = entry
+	return latest
+
+
+## Finds latest explicit rename or an earlier name retained on a legacy snapshot
+func get_name_entry(playthrough_id: int) -> SaveEntry:
+	var latest: SaveEntry = null
+	for entry: SaveEntry in _entries.values():
+		if entry.playthrough_id != playthrough_id or (entry.display_name_modified_at_usec == 0 and entry.display_name.is_empty()):
+			continue
+		if latest == null or entry.display_name_modified_at_usec > latest.display_name_modified_at_usec:
+			latest = entry
+		elif entry.display_name_modified_at_usec == latest.display_name_modified_at_usec and _newest_first(entry, latest):
 			latest = entry
 	return latest
 

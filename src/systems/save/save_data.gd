@@ -16,6 +16,8 @@ const LEGACY_IMPLICIT_VERSION: int = 2
 @export var play_time_seconds: float = 0.0
 ## Preserves names serialized by older builds
 @export var display_name: String = ""
+## Orders playthrough name edits independently of gameplay progress
+@export_storage var display_name_modified_at_usec: int = 0
 ## Orders edits to snapshots with matching gameplay timestamps
 ## Advances with gameplay captures so saves remain ordered after clock rollback
 @export var save_modified_at_usec: int = 0
