@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ScreenTransitionPreset" format=3 uid="uid://ccskmne7vn2x4"]
+
+[ext_resource type="Script" uid="uid://dwupoiwf8nobu" path="res://src/ui/overlays/screen_transition/helpers/screen_transition_preset.gd" id="1_preset"]
+
+[sub_resource type="Gradient" id="Gradient_radial"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_radial"]
+gradient = SubResource("Gradient_radial")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.21875)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_blobs"]
+noise_type = 3
+seed = 7
+frequency = 0.03
+fractal_type = 0
+cellular_jitter = 0.85
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_blobs"]
+noise = SubResource("FastNoiseLite_blobs")
+seamless = true
+invert = true
+
+[resource]
+script = ExtResource("1_preset")
+duration = 2.4
+invert_on_reveal = false
+base_color = Color(0.17488463, 0.30078125, 0.1704332, 1)
+width = 0.24
+gradient_texture = SubResource("GradientTexture2D_radial")
+gradient_fixed = true
+shape_texture = SubResource("NoiseTexture2D_blobs")
+shape_tiling = 4.5
+shape_feathering = 0.015
+shape_threshold = 1.01
+metadata/_custom_type_script = "uid://dwupoiwf8nobu"

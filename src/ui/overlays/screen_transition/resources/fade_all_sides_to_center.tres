@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ScreenTransitionPreset" format=3 uid="uid://ckm7atqdfh1le"]
+
+[ext_resource type="Script" uid="uid://dwupoiwf8nobu" path="res://src/ui/overlays/screen_transition/helpers/screen_transition_preset.gd" id="1_preset"]
+
+[sub_resource type="Gradient" id="Gradient_radial"]
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_radial"]
+gradient = SubResource("Gradient_radial")
+width = 128
+height = 128
+fill = 2
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[resource]
+script = ExtResource("1_preset")
+duration = 1.0
+width = 0.45
+gradient_texture = SubResource("GradientTexture2D_radial")
+shape_feathering = 1.0
+metadata/_custom_type_script = "uid://dwupoiwf8nobu"

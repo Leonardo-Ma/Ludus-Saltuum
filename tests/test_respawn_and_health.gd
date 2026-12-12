@@ -5,7 +5,6 @@ extends ProjectTest
 const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const CAR_SCENE: PackedScene = preload("uid://c3c0sejgavc7h") # car.tscn
 const BOUNDARY_SCENE: PackedScene = preload("uid://cf5ku6le2d84s") # floor_level_boundary.tscn
-const OVERLAYS_SCENE: PackedScene = preload("uid://b7xvg4dfpcw5y") # overlays.tscn
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const ENEMY_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
 const BARBARIAN_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
@@ -33,22 +32,30 @@ func run_tests() -> void:
 	car.position = Vector3(26.0, 30.0, 12.0)
 	car.gravity_scale = 0.0
 	world.add_child(car)
-	var overlays: Control = OVERLAYS_SCENE.instantiate()
-	world.add_child(overlays)
 	get_tree().root.add_child(world)
+	var ui: UIView = UI_SCENE.instantiate()
+	add_child(ui)
+	var transitions: ScreenTransitions = ui.get_node(^"%ScreenTransitions")
+	var transition: ScreenTransitionView = transitions.get_node(^"%ScreenTransitionOverlay")
 	await get_tree().process_frame
 
 	CheckpointManager.reset_checkpoint()
 	ApplicationStateManager.request_play_from_save()
 	await _test_first_death(player, boundary)
-	await _test_overlapping_respawns(player, overlays)
+	await _test_overlapping_respawns(player, transition)
 	await _test_vehicle_falls(player, car, boundary)
-	await _test_checkpoint_return(player, car)
+	ui.queue_free()
+	await get_tree().process_frame
+
+	var checkpoint_ui: UIView = UI_SCENE.instantiate()
+	await _test_checkpoint_return(player, car, checkpoint_ui)
+	var checkpoint_transitions: ScreenTransitions = checkpoint_ui.get_node(^"%ScreenTransitions")
+	var checkpoint_transition: ScreenTransitionView = checkpoint_transitions.get_node(^"%ScreenTransitionOverlay")
 	player.respawn(1.0, player.starting_transform)
 	ApplicationStateManager.request_main_menu()
 	assert(not player.is_respawning and not SaveManager.is_save_blocked(), "Leaving gameplay retained a respawn in " + name)
-	var transition: Control = overlays.get_node("%ScreenTransition")
-	assert(not transition.visible, "Leaving gameplay retained a fade in " + name)
+	assert(not checkpoint_transition.visible, "Leaving gameplay retained a fade in " + name)
+	checkpoint_ui.queue_free()
 	world.queue_free()
 	await get_tree().process_frame
 	ApplicationStateManager.state_changed.connect(music_state_changed)
@@ -214,29 +221,32 @@ func _test_first_death(player: PlayerEntity, boundary: Area3D) -> void:
 	assert(input.is_processing_input(), "Player input did not return after respawn in " + name)
 
 
-func _test_overlapping_respawns(player: PlayerEntity, overlays: Control) -> void:
+func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransitionView) -> void:
 	var input: InputController = player.get_node(^"%InputController")
-	var fade_rect: ColorRect = overlays.get_node("%FadeRect")
+	var transition_material: ShaderMaterial = transition.material
 	var first: Transform3D = player.starting_transform.translated(Vector3(5.0, 0.0, 0.0))
 	var latest: Transform3D = player.starting_transform.translated(Vector3(11.0, 0.0, 0.0))
-	var floor: StaticBody3D = StaticBody3D.new()
-	floor.position = latest.origin - Vector3.UP * 0.75
+	var landing_floor: StaticBody3D = StaticBody3D.new()
+	landing_floor.position = latest.origin - Vector3.UP * 0.75
 	var floor_collision: CollisionShape3D = CollisionShape3D.new()
 	var floor_shape: BoxShape3D = BoxShape3D.new()
 	floor_shape.size = Vector3(4.0, 0.5, 4.0)
 	floor_collision.shape = floor_shape
-	floor.add_child(floor_collision)
-	add_child(floor)
+	landing_floor.add_child(floor_collision)
+	add_child(landing_floor)
 
 	player.respawn(0.1, first)
 	player.respawn(0.4, latest)
 	await _wait(0.2)
 	assert(player.is_respawning and player.global_position.x != first.origin.x, "Superseded respawn reached its destination in " + name)
-	var fade_opacity: float = fade_rect.modulate.a
+	var cover_factor: float = transition_material.get_shader_parameter(&"factor")
 	ApplicationStateManager.request_pause()
 	await _wait(0.6)
 	assert(player.is_respawning and player.global_position.x != latest.origin.x, "Respawn advanced while paused in " + name)
-	assert(fade_opacity > 0.0 and fade_opacity < 1.0 and is_equal_approx(fade_rect.modulate.a, fade_opacity), "Fade advanced while paused in " + name)
+	assert(
+		cover_factor > 0.0 and cover_factor < 1.0 and is_equal_approx(transition_material.get_shader_parameter(&"factor"), cover_factor),
+		"Fade advanced while paused in " + name,
+	)
 	assert(not input.is_processing_input() and SaveManager.is_save_blocked(), "Pause unlocked an unfinished respawn in " + name)
 	ApplicationStateManager.request_resume()
 	await ControlledEntityEvents.player_respawn_arrived
@@ -250,7 +260,7 @@ func _test_overlapping_respawns(player: PlayerEntity, overlays: Control) -> void
 	await ControlledEntityEvents.player_finished_respawning
 	assert(not player.is_respawning and input.is_processing_input(), "Latest respawn left controls locked in " + name)
 	assert(not SaveManager.is_save_blocked(), "Completed respawn kept saving blocked in " + name)
-	floor.queue_free()
+	landing_floor.queue_free()
 
 
 func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar, boundary: Area3D) -> void:
@@ -274,7 +284,7 @@ func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar, boundary: Area3D)
 	)
 
 
-func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar) -> void:
+func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar, ui: UIView) -> void:
 	var car_input: CheckpointReturnInput = car.get_node(^"%CheckpointReturnInput")
 	var player_input: CheckpointReturnInput = player.get_node(^"%CheckpointReturnInput")
 	assert(
@@ -284,9 +294,10 @@ func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar) -> void:
 	var checkpoint: Transform3D = Transform3D(Basis(Vector3.UP, PI / 2.0), car.global_position + Vector3.RIGHT * 5.0)
 	CheckpointManager.restore_checkpoint(CheckpointSaveData.WORLD_CHECKPOINT_KEY, checkpoint)
 	var hold_check_delay: float = CheckpointReturnInput.HOLD_DURATION + 0.1
-	var ui: UIView = UI_SCENE.instantiate()
 	var hud: HUDView = ui.get_node(^"%HUD")
-	var overlays: OverlaysView = ui.get_node(^"%Overlays")
+	var transitions: ScreenTransitions = ui.get_node(^"%ScreenTransitions")
+	var transition: ScreenTransitionView = transitions.get_node(^"%ScreenTransitionOverlay")
+	var transition_material: ShaderMaterial = transition.material
 	var indicator: ReturnCheckpointIndicator = hud.get_node(^"%ReturnCheckpoingProgress")
 
 	_send_checkpoint_key(true)
@@ -317,7 +328,10 @@ func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar) -> void:
 		_send_checkpoint_key(false)
 		await ControlledEntityEvents.player_respawn_arrived
 		assert(car.global_position.is_equal_approx(checkpoint.origin), "Holding R did not return car to checkpoint in " + name)
-		assert(is_equal_approx(overlays.fade_rect.modulate.a, 1.0), "Recovery revealed scene before car arrived in " + name)
+		assert(
+			transition.is_visible_in_tree() and is_equal_approx(transition_material.get_shader_parameter(&"factor"), 1.0),
+			"Recovery revealed scene before car arrived in " + name,
+		)
 		assert(
 			car.camera_pivot.global_transform.is_equal_approx(car.camera_anchor.global_transform),
 			"Camera stayed behind when car returned in " + name,
@@ -325,10 +339,8 @@ func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar) -> void:
 		var look_direction: Vector3 = car.camera.global_position.direction_to(checkpoint.origin + checkpoint.basis.z * 10.0)
 		assert((-car.camera.global_basis.z).is_equal_approx(look_direction), "Camera faced away from recovered car in " + name)
 		await _wait(ControlledEntityEvents.RESPAWN_FADE_DURATION / 2.0)
-		assert(
-			car.freeze and overlays.fade_rect.modulate.a > 0.0 and overlays.fade_rect.modulate.a < 1.0,
-			"Car did not stay frozen during reveal in " + name,
-		)
+		var reveal_factor: float = transition_material.get_shader_parameter(&"factor")
+		assert(car.freeze and reveal_factor > 0.0 and reveal_factor < 1.0, "Car did not stay frozen during reveal in " + name)
 		assert(
 			car.camera_pivot.global_transform.is_equal_approx(car.camera_anchor.global_transform),
 			"Camera drifted during recovery reveal in " + name,
@@ -362,7 +374,6 @@ func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar) -> void:
 	assert(player.global_position.is_equal_approx(checkpoint.origin), "Holding R on foot missed checkpoint in " + name)
 	await ControlledEntityEvents.player_finished_respawning
 	CheckpointManager.reset_checkpoint()
-	ui.queue_free()
 
 
 func _send_checkpoint_key(pressed: bool) -> void:

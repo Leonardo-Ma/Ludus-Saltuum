@@ -16,7 +16,14 @@ shader = ExtResource("2_fysoe")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_damage"]
 resource_local_to_scene = true
 shader = ExtResource("8_damage_shader")
+shader_parameter/vein_color = Color(1, 0.251, 0.251, 1)
+shader_parameter/vignette_color = Color(0.65, 0, 0, 1)
+shader_parameter/intensity = 0.0
+shader_parameter/vein_width = 0.01
 shader_parameter/pulse_speed = 0.0
+shader_parameter/edge_depth = 0.2
+shader_parameter/vignette_strength = 0.35
+shader_parameter/vein_strength = 0.7
 
 [node name="Overlays" type="Control" unique_id=1930051961]
 z_index = 1
@@ -27,28 +34,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_0angg")
-
-[node name="ScreenTransition" type="Control" parent="." unique_id=225454402]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="FadeRect" type="ColorRect" parent="ScreenTransition" unique_id=37966433]
-unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0)
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.23392546, 0.23392546, 0.23392543, 1)
 
 [node name="GrayscaleOverlay" type="CanvasLayer" parent="." unique_id=569608881]
 layer = 100
@@ -74,7 +59,7 @@ offset_top = -74.0
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="DamageOverlay" type="ColorRect" parent="."]
+[node name="DamageOverlay" type="ColorRect" parent="." unique_id=941582680]
 unique_name_in_owner = true
 visible = false
 material = SubResource("ShaderMaterial_damage")
@@ -91,6 +76,6 @@ script = ExtResource("9_damage_script")
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="EnvironmentFade" parent="." instance=ExtResource("7_environment_fade")]
+[node name="EnvironmentFade" parent="." unique_id=1059863390 instance=ExtResource("7_environment_fade")]
 unique_name_in_owner = true
 visible = false

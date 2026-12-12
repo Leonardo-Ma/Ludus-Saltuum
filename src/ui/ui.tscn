@@ -10,6 +10,13 @@
 [ext_resource type="Theme" uid="uid://cikfldg8du084" path="res://src/ui/themes/base_theme.tres" id="8_t30i7"]
 [ext_resource type="PackedScene" uid="uid://bq1ecmltuj6nk" path="res://src/ui/menus/shared/version_label.tscn" id="9_t30i7"]
 [ext_resource type="PackedScene" uid="uid://b8ux3yjnq5qng" path="res://src/ui/text_keyboard/text_keyboard.tscn" id="10_keyboard"]
+[ext_resource type="PackedScene" uid="uid://cfsonxjpfuvyn" path="res://src/ui/overlays/screen_transition/screen_transitions.tscn" id="11_transitions"]
+[ext_resource type="Script" uid="uid://cb0scfnbd3yhu" path="res://src/ui/overlays/screen_transition/helpers/respawn_transition_presenter.gd" id="12_respawn"]
+[ext_resource type="Script" uid="uid://dwupoiwf8nobu" path="res://src/ui/overlays/screen_transition/helpers/screen_transition_preset.gd" id="13_preset"]
+[ext_resource type="Resource" uid="uid://blttb8in3ra0c" path="res://src/ui/overlays/screen_transition/resources/diamond_light_blue.tres" id="14_diamond"]
+[ext_resource type="Resource" uid="uid://bevo3frykow0m" path="res://src/ui/overlays/screen_transition/resources/circle_teal.tres" id="15_circle"]
+[ext_resource type="Resource" uid="uid://b0qkljcm8guyw" path="res://src/ui/overlays/screen_transition/resources/triangle_purple.tres" id="16_triangle"]
+[ext_resource type="Resource" uid="uid://ccskmne7vn2x4" path="res://src/ui/overlays/screen_transition/resources/ink_blobs_sides_to_center.tres" id="17_ink"]
 
 [node name="UI" type="CanvasLayer" unique_id=670172270]
 process_mode = 3
@@ -19,6 +26,11 @@ script = ExtResource("1_7abqo")
 unique_name_in_owner = true
 visible = false
 mouse_filter = 2
+
+[node name="RespawnTransitionPresenter" type="Node" parent="Overlays" unique_id=1956521661 node_paths=PackedStringArray("_screen_transitions")]
+script = ExtResource("12_respawn")
+_screen_transitions = NodePath("../../ScreenTransitions")
+_presets = Array[ExtResource("13_preset")]([ExtResource("14_diamond"), ExtResource("15_circle"), ExtResource("16_triangle"), ExtResource("17_ink")])
 
 [node name="HUD" parent="." unique_id=1333227325 instance=ExtResource("3_dakun")]
 unique_name_in_owner = true
@@ -61,6 +73,10 @@ script = ExtResource("7_gucsq")
 [node name="VersionLabel" parent="." unique_id=854464690 instance=ExtResource("9_t30i7")]
 z_index = 200
 
-[node name="TextKeyboard" parent="." instance=ExtResource("10_keyboard")]
+[node name="TextKeyboard" parent="." unique_id=2035414488 instance=ExtResource("10_keyboard")]
 unique_name_in_owner = true
 z_index = 201
+
+[node name="ScreenTransitions" parent="." unique_id=223730287 instance=ExtResource("11_transitions")]
+unique_name_in_owner = true
+z_index = 2

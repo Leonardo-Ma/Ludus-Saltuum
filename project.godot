@@ -135,6 +135,8 @@ folder_colors={
 "res://src/ui/menus/settings_menu/credits/helpers/": "gray",
 "res://src/ui/menus/settings_menu/credits/resources/": "purple",
 "res://src/ui/menus/shared/": "teal",
+"res://src/ui/overlays/screen_transition/helpers/": "gray",
+"res://src/ui/overlays/screen_transition/resources/": "purple",
 "res://src/ui/shared/": "teal"
 }
 

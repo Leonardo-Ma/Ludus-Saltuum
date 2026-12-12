@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://cfsonxjpfuvyn"]
+
+[ext_resource type="Script" uid="uid://ceh1otrty1bax" path="res://src/ui/helpers/screen_transitions.gd" id="1_transitions"]
+[ext_resource type="Script" uid="uid://d28a1awlw52ux" path="res://src/ui/overlays/screen_transition_view.gd" id="2_view"]
+[ext_resource type="Shader" uid="uid://dhe5klh4woj7v" path="res://src/ui/overlays/screen_transition/screen_transition.gdshader" id="3_shader"]
+[ext_resource type="Resource" uid="uid://blttb8in3ra0c" path="res://src/ui/overlays/screen_transition/resources/diamond_light_blue.tres" id="4_preview"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_transition"]
+resource_local_to_scene = true
+shader = ExtResource("3_shader")
+
+[node name="ScreenTransitions" type="Control" unique_id=223730287]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_transitions")
+
+[node name="ScreenTransitionOverlay" type="ColorRect" parent="." unique_id=999439052]
+unique_name_in_owner = true
+visible = false
+material = SubResource("ShaderMaterial_transition")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_view")
+preview_preset = ExtResource("4_preview")
+preview_hold_duration = 0.0

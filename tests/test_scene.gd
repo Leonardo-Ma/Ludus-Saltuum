@@ -75,7 +75,8 @@ func _run_suites() -> void:
 		var suite: ProjectTest = instance
 		suite.name = file_name.get_basename()
 		add_child(suite)
-		await suite.run_tests()
+		var run_tests: Callable = suite.run_tests
+		await run_tests.call()
 		suite.queue_free()
 		if error_logger.has_failed():
 			break

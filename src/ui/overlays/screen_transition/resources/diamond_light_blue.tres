@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ScreenTransitionPreset" format=3 uid="uid://blttb8in3ra0c"]
+
+[ext_resource type="Script" uid="uid://dwupoiwf8nobu" path="res://src/ui/overlays/screen_transition/helpers/screen_transition_preset.gd" id="1_preset"]
+
+[resource]
+script = ExtResource("1_preset")
+base_color = Color(0.45, 0.72, 1, 1)
+width = 0.28
+randomize_sweep_direction = true
+shape = 1
+shape_tiling = 22.5
