@@ -84,14 +84,14 @@ func run_tests() -> void:
 
 
 func _add_floor() -> void:
-	var floor: StaticBody3D = StaticBody3D.new()
+	var floor_body: StaticBody3D = StaticBody3D.new()
 	var collision: CollisionShape3D = CollisionShape3D.new()
 	var shape: BoxShape3D = BoxShape3D.new()
 	shape.size = Vector3(10.0, 1.0, 10.0)
 	collision.shape = shape
-	floor.position.y = -0.5
-	floor.add_child(collision)
-	add_child(floor)
+	floor_body.position.y = -0.5
+	floor_body.add_child(collision)
+	add_child(floor_body)
 
 
 func _press_skill() -> void:

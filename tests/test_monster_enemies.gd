@@ -315,10 +315,10 @@ func _test_flee_waits_for_all_threats(target: CombatTarget) -> void:
 
 
 func _add_arena() -> void:
-	var floor: StaticBody3D = StaticBody3D.new()
-	var floor_collider: CollisionShape3D = _add_box(floor, Vector3(24, 1, 86))
+	var floor_body: StaticBody3D = StaticBody3D.new()
+	var floor_collider: CollisionShape3D = _add_box(floor_body, Vector3(24, 1, 86))
 	floor_collider.position.y = -0.5
-	add_child(floor)
+	add_child(floor_body)
 
 	var nav_mesh: NavigationMesh = NavigationMesh.new()
 	nav_mesh.vertices = PackedVector3Array([Vector3(-11, 0, -42), Vector3(11, 0, -42), Vector3(11, 0, 42), Vector3(-11, 0, 42)])
