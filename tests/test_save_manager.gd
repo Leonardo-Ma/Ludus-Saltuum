@@ -804,12 +804,15 @@ func _test_cloud_sync(fake_backend: FakeCloudBackend) -> void:
 	assert(not FileAccess.file_exists(staged), "Failed download left staging file in " + name)
 	fake_backend.download_succeeds = true
 
-	_write_snapshot(fixture, slot_index, 10000, 1)
+	var remote_preview: PackedByteArray = _make_preview(Color.CORNFLOWER_BLUE)
+	_write_snapshot(fixture, slot_index, 10000, 1, remote_preview)
 	fake_backend.remote_saves[cloud_name] = FileAccess.get_file_as_bytes(fixture)
 	await _test_cloud_commit_failure(slot_index, original_bytes)
 	SaveManager._recover_and_sync_slots()
 	await SaveManager.wait_for_cloud_writes()
-	assert(SaveManager.get_slot_data(slot_index).player.gold == 1, "Only changed copy lost to clock skew in " + name)
+	var installed: SaveData = SaveManager.get_slot_data(slot_index)
+	assert(installed.player.gold == 1, "Only changed copy lost to clock skew in " + name)
+	assert(installed.thumbnail_webp == remote_preview, "Cloud replacement lost matching preview in " + name)
 	assert(FileAccess.get_file_as_bytes(SaveManager._store.backup_path(slot_index)) == original_bytes, "Commit lost previous save in " + name)
 
 	_write_snapshot(base, slot_index, 9000, 2)
@@ -1056,17 +1059,21 @@ func _test_backup_rotation() -> void:
 	var store: LocalSaveStore = LocalSaveStore.new(directory.get_current_dir())
 	var data: SaveData = SaveData.new()
 	data.save_version = SaveData.CURRENT_VERSION
+	var previews: Array[PackedByteArray] = [_make_preview(Color.RED), _make_preview(Color.GREEN), _make_preview(Color.BLUE)]
 	for gold: int in [1, 2, 3]:
 		data.player.gold = gold
+		data.thumbnail_webp = previews[gold - 1]
 		assert(store.persist(0, data), "Could not rotate save with existing backup in " + name)
 	var backup: String = store.backup_path(0)
 	var displaced: String = backup + ".old"
 	assert(LocalSaveStore.read_snapshot(backup, 0).data.player.gold == 2, "Rotation lost preceding save in " + name)
+	assert(LocalSaveStore.read_snapshot(backup, 0).data.thumbnail_webp == previews[1], "Backup lost its matching preview in " + name)
 	assert(not FileAccess.file_exists(displaced), "Successful rotation left a displaced backup in " + name)
 	assert(DirAccess.rename_absolute(backup, displaced) == OK, "Could not stage interrupted rotation in " + name)
 	assert(DirAccess.rename_absolute(store.slot_path(0), store.tmp_path(0)) == OK, "Could not stage interrupted primary in " + name)
 	assert(store.read_slot(0, false).data.player.gold == 2, "Interrupted rotation hid the only committed backup in " + name)
 	assert(store.recover(0) and store.read_slot(0).data.player.gold == 3, "Interrupted rotation lost pending saves in " + name)
+	assert(store.read_slot(0).data.thumbnail_webp == previews[2], "Recovery lost pending snapshot preview in " + name)
 
 
 func _test_existing_cloud_conflict_copy() -> void:
@@ -1121,12 +1128,19 @@ func _on_cloud_sync_failed(_slot_index: int, operation: CloudSaveSync.Operation)
 	_cloud_failures.append(operation)
 
 
-func _write_snapshot(path: String, slot_index: int, timestamp: int, gold: int = 0) -> void:
+func _write_snapshot(path: String, slot_index: int, timestamp: int, gold: int = 0, preview: PackedByteArray = PackedByteArray()) -> void:
 	var data: SaveData = SaveData.new()
 	data.slot_index = slot_index
 	data.save_timestamp = timestamp
 	data.player.gold = gold
+	data.thumbnail_webp = preview
 	assert(SaveSnapshotCodec.write(path, data) == OK, "Cannot write snapshot fixture in " + name + ": " + path)
+
+
+func _make_preview(color: Color) -> PackedByteArray:
+	var image: Image = Image.create_empty(8, 8, false, Image.FORMAT_RGB8)
+	image.fill(color)
+	return image.save_webp_to_buffer()
 
 
 func _write_bytes(path: String, bytes: PackedByteArray) -> void:

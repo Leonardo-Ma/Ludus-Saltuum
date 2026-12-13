@@ -5,7 +5,6 @@
 [ext_resource type="Texture2D" uid="uid://b2ggug31fd52y" path="res://src/icons/16x16/star.png" id="2_06awo"]
 [ext_resource type="Texture2D" uid="uid://dj6mk6ic8le0p" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/save.png" id="2_auyt5"]
 [ext_resource type="Texture2D" uid="uid://bmdg7sc3tlyrv" path="res://src/icons/16x16/coins.png" id="3_auyt5"]
-[ext_resource type="Texture2D" uid="uid://8hkrepcpd520" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/10_editing/cursor_link.png" id="3_hqr8n"]
 [ext_resource type="Texture2D" uid="uid://cqgd6g3oujuj" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/play.png" id="5_06awo"]
 [ext_resource type="Texture2D" uid="uid://biqkiy2y3opd2" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/trash.png" id="6_06awo"]
 [ext_resource type="Script" uid="uid://b7vbaifph2qh7" path="res://src/ui/menus/save_menu/play_button.gd" id="8_53v2h"]
@@ -23,6 +22,11 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_preview_fallback"]
+atlas = ExtResource("2_auyt5")
+region = Rect2(0, 0, 256, 256)
+margin = Rect2(83, 0, 166, 0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hqr8n"]
 content_margin_left = 4.0
@@ -89,21 +93,18 @@ layout_mode = 2
 [node name="SaveContainer" type="HBoxContainer" parent="OuterMarginContainer/SaveFileMarginContainer/VBoxContainer" unique_id=1296166856]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="OuterMarginContainer/SaveFileMarginContainer/VBoxContainer/SaveContainer" unique_id=235496142]
+[node name="MarginContainer" type="MarginContainer" parent="OuterMarginContainer/SaveFileMarginContainer/VBoxContainer/SaveContainer" unique_id=1513916455]
 layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
 
-[node name="DiskIcon" type="TextureRect" parent="OuterMarginContainer/SaveFileMarginContainer/VBoxContainer/SaveContainer/HBoxContainer" unique_id=727825609]
-custom_minimum_size = Vector2(65, 40)
-layout_mode = 2
-texture = ExtResource("2_auyt5")
-expand_mode = 3
-stretch_mode = 5
-
-[node name="SaveTypeIcon" type="TextureRect" parent="OuterMarginContainer/SaveFileMarginContainer/VBoxContainer/SaveContainer/HBoxContainer" unique_id=566866501]
+[node name="Preview" type="TextureRect" parent="OuterMarginContainer/SaveFileMarginContainer/VBoxContainer/SaveContainer/MarginContainer" unique_id=566866501]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(112, 68)
 layout_mode = 2
-texture = ExtResource("3_hqr8n")
+size_flags_vertical = 4
+mouse_filter = 2
+texture = SubResource("AtlasTexture_preview_fallback")
 expand_mode = 1
 stretch_mode = 5
 

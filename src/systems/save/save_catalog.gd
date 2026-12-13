@@ -24,6 +24,7 @@ class SaveEntry:
 	var gold: int
 	var display_name: String
 	var display_name_modified_at_usec: int
+	var thumbnail_webp: PackedByteArray
 
 
 var _entries: Dictionary[int, SaveEntry] = { }
@@ -108,6 +109,7 @@ func index_snapshot(data: SaveData) -> void:
 	entry.gold = data.player.gold
 	entry.display_name = data.display_name
 	entry.display_name_modified_at_usec = data.display_name_modified_at_usec
+	entry.thumbnail_webp = data.thumbnail_webp
 	_entries[entry.slot_index] = entry
 
 

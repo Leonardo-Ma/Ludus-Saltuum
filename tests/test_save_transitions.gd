@@ -14,6 +14,16 @@ const MANUAL_SLOT: int = SaveCatalog.LEGACY_MANUAL_SLOTS - 1
 const AUTOSAVE_SLOT: int = SaveCatalog.LEGACY_MANUAL_SLOTS
 
 
+class ThumbnailCaptureProbe:
+	var encode: Callable
+	var requests: int = 0
+
+
+	func request() -> Callable:
+		requests += 1
+		return encode
+
+
 func run_tests() -> void:
 	var music_state_changed: Callable = MusicCoordinator._on_game_state_changed
 	ApplicationStateManager.state_changed.disconnect(music_state_changed)
@@ -31,6 +41,8 @@ func run_tests() -> void:
 	get_tree().root.add_child(world)
 	await get_tree().process_frame
 	await _test_main_menu_play()
+	_test_thumbnail_capture_registration()
+	_test_thumbnail_preserves_frame()
 
 	ChunkManager.stage_new_game_seed(4802)
 	ApplicationStateManager.set_play_time(99.0)
@@ -61,6 +73,23 @@ func run_tests() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 	ApplicationStateManager.state_changed.connect(music_state_changed)
+
+
+func _test_thumbnail_capture_registration() -> void:
+	var default_capture: Callable = SaveManager._capture_thumbnail
+	var provider: SaveThumbnailCapture = default_capture.get_object()
+	assert(provider != null and provider.get_parent() == SaveManager, "SaveManager did not own its thumbnail provider in " + name)
+
+
+func _test_thumbnail_preserves_frame() -> void:
+	var image: Image = Image.create_empty(200, 100, false, Image.FORMAT_RGB8)
+	image.fill(Color.GREEN)
+	image.fill_rect(Rect2i(0, 0, 20, 100), Color.RED)
+	image.fill_rect(Rect2i(180, 0, 20, 100), Color.BLUE)
+	var preview: Image = Image.new()
+	assert(preview.load_webp_from_buffer(ViewportThumbnailCapturer.encode_webp(image, Vector2i(80, 80))) == OK, "Preview did not decode in " + name)
+	assert(preview.get_size() == Vector2i(80, 40), "Preview changed frame aspect ratio in " + name)
+	assert(preview.get_pixel(0, 20).r > 0.8 and preview.get_pixel(79, 20).b > 0.8, "Preview cropped frame edges in " + name)
 
 
 func _test_main_menu_play() -> void:
@@ -263,15 +292,30 @@ func _test_quit_destinations(player: PlayerEntity) -> void:
 	PauseManager.request_pause("quit")
 	assert(SaveManager._write_thread == null and not SaveManager._recovery_pending, "Pausing tree for quit started recovery in " + name)
 	PauseManager.release_pause("quit")
+	var capture: ThumbnailCaptureProbe = ThumbnailCaptureProbe.new()
+	var image: Image = _make_preview_image(Color.CORNFLOWER_BLUE)
+	var preview: PackedByteArray = ViewportThumbnailCapturer.encode_webp(image, image.get_size())
+	var previous_capture: Callable = SaveManager._capture_thumbnail
+	capture.encode = _encode_preview_on_worker.bind(image)
+	SaveManager.configure_thumbnail_capture(capture.request)
+	ApplicationStateManager.state_changed.connect(
+		func(state: ApplicationStateManager.GameState, _previous: ApplicationStateManager.GameState) -> void:
+			assert(state == ApplicationStateManager.GameState.PAUSED and capture.requests == 1, "Pause menu was notified before capture in " + name),
+		CONNECT_ONE_SHOT,
+	)
 	ApplicationStateManager.request_pause()
 	SaveManager._finish_pending_write()
 	assert(SaveManager.get_slot_data(recovery_slot).player.gold == 10, "Pause missed recovery slot in " + name)
+	assert(SaveManager.get_slot_data(recovery_slot).thumbnail_webp == preview, "Pause missed completed thumbnail in " + name)
 	var backup_path: String = SaveManager._store.backup_path(recovery_slot)
 	var backup_hash: String = FileAccess.get_sha256(backup_path)
 	var primary_hash: String = FileAccess.get_sha256(SaveManager._store.slot_path(recovery_slot))
 	SaveManager.save_for_quit()
+	SaveManager.configure_thumbnail_capture(previous_capture)
 	assert(FileAccess.get_sha256(backup_path) == backup_hash, "Unchanged quit rotated recovery backup in " + name)
 	assert(FileAccess.get_sha256(SaveManager._store.slot_path(recovery_slot)) == primary_hash, "Unchanged quit rewrote recovery in " + name)
+	assert(SaveManager.get_slot_data(recovery_slot).thumbnail_webp == preview, "Unchanged quit lost committed preview in " + name)
+	assert(capture.requests == 1, "Quit requested a new screenshot in " + name)
 	ApplicationStateManager.request_open_menu(ApplicationStateManager.GameState.SAVE_MENU)
 	CheckpointManager.checkpoint_loaded.connect(_on_checkpoint_loaded, CONNECT_ONE_SHOT)
 	assert(SaveManager.load_from_slot(timed_slot), "Autosave could not resume in " + name)
@@ -365,19 +409,29 @@ func _test_autosave_history(player: PlayerEntity) -> void:
 	var first_timed_slot: int = SaveCatalog.auto_slot_id(playthrough_id, 1)
 	assert(SaveManager.get_slot_data(first_timed_slot).player.gold == 200, "Rotation missed oldest timed save in " + name)
 	assert(SaveManager.get_slot_data(recovery_slot).player.gold == 100, "Timed rotation overwrote recovery in " + name)
+	var capture: ThumbnailCaptureProbe = ThumbnailCaptureProbe.new()
+	var previous_capture: Callable = SaveManager._capture_thumbnail
+	var image: Image = _make_preview_image(Color.CORNFLOWER_BLUE)
+	capture.encode = _encode_preview_on_worker.bind(image)
+	SaveManager.configure_thumbnail_capture(capture.request)
 	economy.gold = 300
 	SaveManager._on_auto_save()
+	assert(capture.requests == 1 and SaveManager._write_thread != null, "Autosave did not start writing after capture in " + name)
 	economy.gold = 400
 	SaveManager.save_for_quit()
 	var second_timed_slot: int = SaveCatalog.auto_slot_id(playthrough_id, 2)
 	assert(SaveManager.get_slot_data(second_timed_slot).display_name == "History", "Timed autosave lost playthrough name in " + name)
 	assert(SaveManager.get_slot_data(second_timed_slot).player.gold == 300, "Quit dropped pending timed autosave in " + name)
+	assert(not SaveManager.get_slot_data(second_timed_slot).thumbnail_webp.is_empty(), "Quit dropped pending autosave preview in " + name)
 	assert(SaveManager.get_slot_data(recovery_slot).player.gold == 400, "Quit did not refresh recovery in " + name)
+	assert(capture.requests == 1, "Shutdown requested another screenshot in " + name)
 	assert(SaveManager.get_autosaves(playthrough_id).size() == 6, "Repeated saves exceeded history capacity in " + name)
 	assert(SaveManager.get_latest_slot(playthrough_id) == recovery_slot, "Playthrough missed the latest recovery in " + name)
 	ApplicationStateManager.set_play_time(3723.25)
 	economy.score = 9876
 	ApplicationStateManager.request_pause()
+	assert(capture.requests == 2, "Quit preparation suppressed later thumbnail capture in " + name)
+	SaveManager.configure_thumbnail_capture(previous_capture)
 	ApplicationStateManager.request_open_menu(ApplicationStateManager.GameState.SAVE_MENU)
 	await _test_save_browser(playthrough_id, recovery_slot, player)
 	assert(not SaveManager.has_save(playthrough_id), "Saving created a detached snapshot in " + name)
@@ -439,6 +493,7 @@ func _test_save_browser(playthrough_id: int, recovery_slot: int, player: PlayerE
 		"Playthrough and recovery timestamps used different formats in " + name,
 	)
 	await _test_save_browser_focus_navigation(viewport, browser, row)
+	_test_hidden_preview_refresh(browser, row, recovery_slot)
 
 	economy.gold = 450
 	SaveManager._on_gameplay_paused()
@@ -455,6 +510,41 @@ func _test_save_browser(playthrough_id: int, recovery_slot: int, player: PlayerE
 
 	_test_new_game_from_pause(browser, economy, player.health)
 	viewport.queue_free()
+
+
+func _test_hidden_preview_refresh(browser: SaveMenu, row: SaveFileItem, slot_index: int) -> void:
+	var original: Texture2D = row._preview.texture
+	assert(
+		original is ImageTexture and browser._history_items[0]._preview.texture == original,
+		"History and playthrough did not share cached preview in " + name,
+	)
+	browser.hide()
+	var replacement: SaveData = SaveManager.get_slot_data(slot_index)
+	replacement.thumbnail_webp = _make_preview_image(Color.ORANGE_RED).save_webp_to_buffer()
+	assert(SaveManager._store.persist(slot_index, replacement), "Could not replace thumbnail fixture in " + name)
+	SaveManager._index_slot(slot_index)
+	SaveManager.save_changed.emit(slot_index)
+	assert(not browser._previews.has(slot_index), "Hidden browser kept stale thumbnail cache entry in " + name)
+	browser.show()
+	assert(
+		row._preview.texture is ImageTexture and row._preview.texture != original,
+		"Reopened browser did not decode replacement preview in " + name,
+	)
+	assert(
+		row._preview.texture.get_image().get_pixel(0, 0).is_equal_approx(Color.ORANGE_RED),
+		"Reopened browser displayed different preview in " + name,
+	)
+
+
+func _make_preview_image(color: Color) -> Image:
+	var image: Image = Image.create_empty(8, 8, false, Image.FORMAT_RGB8)
+	image.fill(color)
+	return image
+
+
+static func _encode_preview_on_worker(image: Image) -> PackedByteArray:
+	assert(OS.has_feature("web") or not Thread.is_main_thread(), "Thumbnail encoder ran on main thread in test_save_transitions")
+	return ViewportThumbnailCapturer.encode_webp(image, image.get_size())
 
 
 func _test_save_browser_focus_navigation(viewport: SubViewport, browser: SaveMenu, history_source: SaveFileItem) -> void:

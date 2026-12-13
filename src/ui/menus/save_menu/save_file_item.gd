@@ -23,6 +23,8 @@ var _rename_with_keyboard: bool = false
 @onready var _delete_button: UIButton = %DeleteButton
 @onready var _rename_button: Button = %RenameButton
 @onready var _selection_outline: Panel = %SelectionOutline
+@onready var _preview: TextureRect = %Preview
+@onready var _fallback_preview: Texture2D = _preview.texture
 
 
 func _ready() -> void:
@@ -41,8 +43,9 @@ func _ready() -> void:
 
 #region Save details
 ## Updates numeric metadata displayed for this entry and its playthrough name
-func setup(entry: SaveCatalog.SaveEntry, display_name: String, timestamp: String) -> void:
+func setup(entry: SaveCatalog.SaveEntry, display_name: String, timestamp: String, preview: Texture2D = null) -> void:
 	_playthrough_id = entry.playthrough_id
+	_preview.texture = preview if preview != null else _fallback_preview
 	_save_name_label.text = display_name
 	_rename_button.show()
 	_score_label.text = str(entry.score)

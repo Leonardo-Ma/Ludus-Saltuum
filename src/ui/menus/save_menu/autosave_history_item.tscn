@@ -21,6 +21,11 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_preview_fallback"]
+atlas = ExtResource("2_auto")
+region = Rect2(0, 0, 256, 256)
+margin = Rect2(82.5, 0, 165, 0)
+
 [node name="AutosaveHistoryItem" type="PanelContainer" unique_id=2073529947]
 visible = false
 custom_minimum_size = Vector2(0, 36)
@@ -32,11 +37,13 @@ script = ExtResource("1_history")
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="AutosaveIcon" type="TextureRect" parent="Contents" unique_id=2105800354]
-custom_minimum_size = Vector2(17, 17)
+[node name="Preview" type="TextureRect" parent="Contents" unique_id=2105800354]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(46, 28)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("2_auto")
+texture = SubResource("AtlasTexture_preview_fallback")
 expand_mode = 1
 stretch_mode = 5
 

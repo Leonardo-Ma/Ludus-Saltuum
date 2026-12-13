@@ -1,13 +1,20 @@
 class_name SaveSnapshotCodec
 extends RefCounted
 
-## Writes editable JSON snapshots (.sav) and reads earlier text resource saves
+## Writes cloud-compatible JSON snapshots and reads JSON and legacy text resources
 
 const LEGACY_MAGIC: int = 0x5f64675b # [gd_
+const RIFF_MAGIC: int = 0x46464952 # RIFF
+const WEBP_MAGIC: int = 0x50424557 # WEBP
 const MAX_SNAPSHOT_BYTES: int = 100 * 1024 * 1024
+const MAX_THUMBNAIL_BYTES: int = 256 * 1024
+const MAX_BASE64_THUMBNAIL_CHARS: int = 349_528 # 4 * ceil(MAX_THUMBNAIL_BYTES / 3)
 const TEXT_VERSION_KEY: String = "ludus_save_version"
+const THUMBNAIL_KEY: String = "thumbnail_webp"
 const FIRST_TEXT_VERSION: int = 4
 const MAX_EXACT_JSON_INT: int = 9_007_199_254_740_991
+
+static var _thumbnail_base64_pattern: RegEx = RegEx.create_from_string("\\A[A-Za-z0-9+/]+={0,2}\\z")
 
 
 #region Text snapshots
@@ -32,7 +39,12 @@ static func write(path: String, data: SaveData) -> Error:
 	# Native encoding exposes numeric components of transforms and vectors
 	if not _contains_only_data(document):
 		return ERR_INVALID_DATA
+	# Keep optional preview with gameplay data for backup rotation and cloud sync
+	if _is_webp(snapshot.thumbnail_webp):
+		document[THUMBNAIL_KEY] = Marshalls.raw_to_base64(snapshot.thumbnail_webp)
 	var bytes: PackedByteArray = (JSON.stringify(document, "\t", false, true) + "\n").to_utf8_buffer()
+	if bytes.size() > MAX_SNAPSHOT_BYTES and document.erase(THUMBNAIL_KEY):
+		bytes = (JSON.stringify(document, "\t", false, true) + "\n").to_utf8_buffer()
 	if bytes.size() > MAX_SNAPSHOT_BYTES:
 		return ERR_INVALID_DATA
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
@@ -78,7 +90,26 @@ static func _read_text(source: String) -> SaveData:
 	var version: int = _get_text_version(document)
 	if version < FIRST_TEXT_VERSION or version > SaveData.CURRENT_VERSION:
 		return null
-	return _decode_snapshot(document, version)
+	var data: SaveData = _decode_snapshot(document, version)
+	if data != null:
+		data.thumbnail_webp = _decode_thumbnail(document.get(THUMBNAIL_KEY))
+	return data
+
+
+static func _decode_thumbnail(value: Variant) -> PackedByteArray:
+	if not (value is String) or value.is_empty() or value.length() > MAX_BASE64_THUMBNAIL_CHARS or value.length() % 4 != 0:
+		return PackedByteArray()
+	if _thumbnail_base64_pattern.search(value) == null:
+		return PackedByteArray()
+	var bytes: PackedByteArray = Marshalls.base64_to_raw(value)
+	return bytes if _is_webp(bytes) else PackedByteArray()
+
+
+static func _is_webp(bytes: PackedByteArray) -> bool:
+	return (
+		bytes.size() >= 20 and bytes.size() <= MAX_THUMBNAIL_BYTES and bytes.decode_u32(0) == RIFF_MAGIC
+		and bytes.decode_u32(8) == WEBP_MAGIC and bytes.decode_u32(4) == bytes.size() - 8
+	)
 
 
 static func _parse_text(source: String) -> Variant:
@@ -183,7 +214,8 @@ static func _decode_fields(section: Resource, fields: Dictionary) -> bool:
 static func _is_data_field(property: Dictionary) -> bool:
 	const SAVED_SCRIPT_FIELD: int = PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_SCRIPT_VARIABLE
 	return (
-		(property["usage"] & SAVED_SCRIPT_FIELD) == SAVED_SCRIPT_FIELD and property["type"] != TYPE_OBJECT and property["name"] != &"unlocked_skills"
+		(property["usage"] & SAVED_SCRIPT_FIELD) == SAVED_SCRIPT_FIELD and property["type"] != TYPE_OBJECT
+		and property["name"] != &"unlocked_skills" and property["name"] != &"thumbnail_webp"
 	)
 
 

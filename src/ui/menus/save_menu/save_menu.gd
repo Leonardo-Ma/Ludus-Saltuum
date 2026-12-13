@@ -7,6 +7,7 @@ extends MenuScreen
 const SAVE_ROW: PackedScene = preload("uid://cjtdgmmp28fgb") # save_file_item.tscn
 
 var _rows: Dictionary[int, SaveFileItem] = { }
+var _previews: Dictionary[int, ImageTexture] = { }
 var _selected_playthrough: int = -1
 
 @onready var _slots: VBoxContainer = %SaveSlotsContainer
@@ -28,7 +29,7 @@ func _ready() -> void:
 
 #region Playthrough list and navigation
 func _on_visibility_changed() -> void:
-	if visible:
+	if is_visible_in_tree():
 		_refresh_all()
 		_focus_selected.call_deferred()
 
@@ -47,7 +48,7 @@ func _refresh_all() -> void:
 			row.delete_requested.connect(_on_save_file_item_delete_requested)
 			row.rename_requested.connect(_on_save_file_item_rename_requested)
 			row.inspected.connect(_select_playthrough)
-		row.setup(entry, SaveManager.get_playthrough_display_name(entry.playthrough_id), _format_timestamp(entry.timestamp))
+		row.setup(entry, SaveManager.get_playthrough_display_name(entry.playthrough_id), _format_timestamp(entry.timestamp), _get_preview(entry))
 		_slots.move_child(row, index)
 		current[entry.playthrough_id] = row
 	var selected_removed: bool = not current.has(_selected_playthrough)
@@ -81,7 +82,8 @@ func _refresh_all() -> void:
 		_focus_selected.call_deferred()
 
 
-func _on_save_changed(_slot_index: int) -> void:
+func _on_save_changed(slot_index: int) -> void:
+	_previews.erase(slot_index)
 	if is_visible_in_tree():
 		_refresh_all()
 
@@ -94,6 +96,22 @@ func _focus_selected() -> void:
 		row.focus_load()
 	else:
 		_new_playthrough.grab_focus()
+
+#endregion
+
+
+#region Snapshot previews
+func _get_preview(entry: SaveCatalog.SaveEntry) -> ImageTexture:
+	if entry == null:
+		return null
+	if not _previews.has(entry.slot_index):
+		var texture: ImageTexture
+		if not entry.thumbnail_webp.is_empty():
+			var image: Image = Image.new()
+			if image.load_webp_from_buffer(entry.thumbnail_webp) == OK:
+				texture = ImageTexture.create_from_image(image)
+		_previews[entry.slot_index] = texture
+	return _previews[entry.slot_index]
 
 #endregion
 
@@ -158,7 +176,7 @@ func _select_playthrough(playthrough_id: int) -> void:
 	for index: int in _history_items.size():
 		var item: AutosaveHistoryItem = _history_items[index]
 		var entry: SaveCatalog.SaveEntry = history[index] if index < history.size() else null
-		item.setup(entry, _format_timestamp(entry.timestamp).replace(" ", "\n") if entry != null else "")
+		item.setup(entry, _format_timestamp(entry.timestamp).replace(" ", "\n") if entry != null else "", _get_preview(entry))
 		if entry == null:
 			continue
 		item.play_button.focus_neighbor_left = item.play_button.get_path_to(row.get_load_button())

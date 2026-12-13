@@ -38,6 +38,7 @@ var _write_thread: Thread
 var _restart_timer_after_write: bool = false
 var _finishing_local_shutdown: bool = false
 var _pending_snapshot: SaveData
+var _capture_thumbnail: Callable
 var _active_playthrough: int = -1
 var _cloud_thread: Thread
 var _pending_cloud_slots: Dictionary[int, bool] = { }
@@ -56,6 +57,9 @@ func _ready() -> void:
 	configure_cloud_backend(backend)
 
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	var thumbnail_capture: SaveThumbnailCapture = SaveThumbnailCapture.new()
+	add_child(thumbnail_capture, false, Node.INTERNAL_MODE_BACK)
+	configure_thumbnail_capture(thumbnail_capture.capture_encoder)
 	var directory_error: Error = DirAccess.make_dir_recursive_absolute(_store.directory)
 	if directory_error != OK:
 		push_error("%s could not create save directory (%d)" % [name, directory_error])
@@ -338,13 +342,17 @@ func _on_gameplay_paused() -> void:
 	_try_save_automatic()
 
 
-## Drains an active write and saves any gameplay changes before cloud shutdown
+## Registers an optional viewport capture that supplies CPU-only WebP encoding work during the save
+func configure_thumbnail_capture(capture: Callable) -> void:
+	_capture_thumbnail = capture
+
+
+## Persists any pending snapshot and remaining gameplay changes before cloud shutdown
 func save_for_quit() -> void:
 	if _finishing_local_shutdown:
 		return
 	_finishing_local_shutdown = true
-	if _write_thread != null:
-		_finish_pending_write()
+	_finish_pending_write()
 	if _auto_pending and _can_save() and ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING):
 		var auto_number: int = _get_next_auto_number()
 		if auto_number > 0:
@@ -365,7 +373,7 @@ func save_for_quit() -> void:
 
 
 func _try_save_automatic() -> void:
-	if _finishing_local_shutdown or _write_thread != null or not _can_save():
+	if ApplicationStateManager.is_quitting() or _finishing_local_shutdown or _pending_snapshot != null or not _can_save():
 		return
 	if _recovery_pending:
 		var number: int = _get_recovery_number()
@@ -390,28 +398,30 @@ func _capture_autosave(number: int) -> SaveData:
 	return data
 
 
-func _start_background_write(number: int, restart_timer: bool, reuse_unchanged_primary: bool = false) -> void:
+func _start_background_write(number: int, restart_timer: bool) -> void:
 	if number < 1:
 		if restart_timer:
 			_auto_timer.start()
 		return
 	request_save_block(WRITING)
 	var data: SaveData = _capture_autosave(number).duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+	_pending_snapshot = data
+	_restart_timer_after_write = restart_timer
+	var encode: Callable = _capture_thumbnail.call() if _capture_thumbnail.is_valid() else Callable()
 	if not OS.has_feature("web"):
 		var thread: Thread = Thread.new()
-		if thread.start(_run_write.bind(_store, data, reuse_unchanged_primary, _on_background_write_finished)) == OK:
-			_pending_snapshot = data
-			_restart_timer_after_write = restart_timer
+		if thread.start(_run_write.bind(_store, data, encode, _on_background_write_finished)) == OK:
 			_write_thread = thread
 			return
-	if _store.persist(data.slot_index, data, reuse_unchanged_primary):
-		_publish_write(data)
-	_finish_autosave(restart_timer)
+	_complete_pending_write(_run_write(_store, data, encode, Callable()))
 
 
-static func _run_write(store: LocalSaveStore, data: SaveData, reuse_unchanged_primary: bool, completed: Callable) -> bool:
-	var persisted: bool = store.persist(data.slot_index, data, reuse_unchanged_primary)
-	completed.call_deferred(data)
+static func _run_write(store: LocalSaveStore, data: SaveData, encode: Callable, completed: Callable) -> bool:
+	if encode.is_valid():
+		data.thumbnail_webp = encode.call()
+	var persisted: bool = store.persist(data.slot_index, data)
+	if completed.is_valid():
+		completed.call_deferred(data)
 	return persisted
 
 
@@ -424,9 +434,13 @@ func _finish_pending_write() -> void:
 	if _write_thread == null:
 		return
 	var persisted: bool = _write_thread.wait_to_finish()
+	_write_thread = null
+	_complete_pending_write(persisted)
+
+
+func _complete_pending_write(persisted: bool) -> void:
 	var data: SaveData = _pending_snapshot
 	var restart_timer: bool = _restart_timer_after_write
-	_write_thread = null
 	_pending_snapshot = null
 	if persisted:
 		_publish_write(data)
@@ -464,7 +478,7 @@ func _write_recovery() -> int:
 		return -1
 	request_save_block(WRITING)
 	var data: SaveData = _capture_autosave(number)
-	var persisted: bool = _persist_and_publish_slot(data.slot_index, data)
+	var persisted: bool = _persist_and_publish_slot(data.slot_index, data, true)
 	release_save_block(WRITING)
 	return data.slot_index if persisted else -1
 
@@ -497,8 +511,8 @@ func _get_next_auto_number() -> int:
 	return _catalog.next_auto_number(_active_playthrough, _can_write_slot)
 
 
-func _persist_and_publish_slot(slot_index: int, data: SaveData) -> bool:
-	if not _can_write_slot(slot_index) or not _store.persist(slot_index, data):
+func _persist_and_publish_slot(slot_index: int, data: SaveData, reuse_unchanged_primary: bool = false) -> bool:
+	if not _can_write_slot(slot_index) or not _store.persist(slot_index, data, reuse_unchanged_primary):
 		return false
 	_publish_write(data)
 	return true

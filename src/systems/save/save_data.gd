@@ -27,6 +27,8 @@ const LEGACY_IMPLICIT_VERSION: int = 2
 @export var auto_save_number: int = 0
 ## Identifies the original cloud snapshot when this recovery copy was forked
 @export var cloud_conflict_source: String = ""
+## Optional WebP preview for this gameplay snapshot
+@export_storage var thumbnail_webp: PackedByteArray
 
 @export var player: PlayerSaveData = PlayerSaveData.new()
 @export var world: WorldSaveData = WorldSaveData.new()

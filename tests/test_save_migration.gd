@@ -21,6 +21,7 @@ func run_tests() -> void:
 	_test_future_version()
 	_test_legacy_version_section()
 	_test_text_snapshot()
+	_test_thumbnail_snapshots()
 	_test_non_finite_text_snapshot()
 	_test_resource_snapshot()
 	print("Save version test completed (%d version)." % saves)
@@ -30,6 +31,7 @@ func _test_save_migration(path: String) -> void:
 	var snapshot: LocalSaveStore.SlotSnapshot = LocalSaveStore.read_snapshot(path, LocalSaveStore.parse_slot_id(path.get_file()))
 	assert(snapshot != null, "Save failed to load: %s in %s" % [path, name])
 	var data: SaveData = snapshot.data
+	assert(data.thumbnail_webp.is_empty(), "Legacy save unexpectedly had a preview in " + name)
 	var uses_path_based_ids: bool = data.save_version < 3 and data.world.entity_id_version == 0
 
 	var migrated: bool = SaveMigration.upgrade(data)
@@ -118,6 +120,7 @@ func _test_text_snapshot() -> void:
 	assert(FileAccess.open(path, FileAccess.WRITE).store_string(edited), "Could not edit the text snapshot in " + name)
 	var snapshot: LocalSaveStore.SlotSnapshot = LocalSaveStore.read_snapshot(path, 0)
 	assert(snapshot != null and snapshot.data.player.gold == 135, "Text edit did not load in " + name)
+	assert(snapshot.data.thumbnail_webp.is_empty(), "Original JSON snapshot unexpectedly had a preview in " + name)
 	assert(snapshot.data.world.entity_states.has(&"switch"), "StringName key did not round trip in " + name)
 	assert(snapshot.data.chunks.chunk_key_to_scene_uid.has(3), "Integer key did not round trip in " + name)
 	assert(snapshot.data.player.unlocked_skill_ids.is_same_typed(data.player.unlocked_skill_ids), "Skill array lost its type in " + name)
@@ -134,6 +137,28 @@ func _test_text_snapshot() -> void:
 	assert(FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(document)), "Could not stage compact future text in " + name)
 	assert(LocalSaveStore.has_future_version(path), "Future text snapshot was not protected in " + name)
 	assert(SaveSnapshotCodec.read(path) == null, "Future text snapshot was readable in " + name)
+
+
+func _test_thumbnail_snapshots() -> void:
+	var directory: DirAccess = DirAccess.create_temp("ludus-thumbnail-save")
+	assert(directory != null, "Could not create thumbnail snapshot fixture in " + name)
+	var path: String = directory.get_current_dir().path_join("slot_0.sav")
+	var data: SaveData = SaveData.new()
+	data.player.gold = 7
+	var image: Image = Image.create_empty(8, 8, false, Image.FORMAT_RGB8)
+	image.fill(Color.CORNFLOWER_BLUE)
+	data.thumbnail_webp = image.save_webp_to_buffer()
+	assert(SaveSnapshotCodec.write(path, data) == OK, "Could not write JSON with WebP preview in " + name)
+	var decoded: SaveData = SaveSnapshotCodec.read(path)
+	assert(decoded != null and decoded.thumbnail_webp == data.thumbnail_webp, "JSON did not preserve WebP bytes in " + name)
+	decoded.thumbnail_webp = PackedByteArray()
+	assert(SaveSnapshotCodec.has_same_state(decoded, data), "Preview affected gameplay equality in " + name)
+	var source: String = FileAccess.get_file_as_string(path)
+	var encoded: String = Marshalls.raw_to_base64(data.thumbnail_webp)
+	for damaged: String in ["!bad", encoded.substr(0, encoded.length() - 4), "YWJjZA=="]:
+		assert(FileAccess.open(path, FileAccess.WRITE).store_string(source.replace(encoded, damaged)), "Could not stage damaged preview in " + name)
+		decoded = SaveSnapshotCodec.read(path)
+		assert(decoded != null and decoded.player.gold == 7 and decoded.thumbnail_webp.is_empty(), "Damaged preview prevented load in " + name)
 
 
 func _test_non_finite_text_snapshot() -> void:

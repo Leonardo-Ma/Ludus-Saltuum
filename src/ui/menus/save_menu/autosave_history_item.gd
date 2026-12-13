@@ -9,6 +9,8 @@ var slot_index: int = -1
 
 @onready var play_button: UIButton = %Play
 @onready var _timestamp: Label = %Timestamp
+@onready var _preview: TextureRect = %Preview
+@onready var _fallback_preview: Texture2D = _preview.texture
 
 
 func _ready() -> void:
@@ -16,7 +18,8 @@ func _ready() -> void:
 
 
 ## Updates slot details or hides empty row
-func setup(entry: SaveCatalog.SaveEntry, timestamp: String) -> void:
+func setup(entry: SaveCatalog.SaveEntry, timestamp: String, preview: Texture2D = null) -> void:
+	_preview.texture = preview if preview != null else _fallback_preview
 	if entry == null:
 		slot_index = -1
 		hide()

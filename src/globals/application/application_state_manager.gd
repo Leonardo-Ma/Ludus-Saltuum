@@ -186,6 +186,10 @@ func request_quit() -> void:
 	_finish_quit.call_deferred()
 
 
+func is_quitting() -> bool:
+	return _quit_in_progress
+
+
 func _finish_quit() -> void:
 	PauseManager.request_pause("quit")
 	quit_requested.emit()

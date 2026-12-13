@@ -65,6 +65,7 @@ func _persist_snapshot(slot_index: int, data: SaveData, reuse_unchanged_primary:
 	):
 		data.save_timestamp = previous.data.save_timestamp
 		data.save_modified_at_usec = previous.data.save_modified_at_usec
+		data.thumbnail_webp = previous.data.thumbnail_webp
 		_remove_legacy_snapshots(slot_index)
 		return true
 	if update_gameplay_revision:
@@ -76,10 +77,12 @@ func _persist_snapshot(slot_index: int, data: SaveData, reuse_unchanged_primary:
 		push_error("LocalSaveStore: failed writing tmp for slot %d (error %d)" % [slot_index, err])
 		return false
 
-	if read_snapshot(tmp, slot_index) == null:
+	var verified: SlotSnapshot = read_snapshot(tmp, slot_index)
+	if verified == null:
 		push_error("LocalSaveStore: tmp verification failed for slot %d, aborting commit" % [slot_index])
 		return false
 	if _replace_primary(slot_index, tmp):
+		data.thumbnail_webp = verified.data.thumbnail_webp
 		_remove_legacy_snapshots(slot_index)
 		return true
 	if read_snapshot(slot_path(slot_index), slot_index) != null:
