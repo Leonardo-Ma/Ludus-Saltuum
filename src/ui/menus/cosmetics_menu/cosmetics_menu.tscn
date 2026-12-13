@@ -18,6 +18,7 @@
 [ext_resource type="Resource" uid="uid://c6ssrsxo071c3" path="res://src/entities/resources/weapon_cosmetics_catalog.tres" id="18_weaponcat"]
 [ext_resource type="Resource" uid="uid://dy284tdy0g37r" path="res://src/entities/resources/off_hand_cosmetics_catalog.tres" id="19_offhandcat"]
 [ext_resource type="Texture2D" uid="uid://cj4aarbpr2nbv" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/3_gear/shield-02.png" id="20_shield"]
+[ext_resource type="Script" uid="uid://bv36tci0xuy2r" path="res://src/ui/helpers/focus_scroll_container.gd" id="21_focus_scroll"]
 
 [node name="CosmeticsMenu" type="Control" unique_id=1586382864]
 layout_mode = 3
@@ -157,6 +158,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
+script = ExtResource("21_focus_scroll")
 
 [node name="CostumesTab" type="HFlowContainer" parent="RootContainer/CosmeticsContainer/MarginContainer/VBoxContainer/Tabs/CostumesScroll" unique_id=900826147 node_paths=PackedStringArray("scroll_container")]
 unique_name_in_owner = true
@@ -176,6 +178,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
+script = ExtResource("21_focus_scroll")
 
 [node name="WeaponsTab" type="HFlowContainer" parent="RootContainer/CosmeticsContainer/MarginContainer/VBoxContainer/Tabs/WeaponsScroll" unique_id=2088802970 node_paths=PackedStringArray("scroll_container")]
 unique_name_in_owner = true
@@ -195,6 +198,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
+script = ExtResource("21_focus_scroll")
 
 [node name="OffHandTab" type="HFlowContainer" parent="RootContainer/CosmeticsContainer/MarginContainer/VBoxContainer/Tabs/OffHandScroll" unique_id=1237297202 node_paths=PackedStringArray("scroll_container")]
 unique_name_in_owner = true

@@ -11,13 +11,16 @@ var _selected_playthrough: int = -1
 
 @onready var _slots: VBoxContainer = %SaveSlotsContainer
 @onready var _new_playthrough: UIButton = %NewPlaythrough
+@onready var _playthrough_scroll: FocusScrollContainer = %PlaythroughScroll
 @onready var _history_pane: VBoxContainer = %HistoryPane
+@onready var _history_scroll: FocusScrollContainer = %HistoryScroll
 @onready var _history_items: Array[AutosaveHistoryItem] = [%Auto1, %Auto2, %Auto3, %Auto4, %Auto5, %Auto6]
 
 
 func _ready() -> void:
 	for item: AutosaveHistoryItem in _history_items:
 		item.play_requested.connect(_on_autosave_play_requested)
+		_history_scroll.register_item(item, [item.play_button])
 	_new_playthrough.pressed.connect(SaveManager.start_new_playthrough)
 	SaveManager.save_changed.connect(_on_save_changed)
 	visibility_changed.connect(_on_visibility_changed)
@@ -39,6 +42,7 @@ func _refresh_all() -> void:
 		if row == null:
 			row = SAVE_ROW.instantiate()
 			_slots.add_child(row)
+			_playthrough_scroll.register_item(row, row.get_focus_controls())
 			row.play_requested.connect(_on_save_file_item_play_requested)
 			row.delete_requested.connect(_on_save_file_item_delete_requested)
 			row.rename_requested.connect(_on_save_file_item_rename_requested)

@@ -77,6 +77,11 @@ func get_load_button() -> UIButton:
 	return _play_button
 
 
+## Exposes actions that reveal this row when focused
+func get_focus_controls() -> Array[Control]:
+	return [_play_button, _rename_button, _delete_button]
+
+
 func link_history(button: UIButton) -> void:
 	_delete_button.focus_neighbor_right = _delete_button.get_path_to(button) if button != null else ^""
 	if button != null:

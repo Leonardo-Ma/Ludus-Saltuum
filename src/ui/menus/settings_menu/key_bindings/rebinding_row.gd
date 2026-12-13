@@ -44,6 +44,11 @@ func setup(action: StringName) -> void:
 	_on_device_changed(InputManager.active_device)
 
 
+## Exposes actions that reveal this row when focused
+func get_focus_controls() -> Array[Control]:
+	return [_key_button, _reset_button]
+
+
 func set_listening(active: bool) -> void:
 	_listening = active
 	_key_button.disabled = active

@@ -12,7 +12,8 @@ extends VBoxContainer
 @onready var assets_container: VBoxContainer = %AssetsContainer
 
 
-func setup(section: CreditSection) -> void:
+## Populates section and returns its asset rows in display order
+func setup(section: CreditSection) -> Array[CreditAssetView]:
 	icon.texture = section.icon
 	title_label.text = section.display_name
 
@@ -24,7 +25,10 @@ func setup(section: CreditSection) -> void:
 		people_container.add_child(person_view)
 		person_view.setup(person)
 
+	var asset_views: Array[CreditAssetView] = []
 	for asset: CreditAsset in section.assets:
 		var asset_view: CreditAssetView = asset_scene.instantiate()
 		assets_container.add_child(asset_view)
 		asset_view.setup(asset)
+		asset_views.append(asset_view)
+	return asset_views

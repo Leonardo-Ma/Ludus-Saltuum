@@ -9,6 +9,7 @@ var _listening: StringName = &""
 var _rows: Dictionary[StringName, RebindingRow] = { }
 
 @onready var _container: VBoxContainer = %RowsContainer
+@onready var _scroll: FocusScrollContainer = %ScrollContainer
 
 
 func _ready() -> void:
@@ -37,6 +38,7 @@ func _populate() -> void:
 		_container.add_child(row)
 		_rows[action] = row
 		row.setup(action)
+		_scroll.register_item(row, row.get_focus_controls())
 		row.rebind_requested.connect(_start_listening)
 		row.reset_requested.connect(InputBindingManager.reset_action)
 	_refresh_conflicts()

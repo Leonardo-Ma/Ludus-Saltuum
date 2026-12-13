@@ -16,7 +16,7 @@ extends HFlowContainer
 	set(value):
 		card_scene = value
 		_rebuild()
-@export var scroll_container: ScrollContainer
+@export var scroll_container: FocusScrollContainer
 @export_tool_button("Rebuild", "Reload") var rebuild_action: Callable = _rebuild
 
 var _economy: EconomyController
@@ -54,9 +54,4 @@ func _rebuild() -> void:
 		if not Engine.is_editor_hint():
 			card.bind_player_features(_economy, _cosmetics)
 			if scroll_container != null:
-				card.purchase_focused.connect(_ensure_card_visible.bind(card))
-
-
-func _ensure_card_visible(card: CosmeticCard) -> void:
-	if card.size.y <= scroll_container.get_v_scroll_bar().page:
-		scroll_container.ensure_control_visible(card)
+				scroll_container.register_item(card, card.get_focus_controls())

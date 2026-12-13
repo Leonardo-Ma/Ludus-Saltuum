@@ -404,7 +404,8 @@ func _test_save_browser(playthrough_id: int, recovery_slot: int, player: PlayerE
 	var scroll: ScrollContainer = browser.get_node(^"%PlaythroughScroll")
 	var empty_layout: Rect2 = scroll.get_global_rect()
 	assert(absf(empty_layout.get_center().x - viewport.size.x / 2.0) <= 0.5, "Playthroughs were off center in " + name)
-	scroll.ensure_control_visible(row)
+	row.focus_load()
+	browser._select_playthrough(-1)
 	await get_tree().process_frame
 	var hover: InputEventMouseMotion = InputEventMouseMotion.new()
 	hover.position = row.get_global_rect().position + Vector2(row.size.x / 2.0, 24.0)
@@ -437,6 +438,7 @@ func _test_save_browser(playthrough_id: int, recovery_slot: int, player: PlayerE
 		row._save_date_label.text == expected_timestamp.replace("\n", " "),
 		"Playthrough and recovery timestamps used different formats in " + name,
 	)
+	await _test_save_browser_focus_navigation(viewport, browser, row)
 
 	economy.gold = 450
 	SaveManager._on_gameplay_paused()
@@ -453,6 +455,54 @@ func _test_save_browser(playthrough_id: int, recovery_slot: int, player: PlayerE
 
 	_test_new_game_from_pause(browser, economy, player.health)
 	viewport.queue_free()
+
+
+func _test_save_browser_focus_navigation(viewport: SubViewport, browser: SaveMenu, history_source: SaveFileItem) -> void:
+	viewport.size = Vector2i(960, 250)
+	var entries: Array[SaveCatalog.SaveEntry] = SaveManager.get_browse_entries()
+	assert(entries.size() >= 2, "Expected multiple playthroughs for focus navigation in " + name)
+	var first: SaveFileItem = browser._rows[entries[0].playthrough_id]
+	var second: SaveFileItem = browser._rows[entries[1].playthrough_id]
+	var playthrough_scroll: FocusScrollContainer = browser._playthrough_scroll
+	var history_scroll: FocusScrollContainer = browser._history_scroll
+	await get_tree().process_frame
+	first.focus_load()
+	await get_tree().process_frame
+	assert(second.get_global_rect().end.y > playthrough_scroll.get_global_rect().end.y, "Playthrough list did not overflow below in " + name)
+	await _navigate_and_assert_revealed(viewport, KEY_DOWN, playthrough_scroll, second, second.get_load_button())
+	assert(first.get_global_rect().position.y < playthrough_scroll.get_global_rect().position.y, "Playthrough list did not overflow above in " + name)
+	await _navigate_and_assert_revealed(viewport, KEY_UP, playthrough_scroll, first, first.get_load_button())
+
+	history_source.focus_load()
+	await get_tree().process_frame
+	await _navigate_and_assert_revealed(viewport, KEY_RIGHT, playthrough_scroll, history_source, history_source._delete_button)
+	var items: Array[AutosaveHistoryItem] = browser._history_items
+	await _navigate_and_assert_revealed(viewport, KEY_RIGHT, history_scroll, items[0], items[0].play_button)
+	assert(items[-1].get_global_rect().end.y > history_scroll.get_global_rect().end.y, "History list did not overflow below in " + name)
+	for index: int in range(1, items.size()):
+		await _navigate_and_assert_revealed(viewport, KEY_DOWN, history_scroll, items[index], items[index].play_button)
+	assert(items[0].get_global_rect().position.y < history_scroll.get_global_rect().position.y, "History list did not overflow above in " + name)
+	for index: int in range(items.size() - 2, -1, -1):
+		await _navigate_and_assert_revealed(viewport, KEY_UP, history_scroll, items[index], items[index].play_button)
+	await _navigate_and_assert_revealed(viewport, KEY_LEFT, playthrough_scroll, history_source, history_source._delete_button)
+	await _navigate_and_assert_revealed(viewport, KEY_LEFT, playthrough_scroll, history_source, history_source.get_load_button())
+
+
+func _navigate_and_assert_revealed(viewport: SubViewport, key: Key, scroll: ScrollContainer, item: Control, button: Button) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	viewport.push_input(event, true)
+	event = event.duplicate()
+	event.pressed = false
+	viewport.push_input(event, true)
+	await get_tree().process_frame
+	assert(viewport.gui_get_focus_owner() == button, "%s did not focus %s in %s" % [OS.get_keycode_string(key), button.name, name])
+	var visible_rect: Rect2 = scroll.get_global_rect()
+	var scrollbar: VScrollBar = scroll.get_v_scroll_bar()
+	if scrollbar.visible:
+		visible_rect.size.x -= scrollbar.size.x
+	assert(visible_rect.encloses(item.get_global_rect()), "%s left %s partly hidden in %s" % [OS.get_keycode_string(key), item.name, name])
 
 
 func _test_new_game_from_pause(browser: SaveMenu, economy: EconomyController, health: HealthComponent) -> void:

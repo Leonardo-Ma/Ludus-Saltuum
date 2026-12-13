@@ -5,26 +5,23 @@ extends VBoxContainer
 ## Card for one cosmetic asset, assigned in inspector or by CosmeticSlotTab
 
 signal asset_changed
-## Emitted when this card's purchase button gains focus
-signal purchase_focused
 
 @export var asset: CosmeticAsset:
 	set(value):
 		asset = value
 		asset_changed.emit()
 
+## Purchase button whose focus reveals this card
+@onready var _buy_button: BuyCosmeticButton = %BuyCosmetic
 @onready var _preview: SubViewportContainer = %SubViewportContainer
 @onready var _empty_icon: TextureRect = %EmptyIcon
 @onready var _guard_stats: Control = %GuardStats
 @onready var _perfect_window: Label = %PerfectWindow
 @onready var _damage_reduction: Label = %DamageReduction
-@onready var _buy_button: BuyCosmeticButton = %BuyCosmetic
 
 
 func _ready() -> void:
 	asset_changed.connect(_refresh)
-	# Let ScrollContainer apply its focus scroll before measuring card visibility
-	_buy_button.focus_entered.connect(_on_purchase_focus_entered, CONNECT_DEFERRED)
 	_refresh()
 
 
@@ -33,9 +30,9 @@ func bind_player_features(economy: EconomyController, cosmetics: CosmeticsContro
 	_buy_button.bind_player_features(economy, cosmetics)
 
 
-func _on_purchase_focus_entered() -> void:
-	if _buy_button.is_visible_in_tree() and _buy_button.has_focus():
-		purchase_focused.emit()
+## Exposes controls that reveal this card when focused
+func get_focus_controls() -> Array[Control]:
+	return [_buy_button]
 
 
 func _refresh() -> void:
