@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://dj6mk6ic8le0p" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/save.png" id="6_save"]
 [ext_resource type="Script" uid="uid://bvb3mqjuyfkp7" path="res://src/ui/text_keyboard/text_keyboard_trigger.gd" id="7_keyboard"]
 
-[node name="SaveNamePopup" type="Control"]
+[node name="SaveNamePopup" type="Control" unique_id=1325539255]
 process_mode = 3
 visible = false
 layout_mode = 3
@@ -20,7 +20,7 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Backdrop" type="ColorRect" parent="."]
+[node name="Backdrop" type="ColorRect" parent="." unique_id=668090418]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,8 +29,9 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.55)
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="." unique_id=198824309]
 layout_mode = 1
+anchors_preset = -1
 anchor_left = 0.25
 anchor_top = 0.5
 anchor_right = 0.75
@@ -38,24 +39,24 @@ anchor_bottom = 0.5
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Padding" type="MarginContainer" parent="Panel"]
+[node name="Padding" type="MarginContainer" parent="Panel" unique_id=1174861170]
 layout_mode = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 20
 
-[node name="Content" type="VBoxContainer" parent="Panel/Padding"]
+[node name="Content" type="VBoxContainer" parent="Panel/Padding" unique_id=152822609]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/separation = 12
 
-[node name="SlotHeader" type="HBoxContainer" parent="Panel/Padding/Content"]
+[node name="PlaythroughHeader" type="HBoxContainer" parent="Panel/Padding/Content" unique_id=1800039795]
 layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="SaveIcon" type="TextureRect" parent="Panel/Padding/Content/SlotHeader"]
+[node name="SaveIcon" type="TextureRect" parent="Panel/Padding/Content/PlaythroughHeader" unique_id=166787105]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 mouse_filter = 2
@@ -63,16 +64,10 @@ texture = ExtResource("6_save")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SlotNumberLabel" type="Label" parent="Panel/Padding/Content/SlotHeader"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "01"
-
-[node name="Field" type="HBoxContainer" parent="Panel/Padding/Content"]
+[node name="Field" type="HBoxContainer" parent="Panel/Padding/Content" unique_id=1593706363]
 layout_mode = 2
 
-[node name="NameInput" type="LineEdit" parent="Panel/Padding/Content/Field"]
+[node name="NameInput" type="LineEdit" parent="Panel/Padding/Content/Field" unique_id=5424]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
@@ -84,10 +79,10 @@ focus_neighbor_bottom = NodePath("%ConfirmButton")
 focus_next = NodePath("%CancelButton")
 focus_previous = NodePath("%ConfirmButton")
 theme_override_font_sizes/font_size = 22
-caret_blink = true
 keep_editing_on_text_submit = true
+caret_blink = true
 
-[node name="ErrorIcon" type="TextureRect" parent="Panel/Padding/Content/Field"]
+[node name="ErrorIcon" type="TextureRect" parent="Panel/Padding/Content/Field" unique_id=604116216]
 unique_name_in_owner = true
 visible = false
 modulate = Color(1, 0.45, 0.35, 1)
@@ -98,12 +93,12 @@ texture = ExtResource("5_error")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Actions" type="HBoxContainer" parent="Panel/Padding/Content"]
+[node name="Actions" type="HBoxContainer" parent="Panel/Padding/Content" unique_id=1461297852]
 layout_mode = 2
 theme_override_constants/separation = 32
 alignment = 1
 
-[node name="CancelButton" type="Button" parent="Panel/Padding/Content/Actions"]
+[node name="CancelButton" type="Button" parent="Panel/Padding/Content/Actions" unique_id=1601334506]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(84, 44)
 layout_mode = 2
@@ -118,7 +113,7 @@ icon = ExtResource("3_cancel")
 icon_alignment = 1
 expand_icon = true
 
-[node name="ConfirmButton" type="Button" parent="Panel/Padding/Content/Actions"]
+[node name="ConfirmButton" type="Button" parent="Panel/Padding/Content/Actions" unique_id=991331706]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(84, 44)
 layout_mode = 2
@@ -133,8 +128,8 @@ icon = ExtResource("4_confirm")
 icon_alignment = 1
 expand_icon = true
 
-[node name="TextKeyboardTrigger" type="Node" parent="." node_paths=PackedStringArray("field", "placement_anchor")]
+[node name="TextKeyboardTrigger" type="Node" parent="." unique_id=1812292870 node_paths=PackedStringArray("field", "placement_anchor")]
 unique_name_in_owner = true
 script = ExtResource("7_keyboard")
-field = NodePath("%NameInput")
+field = NodePath("../Panel/Padding/Content/Field/NameInput")
 placement_anchor = NodePath("../Panel")

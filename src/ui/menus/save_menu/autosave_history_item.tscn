@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://bij0cupqwju62"]
+
+[ext_resource type="Script" uid="uid://dpwg5gj82mkkx" path="res://src/ui/menus/save_menu/autosave_history_item.gd" id="1_history"]
+[ext_resource type="Texture2D" uid="uid://bkg1s07hgwn6s" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/display.png" id="2_auto"]
+[ext_resource type="Texture2D" uid="uid://cqgd6g3oujuj" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/play.png" id="3_play"]
+[ext_resource type="Script" uid="uid://b7vbaifph2qh7" path="res://src/ui/menus/save_menu/play_button.gd" id="4_button"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 5.0
+content_margin_top = 3.0
+content_margin_right = 5.0
+content_margin_bottom = 3.0
+bg_color = Color(0.12, 0.14, 0.12, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.64, 0.54, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="AutosaveHistoryItem" type="PanelContainer" unique_id=2073529947]
+visible = false
+custom_minimum_size = Vector2(0, 36)
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+script = ExtResource("1_history")
+
+[node name="Contents" type="HBoxContainer" parent="." unique_id=1353006988]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="AutosaveIcon" type="TextureRect" parent="Contents" unique_id=2105800354]
+custom_minimum_size = Vector2(17, 17)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_auto")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Timestamp" type="Label" parent="Contents" unique_id=1216617874]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+
+[node name="Play" type="Button" parent="Contents" unique_id=1120317636]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 28)
+layout_mode = 2
+theme_type_variation = &"PrimaryIconButton"
+theme_override_constants/icon_max_width = 16
+icon = ExtResource("3_play")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("4_button")

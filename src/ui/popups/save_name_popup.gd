@@ -8,7 +8,6 @@ signal close_requested
 var _submit: Callable
 var _used_text_keyboard: bool = false
 
-@onready var _slot_number_label: Label = %SlotNumberLabel
 @onready var _name_input: LineEdit = %NameInput
 @onready var _confirm_button: Button = %ConfirmButton
 @onready var _cancel_button: Button = %CancelButton
@@ -23,10 +22,9 @@ func _ready() -> void:
 	_keyboard_trigger.keyboard_opened.connect(_on_text_keyboard_opened)
 
 
-func prepare(slot_index: int, current_name: String, submit: Callable) -> void:
+func prepare(current_name: String, submit: Callable) -> void:
 	_submit = submit
 	_used_text_keyboard = false
-	_slot_number_label.text = "%02d" % (slot_index + 1)
 	_name_input.text = current_name
 	_error_icon.hide()
 

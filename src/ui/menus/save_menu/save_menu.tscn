@@ -1,14 +1,38 @@
 [gd_scene format=3 uid="uid://bxslugfiis2aq"]
 
-[ext_resource type="PackedScene" uid="uid://cjtdgmmp28fgb" path="res://src/ui/menus/save_menu/save_file_item.tscn" id="1_7qc06"]
 [ext_resource type="Theme" uid="uid://cikfldg8du084" path="res://src/ui/themes/base_theme.tres" id="1_y5lmd"]
 [ext_resource type="Script" uid="uid://dewklxdgpe836" path="res://src/ui/menus/save_menu/save_menu.gd" id="2_41aul"]
 [ext_resource type="Texture2D" uid="uid://7p2j8n842i0a" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/cross.png" id="3_41aul"]
 [ext_resource type="PackedScene" uid="uid://blui2ox13a24b" path="res://src/ui/menus/shared/background_parallax.tscn" id="3_tp1uf"]
-[ext_resource type="PackedScene" uid="uid://b6ednpu0kwboc" path="res://src/ui/helpers/grab_focus_on_visible.tscn" id="5_6y3kf"]
+[ext_resource type="Texture2D" uid="uid://dl4tpaxj10pb5" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/11_symbols/plus.png" id="4_plus"]
+[ext_resource type="PackedScene" uid="uid://bij0cupqwju62" path="res://src/ui/menus/save_menu/autosave_history_item.tscn" id="5_auto"]
 [ext_resource type="Script" uid="uid://djxnnbvmilpar" path="res://src/ui/menus/shared/close_menu_button.gd" id="7_xy6o5"]
 [ext_resource type="Texture2D" uid="uid://d4mpox43403tw" path="res://src/icons/16x16/folder.png" id="8_tdy6s"]
 [ext_resource type="Script" uid="uid://ub8d45k5dxpl" path="res://src/ui/menus/save_menu/open_save_folder.gd" id="9_xy6o5"]
+[ext_resource type="Script" uid="uid://b7vbaifph2qh7" path="res://src/ui/menus/save_menu/play_button.gd" id="10_button"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_history"]
+content_margin_left = 5.0
+content_margin_top = 4.0
+content_margin_right = 5.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_plus_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.82, 0.94, 0.81, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_plus"]
+atlas = ExtResource("4_plus")
+region = Rect2(59, 59, 138, 138)
 
 [node name="SaveMenu" type="Control" unique_id=1667891420]
 layout_mode = 3
@@ -36,56 +60,91 @@ theme_override_constants/margin_top = 15
 theme_override_constants/margin_right = 15
 theme_override_constants/margin_bottom = 15
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=96765660]
+[node name="Browser" type="HBoxContainer" parent="MarginContainer" unique_id=96765660]
 layout_mode = 2
-size_flags_vertical = 3
+theme_override_constants/separation = 12
 
-[node name="SaveSlotsContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=2114704015]
+[node name="LeftSpace" type="Control" parent="MarginContainer/Browser" unique_id=1177249537]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="PlaythroughScroll" type="ScrollContainer" parent="MarginContainer/Browser" unique_id=315341172]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="SaveSlotsContainer" type="VBoxContainer" parent="MarginContainer/Browser/PlaythroughScroll" unique_id=2114704015]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 6
-size_flags_vertical = 6
+size_flags_horizontal = 3
 
-[node name="SaveFileItem" parent="MarginContainer/VBoxContainer/SaveSlotsContainer" unique_id=1224143979 instance=ExtResource("1_7qc06")]
-custom_minimum_size = Vector2(600, 152)
+[node name="NewPlaythrough" type="Button" parent="MarginContainer/Browser/PlaythroughScroll/SaveSlotsContainer" unique_id=879373365]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
-size_flags_horizontal = 19
-size_flags_vertical = 19
+size_flags_horizontal = 4
+theme_type_variation = &"GenericIconButton"
+theme_override_constants/icon_max_width = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_history")
+theme_override_styles/hover = SubResource("StyleBoxFlat_plus_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_plus_focus")
+icon = SubResource("AtlasTexture_plus")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("10_button")
 
-[node name="GrabFocusOnVisible" parent="MarginContainer/VBoxContainer/SaveSlotsContainer/SaveFileItem/OuterMarginContainer/SaveFileMarginContainer/VBoxContainer/SaveButtonsMarginContainer/HBoxContainer/PlayButton" parent_id_path=PackedInt32Array(1224143979, 651057107) index="0" unique_id=494770207 instance=ExtResource("5_6y3kf")]
-
-[node name="SaveFileItem5" parent="MarginContainer/VBoxContainer/SaveSlotsContainer" unique_id=332637846 instance=ExtResource("1_7qc06")]
-custom_minimum_size = Vector2(600, 152)
+[node name="HistorySpace" type="MarginContainer" parent="MarginContainer/Browser" unique_id=752431741]
+custom_minimum_size = Vector2(156, 0)
 layout_mode = 2
-size_flags_horizontal = 19
-size_flags_vertical = 19
-focus_neighbor_right = NodePath("../SaveFileItem6")
-focus_neighbor_bottom = NodePath("../SaveFileItem6")
-focus_next = NodePath("../SaveFileItem6")
+size_flags_horizontal = 3
+mouse_filter = 2
 
-[node name="SaveFileItem6" parent="MarginContainer/VBoxContainer/SaveSlotsContainer" unique_id=405651618 instance=ExtResource("1_7qc06")]
-custom_minimum_size = Vector2(600, 152)
+[node name="HistoryPane" type="VBoxContainer" parent="MarginContainer/Browser/HistorySpace" unique_id=103818700]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(156, 0)
 layout_mode = 2
-size_flags_horizontal = 19
-size_flags_vertical = 19
-focus_neighbor_left = NodePath("../SaveFileItem5")
-focus_neighbor_top = NodePath("../SaveFileItem5")
-focus_neighbor_right = NodePath("../SaveFileItem7")
-focus_neighbor_bottom = NodePath("../SaveFileItem7")
-focus_next = NodePath("../SaveFileItem7")
-focus_previous = NodePath("../SaveFileItem5")
+size_flags_horizontal = 8
+size_flags_vertical = 4
 
-[node name="SaveFileItem7" parent="MarginContainer/VBoxContainer/SaveSlotsContainer" unique_id=1299187469 instance=ExtResource("1_7qc06")]
-custom_minimum_size = Vector2(600, 152)
+[node name="HistoryScroll" type="ScrollContainer" parent="MarginContainer/Browser/HistorySpace/HistoryPane" unique_id=882549533]
+custom_minimum_size = Vector2(0, 136)
 layout_mode = 2
-size_flags_horizontal = 19
-size_flags_vertical = 19
-focus_neighbor_left = NodePath("../SaveFileItem6")
-focus_neighbor_top = NodePath("../SaveFileItem6")
-focus_neighbor_right = NodePath("../SaveFileItem")
-focus_neighbor_bottom = NodePath("../SaveFileItem")
-focus_next = NodePath("../SaveFileItem")
-focus_previous = NodePath("../SaveFileItem6")
+theme_override_styles/panel = SubResource("StyleBoxFlat_history")
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 4
+
+[node name="HistoryEntries" type="VBoxContainer" parent="MarginContainer/Browser/HistorySpace/HistoryPane/HistoryScroll" unique_id=443354047]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Auto1" parent="MarginContainer/Browser/HistorySpace/HistoryPane/HistoryScroll/HistoryEntries" unique_id=1876459624 instance=ExtResource("5_auto")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Auto2" parent="MarginContainer/Browser/HistorySpace/HistoryPane/HistoryScroll/HistoryEntries" unique_id=428190923 instance=ExtResource("5_auto")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Auto3" parent="MarginContainer/Browser/HistorySpace/HistoryPane/HistoryScroll/HistoryEntries" unique_id=610536798 instance=ExtResource("5_auto")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Auto4" parent="MarginContainer/Browser/HistorySpace/HistoryPane/HistoryScroll/HistoryEntries" unique_id=1211466766 instance=ExtResource("5_auto")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Auto5" parent="MarginContainer/Browser/HistorySpace/HistoryPane/HistoryScroll/HistoryEntries" unique_id=535914867 instance=ExtResource("5_auto")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Auto6" parent="MarginContainer/Browser/HistorySpace/HistoryPane/HistoryScroll/HistoryEntries" unique_id=1896019981 instance=ExtResource("5_auto")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="ReturnButton" type="Button" parent="MarginContainer" unique_id=1102362163]
 unique_name_in_owner = true
@@ -110,5 +169,3 @@ icon = ExtResource("8_tdy6s")
 icon_alignment = 1
 expand_icon = true
 script = ExtResource("9_xy6o5")
-
-[editable path="MarginContainer/VBoxContainer/SaveSlotsContainer/SaveFileItem"]

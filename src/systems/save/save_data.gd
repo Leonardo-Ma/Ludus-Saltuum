@@ -4,10 +4,11 @@ extends Resource
 ## Data to be persistent, one resource per save slot
 
 const CURRENT_VERSION: int = 4
+## Godot omitted save_version from version 2 text resources when it matched the export default
 const LEGACY_IMPLICIT_VERSION: int = 2
 
 ## Version 2 text saves may omit this field and use the legacy import default
-@export var save_version: int = 2
+@export var save_version: int = CURRENT_VERSION
 @export var slot_index: int = 0
 @export var is_auto_save: bool = false
 ## Legacy manual destination for this run; -1 for saves written before this field existed

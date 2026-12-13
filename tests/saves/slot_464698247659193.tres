@@ -1,0 +1,222 @@
+[gd_resource type="Resource" script_class="SaveData" format=3]
+
+[ext_resource type="Script" path="res://src/systems/save/save_data/checkpoint_save_data.gd" id="1_5rsg7"]
+[ext_resource type="Script" path="res://src/systems/save/save_data/chunk_save_data.gd" id="2_u5rms"]
+[ext_resource type="Script" path="res://src/systems/save/save_data/player_save_data.gd" id="3_0s5i4"]
+[ext_resource type="Script" path="res://src/entities/player/skills/skill_definition.gd" id="4_y8j35"]
+[ext_resource type="Script" path="res://src/systems/save/save_data.gd" id="5_yji7q"]
+[ext_resource type="Script" path="res://src/systems/save/save_data/world_save_data.gd" id="6_fwcxa"]
+
+[sub_resource type="Resource" id="Resource_04i0y"]
+script = ExtResource("1_5rsg7")
+checkpoint_chunk_index = 4
+checkpoint_chunk_key = 11
+checkpoint_local_transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 5, 0)
+has_checkpoint_position = true
+
+[sub_resource type="Resource" id="Resource_x3x1c"]
+script = ExtResource("2_u5rms")
+world_seed = 5305
+active_chunk_keys = Array[int]([7, 8, 9, 10, 11, 12, 13, 14, 15, 16])
+next_chunk_key = 17
+scored_chunk_keys = Dictionary[int, bool]({
+7: true,
+8: true,
+9: true,
+10: true
+})
+chunk_key_to_scene_uid = Dictionary[int, String]({
+7: "uid://bwkj1fixj1gvx",
+8: "uid://bcxcqpcblamc2",
+9: "uid://belvpob3bulra",
+10: "uid://befbn27in7rt2",
+11: "uid://dbk6we1ehloks",
+12: "uid://8kvuuuffesxv",
+13: "uid://b4k3gyqgkvxsq",
+14: "uid://dxptrkh1rq0dg",
+15: "uid://iuq6w78hibea",
+16: "uid://chyqluhtqx7l6"
+})
+chunk_selector_state = {
+"chunk_scene_recency": Array[String](["uid://wjr3w7h67h2n", "uid://pj23j5mj4bnh", "uid://dj2polxcruojl", "uid://1lj71dcn61kr", "uid://b1vyhj45avhsj", "uid://dokj03gad5hdg", "uid://cd1xmdcwi66yx", "uid://bwkj1fixj1gvx", "uid://bcxcqpcblamc2", "uid://belvpob3bulra", "uid://befbn27in7rt2", "uid://dbk6we1ehloks", "uid://8kvuuuffesxv", "uid://b4k3gyqgkvxsq", "uid://dxptrkh1rq0dg", "uid://iuq6w78hibea", "uid://chyqluhtqx7l6"]),
+"chunks_since_skill_unlock": 0,
+"chunks_since_turn": 8,
+"last_skill_score_threshold": 100,
+"recent_chunk_scene_uids": Array[String](["uid://dj2polxcruojl", "uid://1lj71dcn61kr", "uid://b1vyhj45avhsj", "uid://dokj03gad5hdg", "uid://cd1xmdcwi66yx", "uid://bwkj1fixj1gvx", "uid://bcxcqpcblamc2", "uid://belvpob3bulra", "uid://befbn27in7rt2", "uid://dbk6we1ehloks", "uid://8kvuuuffesxv", "uid://b4k3gyqgkvxsq", "uid://dxptrkh1rq0dg", "uid://iuq6w78hibea", "uid://chyqluhtqx7l6"])
+}
+has_first_chunk_transform = true
+first_chunk_transform = Transform3D(-4.371138e-08, 0, -0.9999998, 0, 0.9999998, 0, 0.9999999, 0, -4.371137e-08, -600.31305, 12.898164, 284.4912)
+
+[sub_resource type="Resource" id="Resource_g8aul"]
+script = ExtResource("3_0s5i4")
+score = 171
+gold = 405
+health = 100
+unlocked_skill_ids = Array[StringName]([&"dash"])
+acquired_cosmetic_ids = Array[StringName]([&"character.rogue"])
+equipped_ids = Dictionary[int, StringName]({
+0: &"character.rogue",
+1: &"weapon.stone_sword",
+2: &"off_hand.empty"
+})
+
+[sub_resource type="Resource" id="Resource_k3inj"]
+script = ExtResource("6_fwcxa")
+entity_states = Dictionary[StringName, Dictionary]({
+&"5305:0:1045e6102c9ae845dbe489181b2efb1d": {
+&"collected": true
+},
+&"5305:0:16eeefd888223efe1e98d793abb52089": {
+&"collected": true
+},
+&"5305:0:1b854708e47f538c47635174dfbbbf5b": {
+&"collected": true
+},
+&"5305:0:7e368f82e6c6c94274e0a09a60b66648": {
+&"collected": true
+},
+&"5305:0:aa9af52c80f4a142340743fd9d180cb2": {
+&"collected": true
+},
+&"5305:10:3ff9f449a40b5bb00b7725f7861cf4e6": {
+&"collected": true
+},
+&"5305:10:5e6b12529e4367808a108f5b7ce7f203": {
+&"collected": true
+},
+&"5305:10:99ffd550ad427f6beaf849fe3c280ea0": {
+&"collected": true
+},
+&"5305:11:48656ee89a9bc2f079b2664b654a9c76": {
+&"collected": true
+},
+&"5305:1:a60957e190af9e5aa6e1e5825b53328f": {
+&"collected": true
+},
+&"5305:2:26cb4fab26a7fb99a8af35ef9a66eb97": {
+&"collected": true
+},
+&"5305:2:45a1369c74d120715d3ce4f42737ee59": {
+&"collected": true
+},
+&"5305:2:473ec44375ff50215b360d40bdfe8139": {
+&"collected": true
+},
+&"5305:2:65841e5079707a4e11cfbf9a3afff673": {
+&"collected": true
+},
+&"5305:3:252a9bb428cf1a48c44baf0e38fd7d08": {
+&"collected": true
+},
+&"5305:3:2bb74039197d468a3116d8b4d1d9958f": {
+&"collected": true
+},
+&"5305:3:3900e8579352f8a5140ca22992dedc5d": {
+&"collected": true
+},
+&"5305:3:44f0cf751ea7bdb36b82267f07587f4e": {
+&"collected": true
+},
+&"5305:3:a5349df120ea0ad5e359347d043c960e": {
+&"collected": true
+},
+&"5305:3:e65793749f64303f625b6ff24edbff01": {
+&"collected": true
+},
+&"5305:3:ed3e7cf3e2bc085cbe350114c587f4de": {
+&"collected": true
+},
+&"5305:4:ad89279a12168467514e817b8e20e5b2": {
+&"collected": true
+},
+&"5305:5:3fc1229c152f0c057ccbb4ef5ca1f2e8": {
+&"collected": true
+},
+&"5305:5:40081adc71e3865321f892ce7945b3b1": {
+&"collected": true
+},
+&"5305:5:4cc08aa60495e0b2af6930d399c97d95": {
+&"broken": true
+},
+&"5305:5:586c2142885edcc1a44be51bc395509b": {
+&"collected": true
+},
+&"5305:5:606ab6556bd2ecb0f660d8f62ec4c53d": {
+&"broken": true
+},
+&"5305:5:855d846679b8ae7f8b7c53e98af13cee": {
+&"broken": true
+},
+&"5305:5:93c67118e53500e9d68111754d36b2bf": {
+&"broken": true
+},
+&"5305:5:a28553387151edda871bc8b3170a90c1": {
+&"collected": true
+},
+&"5305:5:a886c26d051b3711b2fdcdb68c7be652": {
+&"collected": true
+},
+&"5305:5:b24d0137c45640f7808897db3de8270b": {
+&"killed": true
+},
+&"5305:5:e23521aad4474d2de0e3f15bf0fd38a3": {
+&"broken": true
+},
+&"5305:5:e6f6e639e0b5de4a7c1c77777c714c7e": {
+&"collected": true
+},
+&"5305:6:5fb1677c6f3a94a65ac7d7801b938105": {
+&"collected": true
+},
+&"5305:6:64ce503c1743172314a2d0b1c574d1ad": {
+&"collected": true
+},
+&"5305:6:6623350049acddd232cd98c446ad38c8": {
+&"collected": true
+},
+&"5305:6:67b66882d85efdf73c0758c483478421": {
+&"collected": true
+},
+&"5305:6:7a5d8faa4c7e0c5fd77802bcbb6f816b": {
+&"collected": true
+},
+&"5305:6:b5f98d1b885d1ac178a266db5532be70": {
+&"collected": true
+},
+&"5305:6:b8951cf46e04a0744bc7b556ec0a3d49": {
+&"collected": true
+},
+&"5305:6:ec617ea210cd9fb7d6caf9b5e7eda6cc": {
+&"collected": true
+},
+&"5305:7:d212172f6e88150a2ac9a5091054748a": {
+&"collected": true
+},
+&"5305:8:777274a1ae9d27daf3aa06a529c3ddc5": {
+&"collected": true
+},
+&"5305:9:db5f37475f51c435c98300dd532378a7": {
+&"collected": true
+},
+&"58570dd60d577dcbf31aca765f706d1f": {
+&"killed": true
+},
+&"7807e03e2ec9a9752fdce9fb552a00cf": {
+&"collected": true
+}
+})
+
+[resource]
+script = ExtResource("5_yji7q")
+save_version = 4
+slot_index = 464698247659193
+is_auto_save = true
+save_timestamp = 1796608720
+play_time_seconds = 304.46045511122423
+save_modified_at_usec = 1796608720936966
+playthrough_id = 464698247659192
+auto_save_number = 1
+player = SubResource("Resource_g8aul")
+world = SubResource("Resource_k3inj")
+chunks = SubResource("Resource_x3x1c")
+checkpoint = SubResource("Resource_04i0y")

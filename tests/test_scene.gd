@@ -37,8 +37,8 @@ func _ready() -> void:
 	var test_data_dir: String = OS.get_environment("LUDUS_TEST_DATA_DIR")
 	if (
 		not OS.is_debug_build() or not ProjectSettings.get_setting("testing/isolated_run", false)
-		or test_data_dir.is_empty() or not OS.get_user_data_dir().begins_with(test_data_dir + "/") or SteamWorks.steam_enabled
-		or not (SaveManager._cloud_backend is NullCloudSaveBackend) or not Talo.settings.offline_mode
+		or test_data_dir.is_empty() or not OS.get_user_data_dir().begins_with(test_data_dir + "/")
+		or SteamWorks.steam_enabled or SaveManager.has_cloud_backend() or not Talo.settings.offline_mode
 	):
 		push_error("Open %s with the isolated test profile documented in docs/architecture/unit_test.md" % name)
 		get_tree().quit(1)

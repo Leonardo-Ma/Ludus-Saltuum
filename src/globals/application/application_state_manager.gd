@@ -13,6 +13,7 @@ signal gameplay_resumed
 signal menu_opened(menu: GameState)
 signal menu_closed(menu: GameState)
 signal main_menu_opened
+## Runs synchronous quit preparation before the final snapshot is captured
 signal quit_requested
 
 enum GameState {
@@ -42,6 +43,7 @@ var _menu_stack: Array[GameState] = []
 
 var _run_clock: RunClock
 var _is_initialized: bool = false
+var _quit_in_progress: bool = false
 
 
 func _ready() -> void:
@@ -51,10 +53,14 @@ func _ready() -> void:
 	_run_clock.name = &"RunClock"
 	add_child(_run_clock)
 	SaveManager.reset_requested.connect(set_play_time.bind(0.0))
+	SaveManager.active_playthrough_retired.connect(_on_active_playthrough_retired)
+	get_tree().set_auto_accept_quit(false)
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not OS.is_debug_build():
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		request_quit()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT and not OS.is_debug_build():
 		request_pause_if_playing()
 
 
@@ -140,6 +146,8 @@ func request_play_from_save() -> void:
 
 
 func request_pause() -> void:
+	if _quit_in_progress:
+		return
 	assert(_current_state == GameState.PLAYING, "Can only pause from PLAYING, current: " + GameState.find_key(_current_state))
 	_change_root_state(GameState.PAUSED)
 
@@ -172,8 +180,24 @@ func request_close_menu() -> void:
 
 
 func request_quit() -> void:
+	if _quit_in_progress:
+		return
+	_quit_in_progress = true
+	_finish_quit.call_deferred()
+
+
+func _finish_quit() -> void:
+	PauseManager.request_pause("quit")
 	quit_requested.emit()
+	SaveManager.save_for_quit()
+	SaveManager.request_save_block(&"quit")
+	await SaveManager.finish_cloud_shutdown()
 	get_tree().quit()
+
+
+func _on_active_playthrough_retired() -> void:
+	if has_active_run() and not _quit_in_progress:
+		request_main_menu()
 
 
 func _on_settings_reset() -> void:
@@ -183,7 +207,7 @@ func _on_settings_reset() -> void:
 
 ## Pauses only from PLAYING, safe for external triggers (focus loss, Steam overlay, gamepad disconnect)
 func request_pause_if_playing() -> void:
-	if _current_state == GameState.PLAYING:
+	if not _quit_in_progress and _current_state == GameState.PLAYING:
 		request_pause()
 
 

@@ -5,9 +5,9 @@ extends ProjectTest
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const FEEDBACK_SCENE: PackedScene = preload("uid://d3q3ykn5mbcww") # feedback_form.tscn
 const SAVE_ITEM_SCENE: PackedScene = preload("uid://cjtdgmmp28fgb") # save_file_item.tscn
+const SAVE_NAME_SCENE: PackedScene = preload("uid://bbiehqgti6qxk") # save_name_popup.tscn
 
 var _saved_names: Array[String] = []
-var _rename_navigation: Array[bool] = []
 
 
 class FakeSteamKeyboard extends TextKeyboard:
@@ -39,15 +39,17 @@ func run_tests() -> void:
 	add_child(ui)
 	_test_action_icons(keyboard)
 
-	var popups: PopupsManager = ui.get_node("%Popups")
-	var save_popup: SaveNamePopup = popups.get_node("%SaveNamePopup")
+	var save_popup: SaveNamePopup = SAVE_NAME_SCENE.instantiate()
+	add_child(save_popup)
+	save_popup.close_requested.connect(save_popup.hide_popup)
 	await _test_save_name(keyboard, save_popup)
+	save_popup.queue_free()
 
 	var feedback_form: MarginContainer = FEEDBACK_SCENE.instantiate()
 	add_child(feedback_form)
 	await _test_feedback(keyboard, feedback_form)
 	await _test_steam_keyboard(keyboard, feedback_form)
-	_test_rename_activation()
+	_test_save_row_actions()
 
 	feedback_form.queue_free()
 	ui.queue_free()
@@ -70,7 +72,7 @@ func _test_save_name(keyboard: FakeSteamKeyboard, popup: SaveNamePopup) -> void:
 	assert(close_keyboard.theme_type_variation == &"DangerIconButton", "Keyboard close has no danger variation in " + name)
 	assert(confirm_keyboard.theme_type_variation == &"PrimaryIconButton", "Keyboard confirm has no primary variation in " + name)
 
-	UIManager.open_save_name_editor(0, "Existing name", _record_save, true)
+	_open_save_name_fixture(popup, "Existing name", true)
 	await get_tree().process_frame
 	assert(keyboard.visible and not keyboard.mode_requests.back(), "Save rename did not open a single-line keyboard in " + name)
 	_press_joypad(JOY_BUTTON_DPAD_RIGHT)
@@ -99,13 +101,13 @@ func _test_save_name(keyboard: FakeSteamKeyboard, popup: SaveNamePopup) -> void:
 	assert(_saved_names == ["2am"] and not popup.visible, "Explicit confirmation did not save the draft in " + name)
 	await get_tree().process_frame
 
-	UIManager.open_save_name_editor(0, "Physical entry", _record_save)
+	_open_save_name_fixture(popup, "Physical entry", false)
 	assert(not keyboard.visible, "Pointer-style rename opened a keyboard in " + name)
 	_press_key(KEY_ENTER)
 	assert(_saved_names.back() == "Physical entry" and not popup.visible, "Physical Enter lost its normal save action in " + name)
 	await get_tree().process_frame
 
-	UIManager.open_save_name_editor(0, "Cancel draft", _record_save, true)
+	_open_save_name_fixture(popup, "Cancel draft", true)
 	await get_tree().process_frame
 	_press_key(KEY_X, "x".unicode_at(0))
 	assert(name_field.text == "x", "Unconfirmed edit did not appear in the save field in " + name)
@@ -119,6 +121,12 @@ func _test_save_name(keyboard: FakeSteamKeyboard, popup: SaveNamePopup) -> void:
 	_press_key(KEY_ESCAPE)
 	assert(not popup.visible and _saved_names.size() == 2, "Closing the save popup submitted the draft in " + name)
 	await get_tree().process_frame
+
+
+func _open_save_name_fixture(popup: SaveNamePopup, current_name: String, show_keyboard: bool) -> void:
+	popup.prepare(current_name, _record_save)
+	popup.show()
+	popup.focus_name(show_keyboard)
 
 
 func _test_feedback(keyboard: FakeSteamKeyboard, form: MarginContainer) -> void:
@@ -204,27 +212,49 @@ func _test_steam_keyboard(keyboard: FakeSteamKeyboard, form: MarginContainer) ->
 	assert(not keyboard.is_open() and keyboard.dismissals == 1, "Escape did not dismiss Steam exactly once in " + name)
 
 
-func _test_rename_activation() -> void:
+func _test_save_row_actions() -> void:
 	var slot: SaveFileItem = SAVE_ITEM_SCENE.instantiate()
 	add_child(slot)
-	slot.setup(0, SaveData.new())
-	slot.rename_requested.connect(_record_rename)
-	var rename_button: Button = slot.get_node("%RenameButton")
+	var entry: SaveCatalog.SaveEntry = SaveCatalog.SaveEntry.new()
+	entry.playthrough_id = SaveCatalog.FIRST_NEW_SLOT
+	entry.slot_index = SaveCatalog.auto_slot_id(entry.playthrough_id, SaveCatalog.RECOVERY_NUMBER)
+	slot.setup(entry, "", "")
+	var loaded: Array[int] = []
+	slot.play_requested.connect(loaded.append)
+	slot.focus_load()
+	_press_key(KEY_ENTER)
+	_press_joypad(JOY_BUTTON_A)
+	slot.get_load_button().press()
+	assert(loaded == [entry.playthrough_id, entry.playthrough_id, entry.playthrough_id], "Save row missed its playthrough in " + name)
+	var rename_button: Button = slot.get_node(^"%RenameButton")
+	var name_label: Label = slot.get_node(^"%SaveNameValueLabel")
+	var delete_button: UIButton = slot.get_node("%DeleteButton")
+	assert(
+		rename_button.get_parent() == name_label.get_parent() and rename_button.get_index() + 1 == name_label.get_index(),
+		"Rename button was displaced from the save name in " + name,
+	)
+	var keyboard_requests: Array[bool] = []
+	slot.rename_requested.connect(
+		func(playthrough_id: int, show_keyboard: bool) -> void:
+			assert(playthrough_id == entry.playthrough_id, "Rename targeted another playthrough in " + name)
+			keyboard_requests.append(show_keyboard),
+	)
 	rename_button.grab_focus()
 	_press_key(KEY_ENTER)
 	_press_joypad(JOY_BUTTON_A)
 	rename_button.press()
-	assert(_rename_navigation == [true, true, false], "Rename did not preserve its activation source in " + name)
+	assert(keyboard_requests == [true, true, false], "Rename did not preserve its activation source in " + name)
+	slot.focus_load()
+	_press_joypad(JOY_BUTTON_DPAD_RIGHT)
+	assert(delete_button.has_focus(), "Right did not focus delete in " + name)
+	_press_joypad(JOY_BUTTON_DPAD_LEFT)
+	assert(slot.get_load_button().has_focus(), "Left did not focus play in " + name)
 	slot.queue_free()
 
 
 func _record_save(value: String) -> bool:
 	_saved_names.append(value)
 	return true
-
-
-func _record_rename(_slot_index: int, show_keyboard: bool) -> void:
-	_rename_navigation.append(show_keyboard)
 
 
 func _press_key(key: Key, unicode: int = 0) -> void:

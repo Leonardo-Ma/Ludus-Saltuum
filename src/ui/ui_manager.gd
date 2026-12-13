@@ -61,8 +61,8 @@ func request_confirmation(icons: Array[CompressedTexture2D]) -> bool:
 	return await _ui.request_confirmation(icons)
 
 
-func open_save_name_editor(slot_index: int, current_name: String, submit: Callable, show_keyboard: bool = false) -> void:
-	_ui.open_save_name_editor(slot_index, current_name, submit, show_keyboard)
+func open_save_name_editor(current_name: String, submit: Callable, show_keyboard: bool = false) -> void:
+	_ui.open_save_name_editor(current_name, submit, show_keyboard)
 
 
 ## Opens a text keyboard for an editable LineEdit or TextEdit

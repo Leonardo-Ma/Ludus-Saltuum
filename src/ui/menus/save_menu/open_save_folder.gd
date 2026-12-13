@@ -7,4 +7,4 @@ func _button_ready() -> void:
 
 
 func _button_pressed() -> void:
-	OS.shell_open(ProjectSettings.globalize_path(SaveManager.SAVE_DIR))
+	OS.shell_open(ProjectSettings.globalize_path(SaveManager.get_save_directory()))

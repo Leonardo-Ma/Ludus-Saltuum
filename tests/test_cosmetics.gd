@@ -13,7 +13,7 @@ const MAGE: StringName = &"character.mage"
 const IRON_SWORD: StringName = &"weapon.iron_sword"
 const STEEL_SWORD: StringName = &"weapon.steel_sword"
 
-var _slot_backup: Dictionary = { }
+var _slot_backup: Dictionary[String, PackedByteArray] = { }
 var _owned_changed_count: int = 0
 var _equipped_changed_count: int = 0
 
@@ -209,7 +209,7 @@ func _test_ids_survive_save_slot() -> void:
 	data.player.acquired_cosmetic_ids = controller.get_acquired_ids()
 	data.player.equipped_ids = controller.get_equipped_ids()
 
-	var err: int = ResourceSaver.save(data, SaveManager._slot_path(TEST_SLOT))
+	var err: Error = SaveSnapshotCodec.write(SaveManager._store.slot_path(TEST_SLOT), data)
 	assert(err == OK, "Cosmetics test: failed writing slot fixture")
 
 	var loaded: SaveData = SaveManager.get_slot_data(TEST_SLOT)
@@ -267,26 +267,27 @@ func _test_assets_sorted_by_price() -> void:
 
 
 func _backup_slot() -> void:
-	var base: String = SaveManager._slot_path(TEST_SLOT)
-	_slot_backup = {
-		"base": FileAccess.get_file_as_bytes(base) if FileAccess.file_exists(base) else null,
-		"bak": FileAccess.get_file_as_bytes(base + ".bak") if FileAccess.file_exists(base + ".bak") else null,
-	}
+	var base: String = SaveManager._store.slot_path(TEST_SLOT)
+	_slot_backup = { }
+	if FileAccess.file_exists(base):
+		_slot_backup["base"] = FileAccess.get_file_as_bytes(base)
+	if FileAccess.file_exists(base + ".bak"):
+		_slot_backup["bak"] = FileAccess.get_file_as_bytes(base + ".bak")
 
 
 func _restore_slot() -> void:
-	var base: String = SaveManager._slot_path(TEST_SLOT)
+	var base: String = SaveManager._store.slot_path(TEST_SLOT)
 
 	for suffix: String in ["", ".bak"]:
 		var path: String = base + suffix
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 
-	if _slot_backup["base"] != null:
+	if _slot_backup.has("base"):
 		var f: FileAccess = FileAccess.open(base, FileAccess.WRITE)
 		assert(f != null, "Failed to restore base save in " + self.name + ": " + base)
 		f.store_buffer(_slot_backup["base"])
-	if _slot_backup["bak"] != null:
+	if _slot_backup.has("bak"):
 		var f: FileAccess = FileAccess.open(base + ".bak", FileAccess.WRITE)
 		assert(f != null, "Failed to restore backup save in " + self.name + ": " + base + ".bak")
 		f.store_buffer(_slot_backup["bak"])

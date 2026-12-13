@@ -48,11 +48,11 @@ func open_confirmation(icons: Array[CompressedTexture2D]) -> bool:
 	return true
 
 
-func open_save_name_editor(slot_index: int, current_name: String, submit: Callable, show_keyboard: bool = false) -> void:
+func open_save_name_editor(current_name: String, submit: Callable, show_keyboard: bool = false) -> void:
 	if has_open_popup():
 		return
 
-	_save_name_popup.prepare(slot_index, current_name, submit)
+	_save_name_popup.prepare(current_name, submit)
 	if _open_popup(_save_name_popup):
 		_save_name_popup.focus_name(show_keyboard)
 

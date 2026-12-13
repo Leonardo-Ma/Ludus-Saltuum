@@ -1,70 +1,181 @@
 class_name SaveMenu
 extends MenuScreen
 
-## Populates and refreshes all save file item slots on open
+## Shows latest save per playthrough and recovery history for selected playthrough
+## Occupied rows load their latest snapshot
 
-@onready var _slot_items: Array[Node] = %SaveSlotsContainer.get_children()
+const SAVE_ROW: PackedScene = preload("uid://cjtdgmmp28fgb") # save_file_item.tscn
+
+var _rows: Dictionary[int, SaveFileItem] = { }
+var _selected_playthrough: int = -1
+
+@onready var _slots: VBoxContainer = %SaveSlotsContainer
+@onready var _new_playthrough: UIButton = %NewPlaythrough
+@onready var _history_pane: VBoxContainer = %HistoryPane
+@onready var _history_items: Array[AutosaveHistoryItem] = [%Auto1, %Auto2, %Auto3, %Auto4, %Auto5, %Auto6]
 
 
 func _ready() -> void:
-	for slot: SaveFileItem in _slot_items:
-		slot.play_requested.connect(_on_save_file_item_play_requested)
-		slot.delete_requested.connect(_on_save_file_item_delete_requested)
-		slot.rename_requested.connect(_on_save_file_item_rename_requested)
+	for item: AutosaveHistoryItem in _history_items:
+		item.play_requested.connect(_on_autosave_play_requested)
+	_new_playthrough.pressed.connect(SaveManager.start_new_playthrough)
 	SaveManager.save_changed.connect(_on_save_changed)
 	visibility_changed.connect(_on_visibility_changed)
 
 
+#region Playthrough list and navigation
 func _on_visibility_changed() -> void:
 	if visible:
 		_refresh_all()
+		_focus_selected.call_deferred()
 
 
 func _refresh_all() -> void:
-	for i: int in _slot_items.size():
-		var item: SaveFileItem = _slot_items[i] as SaveFileItem
-		assert(item != null, "SaveMenu: child %d is not SaveFileItem in " % i + self.name)
-		item.setup(i, SaveManager.get_slot_data(i))
+	var entries: Array[SaveCatalog.SaveEntry] = SaveManager.get_browse_entries()
+	var current: Dictionary[int, SaveFileItem] = { }
+	for index: int in entries.size():
+		var entry: SaveCatalog.SaveEntry = entries[index]
+		var row: SaveFileItem = _rows.get(entry.playthrough_id)
+		if row == null:
+			row = SAVE_ROW.instantiate()
+			_slots.add_child(row)
+			row.play_requested.connect(_on_save_file_item_play_requested)
+			row.delete_requested.connect(_on_save_file_item_delete_requested)
+			row.rename_requested.connect(_on_save_file_item_rename_requested)
+			row.inspected.connect(_select_playthrough)
+		row.setup(entry, SaveManager.get_playthrough_display_name(entry.playthrough_id), _format_timestamp(entry.timestamp))
+		_slots.move_child(row, index)
+		current[entry.playthrough_id] = row
+	var selected_removed: bool = not current.has(_selected_playthrough)
+	for playthrough_id: int in _rows:
+		if not current.has(playthrough_id):
+			_slots.remove_child(_rows[playthrough_id])
+			_rows[playthrough_id].queue_free()
+	_rows = current
+	_slots.move_child(_new_playthrough, -1)
+	var ordered_rows: Array[SaveFileItem] = []
+	for entry: SaveCatalog.SaveEntry in entries:
+		ordered_rows.append(current[entry.playthrough_id])
+	for i: int in ordered_rows.size():
+		var load_button: UIButton = ordered_rows[i].get_load_button()
+		var above: Control = ordered_rows[i - 1].get_load_button() if i > 0 else _new_playthrough
+		var below: Control = ordered_rows[i + 1].get_load_button() if i + 1 < ordered_rows.size() else _new_playthrough
+		load_button.focus_neighbor_top = load_button.get_path_to(above)
+		load_button.focus_neighbor_bottom = load_button.get_path_to(below)
+	if not ordered_rows.is_empty():
+		var first_button: UIButton = ordered_rows[0].get_load_button()
+		var last_button: UIButton = ordered_rows[-1].get_load_button()
+		_new_playthrough.focus_neighbor_top = _new_playthrough.get_path_to(last_button)
+		_new_playthrough.focus_neighbor_bottom = _new_playthrough.get_path_to(first_button)
+	else:
+		_new_playthrough.focus_neighbor_top = ^""
+		_new_playthrough.focus_neighbor_bottom = ^""
+	if selected_removed:
+		_selected_playthrough = entries[0].playthrough_id if not entries.is_empty() else -1
+	_select_playthrough(_selected_playthrough)
+	if selected_removed and get_viewport().gui_get_focus_owner() == null:
+		_focus_selected.call_deferred()
 
 
-func _on_save_changed(slot_index: int) -> void:
-	if not visible or slot_index >= _slot_items.size():
+func _on_save_changed(_slot_index: int) -> void:
+	if is_visible_in_tree():
+		_refresh_all()
+
+
+func _focus_selected() -> void:
+	if not is_visible_in_tree() or get_viewport().gui_get_focus_owner() != null:
 		return
+	var row: SaveFileItem = _rows.get(_selected_playthrough)
+	if row != null:
+		row.focus_load()
+	else:
+		_new_playthrough.grab_focus()
 
-	var item: SaveFileItem = _slot_items[slot_index] as SaveFileItem
-	item.setup(slot_index, SaveManager.get_slot_data(slot_index))
+#endregion
 
 
-func _on_save_file_item_play_requested(slot_index: int) -> void:
-	if SaveManager.has_save(slot_index):
-		if not SaveManager.load_from_slot(slot_index):
-			# TODO Open a version error popup, make backup and possibly delete save
-			return
-	elif not SaveManager.initialize_new_save(slot_index):
+#region Save actions
+func _on_save_file_item_play_requested(playthrough_id: int) -> void:
+	_request_play(SaveManager.load_playthrough(playthrough_id))
+
+
+func _on_autosave_play_requested(slot_index: int) -> void:
+	_request_play(SaveManager.load_from_slot(slot_index))
+
+
+func _request_play(loaded: bool) -> void:
+	if not loaded:
+		# TODO Open a version error popup, make backup and possibly delete save
 		return
 
 	ApplicationStateManager.request_play_from_save()
 
 
-func _on_save_file_item_delete_requested(slot_index: int) -> void:
-	if not SaveManager.has_save(slot_index):
+func _on_save_file_item_delete_requested(playthrough_id: int) -> void:
+	if SaveManager.get_latest_slot(playthrough_id) < 0:
 		return
 
 	var confirmed: bool = await UIManager.request_confirmation([Icons.TRASH])
 
 	if confirmed:
-		SaveManager.delete_slot(slot_index)
+		SaveManager.delete_playthrough(playthrough_id)
 
 
-func _on_save_file_item_rename_requested(slot_index: int, show_keyboard: bool) -> void:
-	var data: SaveData = SaveManager.get_slot_data(slot_index)
-	if data == null:
-		return
-
+func _on_save_file_item_rename_requested(playthrough_id: int, show_keyboard: bool) -> void:
 	UIManager.open_save_name_editor(
-		slot_index,
-		data.display_name,
+		SaveManager.get_playthrough_display_name(playthrough_id),
 		func(display_name: String) -> bool:
-			return SaveManager.rename_slot(slot_index, display_name),
+			return SaveManager.rename_playthrough(playthrough_id, display_name),
 		show_keyboard,
 	)
+
+#endregion
+
+
+#region Autosave history
+func _select_playthrough(playthrough_id: int) -> void:
+	var previous: SaveFileItem = _rows.get(_selected_playthrough)
+	if previous != null and _selected_playthrough != playthrough_id:
+		previous.set_selected(false)
+		previous.link_history(null)
+	_selected_playthrough = playthrough_id
+	var row: SaveFileItem = _rows.get(playthrough_id)
+	var history: Array[SaveCatalog.SaveEntry] = []
+	if row != null:
+		row.set_selected(true)
+		history = SaveManager.get_autosaves(playthrough_id)
+	var focused_slot: int = -1
+	for item: AutosaveHistoryItem in _history_items:
+		if item.play_button.has_focus():
+			focused_slot = item.slot_index
+			break
+	_history_pane.visible = not history.is_empty()
+	var focused_item: AutosaveHistoryItem
+	for index: int in _history_items.size():
+		var item: AutosaveHistoryItem = _history_items[index]
+		var entry: SaveCatalog.SaveEntry = history[index] if index < history.size() else null
+		item.setup(entry, _format_timestamp(entry.timestamp).replace(" ", "\n") if entry != null else "")
+		if entry == null:
+			continue
+		item.play_button.focus_neighbor_left = item.play_button.get_path_to(row.get_load_button())
+		if item.slot_index == focused_slot:
+			focused_item = item
+	var first_item: AutosaveHistoryItem = _history_items[0] if not history.is_empty() else null
+	if row != null:
+		row.link_history(first_item.play_button if first_item != null else null)
+	if focused_slot >= 0:
+		var next_focus: AutosaveHistoryItem = focused_item if focused_item != null else first_item
+		if next_focus != null:
+			next_focus.play_button.grab_focus()
+		else:
+			_focus_selected.call_deferred()
+
+#endregion
+
+
+#region Save timestamps
+func _format_timestamp(unix_time: int) -> String:
+	var timezone: Dictionary = Time.get_time_zone_from_system()
+	return Time.get_datetime_string_from_unix_time(unix_time + int(timezone.bias) * 60, true)
+
+#endregion

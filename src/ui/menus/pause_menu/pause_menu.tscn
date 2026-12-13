@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" uid="uid://b6ednpu0kwboc" path="res://src/ui/helpers/grab_focus_on_visible.tscn" id="5_fclkf"]
 [ext_resource type="Script" uid="uid://u2p8jay56jmx" path="res://src/ui/menus/shared/open_settings.gd" id="6_577b3"]
 [ext_resource type="Texture2D" uid="uid://cluw1pjw0m0g0" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/settings.png" id="7_fclkf"]
+[ext_resource type="Script" uid="uid://bf42wt66l7u5e" path="res://src/ui/menus/main_menu/load_game.gd" id="8_browser"]
+[ext_resource type="Texture2D" uid="uid://dj6mk6ic8le0p" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/save.png" id="8_disk"]
 [ext_resource type="Texture2D" uid="uid://7p2j8n842i0a" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/cross.png" id="9_fclkf"]
 [ext_resource type="PackedScene" uid="uid://b5um7fr7mraye" path="res://src/ui/menus/pause_menu/music_player_panel.tscn" id="10_dx3ey"]
 [ext_resource type="Texture2D" uid="uid://b33inr4y306ek" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/1_game/trophy.png" id="11_dx3ey"]
@@ -75,6 +77,17 @@ expand_icon = true
 script = ExtResource("2_vsi4c")
 
 [node name="FocusOnVisible" parent="MarginContainer/VBoxContainer/Resume" unique_id=494770207 instance=ExtResource("5_fclkf")]
+
+[node name="SaveBrowser" type="Button" parent="MarginContainer/VBoxContainer" unique_id=1901702205]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"AchievementsIconButton"
+icon = ExtResource("8_disk")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("8_browser")
 
 [node name="Settings" type="Button" parent="MarginContainer/VBoxContainer" unique_id=970179087]
 custom_minimum_size = Vector2(80, 80)
