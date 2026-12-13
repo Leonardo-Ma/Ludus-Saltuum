@@ -150,6 +150,28 @@ enemy=""
 
 [input]
 
+menu_scroll_up={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 3,
+"axis_value": -1.0,
+"script": null
+)]
+}
+menu_scroll_down={
+"deadzone": 0.2,
+"events": [Object(InputEventJoypadMotion,
+"resource_local_to_scene": false,
+"resource_name": "",
+"device": -1,
+"axis": 3,
+"axis_value": 1.0,
+"script": null
+)]
+}
 ui_accept={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,

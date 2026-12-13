@@ -5,6 +5,9 @@ extends CanvasLayer
 ## View controller UI scene root. Implements View of MVC
 ## Registers itself to UIManager
 
+const MENU_SCROLL_MAX_SPEED: float = 1000.0
+const MENU_SCROLL_EXPONENT: float = 2.0
+
 var _player: PlayerEntity
 
 @onready var _menus: MenusView = %Menus
@@ -29,12 +32,25 @@ func _ready() -> void:
 	_on_controlled_entity_changed(ControlledEntityEvents.controlled_entity)
 
 
+#region Menu input
+func _process(delta: float) -> void:
+	if has_open_popup() or is_text_keyboard_open():
+		return
+
+	var axis: float = Input.get_axis(&"menu_scroll_up", &"menu_scroll_down")
+	if axis != 0.0:
+		var response: float = signf(axis) * pow(absf(axis), MENU_SCROLL_EXPONENT)
+		_menus.scroll_vertical_by(response * MENU_SCROLL_MAX_SPEED * delta)
+#endregion
+
+
 #region Presentation
 ## Menus show screen registered for state, HUD / overlays / popups only while playing
 ## Open popups are closed by PopupsManager on state change
 func present(state: ApplicationStateManager.GameState) -> void:
 	var is_playing: bool = state == ApplicationStateManager.GameState.PLAYING
 	_menus.show_screen(state)
+	set_process(_menus.visible)
 	_hud.visible = is_playing and UIManager.hud_visible
 	_overlays.visible = is_playing
 	_popups.visible = is_playing

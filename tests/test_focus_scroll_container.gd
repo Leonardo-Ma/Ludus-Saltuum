@@ -1,6 +1,8 @@
 extends ProjectTest
 
-## Exercises focus scrolling when a row is oversized, reused, or removed
+## Exercises focus reveal and fractional analog scrolling
+
+const MENUS_SCENE: PackedScene = preload("uid://ujv84xenekf7") # menus.tscn
 
 
 func run_tests() -> void:
@@ -43,6 +45,82 @@ func run_tests() -> void:
 	assert(not is_instance_valid(second_row) and scroll.scroll_vertical == 0, "Removed row changed scroll position in " + name)
 	await _test_reused_control(viewport, scroll, rows, first, third)
 	viewport.queue_free()
+	await _test_analog_scroll()
+
+
+func _test_analog_scroll() -> void:
+	var viewport: SubViewport = SubViewport.new()
+	viewport.size = Vector2i(960, 250)
+	add_child(viewport)
+	var menus: MenusView = MENUS_SCENE.instantiate()
+	viewport.add_child(menus)
+	menus.show_screen(ApplicationStateManager.GameState.SETTINGS)
+	await get_tree().process_frame
+	var settings: MenuScreen = menus.get_node(^"%SettingsMenu")
+	var scroll: ScrollContainer = settings.get_vertical_scroll_target(null)
+	var bar: VScrollBar = scroll.get_v_scroll_bar()
+	var bottom: float = bar.max_value - bar.page
+	assert(bottom > 100.0, "Key Bindings fixture did not overflow in " + name)
+
+	var speed: float = 97.5
+	bar.value = 0.0
+	for frame: int in 240:
+		menus.scroll_vertical_by(speed / 240.0)
+	assert(absf(bar.value - speed) < 1.0 and scroll.scroll_vertical > 0, "Sub-pixel updates did not accumulate in " + name)
+	var scroll_at_240_fps: int = scroll.scroll_vertical
+	bar.value = 0.0
+	for frame: int in 30:
+		menus.scroll_vertical_by(speed / 30.0)
+	assert(absi(scroll.scroll_vertical - scroll_at_240_fps) <= 1, "Equal scroll durations diverged by more than a pixel in " + name)
+
+	menus.scroll_vertical_by(bottom)
+	assert(is_equal_approx(bar.value, bottom), "Scrollbar did not clamp at the bottom in " + name)
+	menus.scroll_vertical_by(-0.5)
+	assert(is_equal_approx(bar.value, bottom - 0.5), "Reversing at the bottom lost the first update in " + name)
+	menus.scroll_vertical_by(-bottom)
+	assert(is_zero_approx(bar.value), "Scrollbar did not clamp at the top in " + name)
+	menus.scroll_vertical_by(0.5)
+	assert(is_equal_approx(bar.value, 0.5), "Reversing at the top lost the first update in " + name)
+
+	var credits_tab: TabButton = settings.get_node(^"RootContainer/SettingsContainer/TabMarginContainer/TabContainer/CreditsTab")
+	credits_tab.grab_focus()
+	credits_tab.tab_activated.emit(credits_tab)
+	await get_tree().process_frame
+	var credits_scroll: ScrollContainer = settings.get_vertical_scroll_target(credits_tab)
+	assert(credits_scroll != null and credits_tab.panel.is_ancestor_of(credits_scroll), "Tab focus did not route to Credits in " + name)
+	menus.scroll_vertical_by(20.0)
+	assert(credits_scroll.scroll_vertical > 0 and is_equal_approx(bar.value, 0.5), "Tab switch scrolled the hidden pane in " + name)
+	await _test_nested_analog_scroll(menus, settings)
+	viewport.queue_free()
+
+
+func _test_nested_analog_scroll(menus: MenusView, settings: MenuScreen) -> void:
+	var outer: ScrollContainer = ScrollContainer.new()
+	outer.size = Vector2(100, 80)
+	settings.add_child(outer)
+	var inner: ScrollContainer = ScrollContainer.new()
+	inner.custom_minimum_size.y = 160.0
+	inner.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	outer.add_child(inner)
+	var button: Button = Button.new()
+	button.custom_minimum_size.y = 320.0
+	inner.add_child(button)
+	button.grab_focus()
+	await get_tree().process_frame
+
+	menus.scroll_vertical_by(400.0)
+	var inner_bar: VScrollBar = inner.get_v_scroll_bar()
+	assert(
+		inner.scroll_vertical > 0 and is_equal_approx(inner_bar.value, inner_bar.max_value - inner_bar.page),
+		"Inner pane did not scroll to its limit in " + name,
+	)
+	menus.scroll_vertical_by(20.0)
+	assert(outer.scroll_vertical == 0, "Scroll chained to the outer pane at the inner limit in " + name)
+
+	inner.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	await get_tree().process_frame
+	menus.scroll_vertical_by(20.0)
+	assert(outer.scroll_vertical == 20 and button.has_focus(), "Focus did not route through the disabled inner pane in " + name)
 
 
 func _test_reused_control(viewport: SubViewport, scroll: FocusScrollContainer, rows: VBoxContainer, first: Button, reused: Button) -> void:

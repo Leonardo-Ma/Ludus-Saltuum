@@ -5,7 +5,6 @@ extends ProjectTest
 const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const NEW_GAME_BUTTON: GDScript = preload("uid://b8xklo3ubuprp") # new_game.gd
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
-const SAVE_MENU_SCENE: PackedScene = preload("uid://bxslugfiis2aq") # save_menu.tscn
 const COIN_SCENE: PackedScene = preload("uid://be65x13d4tlnt") # gold_coin.tscn
 const HUMANOID_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
 const MAGE_DEFINITION: EnemyDefinition = preload("uid://bs2nf1swis8cm") # skeleton_mage_definition.tres
@@ -447,9 +446,9 @@ func _test_save_browser(playthrough_id: int, recovery_slot: int, player: PlayerE
 	viewport.size = Vector2i(960, 540)
 	viewport.process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().root.add_child(viewport)
-	var browser: SaveMenu = SAVE_MENU_SCENE.instantiate()
-	viewport.add_child(browser)
-	browser._on_visibility_changed()
+	var ui: UIView = UI_SCENE.instantiate()
+	viewport.add_child(ui)
+	var browser: SaveMenu = ui._menus.get_node(^"%SaveMenu")
 	browser._select_playthrough(-1)
 	await get_tree().process_frame
 	var pane: VBoxContainer = browser.get_node(^"%HistoryPane")
@@ -493,6 +492,7 @@ func _test_save_browser(playthrough_id: int, recovery_slot: int, player: PlayerE
 		"Playthrough and recovery timestamps used different formats in " + name,
 	)
 	await _test_save_browser_focus_navigation(viewport, browser, row)
+	await _test_save_browser_stick(viewport, browser, ui)
 	_test_hidden_preview_refresh(browser, row, recovery_slot)
 
 	economy.gold = 450
@@ -593,6 +593,129 @@ func _navigate_and_assert_revealed(viewport: SubViewport, key: Key, scroll: Scro
 	if scrollbar.visible:
 		visible_rect.size.x -= scrollbar.size.x
 	assert(visible_rect.encloses(item.get_global_rect()), "%s left %s partly hidden in %s" % [OS.get_keycode_string(key), item.name, name])
+
+
+func _test_save_browser_stick(viewport: SubViewport, browser: SaveMenu, ui: UIView) -> void:
+	var list_bar: VScrollBar = browser._playthrough_scroll.get_v_scroll_bar()
+	var history_bar: VScrollBar = browser._history_scroll.get_v_scroll_bar()
+	var first: AutosaveHistoryItem = browser._history_items[0]
+	first.play_button.grab_focus()
+	await get_tree().process_frame
+	list_bar.value = 0.0
+	history_bar.value = 0.0
+
+	assert(get_tree().paused, "Save Browser scroll fixture was not paused in " + name)
+	_set_right_stick_y(0.1)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert(is_zero_approx(history_bar.value), "Stick drift scrolled Autosave History in " + name)
+
+	var sample_delta: float = 1.0 / 60.0
+	_set_right_stick_y(0.6)
+	ui._process(sample_delta)
+	var half_strength_distance: float = history_bar.value
+	history_bar.value = 0.0
+	_set_right_stick_y(1.0)
+	ui._process(sample_delta)
+	_set_right_stick_y(0.0)
+	assert(
+		half_strength_distance > 0.0 and is_equal_approx(half_strength_distance * 4.0, history_bar.value),
+		"Stick response was not quadratic in " + name,
+	)
+	history_bar.value = 0.0
+
+	_set_right_stick_y(0.35)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_set_right_stick_y(0.0)
+	assert(history_bar.value > 0.0 and is_zero_approx(list_bar.value), "Gentle stick tilt did not scroll only Autosave History in " + name)
+	assert(first.play_button.has_focus(), "Right stick moved focus in " + name)
+
+	var wheel: InputEventMouseButton = InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	wheel.position = browser._history_scroll.get_global_rect().get_center()
+	var stick_position: float = history_bar.value
+	viewport.push_input(wheel, true)
+	assert(history_bar.value < stick_position, "Mouse wheel did not take over from the stick in " + name)
+
+	var dpad: InputEventJoypadButton = InputEventJoypadButton.new()
+	dpad.button_index = JOY_BUTTON_DPAD_DOWN
+	dpad.pressed = true
+	viewport.push_input(dpad, true)
+	dpad = dpad.duplicate()
+	dpad.pressed = false
+	viewport.push_input(dpad, true)
+	await get_tree().process_frame
+	assert(browser._history_items[1].play_button.has_focus(), "D-pad did not take over from the stick in " + name)
+	var revealed: float = history_bar.value
+	_set_right_stick_y(0.35)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_set_right_stick_y(0.0)
+	assert(history_bar.value > revealed, "Stick did not continue from the D-pad scroll position in " + name)
+
+	viewport.gui_get_focus_owner().release_focus()
+	var history_position: float = history_bar.value
+	_set_right_stick_y(0.35)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_set_right_stick_y(0.0)
+	assert(
+		list_bar.value > 0.0 and is_equal_approx(history_bar.value, history_position),
+		"Unfocused scrolling did not default to Playthroughs in " + name,
+	)
+
+	browser._new_playthrough.grab_focus()
+	await get_tree().process_frame
+	list_bar.value = (list_bar.max_value - list_bar.page) / 2.0
+	var list_position: float = list_bar.value
+	_set_right_stick_y(-0.35)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_set_right_stick_y(0.0)
+	assert(
+		list_bar.value < list_position and is_equal_approx(history_bar.value, history_position),
+		"Upward tilt missed focused Playthroughs in " + name,
+	)
+	await _test_save_browser_scroll_modals(browser, ui)
+
+
+func _test_save_browser_scroll_modals(browser: SaveMenu, ui: UIView) -> void:
+	var list_bar: VScrollBar = browser._playthrough_scroll.get_v_scroll_bar()
+	var history_bar: VScrollBar = browser._history_scroll.get_v_scroll_bar()
+	assert(ui._popups.open_confirmation([]), "Could not open scroll test popup in " + name)
+	list_bar.value = 0.0
+	history_bar.value = 0.0
+	_set_right_stick_y(1.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_set_right_stick_y(0.0)
+	assert(is_zero_approx(list_bar.value) and is_zero_approx(history_bar.value), "Stick scrolled behind confirmation in " + name)
+	ui.close_open_popup()
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+	var field: LineEdit = LineEdit.new()
+	browser.add_child(field)
+	assert(ui.open_text_keyboard(field, field), "Could not open scroll test text keyboard in " + name)
+	list_bar.value = 0.0
+	_set_right_stick_y(1.0)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_set_right_stick_y(0.0)
+	assert(ui.is_text_keyboard_open(), "Text keyboard closed during stick input in " + name)
+	assert(is_zero_approx(list_bar.value) and is_zero_approx(history_bar.value), "Stick scrolled behind text keyboard in " + name)
+	field.queue_free()
+	await get_tree().process_frame
+
+
+func _set_right_stick_y(value: float) -> void:
+	var motion: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	motion.axis = JOY_AXIS_RIGHT_Y
+	motion.axis_value = value
+	Input.parse_input_event(motion)
+	Input.flush_buffered_events()
 
 
 func _test_new_game_from_pause(browser: SaveMenu, economy: EconomyController, health: HealthComponent) -> void:

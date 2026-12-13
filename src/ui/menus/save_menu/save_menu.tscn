@@ -35,7 +35,7 @@ corner_radius_bottom_left = 5
 atlas = ExtResource("4_plus")
 region = Rect2(59, 59, 138, 138)
 
-[node name="SaveMenu" type="Control" unique_id=1667891420]
+[node name="SaveMenu" type="Control" unique_id=1667891420 node_paths=PackedStringArray("_primary_scroll_container")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,6 +45,7 @@ grow_vertical = 2
 theme = ExtResource("1_y5lmd")
 script = ExtResource("2_41aul")
 state = 4
+_primary_scroll_container = NodePath("MarginContainer/Browser/PlaythroughScroll")
 
 [node name="BackgroundParallax" parent="." unique_id=501285105 instance=ExtResource("3_tp1uf")]
 layout_mode = 1
