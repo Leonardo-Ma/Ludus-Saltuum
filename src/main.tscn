@@ -89,8 +89,8 @@ navigation_mesh = SubResource("NavigationMesh_mi8ch")
 
 [node name="GrassPlatform3" parent="Map/Platforms/NavigationRegion3D" unique_id=1176620490 instance=ExtResource("6_d7bab")]
 
-[node name="Barbarian" parent="Map/Platforms/NavigationRegion3D/GrassPlatform3" unique_id=280064195 instance=ExtResource("9_ocmcv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.017614, 0)
+[node name="Barbarian" parent="Map" unique_id=280064195 instance=ExtResource("9_ocmcv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 6.539664, 44)
 definition = ExtResource("barbarian_definition")
 placement_id = &"58570dd60d577dcbf31aca765f706d1f"
 

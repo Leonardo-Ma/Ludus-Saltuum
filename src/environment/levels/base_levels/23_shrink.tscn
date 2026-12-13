@@ -119,24 +119,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.575, -0.94, 21.955)
 vertices = PackedVector3Array(-2.982, -1, 6, 2.497, -1, 6)
 affect_navigation_mesh = true
 
-[node name="Enemies" type="Node3D" parent="Terrain/HiddenPassage/Underground" unique_id=275318932]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.608631)
-
-[node name="Barbarian" parent="Terrain/HiddenPassage/Underground/Enemies" unique_id=280064195 instance=ExtResource("11_ylwg8")]
-transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 1, -1.8998601, 19)
-definition = ExtResource("barbarian_definition")
-placement_id = &"392e66a113201722bac351d23a8e580c"
-
-[node name="Barbarian2" parent="Terrain/HiddenPassage/Underground/Enemies" unique_id=1834568319 instance=ExtResource("11_ylwg8")]
-transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -2, -1.8998601, 19)
-definition = ExtResource("barbarian_definition")
-placement_id = &"b3b279bf8cd417ead3908576c512f219"
-
-[node name="Barbarian3" parent="Terrain/HiddenPassage/Underground/Enemies" unique_id=2068789491 instance=ExtResource("11_ylwg8")]
-transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -2, -1.8998601, 21.5)
-definition = ExtResource("barbarian_definition")
-placement_id = &"a57610e25caf0ddcf399709804b3474a"
-
 [node name="Traps" type="Node3D" parent="Terrain/HiddenPassage/Underground" unique_id=1102899370]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04268217, -1.8164747)
 
@@ -196,6 +178,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9182394, -0.0025641918, 6.
 
 [node name="AlternatingFloor3" parent="Terrain/HiddenPassage/Underground/ExitSurroundingPipes" unique_id=1176710623 instance=ExtResource("18_i38cn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4344331, -0.0025641918, 6.9493313)
+
+[node name="Enemies" type="Node3D" parent="." unique_id=275318932]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08536434, 16.850212)
+
+[node name="Barbarian" parent="Enemies" unique_id=280064195 instance=ExtResource("11_ylwg8")]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, 2, -3.7997203, 38)
+definition = ExtResource("barbarian_definition")
+placement_id = &"392e66a113201722bac351d23a8e580c"
+
+[node name="Barbarian2" parent="Enemies" unique_id=1834568319 instance=ExtResource("11_ylwg8")]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -4, -3.7997203, 38)
+definition = ExtResource("barbarian_definition")
+placement_id = &"b3b279bf8cd417ead3908576c512f219"
+
+[node name="Barbarian3" parent="Enemies" unique_id=2068789491 instance=ExtResource("11_ylwg8")]
+transform = Transform3D(-1, 0, 1.509958e-07, 0, 1, 0, -1.509958e-07, 0, -1, -4, -3.7997203, 43)
+definition = ExtResource("barbarian_definition")
+placement_id = &"a57610e25caf0ddcf399709804b3474a"
 
 [node name="Shrink" parent="." unique_id=1631227528 instance=ExtResource("7_sjtls")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2, 15)

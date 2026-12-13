@@ -88,24 +88,24 @@ navigation_mesh = SubResource("NavigationMesh_4hukf")
 [node name="HexagonGrassPlatform11" parent="LeftPath/NavigationRegion3D" unique_id=1574267867 instance=ExtResource("7_5duc8")]
 transform = Transform3D(-0.50000006, 0, 0.8660253, 0, 1, 0, -0.8660253, 0, -0.50000006, 91.30023, 1, 63)
 
-[node name="Barbarian" parent="LeftPath/NavigationRegion3D/HexagonGrassPlatform11" unique_id=280064195 instance=ExtResource("9_5vwvj")]
-transform = Transform3D(0.5000001, 0, 1.4901161e-08, 0, 0.5, 0, -1.4901161e-08, 0, 0.5000001, -2.0164337, 4.413416, 3.492588)
-definition = ExtResource("barbarian_definition")
-placement_id = &"ed59cda3674740e25c897a5562435799"
-
-[node name="Barbarian2" parent="LeftPath/NavigationRegion3D/HexagonGrassPlatform11" unique_id=1199116761 instance=ExtResource("9_5vwvj")]
-transform = Transform3D(0.5000001, 0, 1.4901161e-08, 0, 0.5, 0, -1.4901161e-08, 0, 0.5000001, -2.614502, 4.413416, -1.4715233)
-definition = ExtResource("barbarian_definition")
-placement_id = &"37a394019e079466e2ee9b26319c17a2"
-
-[node name="Barbarian3" parent="LeftPath/NavigationRegion3D/HexagonGrassPlatform11" unique_id=528371196 instance=ExtResource("9_5vwvj")]
-transform = Transform3D(0.5000001, 0, 1.4901161e-08, 0, 0.5, 0, -1.4901161e-08, 0, 0.5000001, 3.4476776, 4.413416, 2.0284767)
-definition = ExtResource("barbarian_definition")
-placement_id = &"dd0071bca091b4c7381d90301775b794"
-
 [node name="GoldCoin" parent="LeftPath/NavigationRegion3D/HexagonGrassPlatform11" unique_id=1971537253 instance=ExtResource("8_j5615")]
 transform = Transform3D(1.0000002, 0, 0, 0, 1, 0, 0, 0, 1.0000002, -2.5, 4.9815874, 4.3301315)
 placement_id = &"010f6836f3e70e6be54a531494ae6538"
+
+[node name="Barbarian" parent="LeftPath" unique_id=280064195 instance=ExtResource("9_5vwvj")]
+transform = Transform3D(-0.5000001, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.5000001, 95.333115, 5.413416, 62.99999)
+definition = ExtResource("barbarian_definition")
+placement_id = &"ed59cda3674740e25c897a5562435799"
+
+[node name="Barbarian2" parent="LeftPath" unique_id=1199116761 instance=ExtResource("9_5vwvj")]
+transform = Transform3D(-0.5000001, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.5000001, 91.33311, 5.413416, 65.999985)
+definition = ExtResource("barbarian_definition")
+placement_id = &"37a394019e079466e2ee9b26319c17a2"
+
+[node name="Barbarian3" parent="LeftPath" unique_id=528371196 instance=ExtResource("9_5vwvj")]
+transform = Transform3D(-0.5000001, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, -0.5000001, 91.33311, 5.413416, 58.999985)
+definition = ExtResource("barbarian_definition")
+placement_id = &"dd0071bca091b4c7381d90301775b794"
 
 [node name="HexagonGrassPlatform12" parent="LeftPath" unique_id=973807689 instance=ExtResource("7_5duc8")]
 transform = Transform3D(-0.50000006, 0, 0.8660253, 0, 1, 0, -0.8660253, 0, -0.50000006, 104.30023, 1, 63)

@@ -204,10 +204,6 @@ shape = SubResource("BoxShape3D_1p1te")
 transform = Transform3D(0.99999994, 0, 2.3283064e-10, 0, 1, 0, -2.3283064e-10, 0, 0.99999994, 0, 0, 0)
 curve = SubResource("Curve3D_xcpnr")
 
-[node name="PathFollow3D" type="PathFollow3D" parent="InteractableAndHazards/MovingPlatforMOrange/Path3D" unique_id=1111835856]
-unique_name_in_owner = true
-transform = Transform3D(-0.999964, -0.0004485696, -0.008052075, -7.275933e-11, 0.9984519, -0.05562216, 0.008064544, -0.055620424, -0.99841803, -0.012, 0, 0.01)
-
 [node name="MovingComponent" parent="InteractableAndHazards/MovingPlatforMOrange" unique_id=452120223 node_paths=PackedStringArray("moving_object", "path", "surface_detection") instance=ExtResource("23_7vcmu")]
 moving_object = NodePath("..")
 path = NodePath("../Path3D")
@@ -326,31 +322,6 @@ navigation_mesh = SubResource("NavigationMesh_esj2f")
 [node name="HexagonStonePlatform" parent="NavigationRegion3D" unique_id=562767409 instance=ExtResource("43_aem2r")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -25, 0, 5)
 
-[node name="Barbarian" parent="NavigationRegion3D/HexagonStonePlatform" unique_id=280064195 instance=ExtResource("44_mgsk8")]
-transform = Transform3D(1.4901161e-08, 0, 0.49999994, 0, 0.5, 0, -0.49999994, 0, 1.4901161e-08, -2.5, 0.39904797, 2.5)
-definition = ExtResource("barbarian_definition")
-placement_id = &"a166e842c0a9568ad4817b093bc52bf6"
-
-[node name="Barbarian3" parent="NavigationRegion3D/HexagonStonePlatform" unique_id=480005316 instance=ExtResource("44_mgsk8")]
-transform = Transform3D(1.4901161e-08, 0, 0.49999994, 0, 0.5, 0, -0.49999994, 0, 1.4901161e-08, 0, 0.39904797, 2.5)
-definition = ExtResource("barbarian_definition")
-placement_id = &"a55ed48515f8f14ed7a8e15d0690d23a"
-
-[node name="Barbarian4" parent="NavigationRegion3D/HexagonStonePlatform" unique_id=1698574430 instance=ExtResource("44_mgsk8")]
-transform = Transform3D(1.4901161e-08, 0, 0.49999994, 0, 0.5, 0, -0.49999994, 0, 1.4901161e-08, -3, 0.39904797, 0.5)
-definition = ExtResource("barbarian_definition")
-placement_id = &"baec453110fbac9c08aed944c7c2c668"
-
-[node name="Barbarian5" parent="NavigationRegion3D/HexagonStonePlatform" unique_id=1650928558 instance=ExtResource("44_mgsk8")]
-transform = Transform3D(1.4901161e-08, 0, 0.49999994, 0, 0.5, 0, -0.49999994, 0, 1.4901161e-08, -1.5, 0.39904797, 0.5)
-definition = ExtResource("barbarian_definition")
-placement_id = &"c1373ea6f83e197fe7b98190b86d5aa1"
-
-[node name="Barbarian2" parent="NavigationRegion3D/HexagonStonePlatform" unique_id=1316469182 instance=ExtResource("44_mgsk8")]
-transform = Transform3D(-0.49999994, 0, 2.9802322e-08, 0, 0.5, 0, -2.9802322e-08, 0, -0.49999994, 2.5, 0.39904797, 2.5)
-definition = ExtResource("barbarian_definition")
-placement_id = &"227c37d2146147a8b4d87f2a514a63ae"
-
 [node name="WallStraight" parent="NavigationRegion3D/HexagonStonePlatform" unique_id=1555351482 instance=ExtResource("45_esj2f")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.5907488, 0, 3)
 
@@ -366,37 +337,37 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2.9
 [node name="WallStraight5" parent="NavigationRegion3D/HexagonStonePlatform" unique_id=1236910148 instance=ExtResource("45_esj2f")]
 transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -0.4092512, 0, 0.5)
 
+[node name="Barbarian" parent="NavigationRegion3D" unique_id=280064195 instance=ExtResource("44_mgsk8")]
+transform = Transform3D(2.9802326e-08, 0, 1, 0, 1, 0, -1, 0, 2.9802326e-08, -30, 0.79809594, 10)
+definition = ExtResource("barbarian_definition")
+placement_id = &"a166e842c0a9568ad4817b093bc52bf6"
+
+[node name="Barbarian3" parent="NavigationRegion3D" unique_id=480005316 instance=ExtResource("44_mgsk8")]
+transform = Transform3D(2.9802326e-08, 0, 1, 0, 1, 0, -1, 0, 2.9802326e-08, -25, 0.79809594, 10)
+definition = ExtResource("barbarian_definition")
+placement_id = &"a55ed48515f8f14ed7a8e15d0690d23a"
+
+[node name="Barbarian4" parent="NavigationRegion3D" unique_id=1698574430 instance=ExtResource("44_mgsk8")]
+transform = Transform3D(2.9802326e-08, 0, 1, 0, 1, 0, -1, 0, 2.9802326e-08, -31, 0.79809594, 6)
+definition = ExtResource("barbarian_definition")
+placement_id = &"baec453110fbac9c08aed944c7c2c668"
+
+[node name="Barbarian5" parent="NavigationRegion3D" unique_id=1650928558 instance=ExtResource("44_mgsk8")]
+transform = Transform3D(2.9802326e-08, 0, 1, 0, 1, 0, -1, 0, 2.9802326e-08, -28, 0.79809594, 6)
+definition = ExtResource("barbarian_definition")
+placement_id = &"c1373ea6f83e197fe7b98190b86d5aa1"
+
+[node name="Barbarian2" parent="NavigationRegion3D" unique_id=1316469182 instance=ExtResource("44_mgsk8")]
+transform = Transform3D(-1, 0, 5.960465e-08, 0, 1, 0, -5.960465e-08, 0, -1, -20, 0.79809594, 10)
+definition = ExtResource("barbarian_definition")
+placement_id = &"227c37d2146147a8b4d87f2a514a63ae"
+
 [node name="NavigationRegion3D2" type="NavigationRegion3D" parent="." unique_id=1870894578]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.116184, 0, -17)
 navigation_mesh = SubResource("NavigationMesh_esj2f")
 
 [node name="HexagonStonePlatform" parent="NavigationRegion3D2" unique_id=1440801464 instance=ExtResource("43_aem2r")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -25, 0, 5)
-
-[node name="Barbarian" parent="NavigationRegion3D2/HexagonStonePlatform" unique_id=1298633160 instance=ExtResource("44_mgsk8")]
-transform = Transform3D(1.4901161e-08, 0, 0.49999994, 0, 0.5, 0, -0.49999994, 0, 1.4901161e-08, -2.5, 0.39904797, 2.5)
-definition = ExtResource("barbarian_definition")
-placement_id = &"4fa16f1119907c0dc813e2ab4bdcb883"
-
-[node name="Barbarian3" parent="NavigationRegion3D2/HexagonStonePlatform" unique_id=1483859116 instance=ExtResource("44_mgsk8")]
-transform = Transform3D(1.4901161e-08, 0, 0.49999994, 0, 0.5, 0, -0.49999994, 0, 1.4901161e-08, 0, 0.39904797, 2.5)
-definition = ExtResource("barbarian_definition")
-placement_id = &"ff6e1b38b85841239118c2dbdf28349c"
-
-[node name="Barbarian4" parent="NavigationRegion3D2/HexagonStonePlatform" unique_id=1050381518 instance=ExtResource("44_mgsk8")]
-transform = Transform3D(1.4901161e-08, 0, 0.49999994, 0, 0.5, 0, -0.49999994, 0, 1.4901161e-08, -3, 0.39904797, 0.5)
-definition = ExtResource("barbarian_definition")
-placement_id = &"1bee7b7b95b618a1350d34eb3e3d6e3c"
-
-[node name="Barbarian5" parent="NavigationRegion3D2/HexagonStonePlatform" unique_id=1337998623 instance=ExtResource("44_mgsk8")]
-transform = Transform3D(1.4901161e-08, 0, 0.49999994, 0, 0.5, 0, -0.49999994, 0, 1.4901161e-08, -1.5, 0.39904797, 0.5)
-definition = ExtResource("barbarian_definition")
-placement_id = &"05329af93a44c2784466f732eb4d3959"
-
-[node name="Barbarian2" parent="NavigationRegion3D2/HexagonStonePlatform" unique_id=891681383 instance=ExtResource("44_mgsk8")]
-transform = Transform3D(-0.49999994, 0, 2.9802322e-08, 0, 0.5, 0, -2.9802322e-08, 0, -0.49999994, 2.5, 0.39904797, 2.5)
-definition = ExtResource("barbarian_definition")
-placement_id = &"18da0de7fed11fccb0ff5304f7abc898"
 
 [node name="WallStraight" parent="NavigationRegion3D2/HexagonStonePlatform" unique_id=838079818 instance=ExtResource("45_esj2f")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 1.5907488, 0, 3)
@@ -412,3 +383,28 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2.9
 
 [node name="WallStraight5" parent="NavigationRegion3D2/HexagonStonePlatform" unique_id=1412350522 instance=ExtResource("45_esj2f")]
 transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, -0.4092512, 0, 0.5)
+
+[node name="Barbarian" parent="NavigationRegion3D2" unique_id=1298633160 instance=ExtResource("44_mgsk8")]
+transform = Transform3D(2.9802326e-08, 0, 1, 0, 1, 0, -1, 0, 2.9802326e-08, -30, 0.79809594, 10)
+definition = ExtResource("barbarian_definition")
+placement_id = &"4fa16f1119907c0dc813e2ab4bdcb883"
+
+[node name="Barbarian3" parent="NavigationRegion3D2" unique_id=1483859116 instance=ExtResource("44_mgsk8")]
+transform = Transform3D(2.9802326e-08, 0, 1, 0, 1, 0, -1, 0, 2.9802326e-08, -25, 0.79809594, 10)
+definition = ExtResource("barbarian_definition")
+placement_id = &"ff6e1b38b85841239118c2dbdf28349c"
+
+[node name="Barbarian4" parent="NavigationRegion3D2" unique_id=1050381518 instance=ExtResource("44_mgsk8")]
+transform = Transform3D(2.9802326e-08, 0, 1, 0, 1, 0, -1, 0, 2.9802326e-08, -31, 0.79809594, 6)
+definition = ExtResource("barbarian_definition")
+placement_id = &"1bee7b7b95b618a1350d34eb3e3d6e3c"
+
+[node name="Barbarian5" parent="NavigationRegion3D2" unique_id=1337998623 instance=ExtResource("44_mgsk8")]
+transform = Transform3D(2.9802326e-08, 0, 1, 0, 1, 0, -1, 0, 2.9802326e-08, -28, 0.79809594, 6)
+definition = ExtResource("barbarian_definition")
+placement_id = &"05329af93a44c2784466f732eb4d3959"
+
+[node name="Barbarian2" parent="NavigationRegion3D2" unique_id=891681383 instance=ExtResource("44_mgsk8")]
+transform = Transform3D(-1, 0, 5.960465e-08, 0, 1, 0, -5.960465e-08, 0, -1, -20, 0.79809594, 10)
+definition = ExtResource("barbarian_definition")
+placement_id = &"18da0de7fed11fccb0ff5304f7abc898"
