@@ -9,7 +9,6 @@
 [![Docs With Zensical][zensical_badge]][zensical_url]
 
 [![Codeberg][godeberg_badge]][codeberg_url]
-[![Gitlab][gitlab_badge]][gitlab_url]
 [![Github][github_badge]][github_url]
 
 [![Pre-commit][pre_commit_badge]][pre_commit_url]
@@ -53,7 +52,7 @@ https://github.com/user-attachments/assets/0db6772a-a901-426f-bacd-5a95d307bf9f
 ## Project architecture
 Uses modular approach for future proofing, relying heavily on composition and inheritance when appropriate. Any complex system is documented in `docs/diagrams/`.
 
-Uses conventional commit messages that are fed into git-cliff to auto generate changelog. Has a few CI checks locally and on Github, also pushes to Gitlab. Has a few custom unit tests after execution.
+Uses conventional commit messages that are fed into git-cliff to auto generate changelog. Has a few CI checks locally and on Github, also pushes to Codeberg. Has a few custom unit tests after execution.
 
 Strictly follows [Godot's recommended code style guidelines](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html) and file naming.
 
@@ -157,9 +156,6 @@ Refer to [ACKNOWLEDGMENTS.md](docs/ACKNOWLEDGMENTS.md).
 
 [godeberg_badge]: https://img.shields.io/badge/Codeberg-144B49?logo=codeberg&logoColor=white
 [codeberg_url]: https://codeberg.org/leonardo-ma/Ludus-Saltuum
-
-[gitlab_badge]: https://img.shields.io/badge/Gitlab-gray?logo=gitlab
-[gitlab_url]: https://gitlab.com/Leonardo-ma/Ludus-Saltuum
 
 [github_badge]: https://img.shields.io/badge/GitHub-181717?logo=github&logoColor=white
 [github_url]: https://github.com/Leonardo-Ma/Ludus-Saltuum
