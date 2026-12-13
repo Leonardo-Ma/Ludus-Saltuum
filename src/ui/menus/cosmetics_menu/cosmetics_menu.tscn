@@ -158,7 +158,7 @@ size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="CostumesTab" type="HFlowContainer" parent="RootContainer/CosmeticsContainer/MarginContainer/VBoxContainer/Tabs/CostumesScroll" unique_id=900826147]
+[node name="CostumesTab" type="HFlowContainer" parent="RootContainer/CosmeticsContainer/MarginContainer/VBoxContainer/Tabs/CostumesScroll" unique_id=900826147 node_paths=PackedStringArray("scroll_container")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -167,6 +167,7 @@ alignment = 1
 script = ExtResource("16_slottab")
 slot_catalog = ExtResource("17_charcat")
 card_scene = ExtResource("12_3oxqg")
+scroll_container = NodePath("..")
 
 [node name="WeaponsScroll" type="ScrollContainer" parent="RootContainer/CosmeticsContainer/MarginContainer/VBoxContainer/Tabs" unique_id=661001561]
 visible = false
@@ -176,7 +177,7 @@ size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="WeaponsTab" type="HFlowContainer" parent="RootContainer/CosmeticsContainer/MarginContainer/VBoxContainer/Tabs/WeaponsScroll" unique_id=2088802970]
+[node name="WeaponsTab" type="HFlowContainer" parent="RootContainer/CosmeticsContainer/MarginContainer/VBoxContainer/Tabs/WeaponsScroll" unique_id=2088802970 node_paths=PackedStringArray("scroll_container")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -185,6 +186,7 @@ alignment = 1
 script = ExtResource("16_slottab")
 slot_catalog = ExtResource("18_weaponcat")
 card_scene = ExtResource("12_3oxqg")
+scroll_container = NodePath("..")
 
 [node name="OffHandScroll" type="ScrollContainer" parent="RootContainer/CosmeticsContainer/MarginContainer/VBoxContainer/Tabs" unique_id=85631690]
 visible = false
@@ -194,7 +196,7 @@ size_flags_vertical = 3
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="OffHandTab" type="HFlowContainer" parent="RootContainer/CosmeticsContainer/MarginContainer/VBoxContainer/Tabs/OffHandScroll" unique_id=1237297202]
+[node name="OffHandTab" type="HFlowContainer" parent="RootContainer/CosmeticsContainer/MarginContainer/VBoxContainer/Tabs/OffHandScroll" unique_id=1237297202 node_paths=PackedStringArray("scroll_container")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -203,3 +205,4 @@ alignment = 1
 script = ExtResource("16_slottab")
 slot_catalog = ExtResource("19_offhandcat")
 card_scene = ExtResource("12_3oxqg")
+scroll_container = NodePath("..")
