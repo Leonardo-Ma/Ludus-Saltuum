@@ -6,7 +6,6 @@ extends GoapMemory
 ## Tracks combat, investigation and retreat state for GOAP
 
 const HEALTH_LOW_THRESHOLD: float = 0.3
-const MELEE_RANGE_SQUARED: float = 1.44 # 1.2 * 1.2
 const NEARBY_RANGE: float = 15.0
 const FLEE_SAFE_DISTANCE: float = 30.0
 
@@ -109,7 +108,7 @@ func _refresh_blackboard() -> void:
 
 	# BUG In order for this to work it has to be same
 	# target desired distance of NavigationAgent3D
-	var in_melee_range: bool = distance_squared <= MELEE_RANGE_SQUARED
+	var in_melee_range: bool = distance_squared <= NPCEntity.MELEE_RANGE_SQUARED
 	var enemy_nearby: bool = distance_squared < nearby_range * nearby_range
 	var enemy_alive: bool = current_target.health.current_health > 0.0
 	var enemy_reachable: bool = entity.npc_movement_controller.can_reach(enemy_pos)

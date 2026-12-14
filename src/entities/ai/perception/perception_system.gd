@@ -220,8 +220,8 @@ func share_investigation() -> void:
 
 ## First sighting or incoming hit calls allies, later sightings only refresh memory
 func _register_target(target: Node3D, target_position: Vector3, confidence: float, hit: bool = false) -> void:
-	if known_entities.has(target):
-		var known: KnownEntityData = known_entities[target]
+	var known: KnownEntityData = known_entities.get(target)
+	if known and known.is_valid(Time.get_ticks_msec() / 1000.0, config.memory_duration):
 		known.update(target_position, confidence)
 		if not hit:
 			return

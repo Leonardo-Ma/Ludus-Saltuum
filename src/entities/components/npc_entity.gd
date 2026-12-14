@@ -4,6 +4,7 @@ extends AggressiveEntity
 ## Abstract base for GOAP, perception and persistent enemy identity
 
 const TURN_SPEED: float = 10.0
+const MELEE_RANGE_SQUARED: float = 1.44 # 1.2 * 1.2
 
 @export_category("Perception System")
 @export var perception_config: PerceptionConfig

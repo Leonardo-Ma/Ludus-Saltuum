@@ -23,6 +23,16 @@ var _replan_cooldown: float = 0.0
 var _sorted_goals_cache: Array[GoapGoal] = [] # Cache for performance
 
 
+## Returns null while no goal is selected
+func get_current_goal() -> GoapGoal:
+	return _current_goal
+
+
+## Returns null between actions
+func get_current_action() -> GoapAction:
+	return _current_plan[_current_plan_step] if _current_action_started else null
+
+
 # For ever frame, is current goal still highest priority?
 # if not request the action planner a new plan for new highest priority
 func _process(delta: float) -> void:
