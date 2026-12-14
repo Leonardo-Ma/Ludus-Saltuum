@@ -18,6 +18,7 @@ const BLOCK_ATTACK_DAMAGE_MULTIPLIER: float = 0.5
 var _active_attack: Attack
 var _active_action: StringName
 var _contact_shape: CollisionShape3D
+var _swing_contacts: Dictionary[int, bool] = { }
 
 @onready var _animation: AnimationController = %AnimationController
 @onready var _attack_component: AttackComponent = %AttackComponent
@@ -35,11 +36,12 @@ func _ready() -> void:
 	_lifecycle.reviving.connect(_on_reviving)
 
 
+#region Attack Lifecycle
 ## Captures the effective attack when its animation accepts a swing
-func try_attack() -> bool:
+func try_attack(shield_bash: bool = false) -> bool:
 	if not can_process() or not _lifecycle.is_alive() or not _attack_component.can_attack():
 		return false
-	var action_id: StringName = AnimKeys.BLOCK_ATTACK if _animation.is_action_running(AnimKeys.GUARD) else AnimKeys.MELEE
+	var action_id: StringName = AnimKeys.BLOCK_ATTACK if shield_bash else AnimKeys.MELEE
 	assert(action_id != AnimKeys.BLOCK_ATTACK or block_attack_shape, "Block attack shape missing in " + name)
 	var attack: Attack = _attack_component.get_effective_attack()
 	if not _animation.request_action(action_id, attack.rate):
@@ -54,10 +56,18 @@ func try_attack() -> bool:
 
 ## Cancels windup, contact, or recovery while preserving attack cooldown
 func interrupt_attack() -> void:
+	_finish_attack()
 	_animation.abort_action(AnimKeys.MELEE)
 	_animation.abort_action(AnimKeys.BLOCK_ATTACK)
 
 
+func _on_reviving() -> void:
+	interrupt_attack()
+	_attack_component.reset_cooldown()
+#endregion
+
+
+#region Attack Contact
 ## Called by animation keys when an accepted attack reaches contact
 ## Jump chop keys select their airborne collision shape
 func open_attack_window(airborne: bool = false) -> void:
@@ -65,6 +75,7 @@ func open_attack_window(airborne: bool = false) -> void:
 		return
 	var attacker: AggressiveEntity = owner
 	var delivered_attack: Attack = _active_attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
+	delivered_attack.delivery.target_filter = _register_swing_contact
 	_contact_shape = airborne_shape if airborne else ground_shape
 	if _active_action == AnimKeys.BLOCK_ATTACK:
 		_contact_shape = block_attack_shape
@@ -82,13 +93,26 @@ func close_attack_window() -> void:
 	_contact_shape = null
 
 
+func _register_swing_contact(defender: Node3D) -> bool:
+	var defender_id: int = defender.get_instance_id()
+	if _swing_contacts.has(defender_id):
+		return false
+	_swing_contacts[defender_id] = true
+	return true
+
+
 func _on_action_ended(action_id: StringName) -> void:
 	if action_id == _active_action:
-		_active_attack = null
-		_active_action = &""
-		close_attack_window()
+		_finish_attack()
 
 
-func _on_reviving() -> void:
-	interrupt_attack()
-	_attack_component.reset_cooldown()
+func _finish_attack() -> void:
+	_active_attack = null
+	_active_action = &""
+	close_attack_window()
+	_swing_contacts.clear()
+
+
+func _exit_tree() -> void:
+	_finish_attack()
+#endregion

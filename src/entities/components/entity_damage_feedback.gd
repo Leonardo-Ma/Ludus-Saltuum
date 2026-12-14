@@ -16,6 +16,7 @@ const HEAL_FLASH_DURATION: float = 1.5
 @onready var _entity: CharacterBody3D = owner
 @onready var _visual: Node3D = %Visual
 @onready var _health: HealthComponent = %HealthComponent
+@onready var _hurtbox: Hurtbox = %Hurtbox
 
 var _material: StandardMaterial3D
 var _tween: Tween
@@ -44,7 +45,7 @@ func initialize() -> void:
 
 	_prev_health = _health.current_health
 	_health.died.connect(_kill_tween)
-	_health.hit_resolved.connect(_on_hit_resolved)
+	_hurtbox.hit_resolved.connect(_on_hit_resolved)
 	_health.health_changed.connect(_on_health_changed)
 
 

@@ -1,11 +1,7 @@
 class_name Hitbox
 extends Area3D
 
-## Reports contact between an active attack and a hurtbox
-
-## Emitted by Hurtbox after damage applied
-@warning_ignore("unused_signal")
-signal hit_landed(hurtbox: Hurtbox)
+## Marks a contact area and publishes its active attack payload and attribution
 
 ## NOTE Optional. Overrides scene owner for hit attribution and self-hit filtering [br]
 ## Example: projectile source is its caster
@@ -18,3 +14,8 @@ func _ready() -> void:
 	assert(collision_layer == 32768, name + " must be in layer 16") # It's in bits
 	assert(collision_mask == 0, name + " must not have mask")
 	assert(owner is Node3D, "3D scene owner missing in " + name)
+
+
+## Returns the actor credited for this contact
+func get_attributed_actor() -> Node3D:
+	return source_override if is_instance_valid(source_override) else owner

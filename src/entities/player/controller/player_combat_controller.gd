@@ -32,6 +32,7 @@ func initialize() -> void:
 	_lifecycle.disabling.connect(_guard.cancel)
 	_lifecycle.reviving.connect(_guard.cancel)
 
+	_player.hurtbox.add_defense_resolver(_guard.resolve_contact)
 	_player.health.damaged.connect(_on_damaged_vibration)
 	_player.health.died.connect(_movement.disable_movement.bind(INF))
 
@@ -45,7 +46,7 @@ func _on_attack_pressed() -> void:
 	if _player.state != PlayerEntity.PlayerState.ACTIVE or _player.is_respawning:
 		return
 	_animation.set_airborne(not _player.is_on_floor())
-	_melee.try_attack()
+	_melee.try_attack(_guard.can_shield_bash())
 
 
 func _on_guard_pressed() -> void:

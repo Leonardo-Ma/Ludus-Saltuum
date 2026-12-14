@@ -54,7 +54,8 @@ func run_tests() -> void:
 func _add_hazard(scene: PackedScene) -> StaticSpikeHazard:
 	var hazard: StaticSpikeHazard = scene.instantiate()
 	add_child(hazard)
-	assert(hazard.hitbox.owner == hazard, "Hit source is incorrect for " + hazard.name + " in " + name)
+	var hitbox: Hitbox = hazard.get_node(^"%Hitbox")
+	assert(hitbox.get_attributed_actor() == hazard, "Hit source is incorrect for " + hazard.name + " in " + name)
 	return hazard
 
 
@@ -67,17 +68,17 @@ func _create_target() -> Hurtbox:
 	health.health.invulnerability_duration = 0.0
 	target.add_child(health)
 	var hurtbox: Hurtbox = Hurtbox.new()
+	hurtbox.health = health
 	hurtbox.collision_layer = 0
 	hurtbox.collision_mask = 32768
-	hurtbox.health = health
 	hurtbox.position = CLEAR_POSITION
 	target.add_child(hurtbox)
-	hurtbox.owner = target
 	var collision: CollisionShape3D = CollisionShape3D.new()
 	var shape: SphereShape3D = SphereShape3D.new()
 	shape.radius = 0.05
 	collision.shape = shape
 	hurtbox.add_child(collision)
+	hurtbox.owner = target
 	add_child(target)
 	return hurtbox
 

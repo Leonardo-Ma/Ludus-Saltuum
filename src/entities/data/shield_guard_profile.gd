@@ -6,6 +6,8 @@ extends Resource
 
 @export_range(0.05, 1.0, 0.01, "suffix:s") var perfect_window: float = 0.18
 @export_range(1, 99, 1, "suffix:%") var damage_reduction_percent: int = 45
+## Full horizontal arc. Zero uses default from GuardController
+@export_range(0.0, 360.0, 0.1, "suffix:°") var guard_arc_degrees: float = 0.0
 
 
 func validate(item_name: String) -> void:

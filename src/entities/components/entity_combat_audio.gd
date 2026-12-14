@@ -15,18 +15,17 @@ const ATTACK_SOUNDS: Array[AudioStream] = [
 	#preload("uid://doay56c5x3rwr"),  # sword_clash_2.wav
 ]
 
-const BLOCK_SOUND: AudioStream = preload("uid://npmjgmdb3p1r") # wood_hit_01.ogg
 const PERFECT_BLOCK_SOUND: AudioStream = preload("uid://doay56c5x3rwr") # sword_clash_2.wav
 
+@export var block_sound: AudioStream = preload("uid://npmjgmdb3p1r") # wood_hit_01.ogg
+
 @onready var _entity: CharacterBody3D = owner as CharacterBody3D
-@onready var _health: HealthComponent = %HealthComponent
+@onready var _hurtbox: Hurtbox = %Hurtbox
 
 
 func initialize() -> void:
 	assert(_entity, "Entity owner missing in " + name)
-	assert(_health, "Health missing in " + _entity.name)
-
-	_health.hit_resolved.connect(_on_hit_resolved)
+	_hurtbox.hit_resolved.connect(_on_hit_resolved)
 
 
 func _on_hit_resolved(result: HitResult) -> void:
@@ -35,8 +34,8 @@ func _on_hit_resolved(result: HitResult) -> void:
 		HitResult.Outcome.HIT:
 			sound = DAMAGED_SOUNDS.pick_random()
 		HitResult.Outcome.BLOCK:
-			sound = BLOCK_SOUND
-		HitResult.Outcome.PERFECT_BLOCK:
+			sound = block_sound
+		HitResult.Outcome.PERFECT_BLOCK, HitResult.Outcome.PARRY, HitResult.Outcome.PROJECTILE_DEFLECT:
 			sound = PERFECT_BLOCK_SOUND
 	AudioManager.play_sound(sound, AudioManager.SoundBus.SFX, _entity.global_position)
 

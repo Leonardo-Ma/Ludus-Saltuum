@@ -3,9 +3,6 @@ extends Node
 
 ## Owns perfect-block timing and held guard
 
-const UNGUARDED: int = -1
-const COVERAGE_DOT: float = 0.5 ## 120-degree frontal arc
-
 enum Phase {
 	IDLE = 0,
 	PERFECT = 2,
@@ -14,6 +11,8 @@ enum Phase {
 
 @export var facing: Node3D
 @export var perfect_window_timer: Timer
+## Full horizontal arc. Defaults to 120 degrees for shields without an override
+@export_range(0.0, 360.0, 0.1, "suffix:°") var guard_arc_degrees: float = 120.0
 
 var _profile: ShieldGuardProfile
 var _phase: Phase = Phase.IDLE
@@ -52,20 +51,24 @@ func cancel() -> void:
 		_animation.abort_action(AnimKeys.GUARD)
 
 
-## Returns remaining damage for a blocked strike, or UNGUARDED
-func resolve_hit(damage: int, toward_source: Vector3) -> int:
-	if _phase != Phase.PERFECT and _phase != Phase.BLOCKING:
-		return UNGUARDED
-	var forward: Vector3 = facing.global_basis.z
-	forward.y = 0.0
-	toward_source.y = 0.0
-	if forward.normalized().dot(toward_source.normalized()) < COVERAGE_DOT:
-		return UNGUARDED
+func can_shield_bash() -> bool:
+	return _profile != null and _phase != Phase.IDLE
+
+
+## Resolves shield mitigation at the player's damage intake
+func resolve_contact(context: HitContext) -> void:
+	if _phase == Phase.IDLE:
+		return
+	var arc_degrees: float = _profile.guard_arc_degrees if _profile.guard_arc_degrees > 0.0 else guard_arc_degrees
+	if not context.can_guard_from(facing, arc_degrees):
+		return
 	if _phase == Phase.PERFECT:
 		_phase = Phase.BLOCKING
 		perfect_window_timer.stop()
-		return 0
-	return damage - floori(float(damage) * _profile.damage_reduction_percent / 100.0)
+		context.avoid_damage(HitResult.Outcome.PERFECT_BLOCK)
+		return
+	context.damage -= floori(float(context.damage) * _profile.damage_reduction_percent / 100.0)
+	context.outcome = HitResult.Outcome.BLOCK
 
 
 func _on_perfect_window_timeout() -> void:

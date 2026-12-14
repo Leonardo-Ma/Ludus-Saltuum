@@ -17,7 +17,7 @@ var target: Node3D
 
 
 func _ready() -> void:
-	assert(_hitbox and hitbox_collision_shape_3d and attack, "Hitbox, shape or attack missing in " + name)
+	assert(hitbox_collision_shape_3d and attack, "Hitbox shape or attack missing in " + name)
 	_hitbox.attack = attack
 	set_physics_process(false)
 	body_entered.connect(_on_body_entered)

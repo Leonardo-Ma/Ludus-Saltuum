@@ -44,7 +44,9 @@ func _ready() -> void:
 		print(report.substr(passed_at + 1).get_slice("\n", 0).strip_edges())
 		return
 
-	push_error("Startup tests did not complete successfully in %s (exit code %d)\n%s" % [name, exit_code, report.right(MAX_FAILURE_OUTPUT_LENGTH)])
+	var script_error_at: int = report.find("SCRIPT ERROR:")
+	var failure_output: String = report.substr(script_error_at, MAX_FAILURE_OUTPUT_LENGTH) if script_error_at >= 0 else report.right(MAX_FAILURE_OUTPUT_LENGTH)
+	push_error("Startup tests did not complete successfully in %s (exit code %d)\n%s" % [name, exit_code, failure_output])
 # fmt: on
 
 

@@ -42,7 +42,7 @@ func run_tests() -> void:
 	_animation = _player.get_node(^"%AnimationController")
 	_cosmetics = _player.get_node(^"%CosmeticsController")
 	_off_hand_visual = _player.get_node(^"%OffHandVisual")
-	_player.health.hit_resolved.connect(_record_hit)
+	_player.hurtbox.hit_resolved.connect(_record_hit)
 	_attacker = Node3D.new()
 	add_child(_attacker)
 	_incoming_hit = Hitbox.new()
@@ -57,6 +57,7 @@ func run_tests() -> void:
 	await movement.landed
 	assert(_player.is_on_floor(), "Player did not land in " + name)
 	await _test_block_timing()
+	_test_guard_arc()
 	await _test_block_attack()
 	await _test_projectile_and_hazard()
 	await _test_unblockable_attack()
@@ -172,6 +173,25 @@ func _test_block_timing() -> void:
 		await get_tree().physics_frame
 
 
+func _test_guard_arc() -> void:
+	var shield: OffHandCosmetic = _cosmetics.catalog.get_asset(STONE)
+	var original_profile: ShieldGuardProfile = shield.equipment.guard
+	var profile: ShieldGuardProfile = original_profile.duplicate()
+	_attacker.global_position = _guard.facing.global_position + _guard.facing.global_basis.x
+	_guard.equip(profile)
+	assert(_guard.try_start(), "Guard did not start with the default arc in " + name)
+	var outside_arc: HitContext = HitContext.new(_incoming_hit.attack)
+	_guard.resolve_contact(outside_arc)
+	assert(outside_arc.outcome == HitResult.Outcome.HIT, "Default guard arc covered a side hit in " + name)
+	profile.guard_arc_degrees = 180.0
+	_guard.equip(profile)
+	assert(_guard.try_start(), "Guard did not start with the shield arc in " + name)
+	var at_arc_edge: HitContext = HitContext.new(_incoming_hit.attack)
+	_guard.resolve_contact(at_arc_edge)
+	assert(at_arc_edge.outcome == HitResult.Outcome.PERFECT_BLOCK, "Wide shield did not cover the edge of its arc in " + name)
+	_guard.equip(original_profile)
+
+
 func _test_block_attack() -> void:
 	var input: InputController = _player.get_node(^"%InputController")
 	var melee: MeleeCombatController = _player.get_node(^"%MeleeCombatController")
@@ -179,13 +199,15 @@ func _test_block_attack() -> void:
 	var normal_damage: int = attacks.get_effective_attack().damage
 	var target: Node3D = _spawn_block_target(melee.block_attack_shape.global_position)
 	var health: HealthComponent = target.get_node(^"Health")
+	var hurtbox: Hurtbox = target.get_node(^"Hurtbox")
 	var hit_results: Array[HitResult] = []
-	health.hit_resolved.connect(
+	hurtbox.hit_resolved.connect(
 		func(result: HitResult) -> void:
 			hit_results.append(result),
 	)
 	_player.health.reset()
 	_send_guard(true)
+	assert(not melee.try_attack() and attacks.can_attack(), "Ordinary melee implicitly requested a shield bash in " + name)
 	input.attack_pressed.emit()
 	assert(_animation.is_action_running(AnimKeys.BLOCK_ATTACK), "Attack input missed the block attack in " + name)
 	assert(not attacks.can_attack() and _player.hitbox.attack == null, "Block attack skipped cooldown or windup in " + name)
@@ -231,14 +253,15 @@ func _spawn_block_target(position: Vector3) -> Node3D:
 	health.health = Health.new()
 	target.add_child(health)
 	var hurtbox: Hurtbox = Hurtbox.new()
+	hurtbox.name = &"Hurtbox"
+	hurtbox.health = health
 	hurtbox.collision_layer = 0
 	hurtbox.collision_mask = 32768
-	hurtbox.health = health
 	target.add_child(hurtbox)
-	hurtbox.owner = target
 	var collision: CollisionShape3D = CollisionShape3D.new()
 	collision.shape = BoxShape3D.new()
 	hurtbox.add_child(collision)
+	hurtbox.owner = target
 	target.position = position
 	add_child(target)
 	return target
@@ -258,7 +281,7 @@ func _test_projectile_and_hazard() -> void:
 	var projectile: Projectile = attack.projectile_scene.instantiate()
 	projectile.position = _player.global_position + Vector3(0.0, 0.55, 1.0)
 	add_child(projectile)
-	projectile.launch(attack, _player, Vector3.FORWARD)
+	projectile.launch(attack, _player, Vector3.FORWARD, _player.collision_shape, [Groups.PLAYERS])
 	await projectile.tree_exited
 	assert(_hit_results.size() == result_count + 1, "Projectile did not report exactly one result in " + name)
 	assert(_hit_results[-1].outcome == HitResult.Outcome.PERFECT_BLOCK, "Projectile despawned without a perfect block in " + name)
@@ -337,7 +360,7 @@ func _melee_delivery(attack: Attack) -> Attack:
 
 func _contact(offset: Vector3) -> void:
 	_attacker.global_position = _player.global_position + offset
-	_player.hurtbox._on_area_entered(_incoming_hit)
+	_player.hurtbox.area_entered.emit(_incoming_hit)
 
 
 func _send_guard(pressed: bool) -> void:

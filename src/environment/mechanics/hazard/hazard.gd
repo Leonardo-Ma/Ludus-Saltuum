@@ -7,7 +7,7 @@ signal deactivate
 @export var attack: Attack
 @export var hitbox_shape: CollisionShape3D
 
-@onready var hitbox: Hitbox = %Hitbox
+@onready var _hitbox: Hitbox = %Hitbox
 
 
 ## Children should override this instead of _ready()
@@ -16,10 +16,10 @@ signal deactivate
 
 func _ready() -> void:
 	assert(attack, "Attack missing in " + name)
-	assert(hitbox and hitbox_shape, "Hitbox or collision shape missing in " + name)
+	assert(hitbox_shape, "Collision shape missing in " + name)
 	if !attack.hitkill:
 		assert(attack.damage > 0, "Attack property incorrect for " + name)
-	hitbox.attack = attack
+	_hitbox.attack = attack
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 

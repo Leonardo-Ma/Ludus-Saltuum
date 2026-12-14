@@ -8,9 +8,8 @@ signal invulnerability_changed(active: bool)
 signal max_health_changed(new_max_health: int)
 signal health_changed(new_health: int)
 signal damaged(attack: Attack)
-## Reports applied health loss or a perfect block and requests hit or block feedback
-## Emitted after any chip damage from the block has been applied
-signal hit_resolved(result: HitResult)
+## Reports applied health loss from damage delivered directly to health
+signal direct_damage_applied(attack: Attack, health_lost: int)
 signal died
 signal revived
 
@@ -64,33 +63,25 @@ func can_take_damage(attack: Attack) -> bool:
 func take_damage(attack: Attack) -> void:
 	if not can_take_damage(attack):
 		return
-	_resolve_hit(attack)
+	var health_lost: int = apply_damage(attack, attack.damage)
+	direct_damage_applied.emit(attack.get_definition(), health_lost)
 
 
-func _resolve_hit(attack: Attack) -> void:
-	_apply_damage(attack, attack.damage, HitResult.Outcome.HIT)
-
-
-## Applies resolved damage without mutating shared Attack or triggering ordinary hit feedback for a block
-func _apply_damage(attack: Attack, damage: int, outcome: HitResult.Outcome) -> void:
-	var definition: Attack = attack.get_definition()
-	if outcome == HitResult.Outcome.PERFECT_BLOCK:
-		hit_resolved.emit(HitResult.new(definition, outcome, 0))
-		return
-
+## Applies resolved damage after eligibility is checked and returns actual health lost
+func apply_damage(attack: Attack, damage: int) -> int:
 	stop_regeneration()
 	var remaining_health: int = 0 if attack.hitkill else clampi(current_health - damage, 0, max_health)
 	var health_lost: int = maxi(0, current_health - remaining_health)
 	current_health = remaining_health
-	damaged.emit(definition)
-	if remaining_health <= 0 and current_health <= 0:
-		disable_invulnerability()
-		died.emit()
-	elif current_health > 0:
+	damaged.emit(attack.get_definition())
+	if current_health > 0:
 		if health.invulnerability_duration > 0.0:
 			enable_invulnerability(health.invulnerability_duration)
 		schedule_regeneration()
-	hit_resolved.emit(HitResult.new(definition, outcome, health_lost))
+	elif remaining_health <= 0:
+		disable_invulnerability()
+		died.emit()
+	return health_lost
 #endregion
 
 

@@ -1,31 +1,86 @@
 class_name Hurtbox
 extends Area3D
 
-## Applies damage from overlapping hitboxes to assigned health component
+## Detects overlaps on attack contact layer
+## Resolves incoming contacts and publishes combat results for this recipient
 
-## Emitted after damage applied, with entity responsible for the hit
+## Reports applied health loss or a defensive outcome after resolution
+## Emitted after any chip damage from the block has been applied
+signal hit_resolved(result: HitResult)
+## Emitted after eligible contact resolution, with entity responsible for hit
 signal hit_received(hit_source: Node3D)
 
 @export var health: HealthComponent
+
+var _defense_resolvers: Array[Callable] = []
 
 
 func _ready() -> void:
 	assert(collision_layer == 0, name + " must not have a layer") # It's in bits
 	assert(collision_mask == 32768, name + " must be in mask 16")
-	assert(owner is Node3D and health, "3D scene owner or health missing in " + name)
-
+	assert(owner is Node3D and health, "3D owner or health missing in " + name)
 	area_entered.connect(_on_area_entered)
+	health.direct_damage_applied.connect(_on_direct_damage_applied)
 
 
-func _on_area_entered(hitbox: Hitbox) -> void:
-	var attack_used: Attack = hitbox.attack
-	if not attack_used:
+#region Defense Resolvers
+## Registers resolver for eligible contacts before damage. Runs in registration order until damage is avoided
+func add_defense_resolver(resolver: Callable) -> void:
+	if resolver.is_valid() and not _defense_resolvers.has(resolver):
+		_defense_resolvers.append(resolver)
+
+
+## Removes resolver from subsequent contacts
+func remove_defense_resolver(resolver: Callable) -> void:
+	_defense_resolvers.erase(resolver)
+#endregion
+
+
+#region Contact Resolution
+func _on_area_entered(area: Area3D) -> void:
+	if not area is Hitbox:
 		return
-	var hit_source: Node3D = hitbox.source_override if hitbox.source_override else hitbox.owner
-	if hit_source == owner and not attack_used.hits_caster:
+	var hitbox: Hitbox = area
+	var attack: Attack = hitbox.attack
+	if not attack:
 		return
+
+	var hit_source: Node3D = hitbox.get_attributed_actor()
 	assert(hit_source, "Hit source missing in " + hitbox.name + " at " + name)
-	health.take_damage(attack_used)
-	hit_received.emit(hit_source)
+	var defender: Node3D = owner
+	if defender == hit_source and not attack.hits_caster:
+		return
+	var delivery: HitDelivery = attack.delivery
+	if delivery and not delivery.accepts_target(defender):
+		return
 
-	hitbox.hit_landed.emit(self)
+	var result: HitResult
+	if health.can_take_damage(attack):
+		result = _resolve_contact(attack)
+
+	if delivery:
+		delivery.contact_resolved.emit(defender, result)
+	if result:
+		hit_resolved.emit(result)
+		hit_received.emit(hit_source)
+
+
+func _resolve_contact(attack: Attack) -> HitResult:
+	var context: HitContext = HitContext.new(attack)
+	for resolver: Callable in _defense_resolvers.duplicate():
+		if resolver.is_valid():
+			resolver.call(context)
+			if not context.applies_damage:
+				break
+		else:
+			_defense_resolvers.erase(resolver)
+
+	var health_lost: int = 0
+	if context.applies_damage:
+		health_lost = health.apply_damage(attack, context.damage)
+	return HitResult.new(attack.get_definition(), context.outcome, health_lost)
+
+
+func _on_direct_damage_applied(attack: Attack, health_lost: int) -> void:
+	hit_resolved.emit(HitResult.new(attack, HitResult.Outcome.HIT, health_lost))
+#endregion

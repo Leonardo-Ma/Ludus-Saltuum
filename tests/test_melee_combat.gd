@@ -74,7 +74,7 @@ func run_tests() -> void:
 	player.queue_free()
 	await get_tree().process_frame
 	var projectile_hitbox: Hitbox = projectile.get_node("%Hitbox")
-	assert(not projectile_hitbox.source_override and projectile_hitbox.owner == projectile, "Projectile lost its source when caster left in " + name)
+	assert(projectile_hitbox.get_attributed_actor() == projectile, "Projectile lost its source when caster left in " + name)
 	projectile.queue_free()
 	ApplicationStateManager.state_changed.connect(music_state_changed)
 	print("Melee combat test completed")
@@ -137,9 +137,9 @@ func _test_timing_and_damage(player: PlayerEntity, animation: AnimationControlle
 	health.health.max_health = 100
 	target.add_child(health)
 	var hurtbox: Hurtbox = Hurtbox.new()
+	hurtbox.health = health
 	hurtbox.collision_layer = 0
 	hurtbox.collision_mask = 32768
-	hurtbox.health = health
 	var collision: CollisionShape3D = CollisionShape3D.new()
 	var shape: BoxShape3D = BoxShape3D.new()
 	collision.shape = shape
@@ -244,12 +244,20 @@ func _test_hit_reaction(player: PlayerEntity, animation: AnimationController, tr
 	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var hit: Attack = Attack.new()
 	hit.damage = 1
+	var direct_results: Array[HitResult] = []
+	var record_direct_hit: Callable = func(result: HitResult) -> void:
+		direct_results.append(result)
+	player.hurtbox.hit_resolved.connect(record_direct_hit)
 	player.health.reset()
 	assert(melee.try_attack(), "Could not start windup before hit in " + name)
 	tree.advance(0.01)
 	assert(player.hitbox.attack == null, "Test swing had already reached contact in " + name)
 	assert(tree.get(&"parameters/full_body_select/current_state") == &"slice_horizontal", "Unexpected combo step before hit in " + name)
 	player.health.take_damage(hit)
+	assert(
+		direct_results.size() == 1 and direct_results[0].attack == hit and direct_results[0].health_lost == 1,
+		"Direct damage feedback failed in " + name,
+	)
 	assert(animation.is_action_running(AnimKeys.HIT) and animation.is_action_running(AnimKeys.MELEE), "Hit interrupted windup in " + name)
 	assert(not _attack_component.can_attack(), "Hit cleared attack cooldown in " + name)
 	while player.hitbox.attack == null and animation.is_action_running(AnimKeys.MELEE):
@@ -269,6 +277,8 @@ func _test_hit_reaction(player: PlayerEntity, animation: AnimationController, tr
 	player.health.disable_invulnerability()
 	player.health.take_damage(hit)
 	assert(animation.is_action_running(AnimKeys.HIT) and melee.try_attack(), "Hit reaction blocked the next swing in " + name)
+	assert(direct_results.size() == 3, "Direct hits emitted duplicate feedback in " + name)
+	player.hurtbox.hit_resolved.disconnect(record_direct_hit)
 	tree.advance(0.01)
 	assert(tree.get(&"parameters/full_body_select/current_state") == &"stab", "Hit reaction reset the melee combo in " + name)
 	melee.interrupt_attack()
@@ -465,19 +475,33 @@ func _test_breakable_barrel(player: PlayerEntity, animation: AnimationController
 	wall.queue_free()
 
 	var hit_results: Array[HitResult] = []
-	barrel.health.hit_resolved.connect(
+	var hurtbox: Hurtbox = barrel.get_node(^"Hurtbox")
+	hurtbox.hit_resolved.connect(
 		func(result: HitResult) -> void:
 			hit_results.append(result),
 	)
 	var attack_component: ProjectileAttackComponent = player.get_node(^"%ProjectileAttackComponent")
 	var projectile: Projectile = _launch_test_projectile(player, attack_component.projectile_attack, barrel.global_position + Vector3.BACK)
 	var hitbox: Hitbox = projectile.get_node(^"%Hitbox")
-	var hurtbox: Hurtbox = barrel.get_node(^"Hurtbox")
 	projectile.body_entered.emit(barrel)
 	hurtbox.area_entered.emit(hitbox)
 	hurtbox.area_entered.emit(hitbox)
 	assert(damage_events.size() == 3 and barrel.is_broken() and hitbox.attack == null, "Body-first fireball failed in " + name)
 	assert(hit_results.size() == 1 and hit_results[0].health_lost == 1, "Fireball overkill exceeded barrel health in " + name)
+
+	var gold_after_break: int = economy.gold
+	barrel.persistent_state.restore_state({ })
+	var environmental_damage: Attack = Attack.new()
+	environmental_damage.hitkill = true
+	barrel.health.take_damage(environmental_damage)
+	assert(barrel.is_broken() and economy.gold == gold_after_break, "Direct damage awarded player gold in " + name)
+	barrel.persistent_state.restore_state({ })
+	var harmless_attack: ProjectileAttack = attack_component.projectile_attack.duplicate()
+	harmless_attack.damage = 0
+	var harmless_projectile: Projectile = _launch_test_projectile(player, harmless_attack, barrel.global_position + Vector3.BACK)
+	var harmless_hitbox: Hitbox = harmless_projectile.get_node(^"%Hitbox")
+	hurtbox.area_entered.emit(harmless_hitbox)
+	assert(not barrel.is_broken() and economy.gold == gold_after_break, "Restored barrel awarded gold for its previous death in " + name)
 	barrel.queue_free()
 
 
@@ -492,7 +516,7 @@ func _launch_test_projectile(player: PlayerEntity, attack: ProjectileAttack, ori
 	var projectile: Projectile = attack.projectile_scene.instantiate()
 	projectile.position = origin
 	add_child(projectile)
-	projectile.launch(attack, player, Vector3.FORWARD)
+	projectile.launch(attack, player, Vector3.FORWARD, player.collision_shape, [Groups.PLAYERS])
 	return projectile
 
 
@@ -524,10 +548,20 @@ func _test_projectile_source(player: PlayerEntity, animation: AnimationControlle
 	var projectile: Projectile = _launch_test_projectile(player, attack_ignoring_source, origin)
 	projectile.set_physics_process(false)
 	var hitbox: Hitbox = projectile.get_node("%Hitbox")
-	assert(hitbox.source_override == player, "Projectile lost caster attribution in " + name)
+	assert(hitbox.get_attributed_actor() == player, "Projectile lost caster attribution in " + name)
 	var health_before: int = player.health.current_health
 	player.hurtbox.area_entered.emit(hitbox)
 	assert(player.health.current_health == health_before and not projectile.is_queued_for_deletion(), "Default projectile hit its caster in " + name)
+
+	player.health.enable_invulnerability()
+	var fireball_during_invulnerability: Projectile = _launch_test_projectile(player, attack, origin)
+	var invulnerable_hitbox: Hitbox = fireball_during_invulnerability.get_node(^"%Hitbox")
+	player.hurtbox.area_entered.emit(invulnerable_hitbox)
+	assert(
+		player.health.current_health == health_before and fireball_during_invulnerability.is_queued_for_deletion(),
+		"Invulnerable target did not consume the projectile without taking damage in " + name,
+	)
+	player.health.disable_invulnerability()
 
 	var fireball: Projectile = _launch_test_projectile(player, attack, origin)
 	var fireball_hitbox: Hitbox = fireball.get_node("%Hitbox")

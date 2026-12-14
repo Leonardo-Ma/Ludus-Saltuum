@@ -5,13 +5,14 @@ extends Node
 
 @onready var _controller: AnimationController = %AnimationController
 @onready var _health: HealthComponent = %HealthComponent
+@onready var _hurtbox: Hurtbox = %Hurtbox
 @onready var _entity: AggressiveEntity = owner
 
 
 func _ready() -> void:
 	assert(_entity, "AggressiveEntity owner missing in " + name)
 	assert(_controller and _health, "Animation bridge dependencies missing in " + name)
-	_health.hit_resolved.connect(_on_hit_resolved)
+	_hurtbox.hit_resolved.connect(_on_hit_resolved)
 	_health.died.connect(_on_died)
 	_health.revived.connect(_on_revived)
 	_child_ready()

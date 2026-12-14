@@ -7,6 +7,8 @@ enum Outcome {
 	HIT = 0,
 	BLOCK = 1,
 	PERFECT_BLOCK = 2,
+	PARRY = 3,
+	PROJECTILE_DEFLECT = 4,
 }
 
 var attack: Attack

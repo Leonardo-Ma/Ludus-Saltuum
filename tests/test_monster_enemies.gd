@@ -341,9 +341,9 @@ func _add_target() -> CombatTarget:
 	target_collider.position.y = 0.55
 
 	var hurtbox: Hurtbox = Hurtbox.new()
+	hurtbox.health = target.health
 	hurtbox.collision_layer = 0
 	hurtbox.collision_mask = 32768
-	hurtbox.health = target.health
 	hurtbox.position.y = target_collider.position.y
 	var _hurt_shape: CollisionShape3D = _add_box(hurtbox, Vector3(0.55, 1.1, 0.55))
 	target.add_child(hurtbox)
