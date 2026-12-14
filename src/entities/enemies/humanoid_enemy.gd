@@ -9,7 +9,7 @@ extends NPCEntity
 	set(value):
 		if definition == value:
 			return
-		assert(Engine.is_editor_hint() or (not is_inside_tree() and not is_node_ready()), "Assign EnemyDefinition before adding " + name + " to tree")
+		assert(Engine.is_editor_hint() or (not is_inside_tree() and goap_agent == null), "Assign EnemyDefinition before adding " + name + " to tree")
 		if Engine.is_editor_hint() and is_inside_tree() and definition:
 			definition.changed.disconnect(_refresh_preview)
 		definition = value
@@ -17,7 +17,6 @@ extends NPCEntity
 			if definition:
 				definition.changed.connect(_refresh_preview)
 			_refresh_preview()
-			update_configuration_warnings()
 
 
 func _enter_tree() -> void:
@@ -25,7 +24,7 @@ func _enter_tree() -> void:
 		if definition:
 			definition.changed.connect(_refresh_preview)
 		_refresh_preview.call_deferred()
-	elif not is_node_ready():
+	elif goap_agent == null:
 		_apply_definition()
 
 
@@ -62,6 +61,12 @@ func _apply_definition() -> void:
 		projectile_attack_component = projectile
 	weapon_controller.weapons = definition.weapons.duplicate()
 	weapon_controller.randomize_weapon = definition.randomize_weapon
+
+	var guard: EnemyGuardController = %GuardController
+	var contact_hurtbox: Hurtbox = %Hurtbox
+	guard.guard_arc_degrees = definition.guard_arc_degrees
+	guard.configure_odds(definition.block_chance_percent, definition.parry_chance_percent, definition.projectile_deflect_chance_percent)
+	contact_hurtbox.add_defense_resolver(guard.resolve_contact)
 #endregion
 
 
@@ -74,10 +79,16 @@ func _exit_tree() -> void:
 func _get_configuration_warnings() -> PackedStringArray:
 	if definition == null:
 		return ["Assign an EnemyDefinition to configure this enemy"]
-	return []
+	var warnings: PackedStringArray = []
+	if definition.block_chance_percent + definition.parry_chance_percent > 100.0:
+		warnings.append("Parry and block exceed 100% against melee. Parry takes priority and caps block chance.")
+	if definition.block_chance_percent + definition.projectile_deflect_chance_percent > 100.0:
+		warnings.append("Deflect and block exceed 100% against projectiles. Deflect takes priority and caps block chance.")
+	return warnings
 
 
 func _refresh_preview() -> void:
+	update_configuration_warnings()
 	if not is_inside_tree() or not is_node_ready():
 		return
 

@@ -18,6 +18,22 @@ extends Resource
 ## Optional projectile configuration for ranged attacks
 @export var projectile_attack: ProjectileAttack
 
+@export_category("Guard")
+## Full horizontal arc
+@export_range(0.0, 360.0, 0.1, "suffix:°") var guard_arc_degrees: float = 120.0
+@export_range(0.0, 100.0, 0.1, "suffix:%") var block_chance_percent: float = 0.0:
+	set(value):
+		block_chance_percent = value
+		emit_changed()
+@export_range(0.0, 100.0, 0.1, "suffix:%") var parry_chance_percent: float = 0.0:
+	set(value):
+		parry_chance_percent = value
+		emit_changed()
+@export_range(0.0, 100.0, 0.1, "suffix:%") var projectile_deflect_chance_percent: float = 0.0:
+	set(value):
+		projectile_deflect_chance_percent = value
+		emit_changed()
+
 @export_category("Loadout")
 @export var weapons: Array[WeaponAsset] = []:
 	set(value):

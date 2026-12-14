@@ -39,4 +39,6 @@ health = SubResource("Resource_1itw8")
 movement = SubResource("Resource_n1si8")
 attack = ExtResource("3_fit1p")
 projectile_attack = SubResource("Resource_htfkf")
+guard_arc_degrees = 0.0
+projectile_deflect_chance_percent = 10.0
 weapons = Array[ExtResource("10_c1w3l")]([ExtResource("11_oran0")])

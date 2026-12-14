@@ -31,5 +31,6 @@ animation_profile = ExtResource("2_x0wc1")
 health = SubResource("Resource_qu22f")
 movement = SubResource("Resource_njikp")
 attack = ExtResource("3_0kfkf")
+block_chance_percent = 60.0
 weapons = Array[ExtResource("8_oiguh")]([ExtResource("9_vw7y4"), ExtResource("10_v7x26"), ExtResource("11_prkek"), ExtResource("12_rg7tr")])
 randomize_weapon = true
