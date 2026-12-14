@@ -2,9 +2,25 @@
 
 [ext_resource type="ArrayMesh" uid="uid://cel68jd7ltlp4" path="res://src/environment/assets/small_platformer_kit_j_toastie/meshes/stone_platform.glb" id="1_8muna"]
 [ext_resource type="Script" uid="uid://dj22ulkgv3nd8" path="res://src/environment/mechanics/platform/disappearing/disappearing_platform.gd" id="1_n6vtp"]
+[ext_resource type="Shader" uid="uid://btbvva0fjrebl" path="res://src/environment/mechanics/platform/disappearing/platform_crumble.gdshader" id="2_crumble"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0fmxi"]
-albedo_color = Color(0.7764706, 0.26666668, 0.09019608, 0.60784316)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crumble"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_crumble")
+shader_parameter/stone_color = Color(0.7764706, 0.26666668, 0.09019608, 0.60784316)
+shader_parameter/crumble_progress = 0.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_chip"]
+albedo_color = Color(0.63, 0.21, 0.07, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chip"]
+material = SubResource("StandardMaterial3D_chip")
+size = Vector3(0.2, 0.13, 0.29)
+
+[sub_resource type="Curve" id="Curve_chip_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.65, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
 
 [sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_e13ja"]
 data = PackedVector3Array(-0.4192, 0.036399998, -0.33429998, -0.4192, -0.0056, -0.33429998, 0, -0.0056, -0.5362, 0, -0.0056, -0.5362, 0, 0.036399998, -0.5362, -0.4192, 0.036399998, -0.33429998, 0.23259999, 0.036399998, 0.4831, 0.52279997, -0.0056, 0.1193, 0.23259999, -0.0056, 0.4831, 0.52279997, -0.0056, 0.1193, 0.23259999, 0.036399998, 0.4831, 0.52279997, 0.036399998, 0.1193, -0.23269999, 0.036399998, 0.4831, 0.23259999, -0.0056, 0.4831, -0.23269999, -0.0056, 0.4831, 0.23259999, -0.0056, 0.4831, -0.23269999, 0.036399998, 0.4831, 0.23259999, 0.036399998, 0.4831, -0.23269999, 0.036399998, 0.4831, -0.23269999, -0.0056, 0.4831, -0.52279997, -0.0056, 0.1193, -0.52279997, -0.0056, 0.1193, -0.52279997, 0.036399998, 0.1193, -0.23269999, 0.036399998, 0.4831, -0.52279997, 0.036399998, 0.1193, -0.52279997, -0.0056, 0.1193, -0.4192, -0.0056, -0.33429998, -0.4192, -0.0056, -0.33429998, -0.4192, 0.036399998, -0.33429998, -0.52279997, 0.036399998, 0.1193, 0, 0.036399998, -0.5362, 0.4192, 0.036399998, -0.33429998, 0.52279997, 0.036399998, 0.1193, -0.4192, 0.036399998, -0.33429998, 0, 0.036399998, -0.5362, 0.52279997, 0.036399998, 0.1193, 0.52279997, 0.036399998, 0.1193, -0.23269999, 0.036399998, 0.4831, -0.4192, 0.036399998, -0.33429998, -0.23269999, 0.036399998, 0.4831, -0.52279997, 0.036399998, 0.1193, -0.4192, 0.036399998, -0.33429998, 0.52279997, 0.036399998, 0.1193, 0.23259999, 0.036399998, 0.4831, -0.23269999, 0.036399998, 0.4831, 0.52279997, 0.036399998, 0.1193, 0.4192, -0.0056, -0.33429998, 0.52279997, -0.0056, 0.1193, 0.4192, -0.0056, -0.33429998, 0.52279997, 0.036399998, 0.1193, 0.4192, 0.036399998, -0.33429998, 0, 0.036399998, -0.5362, 0, -0.0056, -0.5362, 0.4192, -0.0056, -0.33429998, 0.4192, -0.0056, -0.33429998, 0.4192, 0.036399998, -0.33429998, 0, 0.036399998, -0.5362, 0.3664, -0.038799997, -0.2922, 0, -0.0056, -0.5362, 0, -0.038799997, -0.46859998, 0, -0.0056, -0.5362, 0.3664, -0.038799997, -0.2922, 0.4192, -0.0056, -0.33429998, 0.4569, -0.038799997, 0.1043, 0.4192, -0.0056, -0.33429998, 0.3664, -0.038799997, -0.2922, 0.4192, -0.0056, -0.33429998, 0.4569, -0.038799997, 0.1043, 0.52279997, -0.0056, 0.1193, 0.2033, -0.038799997, 0.4222, 0.52279997, -0.0056, 0.1193, 0.4569, -0.038799997, 0.1043, 0.52279997, -0.0056, 0.1193, 0.2033, -0.038799997, 0.4222, 0.23259999, -0.0056, 0.4831, -0.2033, -0.038799997, 0.4222, 0.23259999, -0.0056, 0.4831, 0.2033, -0.038799997, 0.4222, 0.23259999, -0.0056, 0.4831, -0.2033, -0.038799997, 0.4222, -0.23269999, -0.0056, 0.4831, -0.4569, -0.038799997, 0.1043, -0.23269999, -0.0056, 0.4831, -0.2033, -0.038799997, 0.4222, -0.23269999, -0.0056, 0.4831, -0.4569, -0.038799997, 0.1043, -0.52279997, -0.0056, 0.1193, -0.3664, -0.038799997, -0.2922, -0.52279997, -0.0056, 0.1193, -0.4569, -0.038799997, 0.1043, -0.52279997, -0.0056, 0.1193, -0.3664, -0.038799997, -0.2922, -0.4192, -0.0056, -0.33429998, 0, -0.038799997, -0.46859998, -0.4192, -0.0056, -0.33429998, -0.3664, -0.038799997, -0.2922, -0.4192, -0.0056, -0.33429998, 0, -0.038799997, -0.46859998, 0, -0.0056, -0.5362, -0.4569, -0.038799997, 0.1043, 0, -0.038799997, -0.46859998, -0.3664, -0.038799997, -0.2922, -0.2033, -0.038799997, 0.4222, 0, -0.038799997, -0.46859998, -0.4569, -0.038799997, 0.1043, 0, -0.038799997, -0.46859998, -0.2033, -0.038799997, 0.4222, 0.4569, -0.038799997, 0.1043, 0.4569, -0.038799997, 0.1043, -0.2033, -0.038799997, 0.4222, 0.2033, -0.038799997, 0.4222, 0, -0.038799997, -0.46859998, 0.4569, -0.038799997, 0.1043, 0.3664, -0.038799997, -0.2922)
@@ -14,10 +30,40 @@ collision_mask = 0
 script = ExtResource("1_n6vtp")
 
 [node name="StonePlatform_Cylinder" type="MeshInstance3D" parent="." unique_id=161338454]
+unique_name_in_owner = true
 transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
 cast_shadow = 0
 mesh = ExtResource("1_8muna")
-surface_material_override/0 = SubResource("StandardMaterial3D_0fmxi")
+surface_material_override/0 = SubResource("ShaderMaterial_crumble")
+
+[node name="CrumbleDebris" type="CPUParticles3D" parent="." unique_id=1369483670]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 0.7
+one_shot = true
+explosiveness = 1.0
+lifetime_randomness = 0.25
+mesh = SubResource("BoxMesh_chip")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.24
+emission_ring_radius = 4.7
+emission_ring_inner_radius = 2.8
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, -1, 0)
+spread = 65.0
+initial_velocity_min = 0.8
+initial_velocity_max = 2.2
+angular_velocity_min = -250.0
+angular_velocity_max = 250.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.55
+scale_amount_max = 1.5
+scale_amount_curve = SubResource("Curve_chip_scale")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=443966]
 transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
