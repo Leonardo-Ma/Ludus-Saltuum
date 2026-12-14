@@ -18,6 +18,9 @@ signal asset_changed
 @onready var _guard_stats: Control = %GuardStats
 @onready var _perfect_window: Label = %PerfectWindow
 @onready var _damage_reduction: Label = %DamageReduction
+@onready var _weapon_stats: HBoxContainer = %WeaponStats
+@onready var _damage_multiplier: Label = %DamageMultiplier
+@onready var _attack_speed_multiplier: Label = %AttackSpeedMultiplier
 
 
 func _ready() -> void:
@@ -48,3 +51,10 @@ func _refresh() -> void:
 	if guard:
 		_perfect_window.text = "%.2f" % guard.perfect_window
 		_damage_reduction.text = str(guard.damage_reduction_percent)
+
+	var weapon_cosmetic: WeaponCosmetic = asset if asset is WeaponCosmetic else null
+	var weapon: WeaponAsset = weapon_cosmetic.weapon if weapon_cosmetic else null
+	_weapon_stats.visible = weapon != null
+	if weapon:
+		_damage_multiplier.text = "%.2f" % weapon.damage_multiplier
+		_attack_speed_multiplier.text = "%.2f" % weapon.attack_speed_multiplier

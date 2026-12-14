@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" uid="uid://r8ac5it4c01m" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/tick.png" id="8_ampx7"]
 [ext_resource type="Texture2D" uid="uid://8oobpjog6je2" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/12_misc/five_pointed_star.png" id="10_perfect"]
 [ext_resource type="Texture2D" uid="uid://cj4aarbpr2nbv" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/3_gear/shield-02.png" id="11_reduction"]
+[ext_resource type="Texture2D" uid="uid://b0mjdtfcu0v1r" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/3_gear/sword.png" id="12_damage"]
+[ext_resource type="Texture2D" uid="uid://boj68sx67cn8w" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/fast_forward.png" id="13_speed"]
 
 [sub_resource type="World3D" id="World3D_pf6m2"]
 environment = ExtResource("3_k5mty")
@@ -124,6 +126,57 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="DamageReduction" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/GuardStats/Reduction" unique_id=244483496]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 11
+
+[node name="WeaponStats" type="HBoxContainer" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea" unique_id=783650763]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Damage" type="HBoxContainer" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/WeaponStats" unique_id=1782697181]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/WeaponStats/Damage" unique_id=1515638558]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("12_damage")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DamageMultiplier" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/WeaponStats/Damage" unique_id=683197825]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 1
+theme_override_font_sizes/font_size = 11
+
+[node name="AttackSpeed" type="HBoxContainer" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/WeaponStats" unique_id=1726626837]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/WeaponStats/AttackSpeed" unique_id=1460974155]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("13_speed")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AttackSpeedMultiplier" type="Label" parent="MarginContainer/PanelContainer/VBoxContainer/PreviewArea/WeaponStats/AttackSpeed" unique_id=110397210]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/outline_size = 1
