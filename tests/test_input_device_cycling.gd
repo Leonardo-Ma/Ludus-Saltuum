@@ -1,6 +1,7 @@
 extends ProjectTest
 
 ## Verifies switch ordering, controller disconnects, and device presentation in HUD and Settings
+## Verifies that mouse buttons reach combat only after GUI dispatch
 
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const TEST_JOYPAD: int = 15
@@ -15,6 +16,7 @@ func run_tests() -> void:
 	var keyboard_was_navigating: bool = InputManager._keyboard_navigating
 	await _test_detection()
 	InputManager._keyboard_navigating = keyboard_was_navigating
+	_test_mouse_input_dispatch()
 	print("Input device detection test completed")
 
 
@@ -113,3 +115,53 @@ func _send_gamepad_button(device_id: int, pressed: bool) -> void:
 	event.pressed = pressed
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
+
+
+func _test_mouse_input_dispatch() -> void:
+	var viewport: SubViewport = SubViewport.new()
+	viewport.size = Vector2i(64, 64)
+	viewport.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(viewport)
+
+	var panel: Panel = Panel.new()
+	panel.size = Vector2(viewport.size)
+	viewport.add_child(panel)
+
+	var controller: InputController = InputController.new()
+	var actions: Array[StringName] = []
+	controller.attack_pressed.connect(
+		func() -> void:
+			actions.append(&"attack"),
+	)
+	controller.guard_pressed.connect(
+		func() -> void:
+			actions.append(&"guard"),
+	)
+	controller.guard_released.connect(
+		func() -> void:
+			actions.append(&"guard_released"),
+	)
+	viewport.add_child(controller)
+
+	viewport.notify_mouse_entered()
+	_send_mouse_button(viewport, MOUSE_BUTTON_LEFT, true)
+	_send_mouse_button(viewport, MOUSE_BUTTON_LEFT, false)
+	_send_mouse_button(viewport, MOUSE_BUTTON_RIGHT, true)
+	_send_mouse_button(viewport, MOUSE_BUTTON_RIGHT, false)
+	assert(actions == [&"guard_released"], "Unfocused GUI leaked a combat press or swallowed guard release in " + name)
+
+	panel.hide()
+	_send_mouse_button(viewport, MOUSE_BUTTON_LEFT, true)
+	_send_mouse_button(viewport, MOUSE_BUTTON_LEFT, false)
+	_send_mouse_button(viewport, MOUSE_BUTTON_RIGHT, true)
+	_send_mouse_button(viewport, MOUSE_BUTTON_RIGHT, false)
+	assert(actions == [&"guard_released", &"attack", &"guard", &"guard_released"], "Gameplay missed a mouse action in " + name)
+	viewport.free()
+
+
+func _send_mouse_button(viewport: SubViewport, button: MouseButton, pressed: bool) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = pressed
+	event.position = Vector2(16.0, 16.0)
+	viewport.push_input(event, true)

@@ -3,7 +3,7 @@
 class_name CameraController
 extends Node3D
 
-signal capture_mouse_requested
+## Applies mouse and gamepad look to player yaw and camera pitch
 
 @export var gamepad_look_invert_y: bool = false
 @export var player: CharacterBody3D
@@ -55,11 +55,6 @@ func set_active(active: bool) -> void:
 # Handle camera x and y movement
 # TODO Confirm if this should be on _input instead of _unhandled_input
 func _input(event: InputEvent) -> void:
-	# TODO This probably should be in input controller?
-	if event.is_action_pressed("attack"): # Left mouse click
-		if not ApplicationStateManager.is_in_menu() and not PauseManager.is_paused():
-			capture_mouse_requested.emit()
-
 	var player_is_using_mouse: bool = event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED
 	if player_is_using_mouse:
 		# TODO Smooth the camera rotation (maybe lerp()?)
