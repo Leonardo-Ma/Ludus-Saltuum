@@ -43,14 +43,14 @@ func _on_damaged_vibration(_attack: Attack) -> void:
 
 
 func _on_attack_pressed() -> void:
-	if _player.state != PlayerEntity.PlayerState.ACTIVE or _player.is_respawning:
+	if _player.state != PlayerEntity.PlayerState.ACTIVE or _player.is_respawning or _movement.is_movement_locked():
 		return
 	_animation.set_airborne(not _player.is_on_floor())
 	_melee.try_attack(_guard.can_shield_bash())
 
 
 func _on_guard_pressed() -> void:
-	if _state_controller.has_local_control() and _lifecycle.is_alive() and _player.is_on_floor() and _movement.allows_movement_input():
+	if _state_controller.has_local_control() and _lifecycle.is_alive() and _player.is_on_floor() and not _movement.is_movement_locked():
 		_animation.set_airborne(false)
 		_guard.try_start()
 

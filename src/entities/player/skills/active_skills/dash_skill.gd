@@ -19,6 +19,10 @@ func get_hud_mode() -> HUDMode:
 	return HUDMode.COOLDOWN
 
 
+func _ready() -> void:
+	skills_controller.movement_controller.knockback_started.connect(_on_knockback_started)
+
+
 func _exit_tree() -> void:
 	if _dash_timer > 0.0:
 		_dash_timer = 0.0
@@ -50,6 +54,14 @@ func process_input() -> void:
 
 	if Input.is_action_just_pressed("dash"):
 		_start_dash()
+
+
+func _on_knockback_started() -> void:
+	if _dash_timer <= 0.0:
+		return
+	_dash_timer = 0.0
+	skills_controller.is_sliding = false
+	skills_controller.movement_controller.enable_movement()
 
 
 func _start_dash() -> void:

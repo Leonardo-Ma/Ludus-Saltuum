@@ -49,18 +49,22 @@ func _physics_process(delta: float) -> void:
 	velocity.z = horizontal_velocity.z
 	velocity.y = npc_movement_controller.get_vertical_velocity(delta)
 
-	velocity += npc_movement_controller.consume_external_force()
+	var external_force: Vector3 = npc_movement_controller.consume_external_force()
+	velocity += external_force
+	npc_movement_controller.apply_knockback_to_motion(external_force)
 	move_and_slide()
 	_handle_movement_collisions()
+	npc_movement_controller.finish_knockback_step(delta)
 
 
 func _handle_movement_collisions() -> void:
 	var route_obstructed: bool = false
+	var can_replan: bool = not npc_movement_controller.has_knockback()
 	var push_force: float = npc_movement_controller.get_speed() * 0.1
 	for index: int in get_slide_collision_count():
 		var collision: KinematicCollision3D = get_slide_collision(index)
 		_push_rigid_body(collision, push_force)
-		if motion_mode == MOTION_MODE_GROUNDED and collision.get_angle() <= floor_max_angle:
+		if not can_replan or (motion_mode == MOTION_MODE_GROUNDED and collision.get_angle() <= floor_max_angle):
 			continue
 		if npc_movement_controller.is_route_obstructed_by(collision.get_normal(), collision.get_collider() is CharacterBody3D):
 			route_obstructed = true
@@ -102,6 +106,9 @@ func _child_ready() -> void:
 	goap_agent = _brain.goap_agent
 
 	hurtbox.hit_received.connect(_on_hit_received)
+	hurtbox.hit_resolved.connect(_on_hit_resolved)
+	_lifecycle.disabling.connect(npc_movement_controller.clear_knockback)
+	_lifecycle.reviving.connect(npc_movement_controller.clear_knockback)
 
 	add_to_group(Groups.ENEMIES)
 	persistent_state.bind(_restore_state)
@@ -142,4 +149,9 @@ func _on_death_complete() -> void:
 func _on_hit_received(attacker: Node3D) -> void:
 	assert(attacker != null, "Hit source missing in " + name)
 	perception_system.report_hit(attacker)
+
+
+func _on_hit_resolved(result: HitResult) -> void:
+	if _lifecycle.is_alive():
+		npc_movement_controller.apply_knockback(result.knockback_velocity)
 #endregion

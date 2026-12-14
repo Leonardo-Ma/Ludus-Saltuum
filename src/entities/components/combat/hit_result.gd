@@ -14,9 +14,12 @@ enum Outcome {
 var attack: Attack
 var outcome: Outcome
 var health_lost: int
+## World-space horizontal velocity for a surviving target
+var knockback_velocity: Vector3
 
 
-func _init(attack_definition: Attack, hit_outcome: Outcome, applied_health_loss: int) -> void:
+func _init(attack_definition: Attack, hit_outcome: Outcome, applied_health_loss: int, push_velocity: Vector3 = Vector3.ZERO) -> void:
 	attack = attack_definition
 	outcome = hit_outcome
 	health_lost = applied_health_loss
+	knockback_velocity = push_velocity

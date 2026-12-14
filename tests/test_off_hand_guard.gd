@@ -120,6 +120,8 @@ func _test_equipment() -> void:
 
 #region Guard and combat contact
 func _test_block_timing() -> void:
+	var definition: Attack = _incoming_hit.attack.get_definition()
+	definition.knockback_speed = 8.0
 	_send_guard(true)
 	_send_guard(false)
 	assert(_guard.perfect_window_timer.is_stopped(), "Released guard left its perfect window open in " + name)
@@ -132,6 +134,7 @@ func _test_block_timing() -> void:
 	assert(_player.health.current_health == full_health, "Guard was not effective on press in " + name)
 	assert(_hit_results.size() == 1 and _hit_results[0].outcome == HitResult.Outcome.PERFECT_BLOCK, "Perfect block has wrong outcome in " + name)
 	assert(_hit_results[0].health_lost == 0, "Perfect block reported health loss in " + name)
+	assert(_hit_results[0].knockback_velocity == Vector3.ZERO, "Perfect block published knockback in " + name)
 	assert(not _animation.is_action_running(AnimKeys.BLOCK_HIT), "Perfect block played the damage reaction in " + name)
 	_send_guard(false)
 	_send_guard(true)
@@ -143,8 +146,9 @@ func _test_block_timing() -> void:
 	assert(_animation.is_action_running(AnimKeys.BLOCK_HIT), "Chip damage did not play the block reaction in " + name)
 	assert(_health_at_block == [full_health, full_health, full_health - 11], "Block feedback preceded health resolution in " + name)
 	assert(_hit_results.size() == 3 and _hit_results[2].outcome == HitResult.Outcome.BLOCK, "Chip damage has wrong outcome in " + name)
-	var definition: Attack = _incoming_hit.attack.get_definition()
 	assert(_hit_results[2].health_lost == 11 and _hit_results[2].attack == definition, "Chip damage has wrong result in " + name)
+	assert(_hit_results[2].knockback_velocity == Vector3.ZERO, "Chip damage published knockback in " + name)
+	definition.knockback_speed = 0.0
 	assert(definition.damage == 20 and definition.delivery == null, "Guard modified the shared attack in " + name)
 	await get_tree().create_timer(HOLD_VERIFICATION_TIME, false, true).timeout
 	assert(_animation.is_action_running(AnimKeys.GUARD), "Held guard ended after its pose blend in " + name)

@@ -33,6 +33,8 @@ func run_tests() -> void:
 	await _test_animations(SLIME, ^"Armature/Skeleton3D", &"Hand.L")
 
 	_add_arena()
+	await _test_knockback_route_recovery()
+	await _test_hover_knockback_on_slopes()
 	var target: CombatTarget = _add_target()
 	await _test_pursuit(FROG, target, false)
 	await _test_pursuit(ARMABEE, target, true)
@@ -177,6 +179,91 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 
 
 #region Pursuit and Damage
+func _test_knockback_route_recovery() -> void:
+	var monster: NPCEntity = ARMABEE.instantiate()
+	monster.position = Vector3(0.0, 0.8, -4.0)
+	add_child(monster)
+	monster.goap_agent.set_process(false)
+	monster.perception_system.set_scanning_enabled(false)
+	var movement: HoverMovementController = monster.npc_movement_controller
+	var agent: NavigationAgent3D = monster.get_node(^"%NavigationAgent3D")
+	var destination: Vector3 = Vector3(-5.0, 0.0, -4.0)
+	for tick: int in 15:
+		await get_tree().physics_frame
+		if movement.request_target(destination, false):
+			break
+	await get_tree().physics_frame
+	assert(movement.has_route() and movement.get_desired_direction().x < 0.0, "NPC fixture did not start a route in " + name)
+
+	var start: Vector3 = monster.global_position
+	var attacker: Node3D = Node3D.new()
+	add_child(attacker)
+	attacker.global_position = start + Vector3.BACK + Vector3.UP
+	var attack: Attack = Attack.new()
+	attack.damage = 1
+	attack.knockback_speed = 8.0
+	var contact: Hitbox = Hitbox.new()
+	contact.source_override = attacker
+	contact.attack = attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
+	monster.hurtbox.area_entered.emit(contact)
+	await get_tree().physics_frame
+	assert(movement.has_knockback() and movement.get_desired_direction() == Vector3.ZERO, "NPC kept steering during knockback in " + name)
+	assert(movement.has_route() and not movement.is_navigation_finished(), "Knockback finished the NPC route in " + name)
+	assert(monster.global_position.z < start.z and is_equal_approx(monster.global_position.x, start.x), "NPC did not move along knockback in " + name)
+
+	for tick: int in 18:
+		if not movement.has_knockback():
+			break
+		await get_tree().physics_frame
+	assert(not movement.has_knockback() and movement.get_desired_direction() == Vector3.ZERO, "NPC resumed steering before push ended in " + name)
+	var displaced: Vector3 = monster.global_position
+	assert(is_equal_approx(displaced.y, movement.hover_height), "Knockback changed hover height in " + name)
+	await get_tree().physics_frame
+	var path: PackedVector3Array = agent.get_current_navigation_path()
+	assert(not path.is_empty() and is_equal_approx(path[0].z, displaced.z), "NPC did not replan from displaced position in " + name)
+	assert(
+		movement.get_desired_direction().x < 0.0 and movement.get_desired_direction().z > 0.0,
+		"NPC did not resume toward its retained destination in " + name,
+	)
+	contact.free()
+	attacker.free()
+	monster.free()
+
+
+func _test_hover_knockback_on_slopes() -> void:
+	var slope: StaticBody3D = StaticBody3D.new()
+	slope.position = Vector3.UP * 30.0
+	slope.rotation.z = PI / 9.0
+	var surface: CollisionShape3D = _add_box(slope, Vector3(8.0, 0.2, 8.0))
+	add_child(slope)
+
+	var monster: NPCEntity = ARMABEE.instantiate()
+	monster.position = slope.position + Vector3.UP
+	add_child(monster)
+	monster.set_physics_process(false)
+	monster.goap_agent.set_process(false)
+	monster.perception_system.set_scanning_enabled(false)
+	var movement: HoverMovementController = monster.npc_movement_controller
+	for side: float in [1.0, -1.0]:
+		var normal: Vector3 = surface.global_basis.y * side
+		monster.global_position = slope.global_position + normal * 0.6 - monster.collision_shape.position
+		await get_tree().physics_frame
+		var delta: float = monster.get_physics_process_delta_time()
+		monster.velocity = Vector3.DOWN * side * 30.0
+		movement.apply_knockback(Vector3.RIGHT * side * 8.0)
+		movement.apply_knockback_to_motion(Vector3.ZERO)
+		monster.move_and_slide()
+		assert(monster.is_on_wall() and monster.get_wall_normal().dot(normal) > 0.99, "Hover did not contact the sloped surface in " + name)
+		movement.finish_knockback_step(delta)
+		movement.apply_knockback_to_motion(Vector3.ZERO)
+		var expected_speed: float = 8.0 - movement.movement.knockback_deceleration * delta
+		assert(is_equal_approx(monster.velocity.x * side, expected_speed), "Sloped floor or ceiling removed hover knockback in " + name)
+		movement.clear_knockback()
+
+	monster.free()
+	slope.free()
+
+
 func _test_pursuit(scene: PackedScene, target: CombatTarget, flying: bool) -> void:
 	target.health.reset()
 	var monster: NPCEntity = scene.instantiate()

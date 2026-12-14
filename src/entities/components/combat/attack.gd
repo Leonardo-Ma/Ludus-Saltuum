@@ -10,6 +10,8 @@ extends Resource
 
 @export_category("Attributes")
 @export_range(-99999, 99999, 1, "suffix:base dmg") var damage: int
+## Initial horizontal speed applied to a surviving target on an unblocked damaging hit
+@export_range(0.0, 32.0, 0.1, "or_greater", "suffix:m/s") var knockback_speed: float = 0.0
 @export_range(0.1, 10, 0.1, "suffix:Seconds/attack") var rate: float = 1.5
 #@export var attack_position: Vector2
 @export var hitkill: bool

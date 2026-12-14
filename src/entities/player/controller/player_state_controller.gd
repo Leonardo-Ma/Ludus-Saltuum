@@ -18,6 +18,7 @@ var _has_local_control: bool = false
 @onready var _skills: SkillsController = %SkillsController
 @onready var _camera: CameraController = %CamRoot
 @onready var _vehicle_rider: VehicleRider = %VehicleRider
+@onready var _movement: PlayerMovementComponent = %PlayerMovementComponent
 
 
 func initialize() -> void:
@@ -34,6 +35,8 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	assert(_initialized, "PlayerStateController not initialized for " + name)
 
 	state = new_state
+	if new_state == PlayerEntity.PlayerState.IN_VEHICLE:
+		_movement.clear_knockback()
 	var is_active: bool = new_state == PlayerEntity.PlayerState.ACTIVE
 	var is_alive: bool = _player.health.current_health > 0
 	var simulate_physics: bool = is_active and is_alive

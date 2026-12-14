@@ -33,6 +33,10 @@ var _was_on_floor: bool = false
 func _child_ready() -> void:
 	assert(_player != null, "PlayerEntity owner missing for " + name)
 	assert(camera != null, "Camera missing for " + owner.name)
+	knockback_started.connect(
+		func() -> void:
+			movement_direction_changed.emit(Vector2.ZERO, 0.0),
+	)
 
 
 func _move(delta: float) -> void:
@@ -44,9 +48,14 @@ func _move(delta: float) -> void:
 
 
 #region Traversal and movement locks
+## Reports an explicit movement lock or traversal that also gates combat actions
+func is_movement_locked() -> bool:
+	return not movement_enabled or traversal_active
+
+
 ## Reports when locomotion and movement skills can supply velocity
 func allows_movement_input() -> bool:
-	return movement_enabled and not traversal_active
+	return not is_movement_locked() and not has_knockback()
 
 
 ## Grants exclusive traversal velocity to source while movement is available

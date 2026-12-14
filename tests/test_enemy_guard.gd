@@ -329,9 +329,10 @@ func _test_swing_contacts() -> void:
 
 
 #region Projectile Reflection
-func _launch_fireball() -> Projectile:
+func _launch_fireball(knockback_speed: float = 0.0) -> Projectile:
 	var attack: ProjectileAttack = ProjectileAttack.new()
 	attack.damage = 5
+	attack.knockback_speed = knockback_speed
 	attack.hits_caster = true
 	attack.projectile_speed = 15.0
 	attack.projectile_lifetime = 0.18
@@ -355,7 +356,16 @@ func _test_return_to_shooter() -> void:
 	var record_source: Callable = func(source: Node3D) -> void:
 		sources.append(source)
 	_shooter.hurtbox.hit_received.connect(record_source)
-	var projectile: Projectile = _launch_fireball()
+	var shooter_x: float = _shooter.position.x
+	_shooter.position.x += 0.4
+	var knockback_speed: float = 8.0
+	var projectile: Projectile = _launch_fireball(knockback_speed)
+	var return_results: Array[HitResult] = []
+	var flight_directions: Array[Vector3] = []
+	var record_return: Callable = func(hit: HitResult) -> void:
+		return_results.append(hit)
+		flight_directions.append(-projectile.global_basis.z)
+	_shooter.hurtbox.hit_resolved.connect(record_return)
 	var return_overlaps: Array[int] = []
 	var record_overlap: Callable = func(area: Area3D) -> void:
 		return_overlaps.append(area.get_instance_id())
@@ -364,6 +374,7 @@ func _test_return_to_shooter() -> void:
 	var projectile_hitbox_id: int = projectile_hitbox.get_instance_id()
 	var result: HitResult = await _await_deflection(projectile)
 	assert(result.outcome == HitResult.Outcome.PROJECTILE_DEFLECT and result.health_lost == 0, "Deflect lost block priority in " + name)
+	assert(result.knockback_velocity == Vector3.ZERO, "Deflection applied knockback to guard in " + name)
 	var defender_animation: AnimationController = _defender.get_node(^"%AnimationController")
 	assert(defender_animation.can_start_exclusive_action(), "Successful deflect kept defender unable to act in " + name)
 	await get_tree().physics_frame
@@ -375,7 +386,18 @@ func _test_return_to_shooter() -> void:
 		_shooter.health.current_health == _shooter.health.max_health - 5 and sources == [_defender],
 		"Returned projectile lost damage or credit in " + name,
 	)
+	assert(return_results.size() == 1, "Reflected fireball did not publish one hit in " + name)
+	var return_direction: Vector3 = flight_directions[0]
+	return_direction.y = 0.0
+	assert(
+		return_direction.x > 0.05 and return_direction.z > 0.0
+		and return_results[0].knockback_velocity.is_equal_approx(return_direction.normalized() * knockback_speed),
+		"Returned fireball did not push along reflected flight in " + name,
+	)
+	_shooter.npc_movement_controller.clear_knockback()
+	_shooter.hurtbox.hit_resolved.disconnect(record_return)
 	_shooter.hurtbox.hit_received.disconnect(record_source)
+	_shooter.position.x = shooter_x
 	_defender.hurtbox.area_entered.disconnect(record_overlap)
 	_defender.position.z = 0.0
 	_defender.remove_from_group(Groups.PLAYERS)

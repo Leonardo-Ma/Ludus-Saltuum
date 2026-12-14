@@ -44,6 +44,7 @@ func respawn(delay: float, target_transform: Transform3D, is_death: bool = false
 	_respawn_tween.tween_callback(_finish_respawn)
 
 	_player.velocity = Vector3.ZERO
+	_movement.clear_knockback()
 	_player.refresh_state()
 	ControlledEntityEvents.begin_respawn(_player, delay)
 
@@ -87,6 +88,7 @@ func on_death_complete() -> void:
 func finish_load() -> void:
 	_cancel_respawn()
 	_player.velocity = Vector3.ZERO
+	_movement.clear_knockback()
 	_movement.consume_external_force()
 	_movement.enable_movement()
 	_player.refresh_state()

@@ -24,6 +24,8 @@ var _final_target: Vector3 = Vector3.ZERO
 var _desired_direction: Vector3 = Vector3.ZERO
 var _safe_horizontal_velocity: Vector3 = Vector3.ZERO
 var _has_route: bool = false
+var _allow_detour: bool = false
+var _route_needs_refresh: bool = false
 var _detour_active: bool = false
 var _blocked: bool = false
 var _requires_body_clearance: bool = false
@@ -46,6 +48,8 @@ func _child_ready() -> void:
 
 
 func _move(_delta: float) -> void:
+	if has_knockback():
+		_route_needs_refresh = _has_route
 	if not _can_follow_route():
 		_stop_velocity()
 		return
@@ -53,6 +57,11 @@ func _move(_delta: float) -> void:
 	if not _is_on_navigation_mesh():
 		_stop_velocity()
 		return
+
+	if _route_needs_refresh:
+		_route_needs_refresh = false
+		if not _plan_route(_final_target, _allow_detour, false):
+			return
 
 	if _detour_active and _navigation_agent.is_navigation_finished() and not _plan_route(_final_target, true, false):
 		return
@@ -144,11 +153,11 @@ func has_route() -> bool:
 
 
 func is_navigation_finished() -> bool:
-	return _has_route and not _detour_active and _navigation_agent.is_navigation_finished()
+	return _has_route and not _detour_active and not _route_needs_refresh and not has_knockback() and _navigation_agent.is_navigation_finished()
 
 
 func is_target_reached() -> bool:
-	return _navigation_agent.is_target_reached()
+	return not _route_needs_refresh and not has_knockback() and _navigation_agent.is_target_reached()
 
 
 func is_target_reachable() -> bool:
@@ -177,6 +186,7 @@ func can_reach(target: Vector3) -> bool:
 func stop() -> void:
 	_requires_body_clearance = false
 	_has_route = false
+	_route_needs_refresh = false
 	_detour_active = false
 	_stop_velocity()
 
@@ -185,6 +195,7 @@ func _plan_route(target: Vector3, allow_detour: bool, force_detour: bool) -> boo
 	var origin: Vector3 = _character_owner.global_position
 	var waypoint: Vector3 = target
 	_final_target = target
+	_allow_detour = allow_detour
 	_detour_active = false
 
 	if force_detour or not _is_path_clear(origin, target, _requires_body_clearance):
@@ -307,7 +318,7 @@ func _stop_velocity() -> void:
 
 
 func _can_follow_route() -> bool:
-	return _has_route and movement_enabled and _disable_timer <= 0.0
+	return _has_route and movement_enabled and _disable_timer <= 0.0 and not has_knockback()
 
 
 # TODO Change speed to use a variable that is defined by goap action instead (both referencing movement resource instead)

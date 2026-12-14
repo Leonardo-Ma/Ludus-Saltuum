@@ -7,4 +7,5 @@ resource_local_to_scene = true
 script = ExtResource("1_bki4u")
 type = 1
 damage = 20
+knockback_speed = 8.0
 metadata/_custom_type_script = "uid://cxqsapbic2imr"

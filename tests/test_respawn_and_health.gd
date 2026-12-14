@@ -207,13 +207,16 @@ func _test_mage_hit_reaction(mage: HumanoidEnemy, hit: Attack) -> void:
 
 func _test_first_death(player: PlayerEntity, boundary: Area3D) -> void:
 	var input: InputController = player.get_node(^"%InputController")
+	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
 	assert(not CheckpointManager.has_active_checkpoint(), "Expected an unset checkpoint in " + name)
 	assert(CheckpointManager.get_respawn_transform().is_equal_approx(player.starting_transform), "Missing authored fall fallback in " + name)
 	assert(is_equal_approx(boundary.global_position.y, player.starting_transform.origin.y - 30.0), "Fall plane did not initialize in " + name)
 	var lethal: Attack = Attack.new()
 	lethal.hitkill = true
 	player.global_position.x += 5.0
+	movement.apply_knockback(Vector3.RIGHT * 8.0)
 	player.health.take_damage(lethal)
+	assert(not movement.has_knockback(), "Death retained knockback in " + name)
 	assert(not input.is_processing_input(), "Dead player retained input in " + name)
 	await _wait(6.8)
 	assert(player.health.current_health == player.health.max_health, "First death did not revive player in " + name)
@@ -223,6 +226,7 @@ func _test_first_death(player: PlayerEntity, boundary: Area3D) -> void:
 
 func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransitionView) -> void:
 	var input: InputController = player.get_node(^"%InputController")
+	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
 	var transition_material: ShaderMaterial = transition.material
 	var first: Transform3D = player.starting_transform.translated(Vector3(5.0, 0.0, 0.0))
 	var latest: Transform3D = player.starting_transform.translated(Vector3(11.0, 0.0, 0.0))
@@ -235,7 +239,9 @@ func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransiti
 	landing_floor.add_child(floor_collision)
 	add_child(landing_floor)
 
+	movement.apply_knockback(Vector3.RIGHT * 8.0)
 	player.respawn(0.1, first)
+	assert(not movement.has_knockback(), "Respawn startup retained knockback in " + name)
 	player.respawn(0.4, latest)
 	await _wait(0.2)
 	assert(player.is_respawning and player.global_position.x != first.origin.x, "Superseded respawn reached its destination in " + name)
@@ -260,18 +266,24 @@ func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransiti
 	await ControlledEntityEvents.player_finished_respawning
 	assert(not player.is_respawning and input.is_processing_input(), "Latest respawn left controls locked in " + name)
 	assert(not SaveManager.is_save_blocked(), "Completed respawn kept saving blocked in " + name)
+	movement.apply_knockback(Vector3.RIGHT * 8.0)
+	player.finish_load()
+	assert(not movement.has_knockback(), "Load retained knockback in " + name)
 	landing_floor.queue_free()
 
 
 func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar, boundary: Area3D) -> void:
 	var input: InputController = player.get_node(^"%InputController")
+	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
 	_drop_car(car, boundary)
 	await _wait(0.8)
 	assert(car.transform.is_equal_approx(car.initial_local_transform), "Unattended car missed its authored spawn in " + name)
 	assert(not SaveManager.is_save_blocked(), "Unattended car started a player transition in " + name)
 
+	movement.apply_knockback(Vector3.RIGHT * 8.0)
 	car.enter_area.body_entered.emit(player)
 	assert(car.is_driven and ControlledEntityEvents.controlled_entity == car, "Vehicle entry failed in " + name)
+	assert(not movement.has_knockback(), "Vehicle entry retained knockback in " + name)
 	_drop_car(car, boundary)
 	await _wait(0.8)
 	assert(car.freeze and SaveManager.is_save_blocked(), "Driven fall failed to start recovery in " + name)

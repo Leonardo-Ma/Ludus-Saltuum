@@ -1,9 +1,9 @@
 class_name HitDelivery
 extends RefCounted
 
-## Pairs shared attack definition with world-space approach for guard checks
-## Melee uses attacker position at impact, while projectiles use reverse launch direction
-## A freed melee source yields no direction
+## Pairs shared attack definition with world-space approach for guard checks and knockback
+## Melee uses attacker position at impact, while projectiles use current travel direction
+## An absent melee source yields no direction
 
 ## Reports an accepted contact with a null result when health rejects damage
 @warning_ignore("unused_signal")
@@ -38,6 +38,13 @@ func accepts_target(defender: Node3D) -> bool:
 func direction_toward_source(target_position: Vector3) -> Vector3:
 	if approach == Approach.ALONG_TRAVEL:
 		return -_travel_direction
-	if is_instance_valid(_source):
+	if is_instance_valid(_source) and _source.is_inside_tree():
 		return _source.global_position - target_position
 	return Vector3.ZERO
+
+
+## Returns world-space horizontal velocity away from source or along projectile travel
+func get_knockback_velocity(target_position: Vector3) -> Vector3:
+	var direction: Vector3 = -direction_toward_source(target_position)
+	direction.y = 0.0
+	return direction.normalized() * definition.knockback_speed

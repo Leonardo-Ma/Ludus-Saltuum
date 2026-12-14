@@ -45,6 +45,9 @@ func _child_ready() -> void:
 
 	_player_combat_controller.initialize()
 	_player_respawn_controller.initialize()
+	hurtbox.hit_resolved.connect(_on_hit_resolved)
+	_lifecycle.disabling.connect(_movement.clear_knockback)
+	_lifecycle.reviving.connect(_movement.clear_knockback)
 	appearance.initialize()
 	skills.initialize()
 	_player_state_controller.initialize()
@@ -63,7 +66,9 @@ func _physics_process(delta: float) -> void:
 	velocity_prepared.emit(delta)
 	motion_resolving.emit(delta, external_force)
 
+	_movement.apply_knockback_to_motion(external_force)
 	move_and_slide()
+	_movement.finish_knockback_step(delta)
 	motion_resolved.emit()
 
 	var push_force: float = _movement.get_speed() * 0.1
@@ -100,3 +105,8 @@ func _on_death_complete() -> void:
 
 func _on_dying() -> void:
 	refresh_state()
+
+
+func _on_hit_resolved(result: HitResult) -> void:
+	if state == PlayerState.ACTIVE and not is_respawning and _lifecycle.is_alive():
+		_movement.apply_knockback(result.knockback_velocity)

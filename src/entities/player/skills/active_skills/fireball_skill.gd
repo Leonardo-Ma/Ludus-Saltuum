@@ -41,7 +41,7 @@ func _can_cast_while_controlled() -> bool:
 	var entity: PlayerEntity = skills_controller.entity
 	return (
 		skills_controller.is_physics_processing() and entity.is_physics_processing() and entity.is_on_floor()
-		and skills_controller.movement_controller.allows_movement_input() and not skills_controller.is_sliding
+		and not skills_controller.movement_controller.is_movement_locked() and not skills_controller.is_sliding
 	)
 
 

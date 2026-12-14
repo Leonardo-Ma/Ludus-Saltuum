@@ -56,7 +56,7 @@ func _on_area_entered(area: Area3D) -> void:
 
 	var result: HitResult
 	if health.can_take_damage(attack):
-		result = _resolve_contact(attack)
+		result = _resolve_contact(attack, defender.global_position)
 
 	if delivery:
 		delivery.contact_resolved.emit(defender, result)
@@ -65,7 +65,7 @@ func _on_area_entered(area: Area3D) -> void:
 		hit_received.emit(hit_source)
 
 
-func _resolve_contact(attack: Attack) -> HitResult:
+func _resolve_contact(attack: Attack, target_position: Vector3) -> HitResult:
 	var context: HitContext = HitContext.new(attack)
 	for resolver: Callable in _defense_resolvers.duplicate():
 		if resolver.is_valid():
@@ -78,7 +78,14 @@ func _resolve_contact(attack: Attack) -> HitResult:
 	var health_lost: int = 0
 	if context.applies_damage:
 		health_lost = health.apply_damage(attack, context.damage)
-	return HitResult.new(attack.get_definition(), context.outcome, health_lost)
+	var definition: Attack = attack.get_definition()
+	var knockback_velocity: Vector3 = Vector3.ZERO
+	if (
+		context.outcome == HitResult.Outcome.HIT and health_lost > 0
+		and health.current_health > 0 and attack.delivery and definition.knockback_speed > 0.0
+	):
+		knockback_velocity = attack.delivery.get_knockback_velocity(target_position)
+	return HitResult.new(definition, context.outcome, health_lost, knockback_velocity)
 
 
 func _on_direct_damage_applied(attack: Attack, health_lost: int) -> void:

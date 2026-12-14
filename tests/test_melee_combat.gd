@@ -65,6 +65,9 @@ func run_tests() -> void:
 	_test_hit_reaction(player, animation, tree)
 	await _test_fireball(player, movement, animation, tree)
 	await _test_breakable_barrel(player, animation)
+	await _test_knockback_motion(player, movement)
+	await _test_knockback_wall(player, movement)
+	_test_knockback_tuning_and_combat_input(player, movement, melee)
 	var projectile: Projectile = _test_projectile_source(player, animation)
 	await _test_lifecycle(player, animation)
 
@@ -152,8 +155,12 @@ func _test_timing_and_damage(player: PlayerEntity, animation: AnimationControlle
 		func(source: Node3D) -> void:
 			_hit_source = source,
 	)
+	var results: Array[HitResult] = []
+	hurtbox.hit_resolved.connect(results.append)
 	add_child(target)
 	target.global_position = melee.ground_shape.global_position
+	var away: Vector3 = target.global_position - player.global_position
+	away.y = 0.0
 
 	var variants: Array[StringName] = [&"slice_horizontal", &"stab", &"slice_diagonal"]
 	var tree: AnimationTree = player.get_node("%AnimationTree")
@@ -182,6 +189,10 @@ func _test_timing_and_damage(player: PlayerEntity, animation: AnimationControlle
 		assert(tree.get(&"parameters/full_body_select/current_state") == variants[index], "Expected different swing variant in " + name)
 		assert(absf(elapsed - attack.rate) <= frame * 3.0, "Swing took %f instead of %f seconds in %s" % [elapsed, attack.rate, name])
 		assert(health.current_health == expected_health and _hit_source == player, "Swing lost accepted damage or source in " + name)
+		assert(
+			results.size() == index + 1 and results[-1].knockback_velocity.is_equal_approx(away.normalized() * 8.0),
+			"Melee did not publish horizontal knockback away from player in " + name,
+		)
 		await get_tree().process_frame
 		assert(_attack_component.can_attack() and melee.ground_shape.disabled, "Swing did not release cooldown and hitbox in " + name)
 	assert(animation.request_action(AnimKeys.MAGIC), "Could not request magic after melee in " + name)
@@ -360,9 +371,17 @@ func _test_fireball(player: PlayerEntity, movement: PlayerMovementComponent, ani
 	tree.advance(0.2)
 	await get_tree().process_frame
 	assert(projectiles.is_empty() and cooldowns.is_empty(), "Fireball released during windup in " + name)
+	var cast_position: Vector3 = player.global_position
+	movement.apply_knockback(Vector3.RIGHT * 8.0)
 	tree.advance(0.15)
 	await get_tree().process_frame
-	assert(projectiles.size() == 1 and cooldowns == [skills.projectile_attack.projectile_attack.rate], "Fireball missed its release cue in " + name)
+	assert(
+		projectiles.size() == 1 and cooldowns == [skills.projectile_attack.projectile_attack.rate],
+		"Fireball missed its release cue during knockback in " + name,
+	)
+	movement.clear_knockback()
+	player.global_position = cast_position
+	player.velocity = Vector3.ZERO
 	tree.advance(0.6)
 	await _press_fireball()
 	assert(not animation.is_action_running(AnimKeys.MAGIC), "Fireball cast again during cooldown in " + name)
@@ -538,6 +557,153 @@ func _on_attack_sound(_position: Vector3) -> void:
 	_attack_sounds += 1
 
 
+#region Knockback motion
+func _test_knockback_motion(player: PlayerEntity, movement: PlayerMovementComponent) -> void:
+	var start: Vector3 = player.global_position
+	var attacker: Node3D = Node3D.new()
+	add_child(attacker)
+	attacker.global_position = start + Vector3.UP
+	var attack: Attack = Attack.new()
+	attack.damage = 1
+	attack.knockback_speed = 8.0
+	var contact: Hitbox = Hitbox.new()
+	contact.source_override = attacker
+	contact.attack = attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
+	var results: Array[HitResult] = []
+	var record_hit: Callable = results.append
+	player.hurtbox.hit_resolved.connect(record_hit)
+	player.health.reset()
+	player.hurtbox.area_entered.emit(contact)
+	assert(results[-1].health_lost == 1 and not movement.has_knockback(), "Vertical hit produced horizontal knockback in " + name)
+	attacker.global_position = start + Vector3.LEFT + Vector3.UP
+	player.health.reset()
+	player.health.take_damage(attack)
+	assert(results[-1].health_lost == 1 and results[-1].knockback_velocity == Vector3.ZERO, "Directionless damage published knockback in " + name)
+	var harmless: Attack = attack.duplicate()
+	harmless.damage = 0
+	contact.attack = harmless.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
+	player.health.reset()
+	player.hurtbox.area_entered.emit(contact)
+	assert(results[-1].health_lost == 0 and not movement.has_knockback(), "Harmless hit started knockback in " + name)
+	contact.attack = attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
+	results.clear()
+	player.health.reset()
+	player.hurtbox.area_entered.emit(contact)
+	assert(movement.has_knockback(), "Player did not accept resolved knockback in " + name)
+	await player.motion_resolved
+	assert(player.global_position.x > start.x, "First hit did not move player right in " + name)
+
+	var second_start: Vector3 = player.global_position
+	attacker.global_position = second_start + Vector3.RIGHT
+	player.health.enable_invulnerability()
+	player.hurtbox.area_entered.emit(contact)
+	assert(results.size() == 1, "Invulnerable contact published a hit in " + name)
+	await player.motion_resolved
+	assert(player.global_position.x > second_start.x, "Invulnerable contact changed active knockback in " + name)
+
+	second_start = player.global_position
+	player.health.disable_invulnerability()
+	player.hurtbox.area_entered.emit(contact)
+	assert(results.size() == 2 and results[-1].knockback_velocity == Vector3.LEFT * 8.0, "Second hit did not resolve independently in " + name)
+	movement.add_external_force(Vector3.FORWARD * 2.0)
+	await player.motion_resolved
+	assert(
+		is_equal_approx(player.velocity.x, -8.0) and is_equal_approx(player.velocity.z, -2.0),
+		"Latest hit or environmental force was lost in " + name,
+	)
+	for tick: int in 18:
+		await player.motion_resolved
+	assert(not movement.has_knockback() and movement.allows_movement_input(), "Expired knockback retained movement control in " + name)
+	assert(absf(second_start.x - player.global_position.x - 1.0) < 0.12, "Unobstructed knockback missed its travel target in " + name)
+	player.hurtbox.hit_resolved.disconnect(record_hit)
+	player.global_position = start
+	player.velocity = Vector3.ZERO
+	player.health.reset()
+	contact.free()
+	attacker.free()
+
+
+func _test_knockback_wall(player: PlayerEntity, movement: PlayerMovementComponent) -> void:
+	var start: Vector3 = player.global_position
+	var wall: StaticBody3D = StaticBody3D.new()
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(0.2, 3.0, 5.0)
+	collision.shape = box
+	wall.add_child(collision)
+	wall.position = start + Vector3.RIGHT * 0.55
+	add_child(wall)
+	await get_tree().physics_frame
+
+	movement.apply_knockback(Vector3(1.0, 0.0, 1.0).normalized() * 8.0)
+	for tick: int in 8:
+		await player.motion_resolved
+		if player.is_on_wall():
+			break
+	assert(player.is_on_wall() and movement.has_knockback(), "Diagonal push did not meet wall with speed remaining in " + name)
+	var wall_contact: Vector3 = player.global_position
+	wall.queue_free()
+	await wall.tree_exited
+	for tick: int in 12:
+		await player.motion_resolved
+	assert(is_equal_approx(player.global_position.x, wall_contact.x), "Stored knockback still pushed into removed wall in " + name)
+	assert(player.global_position.z > wall_contact.z and not movement.has_knockback(), "Wall did not preserve and decay tangent motion in " + name)
+	player.global_position = start
+	player.velocity = Vector3.ZERO
+
+
+func _test_knockback_tuning_and_combat_input(player: PlayerEntity, movement: PlayerMovementComponent, melee: MeleeCombatController) -> void:
+	var input: InputController = player.get_node(^"%InputController")
+	var original_movement: Movement = movement.movement
+	movement.movement = original_movement.duplicate()
+	movement.movement.knockback_deceleration = 16.0
+	movement.movement.knockback_multiplier = 0.0
+	var events: Array[StringName] = []
+	var record_start: Callable = func() -> void:
+		events.append(&"started")
+	var record_finish: Callable = func() -> void:
+		assert(not movement.has_knockback(), "Knockback finished before clearing state in " + name)
+		events.append(&"finished")
+	movement.knockback_started.connect(record_start)
+	movement.knockback_finished.connect(record_finish)
+
+	movement.apply_knockback(Vector3.RIGHT * 8.0)
+	assert(events.is_empty() and not movement.has_knockback(), "Immune movement accepted knockback in " + name)
+	movement.movement.knockback_multiplier = 0.5
+	movement.apply_knockback(Vector3.LEFT * 8.0)
+	movement.apply_knockback(Vector3.RIGHT * 8.0)
+	assert(events == [&"started"], "Replacing knockback restarted its lifecycle in " + name)
+
+	_attack_component.reset_cooldown()
+	var accepted_before: int = _accepted
+	movement.disable_movement(INF)
+	input.attack_pressed.emit()
+	assert(_accepted == accepted_before and _attack_component.can_attack(), "Movement lock accepted melee input in " + name)
+	movement.enable_movement()
+	input.attack_pressed.emit()
+	assert(_accepted == accepted_before + 1, "Knockback blocked melee input in " + name)
+	melee.interrupt_attack()
+	_attack_component.reset_cooldown()
+
+	movement.apply_knockback_to_motion(Vector3.ZERO)
+	assert(is_equal_approx(player.velocity.x, 4.0), "Knockback multiplier missed incoming push in " + name)
+	movement.finish_knockback_step(0.125)
+	movement.apply_knockback_to_motion(Vector3.ZERO)
+	assert(is_equal_approx(player.velocity.x, 2.0) and events == [&"started"], "Custom knockback deceleration was ignored in " + name)
+	movement.finish_knockback_step(0.125)
+	assert(events == [&"started", &"finished"], "Expired knockback did not finish once in " + name)
+	movement.apply_knockback(Vector3.LEFT * 8.0)
+	movement.clear_knockback()
+	movement.clear_knockback()
+	assert(events == [&"started", &"finished", &"started", &"finished"], "Cancelled knockback did not finish once in " + name)
+
+	movement.knockback_started.disconnect(record_start)
+	movement.knockback_finished.disconnect(record_finish)
+	movement.movement = original_movement
+	player.velocity = Vector3.ZERO
+#endregion
+
+
 func _test_projectile_source(player: PlayerEntity, animation: AnimationController) -> Projectile:
 	var projectile_attack: ProjectileAttackComponent = player.get_node(^"%ProjectileAttackComponent")
 	var attack: ProjectileAttack = projectile_attack.projectile_attack
@@ -603,7 +769,19 @@ func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> vo
 	assert(animation.is_action_running(AnimKeys.MELEE), "Respawn blocked next valid swing in " + name)
 	var lethal: Attack = Attack.new()
 	lethal.hitkill = true
-	player.health.take_damage(lethal)
+	lethal.knockback_speed = 8.0
+	var attacker: Node3D = Node3D.new()
+	add_child(attacker)
+	attacker.global_position = player.global_position + Vector3.RIGHT
+	var contact: Hitbox = Hitbox.new()
+	contact.source_override = attacker
+	contact.attack = lethal.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
+	var lethal_hits: Array[HitResult] = []
+	player.hurtbox.hit_resolved.connect(lethal_hits.append, CONNECT_ONE_SHOT)
+	player.hurtbox.area_entered.emit(contact)
+	assert(lethal_hits.size() == 1 and lethal_hits[0].knockback_velocity == Vector3.ZERO, "Lethal hit published knockback in " + name)
+	contact.free()
+	attacker.free()
 	assert(player.hitbox.attack == null and not animation.is_action_running(AnimKeys.MELEE), "Death retained an active swing in " + name)
 	assert(not input.is_processing_input(), "Death left input enabled in " + name)
 	_attack_component.reset_cooldown()

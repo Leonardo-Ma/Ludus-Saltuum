@@ -54,6 +54,7 @@ func run_tests() -> void:
 	await _test_obstructions(near_bar)
 	await _test_landings(near_bar)
 	await _test_movement_lock()
+	await _test_knockback_interruptions()
 	await _test_interruptions(near_bar)
 	await _test_controller_removal()
 	_world.queue_free()
@@ -228,6 +229,48 @@ func _test_movement_lock() -> void:
 		"Movement lock lost the replacement velocity in " + name,
 	)
 	_movement.enable_movement()
+
+
+func _test_knockback_interruptions() -> void:
+	_reset_position(START_POSITION)
+	await _wait_ticks(4)
+	await _press_interact()
+	assert(_rope.visible and not _movement.traversal_active, "Knockback fixture did not start casting in " + name)
+	_movement.apply_knockback(Vector3.LEFT * 8.0)
+	assert(not _rope.visible and not _prompt.visible, "Knockback left grapple casting in " + name)
+	_movement.clear_knockback()
+
+	_reset_position(START_POSITION)
+	await _wait_ticks(4)
+	await _press_interact()
+	await _wait_for_pull()
+	_movement.apply_knockback(Vector3.LEFT * 8.0)
+	assert(not _movement.traversal_active and not _rope.visible, "Knockback did not release grapple pull in " + name)
+	await _player.motion_resolved
+	assert(is_equal_approx(_player.velocity.x, -8.0), "Grapple overrode knockback velocity in " + name)
+	_movement.clear_knockback()
+
+	_reset_position(START_POSITION)
+	var dash: PlayerDashSkill = _skills.get_skill(DASH)
+	var cooldowns: Array[float] = []
+	var record_cooldown: Callable = cooldowns.append
+	dash.cooldown_started.connect(record_cooldown)
+	Input.action_press(&"dash")
+	await _wait_ticks(2)
+	Input.action_release(&"dash")
+	assert(_skills.is_sliding and cooldowns == [dash.dash_cooldown], "Knockback fixture did not start a dash in " + name)
+	_movement.apply_knockback(Vector3.LEFT * 8.0)
+	assert(not _skills.is_sliding, "Knockback left dash active in " + name)
+	await _player.motion_resolved
+	assert(is_equal_approx(_player.velocity.x, -8.0), "Dash overrode knockback velocity in " + name)
+	await _wait_ticks(18)
+	assert(_movement.allows_movement_input(), "Interrupted dash retained movement lock in " + name)
+	Input.action_press(&"dash")
+	await _wait_ticks(2)
+	Input.action_release(&"dash")
+	assert(not _skills.is_sliding and cooldowns.size() == 1, "Knockback reset dash cooldown in " + name)
+	await dash.cooldown_finished
+	dash.cooldown_started.disconnect(record_cooldown)
 
 
 func _test_interruptions(bar: GrappleBar) -> void:
