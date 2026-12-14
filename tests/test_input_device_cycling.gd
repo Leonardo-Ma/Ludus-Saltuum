@@ -59,17 +59,24 @@ func _test_detection() -> void:
 	_press_gamepad_button(TEST_JOYPAD)
 	_send_key(true)
 	_send_key(false)
-	await get_tree().create_timer(InputManager.DEVICE_SWITCH_DELAY).timeout
+	await get_tree().process_frame
 	assert(InputManager.active_device == InputManager.Device.KEYBOARD_MOUSE, "Earlier queued gamepad input overrode newer keyboard input in " + name)
 
+	_send_key(true)
 	_press_gamepad_button(TEST_JOYPAD)
-	await get_tree().create_timer(InputManager.DEVICE_SWITCH_DELAY).timeout
-	assert(InputManager.active_device == InputManager.Device.GAMEPAD_PLAYSTATION, "Connected device was not detected in " + name)
+	_send_key(true, true)
+	_send_key(false)
+	InputManager._input(InputEventMouseMotion.new())
+	await get_tree().process_frame
+	assert(
+		InputManager.active_device == InputManager.Device.GAMEPAD_PLAYSTATION,
+		"Gamepad did not take over by next frame after incidental events in " + name,
+	)
 	await _test_ui()
 
 	_press_gamepad_button(OTHER_JOYPAD)
 	Input.joy_connection_changed.emit(OTHER_JOYPAD, false)
-	await get_tree().create_timer(InputManager.DEVICE_SWITCH_DELAY).timeout
+	await get_tree().process_frame
 	assert(
 		InputManager.active_device == InputManager.Device.GAMEPAD_PLAYSTATION,
 		"Disconnected pending gamepad displaced connected device in " + name,
@@ -81,14 +88,15 @@ func _test_detection() -> void:
 
 	_press_gamepad_button(OTHER_JOYPAD)
 	Input.joy_connection_changed.emit(OTHER_JOYPAD, false)
-	await get_tree().create_timer(InputManager.DEVICE_SWITCH_DELAY).timeout
+	await get_tree().process_frame
 	assert(InputManager.active_device == InputManager.Device.KEYBOARD_MOUSE, "Queued detection restored disconnected device in " + name)
 
 
-func _send_key(pressed: bool) -> void:
+func _send_key(pressed: bool, echo: bool = false) -> void:
 	var event: InputEventKey = InputEventKey.new()
 	event.physical_keycode = KEY_Z
 	event.pressed = pressed
+	event.echo = echo
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 

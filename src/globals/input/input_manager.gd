@@ -13,13 +13,12 @@ enum Device {
 }
 
 const AXIS_DEAD_ZONE: float = 0.4
-const DEVICE_SWITCH_DELAY: float = 0.2
 const _KEYBOARD_MOUSE_ID: int = -1
 
 var active_device: Device = Device.KEYBOARD_MOUSE
 var _active_device_id: int = _KEYBOARD_MOUSE_ID
 var _pending_device_id: int = _KEYBOARD_MOUSE_ID
-var _switch_timer: SceneTreeTimer
+var _device_switch_queued: bool = false
 var _connected_gamepads: Dictionary[int, Device] = { }
 var _keyboard_navigating: bool = false
 
@@ -52,6 +51,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton or event is InputEventJoypadMotion:
 		if event is InputEventJoypadMotion and absf(event.axis_value) < AXIS_DEAD_ZONE:
 			return
+		if event is InputEventJoypadButton and not event.is_pressed():
+			return
 		device_id = event.device
 		if not _connected_gamepads.has(device_id):
 			# First input can arrive before the deferred connection signal
@@ -59,23 +60,29 @@ func _input(event: InputEvent) -> void:
 				return
 			_connected_gamepads[device_id] = _get_gamepad_device_type(device_id)
 	elif event is InputEventKey:
-		if event.is_pressed():
-			_keyboard_navigating = true
+		if not event.is_pressed() or event.is_echo():
+			return
+		_keyboard_navigating = true
 	elif event is InputEventMouseButton or event is InputEventMouseMotion:
+		if event is InputEventMouseButton and not event.is_pressed():
+			return
+		if event is InputEventMouseMotion and event.relative.is_zero_approx():
+			return
 		_keyboard_navigating = false
 	else:
 		return
 
 	_pending_device_id = device_id
-	if _pending_device_id == _active_device_id or _switch_timer != null:
+	if _pending_device_id == _active_device_id or _device_switch_queued:
 		return
 
-	_switch_timer = get_tree().create_timer(DEVICE_SWITCH_DELAY)
-	_switch_timer.timeout.connect(_apply_device_switch)
+	_device_switch_queued = true
+	# Apply only latest input after dispatch, without delaying UI focus and prompts
+	_apply_device_switch.call_deferred()
 
 
 func _apply_device_switch() -> void:
-	_switch_timer = null
+	_device_switch_queued = false
 	_set_active_device(_pending_device_id)
 
 
