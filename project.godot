@@ -77,6 +77,7 @@ gdscript/warnings/redundant_await=2
 gdscript/warnings/missing_await=1
 gdscript/warnings/assert_always_true=2
 gdscript/warnings/assert_always_false=2
+gdscript/warnings/empty_file=2
 gdscript/warnings/deprecated_keyword=2
 gdscript/warnings/confusable_identifier=2
 gdscript/warnings/confusable_local_declaration=2
