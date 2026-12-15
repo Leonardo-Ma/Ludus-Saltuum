@@ -1,0 +1,168 @@
+[gd_scene format=3 uid="uid://c15mxtqn872vr"]
+
+[ext_resource type="Texture2D" uid="uid://blbaphscko4qd" path="res://src/icons/16x16/enemy.png" id="enemies"]
+[ext_resource type="Texture2D" uid="uid://bmdg7sc3tlyrv" path="res://src/icons/16x16/coins.png" id="progression"]
+[ext_resource type="Texture2D" uid="uid://bwu2yts5lxqv3" path="res://src/icons/16x16/arrow_rotate_anticlockwise.png" id="reset"]
+[ext_resource type="Texture2D" uid="uid://6ytvlaq1ur6c" path="res://src/icons/16x16/arrow_right.png" id="route"]
+[ext_resource type="Script" uid="uid://cuplp140keweq" path="res://tests/playground/playground_selector.gd" id="selector"]
+[ext_resource type="Texture2D" uid="uid://01223baevlix" path="res://src/icons/16x16/jump.png" id="skills"]
+[ext_resource type="Texture2D" uid="uid://3dtwn3oo5666" path="res://src/icons/16x16/world.png" id="traversal"]
+[ext_resource type="Texture2D" uid="uid://brojn73ka6ufg" path="res://src/icons/16x16/node_link.png" id="vehicles"]
+
+[sub_resource type="StyleBoxFlat" id="PanelStyle"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+bg_color = Color(0.078, 0.11, 0.137, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.42, 0.48, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="Selector" type="CanvasLayer" unique_id=1161292675 node_paths=PackedStringArray("fixture_buttons")]
+process_mode = 3
+layer = 100
+script = ExtResource("selector")
+fixture_buttons = [NodePath("Panel/Center/Card/Content/Everything"), NodePath("Panel/Center/Card/Content/Fixtures/Skills"), NodePath("Panel/Center/Card/Content/Fixtures/Traversal"), NodePath("Panel/Center/Card/Content/Fixtures/Vehicles"), NodePath("Panel/Center/Card/Content/Fixtures/Progression"), NodePath("Panel/Center/Card/Content/Fixtures/Enemies")]
+
+[node name="Panel" type="Control" parent="." unique_id=65405995]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="Panel" unique_id=1245028901]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.025, 0.04, 0.8)
+
+[node name="Center" type="CenterContainer" parent="Panel" unique_id=25521165]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Panel/Center" unique_id=1069359029]
+layout_mode = 2
+theme_override_styles/panel = SubResource("PanelStyle")
+
+[node name="Content" type="VBoxContainer" parent="Panel/Center/Card" unique_id=1306142317]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Panel/Center/Card/Content" unique_id=1115418396]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "Gameplay Playground"
+
+[node name="Everything" type="Button" parent="Panel/Center/Card/Content" unique_id=1290072082]
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+tooltip_text = "Every area below joined in one walkable map"
+text = "Everything"
+icon = ExtResource("traversal")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Fixtures" type="GridContainer" parent="Panel/Center/Card/Content" unique_id=485698596]
+layout_mode = 2
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="Skills" type="Button" parent="Panel/Center/Card/Content/Fixtures" unique_id=1647739098]
+custom_minimum_size = Vector2(158, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Unlock four skills, then chain grapple bars"
+text = "Skills & Grapple"
+icon = ExtResource("skills")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Traversal" type="Button" parent="Panel/Center/Card/Content/Fixtures" unique_id=2017914429]
+custom_minimum_size = Vector2(158, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Platforms, low gravity, cave, hazards and checkpoints"
+text = "Traversal & Hazards"
+icon = ExtResource("traversal")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Vehicles" type="Button" parent="Panel/Center/Card/Content/Fixtures" unique_id=79812406]
+custom_minimum_size = Vector2(158, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Closed circuit, open driving space and four colored portal pairs"
+text = "Vehicles & Portals"
+icon = ExtResource("vehicles")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Progression" type="Button" parent="Panel/Center/Card/Content/Fixtures" unique_id=442181709]
+custom_minimum_size = Vector2(158, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Gold, statuses, breakables, cosmetics and discovery"
+text = "Items & Effects"
+icon = ExtResource("progression")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Enemies" type="Button" parent="Panel/Center/Card/Content/Fixtures" unique_id=569104097]
+custom_minimum_size = Vector2(158, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Isolated, group and infighting humanoids, then every monster"
+text = "Enemies"
+icon = ExtResource("enemies")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="Actions" type="HBoxContainer" parent="Panel/Center/Card/Content" unique_id=159448234]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Route" type="Button" parent="Panel/Center/Card/Content/Actions" unique_id=992791936]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Open production menus for New Game, Load and Settings"
+text = "Game Menus"
+icon = ExtResource("route")
+
+[node name="Reset" type="Button" parent="Panel/Center/Card/Content/Actions" unique_id=448685003]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Restart this fixture or return to game menus"
+text = "Reset Scenario"
+icon = ExtResource("reset")
+
+[node name="Close" type="Button" parent="Panel/Center/Card/Content/Actions" unique_id=1695515231]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Close"
+
+[node name="Shortcut" type="Label" parent="Panel/Center/Card/Content" unique_id=1157534625]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.77, 0.82, 1)
+text = "F2 or controller Back to open this selector"

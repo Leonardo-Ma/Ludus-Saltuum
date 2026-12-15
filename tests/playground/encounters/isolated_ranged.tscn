@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://b3ncrange5cd"]
+
+[ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="enemy"]
+[ext_resource type="Resource" uid="uid://bs2nf1swis8cm" path="res://src/entities/enemies/resources/enemy_definitions/skeleton_mage_definition.tres" id="mage"]
+[ext_resource type="Resource" uid="uid://dpenperc3pt1" path="res://tests/playground/encounters/pen_perception.tres" id="perception"]
+
+[node name="IsolatedRangedEncounter" type="Node3D" unique_id=1328183541]
+
+[node name="SkeletonMage" parent="." unique_id=1878161637 instance=ExtResource("enemy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1, 3)
+definition = ExtResource("mage")
+perception_config = ExtResource("perception")
+placement_id = &"8faac6f2fa1c4228a9be11989f964999"

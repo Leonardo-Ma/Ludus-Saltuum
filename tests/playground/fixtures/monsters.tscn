@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://bg1jq7mrx25kd"]
+
+[ext_resource type="Script" uid="uid://bdcsh8f8s5dl" path="res://tests/playground/playground_fixture.gd" id="fixture"]
+[ext_resource type="PackedScene" uid="uid://b3ncfly1ng2k" path="res://tests/playground/encounters/flying_monsters.tscn" id="flying_monsters"]
+[ext_resource type="PackedScene" uid="uid://b3ncgr0und8h" path="res://tests/playground/encounters/ground_monsters.tscn" id="ground_monsters"]
+[ext_resource type="PackedScene" uid="uid://bplate5tartx" path="res://tests/playground/fixtures/start_plate.tscn" id="plate"]
+[ext_resource type="Script" uid="uid://c7sect1onrun" path="res://tests/playground/combat_section.gd" id="section"]
+[ext_resource type="Resource" uid="uid://dvnejujqoin5e" path="res://src/entities/resources/off_hand/wooden_shield.tres" id="shield"]
+
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.21, 0.28, 0.32, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMaterial")
+size = Vector3(39, 0.5, 42)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(39, 0.5, 42)
+
+[sub_resource type="NavigationMesh" id="GroundNavigation"]
+vertices = PackedVector3Array(-19, 0, 0.5, -19, 0, 25, 19, 0, 25, 19, 0, 0.5)
+polygons = [PackedInt32Array(0, 1, 2), PackedInt32Array(0, 2, 3)]
+
+[sub_resource type="NavigationMesh" id="FlyingNavigation"]
+vertices = PackedVector3Array(-19, 0, 0, -19, 0, 16.5, 19, 0, 16.5, 19, 0, 0)
+polygons = [PackedInt32Array(0, 1, 2), PackedInt32Array(0, 2, 3)]
+
+[node name="Monsters" type="Node3D" unique_id=266391249]
+script = ExtResource("fixture")
+starting_gear = ExtResource("shield")
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=1022636050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 21)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=548548891]
+mesh = SubResource("FloorMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1682547739]
+shape = SubResource("FloorShape")
+
+[node name="Ground" type="NavigationRegion3D" parent="." unique_id=410398081 node_paths=PackedStringArray("plate")]
+navigation_mesh = SubResource("GroundNavigation")
+script = ExtResource("section")
+encounter = ExtResource("ground_monsters")
+plate = NodePath("StartPlate")
+
+[node name="StartPlate" parent="Ground" unique_id=710683542 instance=ExtResource("plate")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 2)
+
+[node name="Label3D" type="Label3D" parent="Ground" unique_id=888424621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 2)
+billboard = 1
+text = "GROUND MONSTERS"
+font_size = 128
+
+[node name="Flying" type="NavigationRegion3D" parent="." unique_id=124588503 node_paths=PackedStringArray("plate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 25)
+navigation_mesh = SubResource("FlyingNavigation")
+script = ExtResource("section")
+encounter = ExtResource("flying_monsters")
+plate = NodePath("StartPlate")
+
+[node name="StartPlate" parent="Flying" unique_id=1851434112 instance=ExtResource("plate")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 1.5)
+
+[node name="Label3D" type="Label3D" parent="Flying" unique_id=1544574438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1.5)
+billboard = 1
+text = "FLYING MONSTERS"
+font_size = 128

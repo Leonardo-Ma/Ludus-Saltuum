@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://dj3qk5mrx82bh"]
+
+[ext_resource type="Script" uid="uid://bdcsh8f8s5dl" path="res://tests/playground/playground_fixture.gd" id="fixture"]
+[ext_resource type="PackedScene" uid="uid://b3ncgroup6ef" path="res://tests/playground/encounters/group.tscn" id="group"]
+[ext_resource type="PackedScene" uid="uid://b3ncinf1gh7g" path="res://tests/playground/encounters/infighting.tscn" id="infighting"]
+[ext_resource type="PackedScene" uid="uid://b3ncmelee4ab" path="res://tests/playground/encounters/isolated_melee.tscn" id="isolated_melee"]
+[ext_resource type="PackedScene" uid="uid://b3ncrange5cd" path="res://tests/playground/encounters/isolated_ranged.tscn" id="isolated_ranged"]
+[ext_resource type="PackedScene" uid="uid://b8qif64humgb" path="res://tests/playground/fixtures/enemy_pen.tscn" id="pen"]
+[ext_resource type="Resource" uid="uid://dvnejujqoin5e" path="res://src/entities/resources/off_hand/wooden_shield.tres" id="shield"]
+
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.21, 0.28, 0.32, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMaterial")
+size = Vector3(39, 0.5, 38)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(39, 0.5, 38)
+
+[node name="Humanoids" type="Node3D" unique_id=282678678]
+script = ExtResource("fixture")
+starting_gear = ExtResource("shield")
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=2114840482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 15)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=329169577]
+mesh = SubResource("FloorMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1308866913]
+shape = SubResource("FloorShape")
+
+[node name="IsolatedMelee" parent="." unique_id=743977129 instance=ExtResource("pen")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12, 0, 6)
+encounter = ExtResource("isolated_melee")
+
+[node name="Label3D" type="Label3D" parent="IsolatedMelee" unique_id=1842061665]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -6.75)
+billboard = 1
+text = "ISOLATED MELEE"
+font_size = 128
+
+[node name="IsolatedRanged" parent="." unique_id=11385510 instance=ExtResource("pen")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, 6)
+encounter = ExtResource("isolated_ranged")
+
+[node name="Label3D" type="Label3D" parent="IsolatedRanged" unique_id=1640406730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -6.75)
+billboard = 1
+text = "ISOLATED RANGED"
+font_size = 128
+
+[node name="Group" parent="." unique_id=1771164737 instance=ExtResource("pen")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12, 0, 24.5)
+encounter = ExtResource("group")
+
+[node name="Label3D" type="Label3D" parent="Group" unique_id=717341217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -6.75)
+billboard = 1
+text = "GROUP"
+font_size = 128
+
+[node name="Infighting" parent="." unique_id=1648099460 instance=ExtResource("pen")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 12, 0, 24.5)
+encounter = ExtResource("infighting")
+
+[node name="Label3D" type="Label3D" parent="Infighting" unique_id=696504444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -6.75)
+billboard = 1
+text = "INFIGHTING"
+font_size = 128

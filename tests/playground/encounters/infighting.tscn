@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://b3ncinf1gh7g"]
+
+[ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/resources/enemy_definitions/barbarian_definition.tres" id="barbarian"]
+[ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="enemy"]
+[ext_resource type="Resource" uid="uid://bs2nf1swis8cm" path="res://src/entities/enemies/resources/enemy_definitions/skeleton_mage_definition.tres" id="mage"]
+[ext_resource type="Resource" uid="uid://dpenperc3pt1" path="res://tests/playground/encounters/pen_perception.tres" id="perception"]
+
+[node name="InfightingEncounter" type="Node3D" unique_id=50190295]
+
+[node name="Barbarian" parent="." unique_id=1483859116 instance=ExtResource("enemy")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6, 0.1, 0)
+definition = ExtResource("barbarian")
+perception_config = ExtResource("perception")
+target_groups = Array[String](["enemies"])
+placement_id = &"ff6e1b38b85841239118c2dbdf28349c"
+
+[node name="Barbarian2" parent="." unique_id=1050381518 instance=ExtResource("enemy")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0.1, 0)
+definition = ExtResource("barbarian")
+perception_config = ExtResource("perception")
+target_groups = Array[String](["enemies"])
+placement_id = &"1bee7b7b95b618a1350d34eb3e3d6e3c"
+
+[node name="Barbarian3" parent="." unique_id=1337998623 instance=ExtResource("enemy")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1, 0.1, 4.5)
+definition = ExtResource("barbarian")
+perception_config = ExtResource("perception")
+target_groups = Array[String](["enemies"])
+placement_id = &"05329af93a44c2784466f732eb4d3959"
+
+[node name="SkeletonMage" parent="." unique_id=891681383 instance=ExtResource("enemy")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7, 0.1, 4.5)
+definition = ExtResource("mage")
+perception_config = ExtResource("perception")
+target_groups = Array[String](["enemies"])
+placement_id = &"18da0de7fed11fccb0ff5304f7abc898"

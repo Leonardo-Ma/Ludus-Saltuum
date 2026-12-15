@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PerceptionConfig" format=3 uid="uid://dm0nperc3pt2"]
+
+[ext_resource type="Script" uid="uid://bqys3jbut4h6" path="res://src/entities/ai/perception/perception_config.gd" id="perception_config"]
+[ext_resource type="Script" uid="uid://cuwnfmbuuro3s" path="res://src/entities/ai/perception/visual_config.gd" id="visual_config"]
+
+[sub_resource type="Resource" id="MonsterVision"]
+script = ExtResource("visual_config")
+visual_range = 8.0
+collision_mask = 9
+
+[resource]
+script = ExtResource("perception_config")
+visual = SubResource("MonsterVision")
+hearing_range = 6.0
+investigation_alert_radius = 6.0
+ally_alert_radius = 6.0

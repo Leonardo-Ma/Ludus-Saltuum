@@ -94,7 +94,7 @@ window/vsync/vsync_mode=0
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godotsteam/plugin.cfg", "res://addons/talo/plugin.cfg", "res://addons/entity_placement_ids/plugin.cfg")
+enabled=PackedStringArray("res://addons/godotsteam/plugin.cfg", "res://addons/talo/plugin.cfg", "res://addons/entity_placement_ids/plugin.cfg", "res://addons/isolated_test_runs/plugin.cfg")
 
 [file_customization]
 

@@ -1,0 +1,115 @@
+[gd_scene format=3 uid="uid://b17mfrx2q8h5e"]
+
+[ext_resource type="Environment" uid="uid://cukvscwyyjgeh" path="res://src/environment/mechanics/cave/cave_environment.tres" id="2_2nij2"]
+[ext_resource type="PackedScene" uid="uid://d1xof7ah6ogjc" path="res://src/environment/assets/kenney_cave_kit/pre_made_rooms/room_large.tscn" id="5_2nij2"]
+[ext_resource type="PackedScene" uid="uid://bmhb7wjnaqbtx" path="res://src/environment/mechanics/spring/spring.tscn" id="6_8pr8v"]
+[ext_resource type="PackedScene" uid="uid://c6on7cp5w028m" path="res://src/environment/mechanics/traps/spikes/spikes.tscn" id="7_buypi"]
+[ext_resource type="PackedScene" uid="uid://y5l0u6fifvpy" path="res://src/environment/mechanics/hazard/tornado/tornado.tscn" id="7_vr1i5"]
+[ext_resource type="PackedScene" uid="uid://cmhy34flmgu50" path="res://src/environment/levels/assets/platforms/disappearing_platforms/hexagon_orange.tscn" id="8_rpuu0"]
+[ext_resource type="PackedScene" uid="uid://dgadbylu8p54i" path="res://src/environment/mechanics/environment_zone_3d.tscn" id="15_drftx"]
+[ext_resource type="PackedScene" uid="uid://7utmh1t8nlt6" path="res://src/environment/assets/kaykit_platformer/individual_assets/conveyor_belt.tscn" id="42_yi36b"]
+[ext_resource type="PackedScene" uid="uid://7ugwdowsimwr" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_stone.tscn" id="43_aem2r"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="checkpoint"]
+[ext_resource type="Script" uid="uid://bdcsh8f8s5dl" path="res://tests/playground/playground_fixture.gd" id="fixture"]
+[ext_resource type="PackedScene" uid="uid://c7tmf6rofuw1j" path="res://src/environment/mechanics/gravity_field/gravity_field.tscn" id="gravity"]
+[ext_resource type="PackedScene" uid="uid://bneqpm1wdlci3" path="res://src/environment/levels/assets/platforms/moving_plaforms/moving_platform_orange.tscn" id="moving"]
+[ext_resource type="PackedScene" uid="uid://bqlyqci0544p3" path="res://src/environment/levels/assets/platforms/rotating_platforms/rotating_platform.tscn" id="rotating"]
+
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.21, 0.28, 0.32, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMaterial")
+size = Vector3(46, 0.5, 40)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(46, 0.5, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4hukf"]
+size = Vector3(20, 9, 20)
+
+[sub_resource type="BoxShape3D" id="GravityVolume"]
+size = Vector3(7, 6, 7)
+
+[sub_resource type="StandardMaterial3D" id="FieldMaterial"]
+albedo_color = Color(0.1, 0.65, 0.83, 1)
+
+[sub_resource type="BoxMesh" id="FieldMarker"]
+material = SubResource("FieldMaterial")
+size = Vector3(7, 0.05, 7)
+
+[node name="Traversal" type="Node3D" unique_id=1898221766]
+script = ExtResource("fixture")
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=1126972582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 16)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=1240202034]
+mesh = SubResource("FloorMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1466012616]
+shape = SubResource("FloorShape")
+
+[node name="Spring" parent="." unique_id=2127770289 instance=ExtResource("6_8pr8v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 5)
+
+[node name="Tornado" parent="." unique_id=483596124 instance=ExtResource("7_vr1i5")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -13, 0, 5)
+
+[node name="Spike" parent="." unique_id=1283623368 instance=ExtResource("7_buypi")]
+transform = Transform3D(100, 0, 0, 0, -4.3711384e-06, 99.99999, 0, -99.99999, -4.3711384e-06, 6, 0.02, 5)
+
+[node name="HexagonOrangePlatform" parent="." unique_id=402945517 instance=ExtResource("8_rpuu0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.4, 13)
+
+[node name="CaveDarkness" type="Node3D" parent="." unique_id=1964758997]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 24)
+
+[node name="RoomLarge" parent="CaveDarkness" unique_id=348010645 instance=ExtResource("5_2nij2")]
+
+[node name="EnableDarkness" parent="CaveDarkness/RoomLarge" unique_id=403007969 instance=ExtResource("15_drftx")]
+target_environment = ExtResource("2_2nij2")
+play_thunder_on_enter = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CaveDarkness/RoomLarge/EnableDarkness" unique_id=1004502724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+shape = SubResource("BoxShape3D_4hukf")
+
+[node name="RoomLarge2" parent="CaveDarkness" unique_id=868175782 instance=ExtResource("5_2nij2")]
+transform = Transform3D(-1, 8.742278e-08, 0, -8.742278e-08, -1, 0, 0, 0, 1, 0, 8, 0)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="CaveDarkness" unique_id=253404115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 3, 4)
+
+[node name="MovingPlatform" parent="." unique_id=516865316 instance=ExtResource("moving")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -20, 0.02, -2)
+
+[node name="RotatingPlatform" parent="." unique_id=1168010534 instance=ExtResource("rotating")]
+transform = Transform3D(0.9743698, 0, 0.22495097, 0, 1, 0, -0.22495097, 0, 0.9743698, 16, 0.4, 2)
+spin_enabled = true
+
+[node name="Checkpoint" parent="." unique_id=192194287 instance=ExtResource("checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 9)
+
+[node name="ConveyorBelt" parent="." unique_id=528125921 instance=ExtResource("42_yi36b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0.02, 23.5)
+
+[node name="ConveyorBelt2" parent="." unique_id=278366536 instance=ExtResource("42_yi36b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0.02, 31.5)
+
+[node name="ConveyorBelt3" parent="." unique_id=912628954 instance=ExtResource("42_yi36b")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 19.5, 0.02, 27)
+
+[node name="HexagonStonePlatform" parent="." unique_id=1030649746 instance=ExtResource("43_aem2r")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -14, 0.22, 22)
+
+[node name="LowGravity" parent="." unique_id=307689613 instance=ExtResource("gravity")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 3, 13)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LowGravity" unique_id=1435747617]
+shape = SubResource("GravityVolume")
+
+[node name="FieldMarker" type="MeshInstance3D" parent="LowGravity" unique_id=365510153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.97, 0)
+mesh = SubResource("FieldMarker")

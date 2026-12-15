@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://bplate5tartx"]
+
+[ext_resource type="PackedScene" uid="uid://c5advesecca53" path="res://src/environment/mechanics/ground_button/button_rounded.tscn" id="button"]
+
+[node name="StartPlate" unique_id=1870883532 instance=ExtResource("button")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 0, 0, 0)
+collision_mask = 2
+_button_disable_time = 0.5
+
+[node name="Label3D" type="Label3D" parent="." index="4" unique_id=1973481315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+pixel_size = 0.001
+billboard = 1
+text = "START / RESET"
+font_size = 64

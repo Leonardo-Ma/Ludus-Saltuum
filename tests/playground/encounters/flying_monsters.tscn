@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://b3ncfly1ng2k"]
+
+[ext_resource type="PackedScene" uid="uid://wdnc5s2ydfhn" path="res://src/entities/enemies/monsters/flying/armabee.tscn" id="armabee"]
+[ext_resource type="PackedScene" uid="uid://02yj3vpts60s" path="res://src/entities/enemies/monsters/flying/dragon.tscn" id="dragon"]
+[ext_resource type="PackedScene" uid="uid://d022kmomylci" path="res://src/entities/enemies/monsters/flying/goleling.tscn" id="goleling"]
+[ext_resource type="Resource" uid="uid://dm0nperc3pt2" path="res://tests/playground/encounters/monster_perception.tres" id="perception"]
+[ext_resource type="PackedScene" uid="uid://ufikh38qgxw1" path="res://src/entities/enemies/monsters/flying/squidle.tscn" id="squidle"]
+
+[node name="FlyingMonstersEncounter" type="Node3D" unique_id=1193087833]
+
+[node name="Armabee" parent="." unique_id=1757068712 instance=ExtResource("armabee")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2, 11)
+perception_config = ExtResource("perception")
+placement_id = &"5e7b2de41e24806cc9bf42dbe15f7971"
+
+[node name="Dragon" parent="." unique_id=666810643 instance=ExtResource("dragon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2, 11)
+perception_config = ExtResource("perception")
+placement_id = &"f2d60dda7a7564a39525b068505f0a79"
+
+[node name="Goleling" parent="." unique_id=1604035787 instance=ExtResource("goleling")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2, 11)
+perception_config = ExtResource("perception")
+placement_id = &"680ca598cab5ee46fe9506540d6dad22"
+
+[node name="Squidle" parent="." unique_id=1464368194 instance=ExtResource("squidle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2, 11)
+perception_config = ExtResource("perception")
+placement_id = &"2191996764feeb386fe0edc04ea75ab0"

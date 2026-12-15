@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://b3ncgr0und8h"]
+
+[ext_resource type="PackedScene" uid="uid://sbr5wbcqa0pd" path="res://src/entities/enemies/monsters/ground/bunny.tscn" id="bunny"]
+[ext_resource type="PackedScene" uid="uid://bw40wiqr5830" path="res://src/entities/enemies/monsters/ground/cactoro.tscn" id="cactoro"]
+[ext_resource type="PackedScene" uid="uid://w8wt0va6y0hl" path="res://src/entities/enemies/monsters/ground/dino.tscn" id="dino"]
+[ext_resource type="PackedScene" uid="uid://0i5jvhp65sfl" path="res://src/entities/enemies/monsters/ground/frog.tscn" id="frog"]
+[ext_resource type="PackedScene" uid="uid://2flyiiitgtsy" path="res://src/entities/enemies/monsters/ground/ninja.tscn" id="ninja"]
+[ext_resource type="PackedScene" uid="uid://4av4vqdu7hp3" path="res://src/entities/enemies/monsters/ground/orc.tscn" id="orc"]
+[ext_resource type="Resource" uid="uid://dm0nperc3pt2" path="res://tests/playground/encounters/monster_perception.tres" id="perception"]
+[ext_resource type="PackedScene" uid="uid://bgorq0jq10mcm" path="res://src/entities/enemies/monsters/ground/skeleton.tscn" id="skeleton"]
+[ext_resource type="PackedScene" uid="uid://51ce6tr85aff" path="res://src/entities/enemies/monsters/ground/slime.tscn" id="slime"]
+
+[node name="GroundMonstersEncounter" type="Node3D" unique_id=165427098]
+
+[node name="Bunny" parent="." unique_id=1589158528 instance=ExtResource("bunny")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.1, 11)
+perception_config = ExtResource("perception")
+placement_id = &"a00b2be4e8955831452fce093a432b9f"
+
+[node name="Cactoro" parent="." unique_id=1430677152 instance=ExtResource("cactoro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.1, 11)
+perception_config = ExtResource("perception")
+placement_id = &"fc1d74c8f1f30f7b9957c2536596bc79"
+
+[node name="Dino" parent="." unique_id=952630653 instance=ExtResource("dino")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.1, 11)
+perception_config = ExtResource("perception")
+placement_id = &"6e44e37cabb90dece827df0725bc8569"
+
+[node name="Frog" parent="." unique_id=216246299 instance=ExtResource("frog")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.1, 11)
+perception_config = ExtResource("perception")
+placement_id = &"be628a74651a0f48e08b74e4176ba9a1"
+
+[node name="Ninja" parent="." unique_id=1454740375 instance=ExtResource("ninja")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.1, 20)
+perception_config = ExtResource("perception")
+placement_id = &"295e159c426b8590c70d9843ce34cbdb"
+
+[node name="Orc" parent="." unique_id=2100128089 instance=ExtResource("orc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.1, 20)
+perception_config = ExtResource("perception")
+placement_id = &"a94b46ff9d2611c673cd99ebfbf04d53"
+
+[node name="Skeleton" parent="." unique_id=2041488214 instance=ExtResource("skeleton")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.1, 20)
+perception_config = ExtResource("perception")
+placement_id = &"8a8a087627ec5c0ad27597fe9f61c8b3"
+
+[node name="Slime" parent="." unique_id=2147034575 instance=ExtResource("slime")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.1, 20)
+perception_config = ExtResource("perception")
+placement_id = &"cda18dadd8f5d0e424daf14dda606b43"

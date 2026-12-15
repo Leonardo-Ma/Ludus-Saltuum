@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://bd63wmq2jwlm"]
+
+[ext_resource type="Script" uid="uid://bdcsh8f8s5dl" path="res://tests/playground/playground_fixture.gd" id="fixture"]
+[ext_resource type="PackedScene" uid="uid://dj3qk5mrx82bh" path="res://tests/playground/fixtures/humanoids.tscn" id="humanoids"]
+[ext_resource type="PackedScene" uid="uid://bg1jq7mrx25kd" path="res://tests/playground/fixtures/monsters.tscn" id="monsters"]
+[ext_resource type="Resource" uid="uid://dvnejujqoin5e" path="res://src/entities/resources/off_hand/wooden_shield.tres" id="shield"]
+
+[node name="Enemies" type="Node3D" unique_id=87402279]
+script = ExtResource("fixture")
+starting_gear = ExtResource("shield")
+
+[node name="Humanoids" parent="." unique_id=405265068 instance=ExtResource("humanoids")]
+
+[node name="Monsters" parent="." unique_id=1050678002 instance=ExtResource("monsters")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -4)

@@ -60,3 +60,15 @@ jobs:
 
       - name: Check runtime diagnostics
         run: '! grep -E "^(SCRIPT ERROR|ERROR):" "$RUNNER_TEMP/ludus-tests.log"'
+
+      - name: Run playground smoke test
+        shell: bash
+        env:
+          XDG_DATA_HOME: ${{ runner.temp }}/ludus-playground-data
+          XDG_CONFIG_HOME: ${{ runner.temp }}/ludus-test-config
+          XDG_CACHE_HOME: ${{ runner.temp }}/ludus-test-cache
+        run: |
+          godot --headless --path . --fixed-fps 60 \
+            --quit-after 1200 --script tests/startup_test_profile.gd -- playground-smoke 2>&1 | tee "$RUNNER_TEMP/ludus-playground.log"
+          grep -Fxq 'Playground smoke passed' "$RUNNER_TEMP/ludus-playground.log"
+          ! grep -E '^(SCRIPT ERROR|ERROR):' "$RUNNER_TEMP/ludus-playground.log"

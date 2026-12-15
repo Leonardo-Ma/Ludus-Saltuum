@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://bckk5vjq0270"]
+
+[ext_resource type="Script" uid="uid://bdcsh8f8s5dl" path="res://tests/playground/playground_fixture.gd" id="fixture"]
+[ext_resource type="PackedScene" uid="uid://dj3qk5mrx82bh" path="res://tests/playground/fixtures/humanoids.tscn" id="humanoids"]
+[ext_resource type="PackedScene" uid="uid://bg1jq7mrx25kd" path="res://tests/playground/fixtures/monsters.tscn" id="monsters"]
+[ext_resource type="Script" uid="uid://3roj07jhghji" path="res://src/systems/save/entity_placement_scope.gd" id="placement_scope"]
+[ext_resource type="PackedScene" uid="uid://cdb3e7mhqrxn5" path="res://tests/playground/fixtures/progression.tscn" id="progression"]
+[ext_resource type="Resource" uid="uid://dvnejujqoin5e" path="res://src/entities/resources/off_hand/wooden_shield.tres" id="shield"]
+[ext_resource type="PackedScene" uid="uid://b71yq5cprxt4a" path="res://tests/playground/fixtures/skills.tscn" id="skills"]
+[ext_resource type="PackedScene" uid="uid://b17mfrx2q8h5e" path="res://tests/playground/fixtures/traversal.tscn" id="traversal"]
+[ext_resource type="PackedScene" uid="uid://eox55l72q64i" path="res://tests/playground/fixtures/vehicles.tscn" id="vehicles"]
+
+[node name="Everything" type="Node3D" unique_id=430318996]
+script = ExtResource("fixture")
+starting_gear = ExtResource("shield")
+
+[node name="Skills" parent="." unique_id=851275544 instance=ExtResource("skills")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 0)
+
+[node name="EntityPlacementScope" type="Node" parent="Skills" unique_id=1654919479]
+script = ExtResource("placement_scope")
+scope_id = &"aea49bce8704080cb244bf28a1f99978"
+
+[node name="Progression" parent="." unique_id=616699705 instance=ExtResource("progression")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 0)
+
+[node name="EntityPlacementScope" type="Node" parent="Progression" unique_id=1542731079]
+script = ExtResource("placement_scope")
+scope_id = &"b21fe5a5ffc937e8129dd5496b4fc5d5"
+
+[node name="VehiclesAndPortals" parent="." unique_id=1856563553 instance=ExtResource("vehicles")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 30, 0, 4)
+
+[node name="Traversal" parent="." unique_id=166930157 instance=ExtResource("traversal")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -28, 0, 4)
+
+[node name="Humanoids" parent="." unique_id=350142270 instance=ExtResource("humanoids")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26)
+
+[node name="Monsters" parent="." unique_id=507273114 instance=ExtResource("monsters")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -4)

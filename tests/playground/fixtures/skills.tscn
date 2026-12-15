@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://b71yq5cprxt4a"]
+
+[ext_resource type="PackedScene" uid="uid://cfm0nge5vjc0d" path="res://src/environment/mechanics/collectible/unlock_skill/unlock_skill.tscn" id="19_jlvjc"]
+[ext_resource type="Resource" uid="uid://dw6jynnbqeedp" path="res://src/entities/player/skills/active_skills/double_jump.tres" id="20_3omyl"]
+[ext_resource type="Resource" uid="uid://dq338q84ai7to" path="res://src/entities/player/skills/active_skills/dash.tres" id="20_6yhsn"]
+[ext_resource type="Script" uid="uid://si0x0kj8w7kf" path="res://src/systems/collectibles/collectibles_data/skill_collectible.gd" id="21_3omyl"]
+[ext_resource type="Resource" uid="uid://dcw2dwhnvq7ri" path="res://src/entities/player/skills/active_skills/feather_fall.tres" id="25_q7k03"]
+[ext_resource type="Resource" uid="uid://bqq32jxlbtgpc" path="res://src/entities/player/skills/active_skills/fireball.tres" id="26_drftx"]
+[ext_resource type="Script" uid="uid://bdcsh8f8s5dl" path="res://tests/playground/playground_fixture.gd" id="fixture"]
+[ext_resource type="PackedScene" uid="uid://cnv8k4p7q1j3" path="res://tests/playground/fixtures/floor.tscn" id="floor"]
+[ext_resource type="PackedScene" uid="uid://dtfr7m08cgo0y" path="res://src/environment/mechanics/grapple/grapple_bar.tscn" id="grapple_bar"]
+
+[sub_resource type="Resource" id="Resource_4wb24"]
+script = ExtResource("21_3omyl")
+definition = ExtResource("20_3omyl")
+metadata/_custom_type_script = "uid://si0x0kj8w7kf"
+
+[sub_resource type="Resource" id="Resource_7adl8"]
+script = ExtResource("21_3omyl")
+definition = ExtResource("20_6yhsn")
+metadata/_custom_type_script = "uid://si0x0kj8w7kf"
+
+[sub_resource type="Resource" id="Resource_2a6xp"]
+script = ExtResource("21_3omyl")
+definition = ExtResource("25_q7k03")
+metadata/_custom_type_script = "uid://si0x0kj8w7kf"
+
+[sub_resource type="Resource" id="Resource_bud03"]
+script = ExtResource("21_3omyl")
+definition = ExtResource("26_drftx")
+metadata/_custom_type_script = "uid://si0x0kj8w7kf"
+
+[node name="Skills" type="Node3D" unique_id=1430807027]
+script = ExtResource("fixture")
+
+[node name="Floor" parent="." unique_id=742354231 instance=ExtResource("floor")]
+
+[node name="UnlockSkill" parent="." unique_id=707485280 instance=ExtResource("19_jlvjc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.7, 4)
+data = SubResource("Resource_4wb24")
+placement_id = &"036b548f1ed5ce14b539524c4dd613c2"
+
+[node name="UnlockSkill2" parent="." unique_id=1476480636 instance=ExtResource("19_jlvjc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.7, 4)
+data = SubResource("Resource_7adl8")
+placement_id = &"d60e71db72b14e5196d568a46f6da60e"
+
+[node name="UnlockSkill3" parent="." unique_id=743930671 instance=ExtResource("19_jlvjc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.7, 4)
+data = SubResource("Resource_2a6xp")
+placement_id = &"d312eb6e56956419ea0063934ef45781"
+
+[node name="UnlockSkill4" parent="." unique_id=735560010 instance=ExtResource("19_jlvjc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.7, 4)
+data = SubResource("Resource_bud03")
+placement_id = &"41dbd99de33b1f923d2165a6480ed8ae"
+
+[node name="NearbyBar" parent="." unique_id=55455856 instance=ExtResource("grapple_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.8, 8)
+
+[node name="SecondBar" parent="." unique_id=657756548 instance=ExtResource("grapple_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 3.1, 12.2)
+
+[node name="DistantBar" parent="." unique_id=272746548 instance=ExtResource("grapple_bar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 4.6, 18)

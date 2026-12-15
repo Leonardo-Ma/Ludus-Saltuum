@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://cdb3e7mhqrxn5"]
+
+[ext_resource type="PackedScene" uid="uid://bjgye0bmgf8gr" path="res://src/environment/mechanics/easter_egg/easter_egg.tscn" id="3_7cbxl"]
+[ext_resource type="PackedScene" uid="uid://bgrkv1kk52j1t" path="res://src/environment/mechanics/collectible/gigantify/gigantify.tscn" id="19_n72yh"]
+[ext_resource type="PackedScene" uid="uid://cagbuvx8fhprc" path="res://src/environment/mechanics/collectible/shrink/shrink.tscn" id="20_7b0ha"]
+[ext_resource type="PackedScene" uid="uid://cvcxve456vw1e" path="res://src/environment/mechanics/collectible/speed_up/speed_up.tscn" id="21_65kr6"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="22_jlvjc"]
+[ext_resource type="PackedScene" uid="uid://cyk7txgkpg83" path="res://src/environment/mechanics/collectible/jump_up/jump_up.tscn" id="23_oqqo4"]
+[ext_resource type="Script" uid="uid://cqo4vne1iqdw4" path="res://src/systems/collectibles/collectibles_data/status_collectible.gd" id="29_drftx"]
+[ext_resource type="Resource" uid="uid://bfr78paglfbvw" path="res://src/environment/mechanics/collectible/gigantify/gigantify.tres" id="30_hqcre"]
+[ext_resource type="Resource" uid="uid://b86rvjt6lasya" path="res://src/environment/mechanics/collectible/shrink/shrink.tres" id="32_kdkg8"]
+[ext_resource type="Script" uid="uid://br86pfw0o8am4" path="res://src/systems/collectibles/collectibles_data/gold_collectible.gd" id="37_8jou4"]
+[ext_resource type="PackedScene" uid="uid://52vfalpro4du" path="res://src/environment/levels/assets/props/breakable_barrel.tscn" id="barrel"]
+[ext_resource type="PackedScene" uid="uid://bhvmo3w7rkqa3" path="res://src/environment/levels/assets/props/box.tscn" id="box"]
+[ext_resource type="Script" uid="uid://bdcsh8f8s5dl" path="res://tests/playground/playground_fixture.gd" id="fixture"]
+[ext_resource type="PackedScene" uid="uid://cnv8k4p7q1j3" path="res://tests/playground/fixtures/floor.tscn" id="floor"]
+
+[sub_resource type="Resource" id="Resource_prcxa"]
+script = ExtResource("29_drftx")
+status_effect = ExtResource("30_hqcre")
+duration = 5.0
+metadata/_custom_type_script = "uid://cqo4vne1iqdw4"
+
+[sub_resource type="Resource" id="Resource_op4js"]
+script = ExtResource("29_drftx")
+status_effect = ExtResource("32_kdkg8")
+duration = 5.0
+metadata/_custom_type_script = "uid://cqo4vne1iqdw4"
+
+[sub_resource type="Resource" id="Resource_e2jay"]
+script = ExtResource("37_8jou4")
+amount = 5000
+metadata/_custom_type_script = "uid://br86pfw0o8am4"
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_buypi"]
+radius = 1.5
+height = 4.0
+
+[node name="Progression" type="Node3D" unique_id=851973105]
+script = ExtResource("fixture")
+
+[node name="Floor" parent="." unique_id=1934173007 instance=ExtResource("floor")]
+
+[node name="Gigantify" parent="." unique_id=1374629069 instance=ExtResource("19_n72yh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.35, 6)
+data = SubResource("Resource_prcxa")
+placement_id = &"9d4361ebe4172e1d45f113f2f0976c8d"
+
+[node name="Shrink" parent="." unique_id=826481617 instance=ExtResource("20_7b0ha")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.35, 6)
+data = SubResource("Resource_op4js")
+placement_id = &"0e98ac10e6a9c93f8e1e68c63845719a"
+
+[node name="SpeedUp" parent="." unique_id=104397505 instance=ExtResource("21_65kr6")]
+transform = Transform3D(1.9868216e-08, 0, -1, 0, 1, 0, 1, 0, 1.9868216e-08, -4, 0.85, 6)
+placement_id = &"9d6295c9c026f5322116aa5d2546dbaa"
+
+[node name="GoldCoin" parent="." unique_id=1971537253 instance=ExtResource("22_jlvjc")]
+transform = Transform3D(1.9868216e-08, 0, -1, 0, 1, 0, 1, 0, 1.9868216e-08, 4, 0.35, 6)
+data = SubResource("Resource_e2jay")
+placement_id = &"b96390977f480426fc5313539c3e8d02"
+
+[node name="JumpUp" parent="." unique_id=1068009352 instance=ExtResource("23_oqqo4")]
+transform = Transform3D(1.9868216e-08, 0, -1, 0, 1, 0, 1, 0, 1.9868216e-08, 7, 0.35, 6)
+placement_id = &"856b663629a04757ad88bb990aa9bc32"
+
+[node name="EasterEgg" parent="." unique_id=1789181794 instance=ExtResource("3_7cbxl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 12)
+easter_egg_name = 1
+
+[node name="Label3D" type="Label3D" parent="EasterEgg" unique_id=1336527499]
+billboard = 1
+text = "42"
+font_size = 320
+outline_size = 48
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="EasterEgg" unique_id=749700449]
+shape = SubResource("CapsuleShape3D_buypi")
+
+[node name="BreakableBarrel" parent="." unique_id=1402965440 instance=ExtResource("barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.75, 13)
+placement_id = &"5cf84d8ba7fd45f6ab38018d8b750700"
+
+[node name="Box" parent="." unique_id=1463700285 instance=ExtResource("box")]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -7, 0.3, 13)

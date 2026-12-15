@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://b3ncgroup6ef"]
+
+[ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/resources/enemy_definitions/barbarian_definition.tres" id="barbarian"]
+[ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="enemy"]
+[ext_resource type="Resource" uid="uid://bs2nf1swis8cm" path="res://src/entities/enemies/resources/enemy_definitions/skeleton_mage_definition.tres" id="mage"]
+[ext_resource type="Resource" uid="uid://dpenperc3pt1" path="res://tests/playground/encounters/pen_perception.tres" id="perception"]
+
+[node name="GroupEncounter" type="Node3D" unique_id=198096975]
+
+[node name="Barbarian" parent="." unique_id=480005316 instance=ExtResource("enemy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0.1, -1)
+definition = ExtResource("barbarian")
+perception_config = ExtResource("perception")
+placement_id = &"a55ed48515f8f14ed7a8e15d0690d23a"
+
+[node name="Barbarian2" parent="." unique_id=1698574430 instance=ExtResource("enemy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1, -1)
+definition = ExtResource("barbarian")
+perception_config = ExtResource("perception")
+placement_id = &"baec453110fbac9c08aed944c7c2c668"
+
+[node name="Barbarian3" parent="." unique_id=1650928558 instance=ExtResource("enemy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0.1, 2.5)
+definition = ExtResource("barbarian")
+perception_config = ExtResource("perception")
+placement_id = &"c1373ea6f83e197fe7b98190b86d5aa1"
+
+[node name="Barbarian4" parent="." unique_id=1316469182 instance=ExtResource("enemy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1, 2.5)
+definition = ExtResource("barbarian")
+perception_config = ExtResource("perception")
+placement_id = &"227c37d2146147a8b4d87f2a514a63ae"
+
+[node name="SkeletonMage" parent="." unique_id=1298633160 instance=ExtResource("enemy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2, 0.1, 5)
+definition = ExtResource("mage")
+perception_config = ExtResource("perception")
+placement_id = &"4fa16f1119907c0dc813e2ab4bdcb883"

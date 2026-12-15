@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://b3ncmelee4ab"]
+
+[ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/resources/enemy_definitions/barbarian_definition.tres" id="barbarian"]
+[ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="enemy"]
+[ext_resource type="Resource" uid="uid://dpenperc3pt1" path="res://tests/playground/encounters/pen_perception.tres" id="perception"]
+
+[node name="IsolatedMeleeEncounter" type="Node3D" unique_id=613371476]
+
+[node name="Barbarian" parent="." unique_id=280064195 instance=ExtResource("enemy")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1, 2)
+definition = ExtResource("barbarian")
+perception_config = ExtResource("perception")
+placement_id = &"a166e842c0a9568ad4817b093bc52bf6"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PerceptionConfig" format=3 uid="uid://dpenperc3pt1"]
+
+[ext_resource type="Script" uid="uid://bqys3jbut4h6" path="res://src/entities/ai/perception/perception_config.gd" id="perception_config"]
+[ext_resource type="Script" uid="uid://cuwnfmbuuro3s" path="res://src/entities/ai/perception/visual_config.gd" id="visual_config"]
+
+[sub_resource type="Resource" id="PenVision"]
+script = ExtResource("visual_config")
+
+[resource]
+script = ExtResource("perception_config")
+visual = SubResource("PenVision")
+investigation_alert_radius = 12.0
+ally_alert_radius = 12.0
