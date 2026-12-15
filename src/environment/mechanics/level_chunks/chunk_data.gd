@@ -3,6 +3,8 @@ extends RefCounted
 
 ## Helper definition to cache chunk layout data at startup without constantly instantiating
 
+## Already loaded by ChunkCatalog, instantiated directly
+var scene: PackedScene
 var scene_path: String
 ## Resource UID text, stable persistence key independent of _all_chunks ordering
 var scene_uid: String = ""

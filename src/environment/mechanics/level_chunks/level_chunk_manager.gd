@@ -105,6 +105,7 @@ func _load_chunk_metadata_from_catalog() -> void:
 		var out_z: Vector3 = exit_trigger.transform.basis.z.normalized()
 		data.is_turn = in_z.angle_to(out_z) > 0.1
 
+		data.scene = scene
 		data.scene_path = scene.resource_path
 
 		var resource_uid: int = ResourceLoader.get_resource_uid(data.scene_path)
@@ -117,8 +118,6 @@ func _load_chunk_metadata_from_catalog() -> void:
 		data.min_score = chunk.min_score
 
 		_all_chunks.push_back(data)
-
-		ResourceLoader.load_threaded_request(data.scene_path)
 
 		chunk.free()
 
@@ -464,14 +463,7 @@ func _generate_new_chunk() -> LevelChunk:
 
 
 func _instantiate_chunk_data(chunk_data: ChunkData, world_seed: int, chunk_key: int) -> LevelChunk:
-	var load_status: ResourceLoader.ThreadLoadStatus = ResourceLoader.load_threaded_get_status(chunk_data.scene_path)
-	var scene: PackedScene
-	if load_status == ResourceLoader.THREAD_LOAD_LOADED:
-		scene = ResourceLoader.load_threaded_get(chunk_data.scene_path) as PackedScene
-	else:
-		scene = load(chunk_data.scene_path) as PackedScene
-	assert(scene != null, "ChunkManager: chunk scene not found '%s'" % chunk_data.scene_path)
-	var instance: Node = WorldInstance.instantiate(scene, ProceduralId.instance_id(world_seed, chunk_key))
+	var instance: Node = WorldInstance.instantiate(chunk_data.scene, ProceduralId.instance_id(world_seed, chunk_key))
 	if instance is LevelChunk:
 		return instance
 	if instance != null:
