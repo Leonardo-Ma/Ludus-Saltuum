@@ -1,10 +1,11 @@
+class_name TestRunner
 extends Node
 
 ## Runs suites serially in an isolated project and fails on script errors
 ## Prints one report: pass line, or failure headline followed by indented details
 
 const TEST_DIRECTORY: String = "res://tests/"
-## Report format shared with execute_tests_flag.gd and .github/workflows/tests.yml
+## Report format shared with Report parsing region below, isolated_test_runs.gd and .github/workflows/tests.yml
 const PASSED_PREFIX: String = "Project tests passed"
 const FAILED_PREFIX: String = "Project tests failed: "
 const DETAIL_INDENT: String = "\t"
@@ -102,7 +103,7 @@ func _run_suites() -> void:
 
 	var suite_files: PackedStringArray = []
 	for file_name: String in DirAccess.get_files_at(TEST_DIRECTORY):
-		if file_name.begins_with("test_") and file_name.ends_with(".gd") and file_name != "test_scene.gd":
+		if file_name.begins_with("test_") and file_name.ends_with(".gd"):
 			suite_files.append(file_name)
 
 	# Errors logged before first suite starts belong to runner itself
@@ -159,4 +160,36 @@ static func format_failure(headline: String, details: PackedStringArray) -> Stri
 func _fail(headline: String, details: PackedStringArray) -> void:
 	printerr(format_failure(headline, details))
 	get_tree().quit(1)
+#endregion
+
+
+#region Report parsing
+## Returns runner pass line, empty when runner printed none
+static func passed_summary(report: String) -> String:
+	var lines: PackedStringArray = report.split("\n")
+	var passed_line: int = _find_line(lines, PASSED_PREFIX)
+	return "" if passed_line == -1 else lines[passed_line].strip_edges()
+
+
+## Returns runner failure headline with its indented details, empty when runner printed none
+static func failure_summary(report: String) -> String:
+	var lines: PackedStringArray = report.split("\n")
+	var failed_line: int = _find_line(lines, FAILED_PREFIX)
+	if failed_line == -1:
+		return ""
+
+	var summary: PackedStringArray = [lines[failed_line]]
+	for line: String in lines.slice(failed_line + 1):
+		if not line.begins_with(DETAIL_INDENT):
+			break
+		summary.append(line)
+	return "\n".join(summary)
+
+
+## Returns index of first line starting with prefix, -1 when none does
+static func _find_line(lines: PackedStringArray, prefix: String) -> int:
+	for index: int in range(lines.size()):
+		if lines[index].begins_with(prefix):
+			return index
+	return -1
 #endregion

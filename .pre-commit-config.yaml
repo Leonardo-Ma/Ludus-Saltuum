@@ -188,7 +188,6 @@ repos:
         language: pygrep
         entry: 'OS\.execute\s*\('
         files: \.gd$
-        exclude: tests/execute_tests_flag.gd
 
       - id: no-audio-server-direct
         name: "ban using AudioServer directly | bypasses AudioManager | use AudioManager"

@@ -54,10 +54,10 @@ jobs:
           XDG_CACHE_HOME: ${{ runner.temp }}/ludus-test-cache
         run: >-
           godot --headless --path . --log-file "$RUNNER_TEMP/ludus-tests.log"
-          --quit-after 60000 res://tests/unit_tests.tscn
+          --quit-after 60000 res://tests/runner/unit_tests.tscn
 
       # Runner report when it printed one, otherwise log tail for crashes and timeouts
-      # Report is headline plus tab-indented details; first unindented line ends it, matching ExecuteTestsFlag.failure_summary
+      # Report is headline plus tab-indented details; first unindented line ends it, matching TestRunner.failure_summary
       - name: Show test failure summary
         if: failure() && steps.unit_tests.outcome == 'failure'
         run: |
@@ -78,6 +78,6 @@ jobs:
           XDG_CACHE_HOME: ${{ runner.temp }}/ludus-test-cache
         run: |
           godot --headless --path . --fixed-fps 60 \
-            --quit-after 1200 --script tests/startup_test_profile.gd -- playground-smoke 2>&1 | tee "$RUNNER_TEMP/ludus-playground.log"
+            --quit-after 1200 --script tests/runner/startup_test_profile.gd -- playground-smoke 2>&1 | tee "$RUNNER_TEMP/ludus-playground.log"
           grep -Fxq 'Playground smoke passed' "$RUNNER_TEMP/ludus-playground.log"
           ! grep -E '^(SCRIPT ERROR|ERROR):' "$RUNNER_TEMP/ludus-playground.log"

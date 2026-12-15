@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://btrql0nb5dkl0"]
 
-[ext_resource type="Script" uid="uid://vfapngfmcpm1" path="res://tests/grapple_playground.gd" id="1_playground"]
+[ext_resource type="Script" uid="uid://vfapngfmcpm1" path="res://tests/playground/grapple/grapple_playground.gd" id="1_playground"]
 [ext_resource type="PackedScene" uid="uid://dwxbechemu2kl" path="res://src/entities/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" uid="uid://dtfr7m08cgo0y" path="res://src/environment/mechanics/grapple/grapple_bar.tscn" id="3_bar"]
 

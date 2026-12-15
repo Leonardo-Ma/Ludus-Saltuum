@@ -4,9 +4,8 @@ extends Node
 
 const EXPECTED_GOLD: int = 17
 const EXPECTED_COMBAT_SECTIONS: int = 6
-const SUITE_RUNNER: GDScript = preload("uid://cntfnfgw6oknr") # test_scene.gd
 
-var _error_logger: SUITE_RUNNER.ScriptErrorLogger = SUITE_RUNNER.ScriptErrorLogger.new()
+var _error_logger: TestRunner.ScriptErrorLogger = TestRunner.ScriptErrorLogger.new()
 
 
 func _ready() -> void:

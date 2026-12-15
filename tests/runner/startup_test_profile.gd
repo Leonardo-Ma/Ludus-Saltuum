@@ -3,9 +3,9 @@ extends SceneTree
 ## Configures isolated storage and offline services before test-process autoloads start
 
 const TEST_PROFILE: String = "res://tests/config/override.cfg"
-const TEST_SCENE: String = "res://tests/unit_tests.tscn"
+const TEST_SCENE: String = "res://tests/runner/unit_tests.tscn"
 const TEST_DATA_DIRECTORY: String = "Ludus Saltuum Test Runs"
-const PLAYGROUND_SCENE: String = "res://tests/test_scene.tscn"
+const PLAYGROUND_SCENE: String = "res://tests/playground/playground.tscn"
 const PLAYGROUND_SMOKE: String = "res://tests/playground/smoke_test.gd"
 const PLAYGROUND_DATA_DIRECTORY: String = "Ludus Saltuum Playground"
 const SHADER_CACHE_DIRECTORY: String = "shader_cache"
