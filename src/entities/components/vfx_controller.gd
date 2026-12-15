@@ -2,12 +2,15 @@
 class_name VFXController
 extends Node
 
+## Manages entity afterimages and particle effects
+
 var _feather_particles: GPUParticles3D
 var _trails: Dictionary[StringName, GPUParticles3D] = { }
 
 @onready var entity: CharacterBody3D = owner as CharacterBody3D
 
 
+#region Ghost Trails
 func spawn_ghost_trail(duration: float = 0.5, color: Color = Color(0.8, 1.0, 1.5, 0.4)) -> void:
 	if not is_instance_valid(entity) or not entity.is_inside_tree():
 		return
@@ -43,6 +46,17 @@ func spawn_ghost_trail(duration: float = 0.5, color: Color = Color(0.8, 1.0, 1.5
 	tween.tween_callback(ghost.queue_free)
 
 
+func _collect_sub_meshes(node: Node, arr: Array[MeshInstance3D]) -> void:
+	for child: Node in node.get_children():
+		if child is MeshInstance3D:
+			arr.append(child)
+		if child.get_script() != null:
+			child.set_script(null)
+		_collect_sub_meshes(child, arr)
+#endregion
+
+
+#region Particle Effects
 func toggle_feather_fall(active: bool, target: Node3D = null) -> void:
 	if active and not _feather_particles and target:
 		_feather_particles = GPUParticles3D.new()
@@ -50,6 +64,7 @@ func toggle_feather_fall(active: bool, target: Node3D = null) -> void:
 		mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 		mat.emission_box_extents = Vector3(1.0, 0.1, 1.0)
 		mat.gravity = Vector3(0.0, -1.0, 0.0)
+		mat.particle_flag_inherit_emitter_scale = true
 		_feather_particles.process_material = mat
 
 		var draw_mesh: BoxMesh = BoxMesh.new()
@@ -93,8 +108,11 @@ func _create_trail(color: Color, rise_acceleration: float) -> GPUParticles3D:
 	process_material.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
 	process_material.emission_sphere_radius = 0.15
 	process_material.gravity = Vector3(0.0, rise_acceleration, 0.0)
+	# Relative size range before applying world-space emitter scale
 	process_material.scale_min = 0.8
 	process_material.scale_max = 1.2
+	# Inherit scale tweens in world space while emitted particles keep their positions
+	process_material.particle_flag_inherit_emitter_scale = true
 	process_material.color_ramp = ramp
 	particles.process_material = process_material
 
@@ -104,17 +122,11 @@ func _create_trail(color: Color, rise_acceleration: float) -> GPUParticles3D:
 	quad_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	quad_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	quad_material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	# Camera-facing billboards discard particle scale by default
+	quad_material.billboard_keep_scale = true
 	quad_material.vertex_color_use_as_albedo = true
 	quad.material = quad_material
 	particles.draw_pass_1 = quad
 
 	return particles
-
-
-func _collect_sub_meshes(node: Node, arr: Array[MeshInstance3D]) -> void:
-	for child: Node in node.get_children():
-		if child is MeshInstance3D:
-			arr.append(child)
-		if child.get_script() != null:
-			child.set_script(null)
-		_collect_sub_meshes(child, arr)
+#endregion
