@@ -26,3 +26,5 @@ mono_crash.*.json
 docs/diagrams/development.drawio
 src/art_assets/videos/**
 addons/talo/settings.cfg
+# Zensical build output, either build locally or github actions builds and publishes
+site/
