@@ -261,7 +261,8 @@ func _check_score_achievements(economy: EconomyController) -> void:
 		assert(not Achievements.is_unlocked(achievement), "Achievement unlocked early at score %d" % threshold)
 		economy.add_score(threshold - economy.score)
 		assert(Achievements.is_unlocked(achievement), "Achievement did not unlock at score %d" % threshold)
-	assert(FileAccess.file_exists("user://achievements.cfg"), "Achievements did not persist in the playground profile")
+	# gdlint-ignore-next-line private-access
+	assert(FileAccess.file_exists(Achievements._save_path), "Achievements did not persist in the playground profile")
 
 
 func _press_main_menu_play(playground: GameplayPlayground) -> void:

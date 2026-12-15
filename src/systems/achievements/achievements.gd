@@ -5,7 +5,7 @@ extends Node
 signal achievement_unlocked(id: AchievementDefinition.Id)
 
 const ACHIEVEMENT_REGISTRY_DATA: AchievementRegistryData = preload("uid://rvm76nrub6ue")
-const _SAVE_PATH: String = "user://achievements.cfg"
+const _SAVE_FILENAME: String = "achievements.cfg"
 const _SECTION: String = "unlocked"
 
 const _SKILL_CATALOGUE: SkillCatalogue = preload("uid://6ygr0ieawafb")
@@ -19,13 +19,15 @@ var _skills: SkillsController
 var _discoveries: EasterEggController
 
 var _backend: AchievementBackend
+## Per account, so one Steam account's unlocks are never pushed to another on same machine
+var _save_path: String
 
 
 func _ready() -> void:
 	if OS.has_feature("demo"):
 		return
 
-	configure_achievement_backend(SteamAchievementBackend.new())
+	_save_path = LocalSaveStore.directory_for_account(SteamWorks.get_user_id()).path_join(_SAVE_FILENAME)
 
 	var data: AchievementRegistryData = ACHIEVEMENT_REGISTRY_DATA
 	assert(data != null, "Achievements: achievement_registry_data.tres not found in " + name)
@@ -36,11 +38,33 @@ func _ready() -> void:
 		_definitions[definition.id] = definition
 
 	_load()
+	# After _load so local unlocks can be merged with backend
+	configure_achievement_backend(SteamAchievementBackend.new())
 	ControlledEntityEvents.controlled_entity_changed.connect(_on_controlled_entity_changed)
 
 
 func configure_achievement_backend(backend: AchievementBackend) -> void:
 	_backend = backend
+	if _backend.is_available():
+		_sync_with_backend()
+
+
+## Pushes local unlocks that never reached backend (failed unlock call) and pulls backend ones [br]
+## Pulling keeps unlock() from replaying toasts for achievements already earned on another machine
+func _sync_with_backend() -> void:
+	var pulled: bool = false
+	for id: AchievementDefinition.Id in _definitions:
+		var definition: AchievementDefinition = _definitions[id]
+		var local_unlocked: bool = _unlocked.get(id, false)
+		var backend_unlocked: bool = _backend.is_unlocked(definition)
+		if local_unlocked and not backend_unlocked:
+			_backend.unlock(definition)
+			print_debug("Pushed missing " + _id_to_key(id) + " achievement to " + str(_backend))
+		elif backend_unlocked and not local_unlocked:
+			_unlocked[id] = true
+			pulled = true
+	if pulled:
+		_save()
 
 
 func unlock(id: AchievementDefinition.Id) -> void:
@@ -222,13 +246,17 @@ func _save() -> void:
 	for id: AchievementDefinition.Id in _unlocked:
 		config.set_value(_SECTION, _id_to_key(id), _unlocked[id])
 
-	config.save(_SAVE_PATH)
+	var directory_error: Error = DirAccess.make_dir_recursive_absolute(_save_path.get_base_dir())
+	if directory_error != OK:
+		push_error("Achievements could not create directory for %s (%d) in %s" % [_save_path, directory_error, name])
+		return
+	config.save(_save_path)
 
 
 func _load() -> void:
 	var config: ConfigFile = ConfigFile.new()
 
-	if config.load(_SAVE_PATH) != OK:
+	if config.load(_save_path) != OK:
 		return
 
 	for key: String in config.get_section_keys(_SECTION):
