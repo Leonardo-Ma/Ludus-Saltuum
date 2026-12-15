@@ -76,15 +76,6 @@ func stage_new_game_seed(seed_value: int) -> void:
 	_pending_new_game_seed = seed_value
 
 
-func initialize_new_save_data() -> void:
-	clear_level()
-	_chunk_selector.reset()
-	_next_chunk_key = 0
-	_chunk_key_to_scene_uid.clear()
-	set_procedural_seed(_pending_new_game_seed)
-	_pending_new_game_seed = 0
-
-
 func _load_chunk_metadata_from_catalog() -> void:
 	assert(CHUNK_CATALOG != null, "Chunk catalog missing in " + name)
 
@@ -165,7 +156,6 @@ func get_chunk_by_key(chunk_key: int) -> LevelChunk:
 
 func reset_level_state() -> void:
 	clear_level()
-	_chunk_selector.reset()
 	_next_chunk_key = 0
 	_chunk_key_to_scene_uid.clear()
 	set_procedural_seed(_pending_new_game_seed)
@@ -300,20 +290,6 @@ func get_active_chunks() -> Array[LevelChunk]:
 	return _active_chunks
 
 
-func get_chunk_entrance_position(chunk_index: int) -> Vector3:
-	assert(chunk_index >= 0 and chunk_index < _active_chunks.size(), "Chunk index out of range in " + name)
-	return _active_chunks[chunk_index].entrance_trigger.global_position
-
-
-# TODO This may be useless, in current approach always returns 0 0 0 also
-func get_first_chunk_entrance_position() -> Vector3:
-	print("Entrance empty? ", _active_chunks.is_empty())
-	if _active_chunks.is_empty():
-		return Vector3.ZERO
-	print("Entrance position:", _active_chunks[0].entrance_trigger.global_position)
-	return _active_chunks[0].entrance_trigger.global_position
-
-
 ## Skips current chunk: marks scored, teleports player to its exit
 func skip_current_chunk() -> void:
 	assert(_current_chunk_index >= 0 and _current_chunk_index < _active_chunks.size(), "ChunkManager: no valid current chunk to skip in " + name)
@@ -331,13 +307,6 @@ func skip_current_chunk() -> void:
 	rider.exit_vehicle(_player.position)
 
 	ControlledEntityEvents.request_respawn(SKIP_LEVEL_RESPAWN_DELAY, target_transform)
-
-
-func _get_chunk_data_by_path(path: String) -> ChunkData:
-	for data: ChunkData in _all_chunks:
-		if data.scene_path == path:
-			return data
-	return null
 
 
 func _align_chunk_to_transform(chunk: LevelChunk, target_transform: Transform3D) -> void:

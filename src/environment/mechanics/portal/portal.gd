@@ -121,11 +121,6 @@ func _portal_side(world_position: Vector3) -> float:
 	return global_transform.basis.z.dot(world_position - global_position)
 
 
-## Adjusts velocity to match the linked portal's orientation
-func transform_velocity(velocity: Vector3) -> Vector3:
-	return linked_portal.global_basis * global_basis.inverse() * velocity
-
-
 ## Public method to toggle the portal's disabled state
 func set_disabled(value: bool) -> void:
 	is_disabled = value

@@ -78,10 +78,6 @@ func has_active_checkpoint() -> bool:
 	return _checkpoint_chunk_key == CheckpointSaveData.WORLD_CHECKPOINT_KEY or ChunkManager.get_chunk_by_key(_checkpoint_chunk_key) != null
 
 
-func get_active_checkpoint() -> Checkpoint:
-	return _active_checkpoint
-
-
 func reset_checkpoint() -> void:
 	var had_checkpoint: bool = _has_valid_position
 	if _active_checkpoint and is_instance_valid(_active_checkpoint):
@@ -104,10 +100,6 @@ func get_default_spawn_transform() -> Transform3D:
 
 	var entrance: Node3D = chunks[0].entrance_trigger
 	return entrance.global_transform.orthonormalized()
-
-
-func get_default_spawn_position() -> Vector3:
-	return get_default_spawn_transform().origin
 
 
 func respawn_at_required_checkpoint() -> void:
