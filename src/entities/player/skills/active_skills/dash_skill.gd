@@ -1,4 +1,4 @@
-@icon("uid://d4g1stey2kdtm") # character_move.pngd
+@icon("uid://d4g1stey2kdtm") # character_move.png
 class_name PlayerDashSkill
 extends BaseSkill
 

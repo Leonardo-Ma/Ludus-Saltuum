@@ -5,7 +5,7 @@
 [ext_resource type="AudioStream" uid="uid://cxipnw773t3tw" path="res://src/sound/sfx/car/kenney_starter_kit_racing/engine.ogg" id="5_q6bat"]
 [ext_resource type="Script" uid="uid://dfrhjcfuoev81" path="res://src/sound/helpers/looping_audio_emitter.gd" id="6_mvrra"]
 [ext_resource type="AudioStream" uid="uid://cdcvdombioj0x" path="res://src/sound/sfx/car/kenney_starter_kit_racing/skid.ogg" id="7_mvrra"]
-[ext_resource type="Script" uid="uid://bb5yvqamng321" path="res://src/sound/helpers/vehicle_audio_controller.gd" id="8_cvtp5"]
+[ext_resource type="Script" uid="uid://bb5yvqamng321" path="res://src/entities/vehicles/vehicle_audio_controller.gd" id="8_cvtp5"]
 [ext_resource type="Script" uid="uid://bkp1xy01pk8yn" path="res://src/entities/player/components/portal_controller.gd" id="9_53hnt"]
 [ext_resource type="Script" uid="uid://bec2j40w0vk0m" path="res://src/environment/mechanics/checkpoint/checkpoint_return_input.gd" id="10_checkpoint_input"]
 

@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://b3ncmelee4ab" path="res://tests/playground/encounters/isolated_melee.tscn" id="isolated_melee"]
 [ext_resource type="PackedScene" uid="uid://b3ncrange5cd" path="res://tests/playground/encounters/isolated_ranged.tscn" id="isolated_ranged"]
 [ext_resource type="PackedScene" uid="uid://b8qif64humgb" path="res://tests/playground/fixtures/enemy_pen.tscn" id="pen"]
-[ext_resource type="Resource" uid="uid://dvnejujqoin5e" path="res://src/entities/resources/off_hand/wooden_shield.tres" id="shield"]
+[ext_resource type="Resource" uid="uid://dvnejujqoin5e" path="res://src/entities/equipment/off_hand/wooden_shield.tres" id="shield"]
 
 [sub_resource type="StandardMaterial3D" id="FloorMaterial"]
 albedo_color = Color(0.21, 0.28, 0.32, 1)

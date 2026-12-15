@@ -1,4 +1,4 @@
-@icon("uid://01223baevlix")
+@icon("uid://01223baevlix") # jump.png
 class_name PlayerMultiJumpSkill
 extends BaseSkill
 

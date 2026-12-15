@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://cd8isclluq4nq" path="res://src/entities/ai/goap/actions/magic_attack.gd" id="7_magic"]
 [ext_resource type="Script" uid="uid://o8dqx6i7woqt" path="res://src/entities/ai/goap/goals/kill_enemy_goal.gd" id="8_kill"]
 [ext_resource type="Script" uid="uid://bj2xml7lbt3ld" path="res://src/entities/ai/goap/goals/reach_ranged_attack_range_goal.gd" id="9_range"]
-[ext_resource type="Script" uid="uid://bvvk88q345vy4" path="res://src/entities/ai/goap/helpers/ai_config.gd" id="10_ai"]
+[ext_resource type="Script" uid="uid://bvvk88q345vy4" path="res://src/entities/ai/goap/core/ai_config.gd" id="10_ai"]
 [ext_resource type="PackedScene" uid="uid://bq40gaxcv13ml" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/wall_straight_gate.tscn" id="11_gate"]
 [ext_resource type="PackedScene" uid="uid://b1ng4j32ylvr1" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/wall_straight.tscn" id="12_wall"]
 [ext_resource type="PackedScene" uid="uid://cib5fxanrxerk" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/building_tower_base_blue.tscn" id="13_tower"]

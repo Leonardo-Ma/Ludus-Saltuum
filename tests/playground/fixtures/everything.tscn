@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bg1jq7mrx25kd" path="res://tests/playground/fixtures/monsters.tscn" id="monsters"]
 [ext_resource type="Script" uid="uid://3roj07jhghji" path="res://src/systems/save/entity_placement_scope.gd" id="placement_scope"]
 [ext_resource type="PackedScene" uid="uid://cdb3e7mhqrxn5" path="res://tests/playground/fixtures/progression.tscn" id="progression"]
-[ext_resource type="Resource" uid="uid://dvnejujqoin5e" path="res://src/entities/resources/off_hand/wooden_shield.tres" id="shield"]
+[ext_resource type="Resource" uid="uid://dvnejujqoin5e" path="res://src/entities/equipment/off_hand/wooden_shield.tres" id="shield"]
 [ext_resource type="PackedScene" uid="uid://b71yq5cprxt4a" path="res://tests/playground/fixtures/skills.tscn" id="skills"]
 [ext_resource type="PackedScene" uid="uid://b17mfrx2q8h5e" path="res://tests/playground/fixtures/traversal.tscn" id="traversal"]
 [ext_resource type="PackedScene" uid="uid://eox55l72q64i" path="res://tests/playground/fixtures/vehicles.tscn" id="vehicles"]

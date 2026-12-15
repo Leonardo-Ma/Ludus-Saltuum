@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="AnimationProfile" format=3 uid="uid://cy1t2t06wsjj0"]
 
-[ext_resource type="Script" uid="uid://d2bboswwem0jy" path="res://src/entities/animation/helpers/animation_action_definition.gd" id="1_action"]
-[ext_resource type="Script" uid="uid://luu758ppfiq8" path="res://src/entities/animation/helpers/animation_profile.gd" id="2_profile"]
+[ext_resource type="Script" uid="uid://d2bboswwem0jy" path="res://src/entities/animation/core/animation_action_definition.gd" id="1_action"]
+[ext_resource type="Script" uid="uid://luu758ppfiq8" path="res://src/entities/animation/core/animation_profile.gd" id="2_profile"]
 
 [sub_resource type="Resource" id="Melee"]
 script = ExtResource("1_action")

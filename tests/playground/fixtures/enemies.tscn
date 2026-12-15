@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bdcsh8f8s5dl" path="res://tests/playground/playground_fixture.gd" id="fixture"]
 [ext_resource type="PackedScene" uid="uid://dj3qk5mrx82bh" path="res://tests/playground/fixtures/humanoids.tscn" id="humanoids"]
 [ext_resource type="PackedScene" uid="uid://bg1jq7mrx25kd" path="res://tests/playground/fixtures/monsters.tscn" id="monsters"]
-[ext_resource type="Resource" uid="uid://dvnejujqoin5e" path="res://src/entities/resources/off_hand/wooden_shield.tres" id="shield"]
+[ext_resource type="Resource" uid="uid://dvnejujqoin5e" path="res://src/entities/equipment/off_hand/wooden_shield.tres" id="shield"]
 
 [node name="Enemies" type="Node3D" unique_id=87402279]
 script = ExtResource("fixture")

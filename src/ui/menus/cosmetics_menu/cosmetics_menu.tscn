@@ -14,9 +14,9 @@
 [ext_resource type="Script" uid="uid://djxnnbvmilpar" path="res://src/ui/menus/shared/close_menu_button.gd" id="13_4ghdm"]
 [ext_resource type="Texture2D" uid="uid://7p2j8n842i0a" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/cross.png" id="15_8m3rb"]
 [ext_resource type="Script" uid="uid://dbigx5bnia130" path="res://src/ui/menus/cosmetics_menu/cosmetic_slot_tab.gd" id="16_slottab"]
-[ext_resource type="Resource" uid="uid://buh2ovsh3hrt4" path="res://src/entities/resources/character_cosmetics_catalog.tres" id="17_charcat"]
-[ext_resource type="Resource" uid="uid://c6ssrsxo071c3" path="res://src/entities/resources/weapon_cosmetics_catalog.tres" id="18_weaponcat"]
-[ext_resource type="Resource" uid="uid://dy284tdy0g37r" path="res://src/entities/resources/off_hand_cosmetics_catalog.tres" id="19_offhandcat"]
+[ext_resource type="Resource" uid="uid://buh2ovsh3hrt4" path="res://src/entities/cosmetics/character_cosmetics_catalog.tres" id="17_charcat"]
+[ext_resource type="Resource" uid="uid://c6ssrsxo071c3" path="res://src/entities/cosmetics/weapon_cosmetics_catalog.tres" id="18_weaponcat"]
+[ext_resource type="Resource" uid="uid://dy284tdy0g37r" path="res://src/entities/cosmetics/off_hand_cosmetics_catalog.tres" id="19_offhandcat"]
 [ext_resource type="Texture2D" uid="uid://cj4aarbpr2nbv" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/3_gear/shield-02.png" id="20_shield"]
 [ext_resource type="Script" uid="uid://bv36tci0xuy2r" path="res://src/ui/helpers/focus_scroll_container.gd" id="21_focus_scroll"]
 

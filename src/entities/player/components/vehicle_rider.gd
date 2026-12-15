@@ -1,4 +1,4 @@
-@icon("uid://cnh3cb7j05iq7")
+@icon("uid://cnh3cb7j05iq7") # classic_car_side.png
 class_name VehicleRider
 extends Node
 
