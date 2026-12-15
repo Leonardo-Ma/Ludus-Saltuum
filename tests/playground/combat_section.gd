@@ -4,7 +4,7 @@ extends Node3D
 ## Spawns its encounter when plate is pressed and replaces it on every later press
 
 @export var encounter: PackedScene
-@export var plate: Area3D
+@export var plate: GroundButton
 
 var _active_encounter: Node3D
 

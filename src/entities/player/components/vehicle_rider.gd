@@ -62,7 +62,7 @@ func exit_vehicle(exit_position: Vector3) -> void:
 	_player.velocity = Vector3.ZERO
 	_vehicle = null
 	is_in_vehicle = false
-	vehicle_exited.emit(owner.position)
+	vehicle_exited.emit(exit_position)
 
 #endregion
 
@@ -83,5 +83,5 @@ func _on_vehicle_tree_exiting() -> void:
 func _exit_vehicle_on_invalid() -> void:
 	_vehicle = null
 	is_in_vehicle = false
-	vehicle_exited.emit(owner.position)
+	vehicle_exited.emit(_player.global_position)
 #endregion

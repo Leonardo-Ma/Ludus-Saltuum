@@ -9,6 +9,7 @@ const COIN_SCENE: PackedScene = preload("uid://be65x13d4tlnt") # gold_coin.tscn
 const HUMANOID_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
 const MAGE_DEFINITION: EnemyDefinition = preload("uid://bs2nf1swis8cm") # skeleton_mage_definition.tres
 const CHECKPOINT_SCENE: PackedScene = preload("uid://bhbjsqv8pu1x8") # checkpoint_flag.tscn
+const FIREBALL_SCENE: PackedScene = preload("uid://c4jq7s82wru52") # fire_projectile.tscn
 const MANUAL_SLOT: int = SaveCatalog.LEGACY_MANUAL_SLOTS - 1
 const AUTOSAVE_SLOT: int = SaveCatalog.LEGACY_MANUAL_SLOTS
 
@@ -817,7 +818,13 @@ func _test_recycled_route(player: PlayerEntity, world: Node) -> void:
 	var static_snapshot: SaveData = SaveManager._build_save_data(MANUAL_SLOT, 0)
 	static_snapshot.world.entity_states[coin_id] = { &"collected": true }
 	assert(static_snapshot.world.entity_states[enemy_id][&"killed"], "Freed enemy lost its saved state in " + name)
+	var world_projectile: Projectile = FIREBALL_SCENE.instantiate()
+	var chunk_projectile: Projectile = FIREBALL_SCENE.instantiate()
+	world.add_child(world_projectile)
+	first_survivor.add_child(chunk_projectile)
 	assert(GameLoadManager.apply_save_data(static_snapshot), "Static checkpoint restore failed in " + name)
+	assert(world_projectile.is_queued_for_deletion(), "Reload kept a world projectile in " + name)
+	assert(chunk_projectile.is_queued_for_deletion(), "Reload kept a projectile from the outgoing chunk in " + name)
 	assert(player.global_position.is_equal_approx(static_checkpoint.global_position), "Static checkpoint moved with route in " + name)
 	assert(ChunkManager.get_chunk_by_key(1).global_transform.is_equal_approx(survivor_transform), "Static checkpoint load moved route in " + name)
 

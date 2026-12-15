@@ -275,6 +275,7 @@ func clear_level() -> void:
 	_current_chunk_index = 0
 	if _chunk_selector:
 		_chunk_selector.reset()
+	CombatEvents.projectile_cleanup_requested.emit()
 
 
 ## Triggers by exit trigger world collision boundary

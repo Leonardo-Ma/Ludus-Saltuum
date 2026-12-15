@@ -202,6 +202,9 @@ func _test_vehicle_portal(world: Node3D, player: PlayerEntity) -> void:
 
 	car.global_position = entrance.global_position + Vector3(0.0, 0.5, 0.5)
 	await _settle_physics()
+	# Entering from front only arms portal, crossing to back side teleports
+	car.global_position = entrance.global_position + Vector3(0.0, 0.5, -0.5)
+	await _settle_physics()
 	var car_arrived: bool = car.global_position.is_equal_approx(destination.global_position)
 	var rider_followed: bool = player.global_position.is_equal_approx(car.global_position)
 	var retained_control: bool = ControlledEntityEvents.controlled_entity == car

@@ -2,7 +2,7 @@
 class_name Projectile
 extends Area3D
 
-## Moves in a straight line and expires on contact or when its lifetime ends
+## Moves in a straight line and expires on contact, when its lifetime ends or when level is cleared
 
 const MIN_REFLECTED_LIFETIME: float = 0.75
 
@@ -23,6 +23,7 @@ func _ready() -> void:
 
 	set_physics_process(false)
 	body_entered.connect(_on_body_entered)
+	CombatEvents.projectile_cleanup_requested.connect(queue_free)
 
 
 #region Flight

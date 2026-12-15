@@ -4,7 +4,7 @@ extends Node3D
 const DOOR_OPEN: AudioStreamWAV = preload("uid://cx5j2ge2f0m6q")
 const DOOR_CLOSE: AudioStreamWAV = preload("uid://diaumdug5gwrg")
 
-@export var _button: Area3D = null
+@export var _button: GroundButton = null
 
 @onready var door: MeshInstance3D = $Door
 
@@ -15,7 +15,7 @@ func _ready() -> void:
 
 
 func open() -> void:
-	door.rotation.y = -90
+	door.rotation.y = deg_to_rad(-90.0)
 	AudioManager.play_sound(DOOR_OPEN, AudioManager.SoundBus.SFX, global_position)
 
 

@@ -99,8 +99,9 @@ func _on_body_entered(body: Node3D) -> void:
 	_return_delay.stop()
 
 
+## Filtered on enter only, body may leave Groups.CONTROLLED while on platform (entering vehicle)
 func _on_body_exited(body: Node3D) -> void:
-	if not body.is_in_group(Groups.CONTROLLED):
+	if body not in _players_on_platform:
 		return
 
 	_players_on_platform.erase(body)

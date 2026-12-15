@@ -1,4 +1,7 @@
+class_name GroundButton
 extends Area3D
+
+## Pressed while any controlled body stands on it, releases after last one leaves and delay ends
 
 signal button_toggled_on
 signal button_toggled_off
@@ -11,6 +14,8 @@ signal button_toggled_off
 var _button_activated: bool = false
 var _button_up_position: Vector3
 var _button_down_position: Vector3
+## Filtered on enter only, body may leave Groups.CONTROLLED while on button (entering vehicle)
+var _bodies_on_button: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -27,6 +32,9 @@ func _on_body_entered(body: Node3D) -> void:
 	if not body.is_in_group(Groups.CONTROLLED):
 		return
 
+	if body not in _bodies_on_button:
+		_bodies_on_button.append(body)
+
 	_disable_timer.stop()
 
 	if _button_activated:
@@ -38,10 +46,13 @@ func _on_body_entered(body: Node3D) -> void:
 
 
 func _on_body_exited(body: Node3D) -> void:
-	if not body.is_in_group(Groups.CONTROLLED) or not _button_activated:
+	if body not in _bodies_on_button:
 		return
 
-	_disable_timer.start()
+	_bodies_on_button.erase(body)
+
+	if _bodies_on_button.is_empty() and _button_activated:
+		_disable_timer.start()
 
 
 func _on_disable_timer_timeout() -> void:
