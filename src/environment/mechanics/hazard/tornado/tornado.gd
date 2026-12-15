@@ -5,6 +5,8 @@ extends Area3D
 
 @export_range(1.0, 100.0, 0.5, "suffix:m/s²") var wind_force: float = 20.0
 @export_range(1.0, 100.0, 0.5, "suffix:m/s") var max_wind_speed: float = 25.0
+## Exponential velocity decay rate, 3.08 matches former 0.95 per tick at 60 ticks
+@export_range(0.0, 20.0, 0.01, "suffix:1/s") var velocity_damping: float = 3.08
 
 var _bodies_inside: Array[CharacterBody3D] = []
 
@@ -28,15 +30,14 @@ func _physics_process(delta: float) -> void:
 		var force: Vector3 = wind_direction * wind_force * delta
 
 		# Apply damping to prevent excessive speed
-		var damping_factor: float = 0.95
-		body.velocity *= damping_factor
+		body.velocity *= exp(-velocity_damping * delta)
 
 		if body.is_in_group(Groups.PLAYERS):
 			var movement: PlayerMovementComponent = body.get_node(^"%PlayerMovementComponent")
-			assert(movement, "PlayerMovementComponent missing in " + body.name)
 			movement.add_external_force(force)
-		elif body.is_in_group(Groups.ENEMIES):
-			body.npc_movement_controller.add_external_force(force)
+		elif body is NPCEntity:
+			var npc: NPCEntity = body
+			npc.npc_movement_controller.add_external_force(force)
 
 		if body.velocity.length() > max_wind_speed:
 			body.velocity = body.velocity.normalized() * max_wind_speed

@@ -59,7 +59,7 @@ func _draw_debug() -> void:
 
 	# gdlint-ignore-next-line private-access
 	var owner_pos: Vector3 = _perception_system._owner_node.global_position + Vector3(0, 1.0, 0)
-	var time: float = Time.get_ticks_msec() / 1000.0
+	var time: float = GameplayClock.now()
 
 	var valid_targets: int = 0
 	for target: Node3D in _perception_system.known_entities:

@@ -21,7 +21,7 @@ var _player: AnimationPlayer
 var _definitions: Dictionary[StringName, AnimationActionDefinition] = { }
 var _running: Dictionary[AnimationActionDefinition.Layer, StringName] = { }
 var _combo_index: Dictionary[StringName, int] = { }
-var _finished_msec: Dictionary[StringName, int] = { }
+var _finished_at: Dictionary[StringName, float] = { }
 var _guard_blend: Tween
 
 @onready var _tree: AnimationTree = %AnimationTree
@@ -107,7 +107,7 @@ func set_dead(dead: bool) -> void:
 		for layer: AnimationActionDefinition.Layer in _running.keys():
 			_stop_layer(layer)
 		_combo_index.clear()
-		_finished_msec.clear()
+		_finished_at.clear()
 		if profile.has_death:
 			if not profile.death_inputs.is_empty():
 				_tree.set(AnimParams.death_select(), profile.death_inputs.pick_random())
@@ -155,7 +155,7 @@ func request_action(action_id: StringName, duration: float = 0.0, variant: Strin
 	if action_id == AnimKeys.DODGE:
 		abort_action(AnimKeys.GUARD)
 	if previous_action != &"":
-		_finished_msec[previous_action] = Time.get_ticks_msec()
+		_finished_at[previous_action] = GameplayClock.now()
 		action_interrupted.emit(previous_action)
 	return true
 
@@ -236,8 +236,8 @@ func _pick_variant(definition: AnimationActionDefinition) -> StringName:
 func _is_combo_expired(definition: AnimationActionDefinition) -> bool:
 	if definition.combo_window <= 0.0:
 		return false
-	var finished_msec: int = _finished_msec.get(definition.id, 0)
-	return Time.get_ticks_msec() - finished_msec > roundi(definition.combo_window * 1000.0)
+	var finished_at: float = _finished_at.get(definition.id, -INF)
+	return GameplayClock.now() - finished_at > definition.combo_window
 
 
 func _stop_layer(layer: AnimationActionDefinition.Layer) -> void:
@@ -252,7 +252,7 @@ func _stop_layer(layer: AnimationActionDefinition.Layer) -> void:
 func _clear_layer(layer: AnimationActionDefinition.Layer) -> StringName:
 	var action_id: StringName = _running[layer]
 	_running.erase(layer)
-	_finished_msec[action_id] = Time.get_ticks_msec()
+	_finished_at[action_id] = GameplayClock.now()
 	return action_id
 
 

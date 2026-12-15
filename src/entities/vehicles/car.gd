@@ -205,11 +205,12 @@ func _on_vehicle_exited(_exit_position: Vector3) -> void:
 	GameplayStateManager.release_vehicle_mode(self)
 	driving_stopped.emit(exiting_driver)
 
-	var reenter_timer: SceneTreeTimer = get_tree().create_timer(REENTER_CAR_DELAY)
-	reenter_timer.timeout.connect(
-		func() -> void:
-			enter_area.set_deferred("monitoring", true),
-	)
+	var reenter_timer: SceneTreeTimer = get_tree().create_timer(REENTER_CAR_DELAY, false)
+	reenter_timer.timeout.connect(_on_reenter_timer_timeout)
+
+
+func _on_reenter_timer_timeout() -> void:
+	enter_area.set_deferred("monitoring", true)
 
 
 ## Holds driving controls until recovery fade ends

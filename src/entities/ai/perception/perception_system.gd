@@ -119,7 +119,7 @@ func _purge_if_dead(target: Node) -> bool:
 
 ## Select closest recently detected target, falling back to closest remembered position
 func get_best_target_data() -> KnownEntityData:
-	var current_time: float = Time.get_ticks_msec() / 1000.0
+	var current_time: float = GameplayClock.now()
 	var closest_tracked: KnownEntityData
 	var closest_remembered: KnownEntityData
 	var tracked_distance: float = INF
@@ -155,7 +155,7 @@ func refresh_threat_positions(positions: Dictionary[int, Vector3]) -> void:
 		if source == null or _purge_if_dead(source):
 			positions.erase(source_id)
 
-	var now: float = Time.get_ticks_msec() / 1000.0
+	var now: float = GameplayClock.now()
 	_prune_combat_reports(now)
 	for source_id: int in _combat_reports:
 		positions[source_id] = _combat_reports[source_id].last_known_position
@@ -175,7 +175,7 @@ func report_stimulus(stimulus_position: Vector3, shared_search: bool = false) ->
 	if shared_search and has_investigation_point():
 		return
 	var target: KnownEntityData = get_best_target_data()
-	var now: float = Time.get_ticks_msec() / 1000.0
+	var now: float = GameplayClock.now()
 	if target and now - target.last_detection_time < VISUAL_TRACK_DURATION:
 		return
 	_last_stimulus_time = now
@@ -200,7 +200,7 @@ func report_hit(attacker: Node3D) -> void:
 func set_investigation_point(point: Vector3) -> void:
 	_can_share_investigation = true
 	investigation_position = point
-	_investigation_expires_at = Time.get_ticks_msec() / 1000.0 + config.investigation_duration
+	_investigation_expires_at = GameplayClock.now() + config.investigation_duration
 
 
 func clear_investigation_point() -> void:
@@ -208,7 +208,7 @@ func clear_investigation_point() -> void:
 
 
 func has_investigation_point() -> bool:
-	return Time.get_ticks_msec() / 1000.0 < _investigation_expires_at
+	return GameplayClock.now() < _investigation_expires_at
 
 
 ## Recruit nearby allies once for local evidence, keeping shared alerts within sender's radius
@@ -221,7 +221,7 @@ func share_investigation() -> void:
 ## First sighting or incoming hit calls allies, later sightings only refresh memory
 func _register_target(target: Node3D, target_position: Vector3, confidence: float, hit: bool = false) -> void:
 	var known: KnownEntityData = known_entities.get(target)
-	if known and known.is_valid(Time.get_ticks_msec() / 1000.0, config.memory_duration):
+	if known and known.is_valid(GameplayClock.now(), config.memory_duration):
 		known.update(target_position, confidence)
 		if not hit:
 			return
@@ -243,7 +243,7 @@ func _remember_combat(source: Node3D, position: Vector3) -> void:
 	if report:
 		report.update(position, 1.0)
 	else:
-		_prune_combat_reports(Time.get_ticks_msec() / 1000.0)
+		_prune_combat_reports(GameplayClock.now())
 		_combat_reports[source_id] = KnownEntityData.new(source, position, 1.0)
 
 

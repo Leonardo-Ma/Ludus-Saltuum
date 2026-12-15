@@ -34,6 +34,10 @@ func _ready() -> void:
 func _on_triggered() -> void:
 	if not omni_light_3d:
 		return
-	await get_tree().create_timer(activation_delay).timeout
+	var activation_timer: SceneTreeTimer = get_tree().create_timer(activation_delay, false)
+	activation_timer.timeout.connect(_ignite)
+
+
+func _ignite() -> void:
 	omni_light_3d.visible = true
 	AudioManager.play_sound(GLOW_SOUND, AudioManager.SoundBus.SFX, global_position)

@@ -13,14 +13,14 @@ var confidence: float = 0.0
 func _init(entity_ref: Node3D, position: Vector3, confidence_val: float) -> void:
 	entity = entity_ref
 	last_known_position = position
-	last_detection_time = Time.get_ticks_msec() / 1000.0
+	last_detection_time = GameplayClock.now()
 	confidence = confidence_val
 	detection_count = 1
 
 
 func update(position: Vector3, confidence_val: float) -> void:
 	last_known_position = position
-	last_detection_time = Time.get_ticks_msec() / 1000.0
+	last_detection_time = GameplayClock.now()
 	confidence = max(confidence, confidence_val)
 	detection_count += 1
 

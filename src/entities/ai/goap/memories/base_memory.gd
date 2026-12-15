@@ -65,7 +65,7 @@ func _refresh_blackboard() -> void:
 		push_warning("Perception missing for " + _actor.name)
 		return
 
-	var current_time: float = Time.get_ticks_msec() / 1000.0
+	var current_time: float = GameplayClock.now()
 	var actor_pos: Vector3 = _actor.global_position
 	var low_health: bool = _is_low_health()
 	var proj_component: ProjectileAttackComponent = entity.projectile_attack_component

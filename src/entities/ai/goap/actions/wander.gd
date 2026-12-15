@@ -6,7 +6,7 @@ const WANDER_COOLDOWN: float = 2.0
 var _wander_timer: float = 0.0
 var _wander_duration: float = 5.0
 var _wander_target_set: bool = false
-var _last_wander_end_time: int = 0
+var _last_wander_end_time: float = -INF
 
 
 func get_custom_class_name() -> String:
@@ -36,9 +36,9 @@ func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
 	assert(entity != null, "WanderAction: actor is not NPCEntity: " + str(_actor))
 	var controller: NPCMovementController = entity.npc_movement_controller
 	var actor_position: Vector3 = _blackboard[GoapKeys.POSITION]
-	var current_time: int = Time.get_ticks_msec()
+	var current_time: float = GameplayClock.now()
 
-	if current_time - _last_wander_end_time < int(WANDER_COOLDOWN * 1000.0):
+	if current_time - _last_wander_end_time < WANDER_COOLDOWN:
 		if _wander_target_set:
 			controller.stop()
 			_wander_target_set = false

@@ -65,7 +65,7 @@ func _ready() -> void:
 #region Level State
 ## Try to fetch the global seed, else random
 func set_procedural_seed(value: int) -> void:
-	procedural_seed = value if value != 0 else Time.get_ticks_msec()
+	procedural_seed = value if value != 0 else randi()
 
 
 func get_procedural_seed() -> int:
