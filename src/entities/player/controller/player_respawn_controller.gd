@@ -55,6 +55,7 @@ func _arrive(target_transform: Transform3D, is_death: bool) -> void:
 	_player.global_position = target_transform.origin
 	_player.global_rotation.y = atan2(target_transform.basis.z.x, target_transform.basis.z.z)
 	_player.status_manager.clear_temporary_statuses()
+	_movement.reset_stance()
 
 	if is_death and _player.health.current_health <= 0:
 		_player.revive()
@@ -90,5 +91,6 @@ func finish_load() -> void:
 	_player.velocity = Vector3.ZERO
 	_movement.clear_knockback()
 	_movement.consume_external_force()
+	_movement.reset_stance()
 	_movement.enable_movement()
 	_player.refresh_state()

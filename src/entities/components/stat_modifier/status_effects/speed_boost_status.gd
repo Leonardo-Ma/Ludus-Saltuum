@@ -23,9 +23,7 @@ func on_remove(active_status: ActiveStatusEffect) -> void:
 
 
 func _apply_boost(active_status: ActiveStatusEffect, speed_delta: float, trail_enabled: bool) -> void:
-	var player: PlayerEntity = active_status.target
-	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
-	var vfx: VFXController = player.get_node(^"%VFXController")
-	assert(movement and vfx, "Speed boost dependencies missing in " + player.name)
+	var movement: PlayerMovementComponent = active_status.target.get_node(^"%PlayerMovementComponent")
+	var vfx: VFXController = active_status.target.get_node(^"%VFXController")
 	movement.speed_bonus += speed_delta
 	vfx.set_trail(get_id(), trail_enabled, TRAIL_COLOR)

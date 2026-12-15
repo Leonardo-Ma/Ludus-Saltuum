@@ -48,6 +48,10 @@ func _child_ready() -> void:
 	hurtbox.hit_resolved.connect(_on_hit_resolved)
 	_lifecycle.disabling.connect(_movement.clear_knockback)
 	_lifecycle.reviving.connect(_movement.clear_knockback)
+	# Death animation owns scale until revive restores it
+	var size: PlayerSizeController = %PlayerSizeController
+	_lifecycle.dying.connect(size.suspend)
+	_lifecycle.revived.connect(size.resume)
 	appearance.initialize()
 	skills.initialize()
 	_player_state_controller.initialize()

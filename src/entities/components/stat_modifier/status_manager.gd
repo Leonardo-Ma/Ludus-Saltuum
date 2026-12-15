@@ -19,13 +19,25 @@ var _target: AggressiveEntity
 func _ready() -> void:
 	_target = get_owner() as AggressiveEntity
 	assert(_target != null, "StatusManager target is not AggressiveEntity: " + self.name)
+	# Effects reach into owner components, so startup statuses wait until whole owner scene is ready
+	assert(not _target.is_node_ready(), "Owner already ready, startup statuses would never apply in " + name)
+	_target.ready.connect(_apply_startup_statuses, CONNECT_ONE_SHOT)
+
+
+func _apply_startup_statuses() -> void:
 	for status: StatusEffect in permanent_statuses:
-		assert(status.resource_path.get_extension() == "tres", "status " + name + " must be external .tres attached, not edited in editor inspector")
 		if status:
+			assert(
+				status.resource_path.get_extension() == "tres",
+				"status " + name + " must be external .tres attached, not edited in editor inspector",
+			)
 			apply_status(status)
 	for status: StatusEffect in initial_statuses:
-		assert(status.resource_path.get_extension() == "tres", "status " + name + " must be external .tres attached, not edited in editor inspector")
 		if status:
+			assert(
+				status.resource_path.get_extension() == "tres",
+				"status " + name + " must be external .tres attached, not edited in editor inspector",
+			)
 			apply_status(status)
 
 
@@ -47,6 +59,10 @@ func apply_status(
 	max_stacks: int = 1,
 	tick_interval: float = 1.0,
 ) -> void:
+	# Same ID from different resource (shrink over gigantify) replaces instead of refreshing
+	if _active_statuses.has(status.get_id()) and _active_statuses[status.get_id()].status != status:
+		remove_status(status.get_id())
+
 	if _active_statuses.has(status.get_id()):
 		var active_status: ActiveStatusEffect = _active_statuses[status.get_id()]
 		active_status.duration = duration

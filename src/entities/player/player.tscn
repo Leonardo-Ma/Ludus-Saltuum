@@ -36,6 +36,7 @@
 [ext_resource type="Script" uid="uid://5or2vf5kpdix" path="res://src/entities/player/components/vehicle_rider.gd" id="32_vehiclerider"]
 [ext_resource type="Script" uid="uid://grgmrh5nfxle" path="res://src/entities/player/controller/cosmetics_controller.gd" id="32_xm7nl"]
 [ext_resource type="Script" uid="uid://bkp1xy01pk8yn" path="res://src/entities/player/components/portal_controller.gd" id="33_portalcontroller"]
+[ext_resource type="Script" uid="uid://dlfu7gaxbvwqw" path="res://src/entities/player/components/player_size_controller.gd" id="34_sizecontroller"]
 [ext_resource type="Resource" uid="uid://ci1uuquxq5oi" path="res://src/entities/animation/resources/profiles/player_animation_profile.tres" id="36_oyxv6"]
 [ext_resource type="Script" uid="uid://dy5dgrr8j1a32" path="res://src/entities/animation/helpers/player_animation_bridge.gd" id="37_l2t0n"]
 [ext_resource type="Script" uid="uid://btuyxkleak0qc" path="res://src/entities/components/entity_lifecycle_controller.gd" id="38_ts1rd"]
@@ -655,6 +656,10 @@ unique_name_in_owner = true
 script = ExtResource("8_ebec5")
 camera = NodePath("../../CamRoot")
 movement = SubResource("Resource_3j5rn")
+
+[node name="PlayerSizeController" type="Node" parent="Controls" unique_id=1987654323]
+unique_name_in_owner = true
+script = ExtResource("34_sizecontroller")
 
 [node name="InputController" type="Node" parent="Controls" unique_id=1804300917]
 unique_name_in_owner = true

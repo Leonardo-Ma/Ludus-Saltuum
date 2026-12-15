@@ -166,6 +166,11 @@ func jump(velocity_y: float) -> void:
 	coyote_timer = 0.0
 
 
+## Stands up, so crouch and its speed multiplier do not survive respawn, load or new game
+func reset_stance() -> void:
+	_set_crouching(false)
+
+
 func _crouch_logic() -> void:
 	if Input.is_action_just_pressed("crouch") and owner.is_on_floor():
 		_set_crouching(not is_crouching)
