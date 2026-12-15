@@ -12,7 +12,7 @@ enum Source {
 	DEVICE = 3,
 }
 
-var _requests: Dictionary[Source, Input.MouseMode] = { }
+var _requests: Dictionary[Source, Dictionary] = { }
 var _is_web: bool = OS.has_feature("web")
 var _was_mouse_captured: bool = false
 
@@ -25,20 +25,31 @@ func _ready() -> void:
 
 #region Mode arbitration
 
-func request_mode(source: Source, mode: Input.MouseMode) -> void:
-	_requests[source] = mode
+## Most recent request wins among requesters sharing a source
+func request_mode(source: Source, mode: Input.MouseMode, requester: String = "") -> void:
+	var source_requests: Dictionary[String, Input.MouseMode] = { }
+	if _requests.has(source):
+		source_requests = _requests[source]
+		source_requests.erase(requester)
+	source_requests[requester] = mode
+	_requests[source] = source_requests
 	_apply()
 
 
-func release(source: Source) -> void:
-	_requests.erase(source)
+func release(source: Source, requester: String = "") -> void:
+	if _requests.has(source):
+		var source_requests: Dictionary[String, Input.MouseMode] = _requests[source]
+		source_requests.erase(requester)
+		if source_requests.is_empty():
+			_requests.erase(source)
 	_apply()
 
 
 func _get_requested_mode() -> Input.MouseMode:
 	for source: Source in Source.values():
 		if _requests.has(source):
-			return _requests[source]
+			var source_requests: Dictionary[String, Input.MouseMode] = _requests[source]
+			return source_requests.values().back()
 	return Input.MOUSE_MODE_VISIBLE
 
 

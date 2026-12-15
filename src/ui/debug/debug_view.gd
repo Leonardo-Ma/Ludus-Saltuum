@@ -66,7 +66,7 @@ func _set_history_open(open: bool) -> void:
 		_history_panel.show()
 		_refresh_history()
 		PauseManager.request_pause(CHUNK_HISTORY_PAUSE)
-		MouseModeManager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_VISIBLE)
+		MouseModeManager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_VISIBLE, CHUNK_HISTORY_PAUSE)
 		_history_tree.grab_focus()
 	else:
 		_history_panel.hide()
@@ -76,7 +76,7 @@ func _set_history_open(open: bool) -> void:
 
 
 func _release_history_input() -> void:
-	MouseModeManager.release(MouseModeManager.Source.DEBUG)
+	MouseModeManager.release(MouseModeManager.Source.DEBUG, CHUNK_HISTORY_PAUSE)
 	PauseManager.release_pause(CHUNK_HISTORY_PAUSE)
 #endregion
 

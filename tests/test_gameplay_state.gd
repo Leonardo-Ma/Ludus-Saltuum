@@ -9,12 +9,14 @@ const PORTAL_SCENE: PackedScene = preload("uid://c32lde0fr367t") # portal.tscn
 const ZONE_SCENE: PackedScene = preload("uid://b73j2aliqwvvc") # change_gameplay_state_area_3d.tscn
 const CHUNK_SCENE: PackedScene = preload("uid://pj23j5mj4bnh") # 04_short_grass_right.tscn
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
+const MOUSE_MODE_MANAGER: GDScript = preload("uid://buxc8pi1ca70v") # mouse_mode_manager.gd
 const TEST_HEIGHT: float = 100.0
 
 var _mode_changes: Array[GameplayStateManager.GameplayMode] = []
 
 
 func run_tests() -> void:
+	_test_mouse_mode_priority()
 	var was_paused: bool = PauseManager.is_paused()
 	var world: Node3D = Node3D.new()
 	world.name = "GameplayStateTestWorld"
@@ -44,6 +46,39 @@ func run_tests() -> void:
 	await get_tree().process_frame
 	assert(ApplicationStateManager.get_play_time() == stopped_time, "Clock advanced at main menu in " + name)
 	assert(not is_instance_valid(maze) and not is_instance_valid(combat), "Gameplay zones survived world teardown in " + name)
+
+
+func _test_mouse_mode_priority() -> void:
+	var previous_mode: Input.MouseMode = Input.mouse_mode
+	var manager: MOUSE_MODE_MANAGER = MOUSE_MODE_MANAGER.new()
+	var modes_by_priority: Dictionary[MouseModeManager.Source, Input.MouseMode] = {
+		MouseModeManager.Source.POPUP: Input.MOUSE_MODE_VISIBLE,
+		MouseModeManager.Source.DEBUG: Input.MOUSE_MODE_CONFINED,
+		MouseModeManager.Source.MENU: Input.MOUSE_MODE_HIDDEN,
+		MouseModeManager.Source.GAMEPLAY: Input.MOUSE_MODE_CAPTURED,
+		MouseModeManager.Source.DEVICE: Input.MOUSE_MODE_CONFINED_HIDDEN,
+	}
+	for source: MouseModeManager.Source in modes_by_priority:
+		manager.request_mode(source, modes_by_priority[source])
+	var resolved_modes: Array[Input.MouseMode] = []
+	for source: MouseModeManager.Source in modes_by_priority:
+		resolved_modes.append(manager._get_requested_mode())
+		manager.release(source)
+
+	manager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_CONFINED, "first_overlay")
+	manager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_HIDDEN, "second_overlay")
+	var overlapping_mode: Input.MouseMode = manager._get_requested_mode()
+	manager.release(MouseModeManager.Source.DEBUG, "second_overlay")
+	var remaining_mode: Input.MouseMode = manager._get_requested_mode()
+	manager.release(MouseModeManager.Source.DEBUG, "first_overlay")
+	var default_mode: Input.MouseMode = manager._get_requested_mode()
+	manager.free()
+	Input.mouse_mode = previous_mode
+
+	assert(resolved_modes == modes_by_priority.values(), "Mouse modes resolved out of source order in " + name)
+	assert(overlapping_mode == Input.MOUSE_MODE_HIDDEN, "Newest debug overlay did not win in " + name)
+	assert(remaining_mode == Input.MOUSE_MODE_CONFINED, "Closing one debug overlay cleared another in " + name)
+	assert(default_mode == Input.MOUSE_MODE_VISIBLE, "Releasing all requests did not restore default mouse mode in " + name)
 
 
 func _test_overlap_exits(player: PlayerEntity) -> void:
