@@ -96,14 +96,12 @@ window/vsync/vsync_mode=0
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/godotsteam/plugin.cfg", "res://addons/talo/plugin.cfg", "res://addons/entity_placement_ids/plugin.cfg", "res://addons/isolated_test_runs/plugin.cfg")
+enabled=PackedStringArray("res://addons/entity_placement_ids/plugin.cfg", "res://addons/godotsteam/plugin.cfg", "res://addons/isolated_test_runs/plugin.cfg", "res://addons/talo/plugin.cfg")
 
 [file_customization]
 
 folder_colors={
 "res://docs/": "teal",
-"res://scr/documentation/": "gray",
-"res://scr/world_map/": "orange",
 "res://src/entities/": "yellow",
 "res://src/entities/ai/": "pink",
 "res://src/entities/ai/resources/": "purple",
@@ -126,10 +124,9 @@ folder_colors={
 "res://src/globals/": "gray",
 "res://src/icons/": "green",
 "res://src/sound/": "blue",
-"res://src/sound/helpers/": "gray",
-"res://src/sound/helpers/resources/": "purple",
 "res://src/steam/": "red",
 "res://src/systems/": "gray",
+"res://src/systems/audio/music/playlists/": "purple",
 "res://src/systems/save/save_data/": "gray",
 "res://src/ui/": "green",
 "res://src/ui/debug/": "gray",

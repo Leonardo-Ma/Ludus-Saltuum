@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
 [ext_resource type="PackedScene" uid="uid://c7tmf6rofuw1j" path="res://src/environment/mechanics/gravity_field/gravity_field.tscn" id="4_gravity"]
 [ext_resource type="PackedScene" uid="uid://b73j2aliqwvvc" path="res://src/environment/mechanics/gameplay_state_area/change_gameplay_state_area_3d.tscn" id="5_gameplay"]
-[ext_resource type="PackedScene" uid="uid://dgadbylu8p54i" path="res://src/environment/mechanics/environment_zone_3d.tscn" id="6_zone"]
+[ext_resource type="PackedScene" uid="uid://dgadbylu8p54i" path="res://src/environment/mechanics/environment_zone/environment_zone_3d.tscn" id="6_zone"]
 [ext_resource type="Environment" uid="uid://dajjvm7dcqc5h" path="res://src/environment/mechanics/outer_space/outer_space_environment.tres" id="7_space"]
 [ext_resource type="PackedScene" uid="uid://dbseemnauk4oh" path="res://src/environment/assets/ultimate_space_kit/planets/earth.fbx" id="8_earth"]
 [ext_resource type="PackedScene" uid="uid://bfyn1swmge0da" path="res://src/environment/assets/ultimate_space_kit/planets/mercury.fbx" id="9_mercury"]

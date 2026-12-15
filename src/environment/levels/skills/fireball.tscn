@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://cfm0nge5vjc0d" path="res://src/environment/mechanics/collectible/unlock_skill/unlock_skill.tscn" id="24_0ob4r"]
 [ext_resource type="PackedScene" uid="uid://b1ng4j32ylvr1" path="res://src/environment/assets/kaykit_medieval_hexagon/asset_scenes/wall_straight.tscn" id="24_5mkjx"]
 [ext_resource type="Resource" uid="uid://bqq32jxlbtgpc" path="res://src/entities/player/skills/active_skills/fireball.tres" id="25_dgbcr"]
-[ext_resource type="Script" uid="uid://si0x0kj8w7kf" path="res://src/systems/collectibles/collectibles_data/skill_collectible.gd" id="26_4520b"]
+[ext_resource type="Script" uid="uid://si0x0kj8w7kf" path="res://src/environment/mechanics/collectible/collectibles_data/skill_collectible.gd" id="26_4520b"]
 [ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 [ext_resource type="Resource" uid="uid://bs2nf1swis8cm" path="res://src/entities/enemies/resources/enemy_definitions/skeleton_mage_definition.tres" id="mage_definition"]
 

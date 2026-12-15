@@ -26,7 +26,7 @@
 [ext_resource type="Script" uid="uid://btb03md4oot7n" path="res://src/ui/hud/healthbar/world_healthbar.gd" id="24_world_healthbar"]
 [ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="25_melee_controller"]
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
-[ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/persistent_state.gd" id="persistent_state"]
+[ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
 
 [sub_resource type="Resource" id="VisualConfig"]
 script = ExtResource("4_visual_config")

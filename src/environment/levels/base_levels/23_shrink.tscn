@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://dmon66hxg7che" path="res://src/environment/assets/platformer_kit_kenney/individual_assets/props/hedge.tscn" id="9_d20aq"]
 [ext_resource type="MeshLibrary" uid="uid://b73gxi8hvl7se" path="res://src/environment/assets/dungeon_assets/mesh_library/tiles.meshlib" id="9_wwser"]
 [ext_resource type="MeshLibrary" uid="uid://dm2e2ulk02vhj" path="res://src/environment/assets/dungeon_assets/mesh_library/dungeon.meshlib" id="10_p81wl"]
-[ext_resource type="PackedScene" uid="uid://c6on7cp5w028m" path="res://src/environment/mechanics/traps/spikes/spikes.tscn" id="11_p81wl"]
+[ext_resource type="PackedScene" uid="uid://c6on7cp5w028m" path="res://src/environment/mechanics/hazard/spikes/spikes.tscn" id="11_p81wl"]
 [ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="11_ylwg8"]
 [ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="15_e2frn"]
 [ext_resource type="PackedScene" uid="uid://bmhb7wjnaqbtx" path="res://src/environment/mechanics/spring/spring.tscn" id="17_pxg4a"]

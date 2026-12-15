@@ -1,10 +1,10 @@
 [gd_scene format=4 uid="uid://cyk7txgkpg83"]
 
-[ext_resource type="Script" uid="uid://dwwy5ieawwur3" path="res://src/systems/collectibles/collectible.gd" id="1_vv5ev"]
-[ext_resource type="Script" uid="uid://cqo4vne1iqdw4" path="res://src/systems/collectibles/collectibles_data/status_collectible.gd" id="3_qyq2a"]
+[ext_resource type="Script" uid="uid://dwwy5ieawwur3" path="res://src/environment/mechanics/collectible/collectible.gd" id="1_vv5ev"]
+[ext_resource type="Script" uid="uid://cqo4vne1iqdw4" path="res://src/environment/mechanics/collectible/collectibles_data/status_collectible.gd" id="3_qyq2a"]
 [ext_resource type="Resource" uid="uid://c83km0rbkiout" path="res://src/environment/mechanics/collectible/jump_up/jump_up.tres" id="3_y1fqf"]
 [ext_resource type="AudioStream" uid="uid://dph7e3ucr86v7" path="res://src/sound/sfx/collectibles/speed_up/chequered_ink/ambient_wind.ogg" id="4_collect"]
-[ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/persistent_state.gd" id="persistent_state"]
+[ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
 
 [sub_resource type="Resource" id="Resource_ltgpi"]
 script = ExtResource("3_qyq2a")

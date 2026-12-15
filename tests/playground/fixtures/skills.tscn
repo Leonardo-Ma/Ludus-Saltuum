@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://cfm0nge5vjc0d" path="res://src/environment/mechanics/collectible/unlock_skill/unlock_skill.tscn" id="19_jlvjc"]
 [ext_resource type="Resource" uid="uid://dw6jynnbqeedp" path="res://src/entities/player/skills/active_skills/double_jump.tres" id="20_3omyl"]
 [ext_resource type="Resource" uid="uid://dq338q84ai7to" path="res://src/entities/player/skills/active_skills/dash.tres" id="20_6yhsn"]
-[ext_resource type="Script" uid="uid://si0x0kj8w7kf" path="res://src/systems/collectibles/collectibles_data/skill_collectible.gd" id="21_3omyl"]
+[ext_resource type="Script" uid="uid://si0x0kj8w7kf" path="res://src/environment/mechanics/collectible/collectibles_data/skill_collectible.gd" id="21_3omyl"]
 [ext_resource type="Resource" uid="uid://dcw2dwhnvq7ri" path="res://src/entities/player/skills/active_skills/feather_fall.tres" id="25_q7k03"]
 [ext_resource type="Resource" uid="uid://bqq32jxlbtgpc" path="res://src/entities/player/skills/active_skills/fireball.tres" id="26_drftx"]
 [ext_resource type="Script" uid="uid://bdcsh8f8s5dl" path="res://tests/playground/playground_fixture.gd" id="fixture"]

@@ -5,8 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_1y0sy"]
 [ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_e4d4p"]
 [ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_v2lf7"]
-[ext_resource type="PackedScene" uid="uid://bqlyqci0544p3" path="res://src/environment/levels/assets/platforms/rotating_platforms/rotating_platform.tscn" id="6_th5dm"]
-[ext_resource type="PackedScene" uid="uid://c6on7cp5w028m" path="res://src/environment/mechanics/traps/spikes/spikes.tscn" id="7_q7d2a"]
+[ext_resource type="PackedScene" uid="uid://bqlyqci0544p3" path="res://src/environment/mechanics/platform/rotating/rotating_platform.tscn" id="6_th5dm"]
+[ext_resource type="PackedScene" uid="uid://c6on7cp5w028m" path="res://src/environment/mechanics/hazard/spikes/spikes.tscn" id="7_q7d2a"]
 [ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
 
 [node name="24Spinning" type="Node3D" unique_id=1016321493]

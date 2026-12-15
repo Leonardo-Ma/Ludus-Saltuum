@@ -112,7 +112,7 @@ repos:
         language: pygrep
         entry: 'ResourceLoader\.load\('
         files: \.gd$
-        exclude: ^(src/globals/settings_manager\.gd|tests/|tools/|src/systems/save/save_legacy_snapshot\.gd$) # Legacy save imports create the temporary resource at runtime
+        exclude: ^(src/globals/settings/settings_manager\.gd|tests/|tools/|src/systems/save/serialization/save_legacy_snapshot\.gd$) # Legacy save imports create the temporary resource at runtime
 
       - id: no-change-scene
         name: "ban change_scene_to_file/change_scene_to_packed | bypasses StateManager"
@@ -194,7 +194,7 @@ repos:
         language: pygrep
         entry: 'AudioServer\.(play_sound_once|play_sound|set_bus_volume_db|get_bus_volume_db)\('
         files: \.gd$
-        exclude: ^src/sound/|tests/
+        exclude: ^src/systems/audio/|tests/
         # ----------------------------------------------------------
         # Physics / timing
         # ----------------------------------------------------------
@@ -302,7 +302,7 @@ repos:
         language: pygrep
         entry: 'ResourceSaver\.save\('
         files: \.gd$
-        exclude: ^(src/systems/save/save_manager\.gd|src/globals/settings_manager\.gd|tests/|tools/)
+        exclude: ^(src/systems/save/save_manager\.gd|src/globals/settings/settings_manager\.gd|tests/|tools/)
 
       - id: no-code-collision-layer-or-mask
         name: "ban defining collision layer or mask by code | Fail prone | Do by editor only"

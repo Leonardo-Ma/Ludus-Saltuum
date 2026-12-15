@@ -1,8 +1,8 @@
 [gd_scene format=4 uid="uid://cfm0nge5vjc0d"]
 
 [ext_resource type="Script" uid="uid://b1qrqm1cdexlm" path="res://src/environment/mechanics/collectible/unlock_skill/unlock_skill.gd" id="1_quyoq"]
-[ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/persistent_state.gd" id="persistent_state"]
-[ext_resource type="Script" uid="uid://si0x0kj8w7kf" path="res://src/systems/collectibles/collectibles_data/skill_collectible.gd" id="2_1wa5u"]
+[ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
+[ext_resource type="Script" uid="uid://si0x0kj8w7kf" path="res://src/environment/mechanics/collectible/collectibles_data/skill_collectible.gd" id="2_1wa5u"]
 [ext_resource type="Texture2D" uid="uid://bixk1icp7huul" path="res://src/environment/mechanics/collectible/unlock_skill/pickup_thunder_Atlas.png" id="2_lajju"]
 [ext_resource type="AudioStream" uid="uid://cag33c6eom3kf" path="res://src/sound/sfx/collectibles/unlock_skill/chequered_ink/harpsichord_chime_positive.wav" id="3_collect"]
 

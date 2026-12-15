@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bxc67crvwseo8"]
 
 [ext_resource type="PackedScene" uid="uid://cf5ku6le2d84s" path="res://src/environment/mechanics/floor_level_boundary/floor_level_boundary.tscn" id="boundary"]
-[ext_resource type="Script" uid="uid://bhouhxvylfdid" path="res://src/environment/mechanics/level_chunks/level_chunk_container.gd" id="chunks"]
+[ext_resource type="Script" uid="uid://bhouhxvylfdid" path="res://src/systems/procedural_generation/level_chunk_container.gd" id="chunks"]
 [ext_resource type="PackedScene" uid="uid://bd63wmq2jwlm" path="res://tests/playground/fixtures/enemies.tscn" id="enemies"]
 [ext_resource type="Environment" uid="uid://dsshmu8vrps28" path="res://src/environment/world_environment_settings.tres" id="environment"]
 [ext_resource type="PackedScene" uid="uid://bckk5vjq0270" path="res://tests/playground/fixtures/everything.tscn" id="everything"]

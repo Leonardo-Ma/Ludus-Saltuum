@@ -11,9 +11,9 @@
 [ext_resource type="PackedScene" uid="uid://cq301lp0jblvc" path="res://src/entities/enemies/enemy_template.tscn" id="9_ocmcv"]
 [ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="12_lovvn"]
 [ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="13_jitvu"]
-[ext_resource type="PackedScene" uid="uid://ddkudu1a3wgd7" path="res://src/shader_precompilation/shader_warmup.tscn" id="16_e7lu8"]
+[ext_resource type="PackedScene" uid="uid://ddkudu1a3wgd7" path="res://src/systems/shader_warmup/shader_warmup.tscn" id="16_e7lu8"]
 [ext_resource type="PackedScene" uid="uid://cf5ku6le2d84s" path="res://src/environment/mechanics/floor_level_boundary/floor_level_boundary.tscn" id="16_tb146"]
-[ext_resource type="Script" uid="uid://bhouhxvylfdid" path="res://src/environment/mechanics/level_chunks/level_chunk_container.gd" id="17_chunks"]
+[ext_resource type="Script" uid="uid://bhouhxvylfdid" path="res://src/systems/procedural_generation/level_chunk_container.gd" id="17_chunks"]
 [ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/resources/enemy_definitions/barbarian_definition.tres" id="barbarian_definition"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_mi8ch"]

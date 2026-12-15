@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bfr3cktr3wbck" path="res://src/entities/vehicles/car.gd" id="1_car"]
 [ext_resource type="Texture2D" uid="uid://b0u7r60i2gn0n" path="res://src/entities/vehicles/assets/kenney_car_kit/models/Textures/colormap.png" id="2_ns0je"]
 [ext_resource type="AudioStream" uid="uid://cxipnw773t3tw" path="res://src/sound/sfx/car/kenney_starter_kit_racing/engine.ogg" id="5_q6bat"]
-[ext_resource type="Script" uid="uid://dfrhjcfuoev81" path="res://src/sound/helpers/looping_audio_emitter.gd" id="6_mvrra"]
+[ext_resource type="Script" uid="uid://dfrhjcfuoev81" path="res://src/systems/audio/looping_audio_emitter.gd" id="6_mvrra"]
 [ext_resource type="AudioStream" uid="uid://cdcvdombioj0x" path="res://src/sound/sfx/car/kenney_starter_kit_racing/skid.ogg" id="7_mvrra"]
 [ext_resource type="Script" uid="uid://bb5yvqamng321" path="res://src/entities/vehicles/vehicle_audio_controller.gd" id="8_cvtp5"]
 [ext_resource type="Script" uid="uid://bkp1xy01pk8yn" path="res://src/entities/player/components/portal_controller.gd" id="9_53hnt"]
