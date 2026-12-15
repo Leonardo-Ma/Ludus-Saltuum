@@ -4,17 +4,11 @@ extends TriggerArea3D
 
 @export_range(0.0, 50.0, 0.1, "suffix:m/s²") var gravity_override: float = 3.0
 
-
-func _init() -> void:
-	# BUG This is wrong
-	assert(get_children().is_empty(), "Collision shape must be added as child of instance, not original parent scene")
+var _previous_gravity_multipliers: Dictionary[PlayerMovementComponent, float] = { }
 
 
 func _child_ready() -> void:
 	pass
-
-
-var _previous_gravity_multipliers: Dictionary[PlayerMovementComponent, float] = { }
 
 
 func _on_trigger_entered(body: Node3D) -> void:

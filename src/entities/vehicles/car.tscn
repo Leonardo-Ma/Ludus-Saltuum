@@ -2,18 +2,12 @@
 
 [ext_resource type="Script" uid="uid://bfr3cktr3wbck" path="res://src/entities/vehicles/car.gd" id="1_car"]
 [ext_resource type="Texture2D" uid="uid://b0u7r60i2gn0n" path="res://src/entities/vehicles/assets/kenney_car_kit/models/Textures/colormap.png" id="2_ns0je"]
-[ext_resource type="Script" uid="uid://njkofl5g11k7" path="res://src/entities/components/combat/health.gd" id="2_wx5wo"]
 [ext_resource type="AudioStream" uid="uid://cxipnw773t3tw" path="res://src/sound/sfx/car/kenney_starter_kit_racing/engine.ogg" id="5_q6bat"]
 [ext_resource type="Script" uid="uid://dfrhjcfuoev81" path="res://src/sound/helpers/looping_audio_emitter.gd" id="6_mvrra"]
 [ext_resource type="AudioStream" uid="uid://cdcvdombioj0x" path="res://src/sound/sfx/car/kenney_starter_kit_racing/skid.ogg" id="7_mvrra"]
 [ext_resource type="Script" uid="uid://bb5yvqamng321" path="res://src/sound/helpers/vehicle_audio_controller.gd" id="8_cvtp5"]
 [ext_resource type="Script" uid="uid://bkp1xy01pk8yn" path="res://src/entities/player/components/portal_controller.gd" id="9_53hnt"]
 [ext_resource type="Script" uid="uid://bec2j40w0vk0m" path="res://src/environment/mechanics/checkpoint/checkpoint_return_input.gd" id="10_checkpoint_input"]
-
-[sub_resource type="Resource" id="Resource_u1f61"]
-script = ExtResource("2_wx5wo")
-health_regen = 2.0
-metadata/_custom_type_script = "uid://njkofl5g11k7"
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_cvtp5"]
 points = PackedVector3Array(0.6, 0.099934064, 0.16537285, 0.6, 0, 0.16537285, 0.6, 0.099934064, -0.4347304, 0.54996085, 0.38852927, 0.16537285, 0.4498825, 0.14996302, 1.2798862, 0.6, 0, -0.4347304, 0.4498825, 0, 1.2798862, 0.3499217, 0.5360156, -1.2798862, 0.54996085, 0.38852927, 0.06539738, 0.06695378, 0.6325442, -0.10323286, -0.45011747, 0.14996302, 1.2798862, 0.3499217, 0, -1.2300239, 0.3499217, 0.049967032, -1.2798862, -0.45011747, 0, 1.2798862, -0.35003918, 0.5360156, -1.2798862, 0.06695378, 0.6325442, -0.20320833, -0.06707126, 0.6325442, -0.10323286, -0.55007833, 0.38852927, 0.16537285, -0.6, 0.099934064, 0.16537285, -0.35003918, 0, -1.2300239, -0.35003918, 0.049967032, -1.2798862, -0.6, 0, 0.16537285, -0.06707126, 0.6325442, -0.20320833, -0.6, 0.099934064, -0.4347304, -0.55007833, 0.38852927, 0.06539738, -0.6, 0, -0.4347304)
@@ -209,7 +203,6 @@ max_brake_force = 280.0
 coast_brake_force = 12.0
 max_steering = 0.25
 reverse_max_speed = 36.0
-health = SubResource("Resource_u1f61")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1767477172]
 unique_name_in_owner = true
@@ -332,7 +325,7 @@ fade_speed = 8.0
 
 [node name="Controllers" type="Node" parent="." unique_id=70698432]
 
-[node name="CheckpointReturnInput" type="Node" parent="Controllers"]
+[node name="CheckpointReturnInput" type="Node" parent="Controllers" unique_id=1828558232]
 unique_name_in_owner = true
 script = ExtResource("10_checkpoint_input")
 

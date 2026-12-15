@@ -28,9 +28,6 @@ const REENTER_CAR_DELAY: int = 10
 @export_range(0.5, 5.0, 0.1) var reverse_speed_threshold: float = 1.0
 #endregion
 
-@export_category("Core")
-@export var health: Health
-
 @export_category("Gameplay State")
 ## Overrides overlapping gameplay zones while this car is controlled
 @export var driving_gameplay_mode: GameplayStateManager.GameplayMode = GameplayStateManager.GameplayMode.RACING

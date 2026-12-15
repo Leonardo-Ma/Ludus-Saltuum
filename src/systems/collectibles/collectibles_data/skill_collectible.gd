@@ -12,7 +12,6 @@ func apply_effect(_player: PlayerEntity) -> void:
 	var skills: SkillsController = _player.get_node(^"%SkillsController")
 	assert(skills, "SkillsController missing in " + _player.name)
 	skills.unlock(definition)
-	CollectiblesEvents.skill_collected.emit(definition)
 
 
 func _resource_to_validate() -> Resource:

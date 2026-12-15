@@ -14,7 +14,7 @@ config/name="Ludus Saltuum"
 config/version="0.0.5"
 config/tags=PackedStringArray("3d", "black_galaxy_studios", "platformer")
 run/main_scene="uid://dlvcb7vmtq1lo"
-config/features=PackedStringArray("4.8", "Forward Plus")
+config/features=PackedStringArray("4.8", "GL Compatibility")
 run/max_fps=1000
 boot_splash/image="uid://dyd72vsx72pqq"
 config/icon="uid://dyd72vsx72pqq"
@@ -30,7 +30,6 @@ SettingsManager="*uid://caq4tmrxugaw7"
 ControlledEntityEvents="*uid://nvxvnpcycmem"
 GameLoadManager="*uid://bfkfo6da7q0ba"
 CombatEvents="*uid://u3adpccp2ng4"
-CollectiblesEvents="*uid://mopgn76vdlwx"
 InputBindingManager="*uid://dogtu7flgoe45"
 SteamWorks="*uid://bj75q73hkheqo"
 PauseManager="*uid://ca4leb1u2kaje"
@@ -147,10 +146,6 @@ folder_colors={
 [filesystem]
 
 import/fbx/enabled=true
-
-[global_group]
-
-enemy=""
 
 [input]
 

@@ -6,11 +6,6 @@ extends Area3D
 var collision_shape_3d: CollisionShape3D
 
 
-func _init() -> void:
-	# BUG This is wrong
-	assert(get_children().is_empty(), "Collision shape must be added as child of instance, not original parent scene")
-
-
 func _ready() -> void:
 	for child: Node in get_children():
 		if child is CollisionShape3D:

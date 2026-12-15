@@ -92,7 +92,3 @@ func revive() -> void:
 # NOTE Used in animation player
 func play_attack_sound() -> void:
 	_combat_audio.play_attack_sound()
-
-
-func _create_timer(duration: float, callback: Callable) -> void:
-	get_tree().create_timer(duration).timeout.connect(callback)
