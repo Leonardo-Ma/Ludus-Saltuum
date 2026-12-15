@@ -52,6 +52,7 @@ func _on_died() -> void:
 	persistent_state.set_value(&"broken", true)
 	if break_sound:
 		AudioManager.play_sound(break_sound, AudioManager.SoundBus.SFX, global_position)
+	PerceptionEvents.emit_noise(global_position)
 	if break_effect:
 		_active_effect = break_effect.instantiate()
 		add_child(_active_effect)

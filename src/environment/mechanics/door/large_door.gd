@@ -17,8 +17,10 @@ func _ready() -> void:
 func open() -> void:
 	door.rotation.y = deg_to_rad(-90.0)
 	AudioManager.play_sound(DOOR_OPEN, AudioManager.SoundBus.SFX, global_position)
+	PerceptionEvents.emit_noise(global_position)
 
 
 func close() -> void:
 	door.rotation.y = 0
 	AudioManager.play_sound(DOOR_CLOSE, AudioManager.SoundBus.SFX, global_position)
+	PerceptionEvents.emit_noise(global_position)

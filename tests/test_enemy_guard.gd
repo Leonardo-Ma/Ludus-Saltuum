@@ -164,11 +164,10 @@ func _test_melee_response() -> void:
 	assert(not _guard.guard_cue.visible and _guard.cue_timer.is_stopped(), "Interrupted swing triggered guard feedback in " + name)
 
 	var sounds: Array[AudioStream] = []
-	var record_sound: Callable = func(position: Vector3) -> void:
+	var record_sound: Callable = func(sound: AudioStream, bus: AudioManager.SoundBus, position: Vector3) -> void:
 		if position.is_equal_approx(_defender.global_position):
-			var player: AudioStreamPlayer3D = AudioManager.get_child(-1)
-			assert(player.bus == &"SFX", "Defense audio skipped SFX bus in " + name)
-			sounds.append(player.stream)
+			assert(bus == AudioManager.SoundBus.SFX, "Defense audio skipped SFX bus in " + name)
+			sounds.append(sound)
 	AudioManager.sound_played.connect(record_sound)
 	var expected_outcomes: Array[HitResult.Outcome] = [HitResult.Outcome.BLOCK, HitResult.Outcome.PARRY, HitResult.Outcome.HIT]
 	for expected: HitResult.Outcome in expected_outcomes:

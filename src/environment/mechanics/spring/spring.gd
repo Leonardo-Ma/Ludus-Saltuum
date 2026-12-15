@@ -7,6 +7,7 @@ const SPRING_SOUNDS: Array[AudioStream] = [
 	preload("uid://cxvum5o603r50"), # spring_06.ogg
 	preload("uid://cvrybl1fud1p"), # spring_07.ogg
 ]
+const BOUNCE_NOISE_LOUDNESS: float = 1.0
 
 @export_range(5.0, 50.0, 0.5, "suffix:m/s") var launch_velocity: float = 18.0
 @export_range(0.05, 0.5, 0.01, "suffix:s") var squash_duration: float = 0.15
@@ -30,6 +31,7 @@ func _on_surface_entered(body: Node3D) -> void:
 	char_body.velocity.y = launch_velocity
 	_play_squash()
 	AudioManager.play_sound(SPRING_SOUNDS.pick_random(), AudioManager.SoundBus.SFX, body.global_position)
+	PerceptionEvents.emit_noise(body.global_position, BOUNCE_NOISE_LOUDNESS, body)
 
 
 func _play_squash() -> void:

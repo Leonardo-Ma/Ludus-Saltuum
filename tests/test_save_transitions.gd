@@ -1057,9 +1057,9 @@ func _test_breakable_prop_states(player: PlayerEntity) -> void:
 			breaks.append(true),
 	)
 	var noises: Array[Vector3] = []
-	var record_noise: Callable = func(position: Vector3) -> void:
+	var record_noise: Callable = func(position: Vector3, _loudness: float, _instigator: Node3D) -> void:
 		noises.append(position)
-	AudioManager.sound_played.connect(record_noise)
+	PerceptionEvents.noise_emitted.connect(record_noise)
 	var hurtbox: Hurtbox = first.get_node(^"Hurtbox")
 	var hitbox: Hitbox = player.hitbox
 	var previous_attack: Attack = hitbox.attack
@@ -1067,7 +1067,7 @@ func _test_breakable_prop_states(player: PlayerEntity) -> void:
 	hurtbox.area_entered.emit(hitbox)
 	hurtbox.area_entered.emit(hitbox)
 	hitbox.attack = previous_attack
-	AudioManager.sound_played.disconnect(record_noise)
+	PerceptionEvents.noise_emitted.disconnect(record_noise)
 	assert(breaks.size() == 1 and economy.gold == gold_before + 5, "Lethal hits did not grant five gold exactly once in " + name)
 	assert(noises.size() == 1 and noises[0] == first.global_position, "Barrel did not emit one hearing stimulus in " + name)
 	assert(first.has_node(^"Fragments"), "Live break did not scatter fragments in " + name)

@@ -3,6 +3,8 @@ class_name Torch
 extends StaticBody3D
 
 const GLOW_SOUND: AudioStream = preload("uid://la63nm5wsh1u") # flame.ogg
+## Soft flame catch, heard at half NPC hearing range
+const IGNITION_NOISE_LOUDNESS: float = 0.5
 
 ## If a area_trigger is assigned, torch will be disabled by default and only enabled when area_trigger is triggered
 @export var area_trigger: RedTorchTrigger = null
@@ -41,3 +43,4 @@ func _on_triggered() -> void:
 func _ignite() -> void:
 	omni_light_3d.visible = true
 	AudioManager.play_sound(GLOW_SOUND, AudioManager.SoundBus.SFX, global_position)
+	PerceptionEvents.emit_noise(global_position, IGNITION_NOISE_LOUDNESS)

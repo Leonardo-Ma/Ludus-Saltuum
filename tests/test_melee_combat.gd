@@ -553,7 +553,7 @@ func _hitbox_contains(hitbox: Hitbox, local_point: Vector3) -> bool:
 	return false
 
 
-func _on_attack_sound(_position: Vector3) -> void:
+func _on_attack_sound(_sound: AudioStream, _bus: AudioManager.SoundBus, _position: Vector3) -> void:
 	_attack_sounds += 1
 
 

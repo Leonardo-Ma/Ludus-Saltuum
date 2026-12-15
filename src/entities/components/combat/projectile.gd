@@ -5,6 +5,7 @@ extends Area3D
 ## Moves in a straight line and expires on contact, when its lifetime ends or when level is cleared
 
 const MIN_REFLECTED_LIFETIME: float = 0.75
+const LAUNCH_NOISE_LOUDNESS: float = 1.0
 
 @export var sound_effect: AudioStreamOggVorbis
 
@@ -51,6 +52,7 @@ func launch(
 	set_physics_process(true)
 
 	AudioManager.play_sound(sound_effect, AudioManager.SoundBus.SFX, global_position)
+	PerceptionEvents.emit_noise(global_position, LAUNCH_NOISE_LOUDNESS, new_shooter)
 
 
 func _physics_process(delta: float) -> void:

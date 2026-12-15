@@ -8,6 +8,7 @@ const MULTI_JUMP_SOUNDS: Array[AudioStream] = [
 	preload("uid://i61p6tvxnhor"), # jump.wav
 	preload("uid://bb1w0acj8f3i1"), # jump_short.wav
 ]
+const MULTI_JUMP_NOISE_LOUDNESS: float = 1.0
 
 ## Used for air jumps
 var jump_velocity_multiplier: float = 1.5
@@ -82,6 +83,7 @@ func _on_in_air() -> void:
 func _play_jump_feedback() -> void:
 	multi_jump_executed.emit()
 	AudioManager.play_sound(MULTI_JUMP_SOUNDS.pick_random(), AudioManager.SoundBus.SFX, skills_controller.entity.global_position)
+	PerceptionEvents.emit_noise(skills_controller.entity.global_position, MULTI_JUMP_NOISE_LOUDNESS, skills_controller.entity)
 	skills_controller.spawn_ghost_trail(0.6)
 	_animate_jump_fov()
 

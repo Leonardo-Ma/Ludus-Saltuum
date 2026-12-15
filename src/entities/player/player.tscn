@@ -46,6 +46,7 @@
 [ext_resource type="Script" uid="uid://dqampygsc6gnh" path="res://src/entities/player/controller/player_respawn_controller.gd" id="42_8dxlo"]
 [ext_resource type="Script" uid="uid://cbmvswr7bttut" path="res://src/entities/player/controller/player_combat_controller.gd" id="43_hvei5"]
 [ext_resource type="Resource" uid="uid://fcuvxgh84u61" path="res://src/entities/resources/cosmetic_catalogs.tres" id="43_l2t0n"]
+[ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
 [ext_resource type="Resource" uid="uid://bgdv4xkrfy3vg" path="res://src/entities/resources/weapons/stone_sword.tres" id="default_weapon"]
 [ext_resource type="Script" uid="uid://btss26xd4y3mu" path="res://src/entities/player/controller/grapple_controller.gd" id="grapple_controller"]
 [ext_resource type="PackedScene" uid="uid://dfkon8k7mqpyt" path="res://src/entities/player/visual/grapple_visual.tscn" id="grapple_visual"]
@@ -734,6 +735,10 @@ script = ExtResource("melee_controller")
 ground_shape = NodePath("../../Hitbox/CollisionShape3D")
 airborne_shape = NodePath("../../Hitbox/JumpChopShape")
 block_attack_shape = NodePath("../../Hitbox/BlockAttackShape")
+
+[node name="CombatNoiseEmitter" type="Node" parent="Combat" unique_id=531096998]
+unique_name_in_owner = true
+script = ExtResource("combat_noise_emitter")
 
 [node name="Presentation" type="Node" parent="." unique_id=1598503833]
 

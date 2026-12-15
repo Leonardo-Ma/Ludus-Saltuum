@@ -5,6 +5,7 @@ extends BaseSkill
 ## Unified dash skill for both ground and air movement
 
 const DASH_SOUND: AudioStream = preload("uid://vo301kuo1mby") # whoosh_2.wav
+const DASH_NOISE_LOUDNESS: float = 1.0
 
 var dash_velocity_multiplier: float = 5.0
 var dash_duration: float = 0.4
@@ -69,6 +70,7 @@ func _start_dash() -> void:
 	_dash_timer = dash_duration
 
 	AudioManager.play_sound(DASH_SOUND, AudioManager.SoundBus.SFX, skills_controller.entity.global_position)
+	PerceptionEvents.emit_noise(skills_controller.entity.global_position, DASH_NOISE_LOUDNESS, skills_controller.entity)
 	skills_controller.spawn_ghost_trail(0.4)
 
 	_dash_cooldown = dash_cooldown

@@ -93,6 +93,7 @@ func _teleport(player: Node3D) -> void:
 	linked_portal.start_cooldown(player)
 
 	AudioManager.play_sound(TELEPORT_SOUNDS.pick_random(), AudioManager.SoundBus.SFX, linked_portal.global_position)
+	PerceptionEvents.emit_noise(linked_portal.global_position)
 
 	var player_portal_controller: PortalController = player.get_node(^"%PortalController")
 	player_portal_controller.begin_portal_transition(linked_portal, player)

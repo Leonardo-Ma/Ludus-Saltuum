@@ -34,11 +34,11 @@ var _debug_node: PerceptionDebug
 
 
 func _enter_tree() -> void:
-	AudioManager.sound_played.connect(_on_sound_played)
+	PerceptionEvents.noise_emitted.connect(_on_noise_emitted)
 
 
 func _exit_tree() -> void:
-	AudioManager.sound_played.disconnect(_on_sound_played)
+	PerceptionEvents.noise_emitted.disconnect(_on_noise_emitted)
 
 
 func _ready() -> void:
@@ -191,10 +191,15 @@ func report_last_sighting(target: KnownEntityData) -> void:
 
 ## Hit grants full awareness of attacker, even outside field of view
 func report_hit(attacker: Node3D) -> void:
+	if _is_target(attacker):
+		_register_target(attacker, attacker.global_position, 1.0, true)
+
+
+func _is_target(candidate: Node3D) -> bool:
 	for group: String in owner.target_groups:
-		if attacker.is_in_group(group):
-			_register_target(attacker, attacker.global_position, 1.0, true)
-			return
+		if candidate.is_in_group(group):
+			return true
+	return false
 
 
 func set_investigation_point(point: Vector3) -> void:
@@ -270,13 +275,17 @@ func _alert_allies(alert_position: Vector3, radius: float, kind: AllyAlert) -> v
 			ally.perception_system.report_stimulus(alert_position, kind == AllyAlert.SHARED_INVESTIGATION)
 
 
-func _on_sound_played(sound_position: Vector3) -> void:
-	if not is_instance_valid(_owner_node) or not _owner_node.is_inside_tree():
+## Louder noise reaches farther, zero loudness is never heard
+## Noise from non-target instigators (allies dashing or swinging nearby) keeps NPC on its current task
+func _on_noise_emitted(noise_position: Vector3, loudness: float, instigator: Node3D) -> void:
+	if not is_instance_valid(_owner_node) or not _owner_node.is_inside_tree() or instigator == _owner_node:
 		return
 	if _owner_node is NPCEntity:
 		var enemy: NPCEntity = _owner_node
-		if enemy.health.current_health <= 0:
+		if enemy.health.current_health <= 0 or (instigator != null and not _is_target(instigator)):
 			return
-	if _owner_node.global_position.distance_squared_to(sound_position) <= config.hearing_range * config.hearing_range:
-		report_stimulus(sound_position)
+	# TODO Attenuate range when level geometry blocks noise, querying outside physics callbacks and lifting ground-level noise positions off floor
+	var audible_range: float = config.hearing_range * loudness
+	if audible_range > 0.0 and _owner_node.global_position.distance_squared_to(noise_position) <= audible_range * audible_range:
+		report_stimulus(noise_position)
 #endregion

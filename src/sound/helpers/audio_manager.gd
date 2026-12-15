@@ -1,7 +1,7 @@
 extends Node
 
-## SFX positions only, listened by AI hearing
-signal sound_played(sound_position: Vector3)
+## Positional playback observability, AI hearing uses PerceptionEvents.noise_emitted instead
+signal sound_played(sound: AudioStream, bus: SoundBus, sound_position: Vector3)
 
 enum SoundBus {
 	UNASSIGNED = 0,
@@ -37,8 +37,7 @@ func play_sound(sound: AudioStream, bus: SoundBus, position: Vector3) -> void:
 	player.global_position = position
 	player.play()
 
-	if bus == SoundBus.SFX:
-		sound_played.emit(position)
+	sound_played.emit(sound, bus, position)
 
 
 func play_ui_sound(sound: AudioStream) -> void:
