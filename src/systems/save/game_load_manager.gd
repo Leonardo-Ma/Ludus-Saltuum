@@ -4,9 +4,21 @@ extends Node
 ## Preflights snapshots and applies sections in dependency order
 
 
+## Reports whether world can receive snapshot data
+func is_world_ready() -> bool:
+	return _get_ready_player() != null
+
+
+## Reports whether world state is safe to capture into snapshot
+func can_capture() -> bool:
+	# TODO Instead of blocking save, if player saved with health = 0 it should simulate a respawn and graciously respawn upon load
+	var player: PlayerEntity = _get_ready_player()
+	return player != null and player.health != null and player.health.current_health > 0
+
+
 func apply_save_data(data: SaveData) -> bool:
-	var player: PlayerEntity = get_tree().get_first_node_in_group(Groups.PLAYERS)
-	if player == null or not player.is_node_ready():
+	var player: PlayerEntity = _get_ready_player()
+	if player == null:
 		return false
 	var player_save: PlayerSaveController = player.get_node(^"%PlayerSaveController")
 	assert(player_save, "PlayerSaveController missing in " + name)
@@ -41,3 +53,8 @@ func apply_save_data(data: SaveData) -> bool:
 
 	ApplicationStateManager.set_play_time(data.play_time_seconds)
 	return true
+
+
+func _get_ready_player() -> PlayerEntity:
+	var player: PlayerEntity = get_tree().get_first_node_in_group(Groups.PLAYERS)
+	return player if player != null and player.is_node_ready() else null

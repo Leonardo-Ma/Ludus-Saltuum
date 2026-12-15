@@ -6,75 +6,6 @@ extends ProjectTest
 signal _download_started
 
 
-class FakeCloudBackend:
-	extends CloudSaveBackend
-
-	var deleted: Array[String] = []
-	var remote_saves: Dictionary[String, PackedByteArray] = { }
-	var available: bool = true
-	var upload_succeeds: bool = true
-	var upload_file_limit: int = -1
-	var download_succeeds: bool = true
-	var downloaded: Array[String] = []
-	var download_threads: Array[int] = []
-	var download_started: Callable
-	var download_gate: Semaphore
-	var download_cancelled: bool = false
-	var delete_succeeds: bool = true
-	var blocked_delete_filename: String = ""
-
-
-	func is_available() -> bool:
-		return available
-
-
-	func upload(cloud_filename: String, local_path: String) -> bool:
-		if not upload_succeeds:
-			return false
-		if upload_file_limit >= 0 and not remote_saves.has(cloud_filename) and remote_saves.size() >= upload_file_limit:
-			return false
-		remote_saves[cloud_filename] = FileAccess.get_file_as_bytes(local_path)
-		return true
-
-
-	func download(cloud_filename: String, local_path: String) -> bool:
-		downloaded.append(cloud_filename)
-		download_threads.append(OS.get_thread_caller_id())
-		var gate: Semaphore = download_gate
-		if gate != null:
-			download_started.call_deferred()
-			gate.wait()
-			if download_cancelled:
-				return false
-		var bytes: PackedByteArray = remote_saves.get(cloud_filename, PackedByteArray())
-		if bytes.is_empty():
-			return false
-		var file: FileAccess = FileAccess.open(local_path, FileAccess.WRITE)
-		return file != null and file.store_buffer(bytes) and download_succeeds
-
-
-	func delete(cloud_filename: String) -> bool:
-		if not delete_succeeds or cloud_filename == blocked_delete_filename:
-			return false
-		deleted.append(cloud_filename)
-		remote_saves.erase(cloud_filename)
-		return true
-
-
-	func has_remote_save(cloud_filename: String) -> bool:
-		return remote_saves.has(cloud_filename)
-
-
-	func list_save_files() -> PackedStringArray:
-		return PackedStringArray(remote_saves.keys())
-
-
-	func cancel_background_io() -> void:
-		download_cancelled = true
-		if download_gate != null:
-			download_gate.post()
-
-
 class FakeSteamTransfers:
 	extends Node
 
@@ -221,23 +152,23 @@ func _restore_slot(slot_index: int) -> void:
 
 
 func _slot_paths(slot_index: int) -> Array[String]:
-	var base: String = SaveManager._store.slot_path(slot_index)
+	var base: String = SaveManager._repository.store.slot_path(slot_index)
 	return [
 		base,
 		base + ".bak",
 		base + ".bak.old",
 		base + ".tmp",
-		SaveManager._store.backup_path(slot_index),
-		SaveManager._store.tmp_path(slot_index),
-		SaveManager._store._legacy_incoming_path(slot_index),
-		SaveManager._store._install_path(slot_index),
-		SaveManager._cloud.revision_path(slot_index),
+		SaveManager._repository.store.backup_path(slot_index),
+		SaveManager._repository.store.tmp_path(slot_index),
+		SaveManager._repository.store._legacy_incoming_path(slot_index),
+		SaveManager._repository.store._install_path(slot_index),
+		SaveManager._cloud_worker._sync.revision_path(slot_index),
 	]
 
 
 func _test_has_save_and_get_slot_data() -> void:
 	var slot_index: int = 0
-	var path: String = SaveManager._store.slot_path(slot_index)
+	var path: String = SaveManager._repository.store.slot_path(slot_index)
 
 	var data: SaveData = SaveData.new()
 	data.slot_index = slot_index
@@ -253,7 +184,7 @@ func _test_has_save_and_get_slot_data() -> void:
 
 
 func _test_reads_uncached() -> void:
-	var path: String = SaveManager._store.slot_path(0)
+	var path: String = SaveManager._repository.store.slot_path(0)
 	var cached: SaveData = SaveManager.get_slot_data(0)
 	_write_snapshot(path, 0, 20000)
 	assert(cached.save_timestamp == 12345, "First read changed in " + name)
@@ -262,30 +193,30 @@ func _test_reads_uncached() -> void:
 
 func _test_recover_legacy_and_interrupted_saves() -> void:
 	var slot_index: int = 0
-	var base: String = SaveManager._store.slot_path(slot_index)
-	var tmp: String = SaveManager._store.tmp_path(slot_index)
+	var base: String = SaveManager._repository.store.slot_path(slot_index)
+	var tmp: String = SaveManager._repository.store.tmp_path(slot_index)
 	assert(DirAccess.rename_absolute(base, base + ".bak.old") == OK, "Cannot stage old legacy fixture in " + name)
 	assert(SaveManager.get_slot_data(slot_index).save_timestamp == 20000, "Old legacy backup unreadable in " + name)
 	assert(DirAccess.rename_absolute(base + ".bak.old", base + ".bak") == OK, "Cannot stage legacy fixture in " + name)
 	assert(SaveManager.get_slot_data(slot_index).save_timestamp == 20000, "Legacy backup unreadable in " + name)
 	assert(not FileAccess.file_exists(base), "Slot inspection restored backup on disk in " + name)
-	assert(SaveManager._store.recover(slot_index), "Legacy backup recovery failed in " + name)
+	assert(SaveManager._repository.store.recover(slot_index), "Legacy backup recovery failed in " + name)
 	assert(not FileAccess.file_exists(base), "Legacy backup was promoted before cloud reconciliation in " + name)
 
 	_write_snapshot(tmp, slot_index, 30000)
 	assert(SaveManager.get_slot_data(slot_index).save_timestamp == 30000, "Interrupted write unreadable in " + name)
 	assert(FileAccess.file_exists(tmp), "Slot inspection consumed interrupted write in " + name)
-	assert(SaveManager._store.recover(slot_index), "Interrupted write recovery failed in " + name)
+	assert(SaveManager._repository.store.recover(slot_index), "Interrupted write recovery failed in " + name)
 	assert(not FileAccess.file_exists(tmp), "Recovery left interrupted write in " + name)
 	assert(SaveManager.get_slot_data(slot_index).save_timestamp == 30000, "Recovery lost latest save in " + name)
 	assert(LocalSaveStore.read_snapshot(base + ".bak", slot_index).data.save_timestamp == 20000, "Recovery lost previous save in " + name)
 
 	assert(DirAccess.rename_absolute(base, tmp) == OK, "Cannot simulate interrupted rotation in " + name)
 	assert(SaveManager.get_slot_data(slot_index).save_timestamp == 30000, "Recovery chose an older backup in " + name)
-	assert(SaveManager._store.recover(slot_index), "Cannot recover a missing primary in " + name)
+	assert(SaveManager._repository.store.recover(slot_index), "Cannot recover a missing primary in " + name)
 
 	_write_snapshot(tmp, slot_index, 10000)
-	assert(SaveManager._store.recover(slot_index), "Stale temp cleanup failed in " + name)
+	assert(SaveManager._repository.store.recover(slot_index), "Stale temp cleanup failed in " + name)
 	assert(not FileAccess.file_exists(tmp), "Recovery left stale temp in " + name)
 	assert(SaveManager.get_slot_data(slot_index).save_timestamp == 30000, "Stale temp replaced primary in " + name)
 
@@ -310,12 +241,12 @@ func _test_recover_interrupted_downloads() -> void:
 
 func _test_delete_slot_removes_all_variants(fake_backend: FakeCloudBackend) -> void:
 	var slot_index: int = 1
-	var base: String = SaveManager._store.slot_path(slot_index)
+	var base: String = SaveManager._repository.store.slot_path(slot_index)
 
 	_write_snapshot(base, slot_index, 12345)
 	SaveManager._index_slot(slot_index)
 	for path: String in _slot_paths(slot_index):
-		if path != base and path != SaveManager._cloud.revision_path(slot_index):
+		if path != base and path != SaveManager._cloud_worker._sync.revision_path(slot_index):
 			assert(DirAccess.copy_absolute(base, path) == OK, "Cannot write delete fixture in " + name)
 	var cloud_name: String = LocalSaveStore.slot_filename(slot_index)
 	fake_backend.remote_saves[cloud_name] = FileAccess.get_file_as_bytes(base)
@@ -519,8 +450,8 @@ func _test_background_sync(backend: FakeCloudBackend) -> void:
 	var data: SaveData = _autosave_fixture(playthrough_id, 1)
 	var slot_index: int = data.slot_index
 	var filename: String = LocalSaveStore.slot_filename(slot_index)
-	assert(SaveManager._store.persist(slot_index, data), "Could not seed background sync fixture in " + name)
-	SaveManager._sync_cloud_slot(slot_index)
+	assert(SaveManager._repository.store.persist(slot_index, data), "Could not seed background sync fixture in " + name)
+	SaveManager._cloud_worker.sync_slot_now(slot_index)
 	var previous_cloud: PackedByteArray = backend.remote_saves[filename]
 	var gate: Semaphore = Semaphore.new()
 	backend.download_gate = gate
@@ -564,8 +495,8 @@ func _test_shutdown_retries_cloud_on_startup(backend: FakeCloudBackend) -> void:
 	var data: SaveData = _autosave_fixture(playthrough_id, 1)
 	var slot_index: int = data.slot_index
 	var filename: String = LocalSaveStore.slot_filename(slot_index)
-	assert(SaveManager._store.persist(slot_index, data), "Could not seed shutdown fixture in " + name)
-	SaveManager._sync_cloud_slot(slot_index)
+	assert(SaveManager._repository.store.persist(slot_index, data), "Could not seed shutdown fixture in " + name)
+	SaveManager._cloud_worker.sync_slot_now(slot_index)
 	var previous_cloud: PackedByteArray = backend.remote_saves[filename]
 
 	backend.download_gate = Semaphore.new()
@@ -588,7 +519,10 @@ func _test_shutdown_retries_cloud_on_startup(backend: FakeCloudBackend) -> void:
 	backend.download_cancelled = false
 	SaveManager._recover_and_sync_slots()
 	await SaveManager.wait_for_cloud_writes()
-	assert(backend.remote_saves[filename] == FileAccess.get_file_as_bytes(SaveManager._store.slot_path(slot_index)), "Startup missed save in " + name)
+	assert(
+		backend.remote_saves[filename] == FileAccess.get_file_as_bytes(SaveManager._repository.store.slot_path(slot_index)),
+		"Startup missed save in " + name,
+	)
 	assert(backend.has_remote_save(queued_filename), "Startup missed unsent slot in " + name)
 	assert(SaveManager.delete_playthrough(playthrough_id), "Could not clear shutdown fixture in " + name)
 	await SaveManager.wait_for_cloud_writes()
@@ -602,17 +536,17 @@ func _test_delete_linked_autosaves(backend: FakeCloudBackend) -> void:
 	var recovery_slot: int = SaveCatalog.auto_slot_id(manual_slot, SaveCatalog.RECOVERY_NUMBER)
 	var legacy_cloud: String = LocalSaveStore.slot_filename(legacy_slot)
 	var recovery_cloud: String = LocalSaveStore.slot_filename(recovery_slot)
-	_write_snapshot(SaveManager._store.slot_path(manual_slot), manual_slot, 12345)
+	_write_snapshot(SaveManager._repository.store.slot_path(manual_slot), manual_slot, 12345)
 	SaveManager._index_slot(manual_slot)
 
 	var legacy: SaveData = SaveData.new()
 	legacy.slot_index = legacy_slot
 	legacy.manual_slot_index = 0
-	var legacy_backup: String = SaveManager._store.legacy_slot_path(legacy_slot).get_basename() + "_bak.tres"
+	var legacy_backup: String = SaveManager._repository.store.legacy_slot_path(legacy_slot).get_basename() + "_bak.tres"
 	assert(ResourceSaver.save(legacy, legacy_backup) == OK, "Could not stage unrelated legacy autosave in " + name)
 	backend.remote_saves[legacy_cloud] = FileAccess.get_file_as_bytes(legacy_backup)
 	legacy.manual_slot_index = manual_slot
-	var legacy_path: String = SaveManager._store.legacy_slot_path(legacy_slot)
+	var legacy_path: String = SaveManager._repository.store.legacy_slot_path(legacy_slot)
 	assert(ResourceSaver.save(legacy, legacy_path) == OK, "Could not stage linked legacy autosave in " + name)
 
 	var autosave: SaveData = SaveData.new()
@@ -621,7 +555,10 @@ func _test_delete_linked_autosaves(backend: FakeCloudBackend) -> void:
 	autosave.playthrough_id = manual_slot
 	autosave.is_auto_save = true
 	autosave.auto_save_number = 1
-	assert(SaveSnapshotCodec.write(SaveManager._store.backup_path(timed_slot), autosave) == OK, "Could not stage linked timed backup in " + name)
+	assert(
+		SaveSnapshotCodec.write(SaveManager._repository.store.backup_path(timed_slot), autosave) == OK,
+		"Could not stage linked timed backup in " + name,
+	)
 	autosave.slot_index = recovery_slot
 	autosave.auto_save_number = SaveCatalog.RECOVERY_NUMBER
 	var fixture: FileAccess = FileAccess.create_temp(FileAccess.WRITE, "ludus-recovery-delete", "tres")
@@ -631,15 +568,21 @@ func _test_delete_linked_autosaves(backend: FakeCloudBackend) -> void:
 	backend.blocked_delete_filename = recovery_cloud
 	assert(SaveManager.delete_playthrough(manual_slot), "Failed linked cloud deletion blocked retirement in " + name)
 	await SaveManager.wait_for_cloud_writes()
-	assert(not FileAccess.file_exists(SaveManager._store.slot_path(manual_slot)), "Failed linked cloud deletion left manual file in " + name)
-	assert(not FileAccess.file_exists(SaveManager._store.backup_path(timed_slot)), "Failed linked cloud deletion left timed backup in " + name)
+	assert(
+		not FileAccess.file_exists(SaveManager._repository.store.slot_path(manual_slot)),
+		"Failed linked cloud deletion left manual file in " + name,
+	)
+	assert(
+		not FileAccess.file_exists(SaveManager._repository.store.backup_path(timed_slot)),
+		"Failed linked cloud deletion left timed backup in " + name,
+	)
 	assert(not FileAccess.file_exists(legacy_path), "Deletion left linked legacy data in " + name)
 	assert(backend.has_remote_save(recovery_cloud), "Failed recovery deletion removed cloud file in " + name)
 	backend.blocked_delete_filename = ""
 	SaveManager._recover_and_sync_slots()
 	await SaveManager.wait_for_cloud_writes()
 	assert(not backend.has_remote_save(recovery_cloud) and not SaveManager.has_save(timed_slot), "Deletion left linked recovery data in " + name)
-	var surviving: LocalSaveStore.SlotSnapshot = SaveManager._store.read_slot(legacy_slot)
+	var surviving: LocalSaveStore.SlotSnapshot = SaveManager._repository.store.read_slot(legacy_slot)
 	assert(surviving != null and surviving.data.manual_slot_index == 0, "Restart recovered retired legacy data in " + name)
 	assert(
 		backend.remote_saves[legacy_cloud] == FileAccess.get_file_as_bytes(surviving.path),
@@ -655,7 +598,7 @@ func _reset_retirement_fixture(playthrough_id: int, backend: FakeCloudBackend) -
 	if FileAccess.file_exists(path):
 		var local_source: String = FileAccess.get_file_as_string(path).replace(line, "\n")
 		assert(LocalSaveStore.write_metadata(path, local_source), "Cannot clear isolated retirement fixture in " + name)
-	SaveManager._store = LocalSaveStore.new(directory)
+	SaveManager._repository.store = LocalSaveStore.new(directory)
 	SaveManager.configure_cloud_backend(backend)
 	var index: String = CloudSaveSync.RETIREMENT_INDEX
 	if backend.remote_saves.has(index):
@@ -690,7 +633,7 @@ func _test_offline_retirement(backend: FakeCloudBackend) -> void:
 	var payload: PackedByteArray = backend.remote_saves[index]
 	_reset_retirement_fixture(playthrough_id, backend)
 	backend.remote_saves[index] = payload
-	assert(SaveSnapshotCodec.write(SaveManager._store.slot_path(slot_index), data) == OK, "Could not stage stale device data in " + name)
+	assert(SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(slot_index), data) == OK, "Could not stage stale device data in " + name)
 	SaveManager._recover_and_sync_slots()
 	await SaveManager.wait_for_cloud_writes()
 	assert(not SaveManager.has_save(slot_index) and not backend.has_remote_save(cloud_filename), "Stale device resurrected retired save in " + name)
@@ -741,7 +684,7 @@ func _test_retirement_index_at_quota() -> void:
 
 func _test_corrupt_slot_inspection_is_read_only() -> void:
 	var slot_index: int = 1
-	var base: String = SaveManager._store.slot_path(slot_index)
+	var base: String = SaveManager._repository.store.slot_path(slot_index)
 	var corrupt_bytes: PackedByteArray = "corrupt".to_utf8_buffer()
 	_write_bytes(base, corrupt_bytes)
 	_write_bytes(base + ".bak", corrupt_bytes)
@@ -765,9 +708,9 @@ func _test_corrupt_slot_inspection_is_read_only() -> void:
 
 func _test_cloud_sync(fake_backend: FakeCloudBackend) -> void:
 	var slot_index: int = 0
-	var base: String = SaveManager._store.slot_path(slot_index)
+	var base: String = SaveManager._repository.store.slot_path(slot_index)
 	var cloud_name: String = LocalSaveStore.slot_filename(slot_index)
-	var staged: String = SaveManager._store._install_path(slot_index)
+	var staged: String = SaveManager._repository.store._install_path(slot_index)
 	assert(not fake_backend.download(cloud_name, staged), "Missing cloud save reported success in " + name)
 	assert(not FileAccess.file_exists(staged), "Missing cloud save created staging file in " + name)
 	var original_bytes: PackedByteArray = FileAccess.get_file_as_bytes(base)
@@ -777,7 +720,7 @@ func _test_cloud_sync(fake_backend: FakeCloudBackend) -> void:
 	var print_error_messages: bool = Engine.print_error_messages
 
 	fake_backend.upload_succeeds = false
-	SaveManager._sync_cloud_slot(slot_index)
+	SaveManager._cloud_worker.sync_slot_now(slot_index)
 	assert(_cloud_failures.back() == CloudSaveSync.Operation.UPLOAD, "Upload failure was not reported in " + name)
 	assert(FileAccess.get_file_as_bytes(base) == original_bytes, "Upload failure changed primary in " + name)
 	fake_backend.upload_succeeds = true
@@ -813,11 +756,14 @@ func _test_cloud_sync(fake_backend: FakeCloudBackend) -> void:
 	var installed: SaveData = SaveManager.get_slot_data(slot_index)
 	assert(installed.player.gold == 1, "Only changed copy lost to clock skew in " + name)
 	assert(installed.thumbnail_webp == remote_preview, "Cloud replacement lost matching preview in " + name)
-	assert(FileAccess.get_file_as_bytes(SaveManager._store.backup_path(slot_index)) == original_bytes, "Commit lost previous save in " + name)
+	assert(
+		FileAccess.get_file_as_bytes(SaveManager._repository.store.backup_path(slot_index)) == original_bytes,
+		"Commit lost previous save in " + name,
+	)
 
 	_write_snapshot(base, slot_index, 9000, 2)
 	fake_backend.upload_succeeds = false
-	SaveManager._sync_cloud_slot(slot_index)
+	SaveManager._cloud_worker.sync_slot_now(slot_index)
 	assert(_cloud_failures.back() == CloudSaveSync.Operation.UPLOAD, "Failed update was not reported in " + name)
 	fake_backend.upload_succeeds = true
 	SaveManager._recover_and_sync_slots()
@@ -917,11 +863,11 @@ func _test_cloud_discovery(backend: FakeCloudBackend) -> void:
 	data.slot_index = playthrough_id
 	data.playthrough_id = playthrough_id
 	data.save_version = SaveData.CURRENT_VERSION
-	var legacy_playthrough: String = SaveManager._store.legacy_slot_path(playthrough_id)
+	var legacy_playthrough: String = SaveManager._repository.store.legacy_slot_path(playthrough_id)
 	assert(ResourceSaver.save(data, legacy_playthrough) == OK, "Could not stage a legacy playthrough snapshot in " + name)
 	data.slot_index = legacy_copy
 	data.save_timestamp = 1
-	var legacy_path: String = SaveManager._store.legacy_slot_path(legacy_copy)
+	var legacy_path: String = SaveManager._repository.store.legacy_slot_path(legacy_copy)
 	assert(ResourceSaver.save(data, legacy_path) == OK, "Could not stage a legacy copy in " + name)
 	data.slot_index = recovery_slot
 	data.save_timestamp = 2
@@ -947,7 +893,7 @@ func _test_cloud_discovery(backend: FakeCloudBackend) -> void:
 	other_playthrough.playthrough_id = legacy_copy
 	other_playthrough.save_version = SaveData.CURRENT_VERSION
 	assert(
-		SaveSnapshotCodec.write(SaveManager._store.backup_path(legacy_copy), other_playthrough) == OK,
+		SaveSnapshotCodec.write(SaveManager._repository.store.backup_path(legacy_copy), other_playthrough) == OK,
 		"Could not stage another playthrough in a shared slot in " + name,
 	)
 	assert(SaveManager.delete_playthrough(playthrough_id), "Cannot clear isolated remote fixture in " + name)
@@ -968,7 +914,7 @@ func _test_future_versions(backend: FakeCloudBackend) -> void:
 		"[gd_resource type=\"Resource\" format=3]\n" + "[ext_resource type=\"Script\" path=\"res://tests/save_schema_v5_missing.gd\" id=\"1\"]\n"
 		+ "[resource]\nscript = ExtResource(\"1\")\nsave_version = %d\nslot_index = %d\n" % [SaveData.CURRENT_VERSION + 1, first_slot]
 	)
-	_write_bytes(SaveManager._store.backup_path(first_slot), local_future.to_utf8_buffer())
+	_write_bytes(SaveManager._repository.store.backup_path(first_slot), local_future.to_utf8_buffer())
 
 	var remote_future: SaveData = _autosave_fixture(playthrough_id, 2)
 	remote_future.save_version += 1
@@ -984,18 +930,24 @@ func _test_future_versions(backend: FakeCloudBackend) -> void:
 	SaveManager._active_playthrough = playthrough_id
 	assert(SaveManager._get_next_auto_number() == 3, "Rotation selected future snapshot in " + name)
 	SaveManager._active_playthrough = active_playthrough
-	assert(not SaveManager._store.persist(first_slot, _autosave_fixture(playthrough_id, 1)), "Future backup allowed local write in " + name)
+	assert(
+		not SaveManager._repository.store.persist(first_slot, _autosave_fixture(playthrough_id, 1)),
+		"Future backup allowed local write in " + name,
+	)
 	assert(not SaveManager._persist_and_publish_slot(second_slot, _autosave_fixture(playthrough_id, 2)), "Future cloud copy allowed write in " + name)
 	await SaveManager.wait_for_cloud_writes()
 	assert(backend.remote_saves[cloud_filename] == future_bytes, "Future cloud copy was overwritten in " + name)
-	assert(not FileAccess.file_exists(SaveManager._store.slot_path(second_slot)), "Future cloud version was installed in " + name)
-	assert(FileAccess.file_exists(SaveManager._store.backup_path(first_slot)), "Future local backup was removed in " + name)
+	assert(not FileAccess.file_exists(SaveManager._repository.store.slot_path(second_slot)), "Future cloud version was installed in " + name)
+	assert(FileAccess.file_exists(SaveManager._repository.store.backup_path(first_slot)), "Future local backup was removed in " + name)
 
 	backend.remote_saves.erase(cloud_filename)
 	assert(not SaveManager._can_write_slot(second_slot), "Protected slot did not wait for revalidation in " + name)
 	await SaveManager.wait_for_cloud_writes()
 	assert(SaveManager._can_write_slot(second_slot), "Rotation stayed blocked after future cloud copy was removed in " + name)
-	assert(LocalSaveStore.remove_if_present(SaveManager._store.backup_path(first_slot)), "Could not clear isolated future local snapshot in " + name)
+	assert(
+		LocalSaveStore.remove_if_present(SaveManager._repository.store.backup_path(first_slot)),
+		"Could not clear isolated future local snapshot in " + name,
+	)
 
 
 func _test_account_directories() -> void:
@@ -1003,14 +955,17 @@ func _test_account_directories() -> void:
 	var first_account: String = LocalSaveStore.directory_for_account(76561198000000001)
 	var second_account: String = LocalSaveStore.directory_for_account(76561198000000002)
 	assert(first_account != second_account and guest_directory != first_account, "Save paths share an account in " + name)
-	var original_bytes: PackedByteArray = FileAccess.get_file_as_bytes(SaveManager._store.slot_path(0))
+	var original_bytes: PackedByteArray = FileAccess.get_file_as_bytes(SaveManager._repository.store.slot_path(0))
 	var first_store: LocalSaveStore = LocalSaveStore.new(first_account)
 	var second_store: LocalSaveStore = LocalSaveStore.new(second_account)
 	assert(DirAccess.make_dir_recursive_absolute(first_account) == OK, "Could not create account directory in " + name)
 	assert(first_store.read_slot(0) == null, "Account saw unassigned local save in " + name)
 	_write_snapshot(first_store.slot_path(0), 0, 1)
 	assert(second_store.read_slot(0) == null, "Account saw another account's save in " + name)
-	assert(FileAccess.get_file_as_bytes(SaveManager._store.slot_path(0)) == original_bytes, "Account isolation changed guest data in " + name)
+	assert(
+		FileAccess.get_file_as_bytes(SaveManager._repository.store.slot_path(0)) == original_bytes,
+		"Account isolation changed guest data in " + name,
+	)
 
 
 func _autosave_fixture(playthrough_id: int, auto_number: int) -> SaveData:
@@ -1024,7 +979,7 @@ func _autosave_fixture(playthrough_id: int, auto_number: int) -> SaveData:
 
 
 func _test_cloud_commit_failure(slot_index: int, original_bytes: PackedByteArray) -> void:
-	var backup: String = SaveManager._store.backup_path(slot_index)
+	var backup: String = SaveManager._repository.store.backup_path(slot_index)
 	assert(LocalSaveStore.remove_if_present(backup), "Cannot clear backup fixture in " + name)
 	assert(DirAccess.make_dir_absolute(backup) == OK, "Cannot block backup destination in " + name)
 	var blocker: String = backup.path_join("blocker")
@@ -1035,22 +990,28 @@ func _test_cloud_commit_failure(slot_index: int, original_bytes: PackedByteArray
 	await SaveManager.wait_for_cloud_writes()
 	Engine.print_error_messages = print_error_messages
 	assert(_cloud_failures.back() == CloudSaveSync.Operation.DOWNLOAD, "Failed commit was not reported in " + name)
-	assert(FileAccess.get_file_as_bytes(SaveManager._store.slot_path(slot_index)) == original_bytes, "Failed commit changed primary in " + name)
-	assert(not FileAccess.file_exists(SaveManager._store._install_path(slot_index)), "Failed commit left staging file in " + name)
+	assert(
+		FileAccess.get_file_as_bytes(SaveManager._repository.store.slot_path(slot_index)) == original_bytes,
+		"Failed commit changed primary in " + name,
+	)
+	assert(not FileAccess.file_exists(SaveManager._repository.store._install_path(slot_index)), "Failed commit left staging file in " + name)
 	assert(DirAccess.remove_absolute(blocker) == OK, "Cannot clear backup blocker in " + name)
 	assert(DirAccess.remove_absolute(backup) == OK, "Cannot clear blocked backup destination in " + name)
 
 
 func _test_local_commit_keeps_previous_save() -> void:
 	var slot_index: int = 0
-	var base: String = SaveManager._store.slot_path(slot_index)
+	var base: String = SaveManager._repository.store.slot_path(slot_index)
 	var original_bytes: PackedByteArray = FileAccess.get_file_as_bytes(base)
 	var data: SaveData = SaveData.new()
 	data.slot_index = slot_index
 	data.save_timestamp = 50000
-	assert(SaveManager._store.persist(slot_index, data), "Local write failed in " + name)
+	assert(SaveManager._repository.store.persist(slot_index, data), "Local write failed in " + name)
 	assert(SaveManager.get_slot_data(slot_index).save_timestamp == 50000, "Local write did not install snapshot in " + name)
-	assert(FileAccess.get_file_as_bytes(SaveManager._store.backup_path(slot_index)) == original_bytes, "Local write lost previous save in " + name)
+	assert(
+		FileAccess.get_file_as_bytes(SaveManager._repository.store.backup_path(slot_index)) == original_bytes,
+		"Local write lost previous save in " + name,
+	)
 
 
 func _test_backup_rotation() -> void:

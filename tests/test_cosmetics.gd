@@ -209,7 +209,7 @@ func _test_ids_survive_save_slot() -> void:
 	data.player.acquired_cosmetic_ids = controller.get_acquired_ids()
 	data.player.equipped_ids = controller.get_equipped_ids()
 
-	var err: Error = SaveSnapshotCodec.write(SaveManager._store.slot_path(TEST_SLOT), data)
+	var err: Error = SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(TEST_SLOT), data)
 	assert(err == OK, "Cosmetics test: failed writing slot fixture")
 
 	var loaded: SaveData = SaveManager.get_slot_data(TEST_SLOT)
@@ -267,7 +267,7 @@ func _test_assets_sorted_by_price() -> void:
 
 
 func _backup_slot() -> void:
-	var base: String = SaveManager._store.slot_path(TEST_SLOT)
+	var base: String = SaveManager._repository.store.slot_path(TEST_SLOT)
 	_slot_backup = { }
 	if FileAccess.file_exists(base):
 		_slot_backup["base"] = FileAccess.get_file_as_bytes(base)
@@ -276,7 +276,7 @@ func _backup_slot() -> void:
 
 
 func _restore_slot() -> void:
-	var base: String = SaveManager._store.slot_path(TEST_SLOT)
+	var base: String = SaveManager._repository.store.slot_path(TEST_SLOT)
 
 	for suffix: String in ["", ".bak"]:
 		var path: String = base + suffix
