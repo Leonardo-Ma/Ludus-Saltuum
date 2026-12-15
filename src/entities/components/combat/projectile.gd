@@ -125,7 +125,7 @@ func _accepts_reflected_target(defender: Node3D) -> bool:
 
 
 func _reflect(delivered_attack: Attack) -> void:
-	if is_queued_for_deletion():
+	if not is_inside_tree() or is_queued_for_deletion():
 		return
 	var direction: Vector3 = -_velocity.normalized()
 	var shooter: Node3D = instance_from_id(_original_shooter_id) if is_instance_id_valid(_original_shooter_id) else null
