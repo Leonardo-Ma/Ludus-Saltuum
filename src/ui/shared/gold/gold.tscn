@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dpycc3rysdgp2"]
 
-[ext_resource type="Script" uid="uid://ckmipf2d40cqd" path="res://src/ui/hud/collectibles/gold.gd" id="1_015so"]
+[ext_resource type="Script" uid="uid://ckmipf2d40cqd" path="res://src/ui/shared/gold/gold.gd" id="1_015so"]
 [ext_resource type="Texture2D" uid="uid://bmdg7sc3tlyrv" path="res://src/icons/16x16/coins.png" id="2_chsv5"]
 
 [node name="Gold" type="HBoxContainer" unique_id=694921832]

@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bmdg7sc3tlyrv" path="res://src/icons/16x16/coins.png" id="2_hlo15"]
 [ext_resource type="Environment" uid="uid://dsshmu8vrps28" path="res://src/environment/world_environment_settings.tres" id="3_k5mty"]
 [ext_resource type="PackedScene" uid="uid://be0irpnf8gbb" path="res://src/ui/menus/cosmetics_menu/cosmetic_preview.tscn" id="3_pf6m2"]
-[ext_resource type="Script" uid="uid://bukngg3g2rqfr" path="res://src/ui/menus/cosmetics_menu/buy_cosmetic.gd" id="7_3q51y"]
+[ext_resource type="Script" uid="uid://bukngg3g2rqfr" path="res://src/ui/menus/cosmetics_menu/buy_cosmetic_button.gd" id="7_3q51y"]
 [ext_resource type="Texture2D" uid="uid://dtv1qvjg5f6xo" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/user_check.png" id="7_ampx7"]
 [ext_resource type="Texture2D" uid="uid://r8ac5it4c01m" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/tick.png" id="8_ampx7"]
 [ext_resource type="Texture2D" uid="uid://8oobpjog6je2" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/12_misc/five_pointed_star.png" id="10_perfect"]

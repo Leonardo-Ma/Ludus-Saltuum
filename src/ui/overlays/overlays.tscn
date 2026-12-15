@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dqfohd0kkv7ym" path="res://src/ui/overlays/cosmetic_available/cosmetic_available_overlay.tscn" id="6_s544n"]
 [ext_resource type="PackedScene" uid="uid://cw4qfdu6bkinv" path="res://src/ui/overlays/environment_fade/environment_fade_overlay.tscn" id="7_environment_fade"]
 [ext_resource type="Shader" uid="uid://m7q6b1o24sb8" path="res://src/ui/overlays/low_health/low_health_overlay.gdshader" id="8_damage_shader"]
-[ext_resource type="Script" uid="uid://bf7jy2lb16nyg" path="res://src/ui/overlays/damage_overlay.gd" id="9_damage_script"]
+[ext_resource type="Script" uid="uid://bf7jy2lb16nyg" path="res://src/ui/overlays/damage/damage_overlay.gd" id="9_damage_script"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_tacig"]
 shader = ExtResource("2_fysoe")

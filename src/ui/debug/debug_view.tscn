@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://ceqteh34sypae"]
 
-[ext_resource type="Script" uid="uid://c6lqd8lydwydg" path="res://src/ui/debug/debug_label.gd" id="1_2eafd"]
+[ext_resource type="Script" uid="uid://c6lqd8lydwydg" path="res://src/ui/debug/player_debug_label.gd" id="1_2eafd"]
 [ext_resource type="Script" uid="uid://4fw4r1uhtus1" path="res://src/ui/debug/debug_view.gd" id="1_nofc5"]
-[ext_resource type="PackedScene" uid="uid://dc4emcvac7toq" path="res://src/ui/menus/shared/prompt_icon.tscn" id="3_prompt"]
+[ext_resource type="PackedScene" uid="uid://dc4emcvac7toq" path="res://src/ui/shared/prompt_icon.tscn" id="3_prompt"]
 [ext_resource type="Script" uid="uid://db7gd3lfce2g1" path="res://src/ui/debug/chunk_history_tree.gd" id="4_history_tree"]
 
 [node name="DebugInterface" type="Control" unique_id=1005611581]

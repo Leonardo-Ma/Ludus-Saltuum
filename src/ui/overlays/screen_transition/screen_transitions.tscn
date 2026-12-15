@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cfsonxjpfuvyn"]
 
-[ext_resource type="Script" uid="uid://ceh1otrty1bax" path="res://src/ui/helpers/screen_transitions.gd" id="1_transitions"]
-[ext_resource type="Script" uid="uid://d28a1awlw52ux" path="res://src/ui/overlays/screen_transition_view.gd" id="2_view"]
+[ext_resource type="Script" uid="uid://ceh1otrty1bax" path="res://src/ui/overlays/screen_transition/screen_transitions.gd" id="1_transitions"]
+[ext_resource type="Script" uid="uid://d28a1awlw52ux" path="res://src/ui/overlays/screen_transition/screen_transition_view.gd" id="2_view"]
 [ext_resource type="Shader" uid="uid://dhe5klh4woj7v" path="res://src/ui/overlays/screen_transition/screen_transition.gdshader" id="3_shader"]
 [ext_resource type="Resource" uid="uid://blttb8in3ra0c" path="res://src/ui/overlays/screen_transition/resources/diamond_light_blue.tres" id="4_preview"]
 

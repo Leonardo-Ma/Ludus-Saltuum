@@ -7,7 +7,7 @@ extends Control
 @onready var power_ups: PowerUpView = %PowerUps
 @onready var _score: ScoreView = %Score
 @onready var _gold: GoldView = %Gold
-@onready var _return_progress: ReturnCheckpointIndicator = %ReturnCheckpoingProgress
+@onready var _return_progress: ReturnCheckpointIndicator = %ReturnCheckpointProgress
 
 @onready var _jump_instructions: HBoxContainer = %JumpInstructions
 @onready var _attack_instructions: HBoxContainer = %AttackInstructions

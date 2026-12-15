@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://l8tfyp2lpc7o"]
 
-[ext_resource type="PackedScene" uid="uid://cl08sw3u54ny7" path="res://src/ui/hud/healthbar.tscn" id="1_jreyb"]
+[ext_resource type="PackedScene" uid="uid://cl08sw3u54ny7" path="res://src/ui/hud/healthbar/healthbar.tscn" id="1_jreyb"]
 [ext_resource type="Theme" uid="uid://cikfldg8du084" path="res://src/ui/themes/base_theme.tres" id="1_up44w"]
 [ext_resource type="Script" uid="uid://c1nea7ynodcea" path="res://src/ui/hud/hud.gd" id="2_6kydk"]
-[ext_resource type="PackedScene" uid="uid://bgc5cfaenuqdj" path="res://src/ui/shared/score.tscn" id="5_58h30"]
-[ext_resource type="PackedScene" uid="uid://dpycc3rysdgp2" path="res://src/ui/shared/gold.tscn" id="6_u7jpa"]
+[ext_resource type="PackedScene" uid="uid://bgc5cfaenuqdj" path="res://src/ui/shared/score/score.tscn" id="5_58h30"]
+[ext_resource type="PackedScene" uid="uid://dpycc3rysdgp2" path="res://src/ui/shared/gold/gold.tscn" id="6_u7jpa"]
 [ext_resource type="Script" uid="uid://n1strmrhwjlu" path="res://src/ui/hud/skills/skills_view.gd" id="7_8stm2"]
 [ext_resource type="PackedScene" uid="uid://4dnhjq8r5f03" path="res://src/ui/hud/power_ups/powerup.tscn" id="7_qtkbr"]
 [ext_resource type="Script" uid="uid://cb1h0wlra5gti" path="res://src/ui/hud/power_ups/power_up_view.gd" id="7_raafm"]
-[ext_resource type="PackedScene" uid="uid://dc4emcvac7toq" path="res://src/ui/menus/shared/prompt_icon.tscn" id="11_i2hmd"]
+[ext_resource type="PackedScene" uid="uid://dc4emcvac7toq" path="res://src/ui/shared/prompt_icon.tscn" id="11_i2hmd"]
 [ext_resource type="Texture2D" uid="uid://bfcny5u3eltby" path="res://src/ui/assets/kenney_input-prompts/generic_double/generic_joystick_horizontal.png" id="12_g2kha"]
 [ext_resource type="Texture2D" uid="uid://bgf4oeuykl8jh" path="res://src/ui/assets/kenney_input-prompts/keyboard_and_mouse_double/mouse/mouse_left.png" id="12_tvn8q"]
 [ext_resource type="Texture2D" uid="uid://cn5mglaiekqhk" path="res://src/ui/assets/kenney_input-prompts/keyboard_and_mouse_double/keyboard_space_outline.png" id="12_xy2nf"]
@@ -26,7 +26,7 @@
 [ext_resource type="Texture2D" uid="uid://c4y8ya2dgjd25" path="res://src/ui/assets/kenney_input-prompts/xbox_series_double/shoulder/xbox_rt_outline.png" id="21_t5oo3"]
 [ext_resource type="Texture2D" uid="uid://d1aopeglq7q3y" path="res://src/ui/assets/kenney_input-prompts/sticks/stick_right.png" id="22_t210l"]
 [ext_resource type="Texture2D" uid="uid://bx6r2tioul5ru" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/6_buildings/flag.png" id="23_lb1pd"]
-[ext_resource type="Script" uid="uid://bx8ndl4mu55c6" path="res://src/ui/hud/return_checkpoing_indicator.gd" id="25_air4j"]
+[ext_resource type="Script" uid="uid://bx8ndl4mu55c6" path="res://src/ui/hud/return_checkpoint_indicator.gd" id="25_air4j"]
 [ext_resource type="Texture2D" uid="uid://btbdty1xbpcap" path="res://src/ui/assets/kenney_input-prompts/flairs_double/flair_arrow_3.png" id="25_gcgkn"]
 [ext_resource type="Texture2D" uid="uid://ckvy8vbccihmw" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/12_misc/loading-dots.png" id="25_lb1pd"]
 [ext_resource type="Texture2D" uid="uid://hkpp00p7jfd2" path="res://src/ui/assets/kenney_input-prompts/keyboard_and_mouse_double/letters/keyboard_i_outline.png" id="26_a7l5u"]
@@ -403,7 +403,7 @@ texture = ExtResource("28_58h30")
 action = &"return_to_checkpoint"
 metadata/_edit_group_ = true
 
-[node name="ReturnCheckpoingProgress" type="TextureProgressBar" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/ReturnCheckpoint/PromptsPanel/X" unique_id=603943047]
+[node name="ReturnCheckpointProgress" type="TextureProgressBar" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/ReturnCheckpoint/PromptsPanel/X" unique_id=603943047]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

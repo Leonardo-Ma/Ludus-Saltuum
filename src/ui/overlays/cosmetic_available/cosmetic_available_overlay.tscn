@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dqfohd0kkv7ym"]
 
-[ext_resource type="Script" uid="uid://dxtln5h731uf6" path="res://src/ui/overlays/cosmetic_available_overlay.gd" id="1_8g1pi"]
+[ext_resource type="Script" uid="uid://dxtln5h731uf6" path="res://src/ui/overlays/cosmetic_available/cosmetic_available_overlay.gd" id="1_8g1pi"]
 [ext_resource type="Texture2D" uid="uid://cwejxclveih44" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/pause.png" id="2_8ss4w"]
-[ext_resource type="PackedScene" uid="uid://dc4emcvac7toq" path="res://src/ui/menus/shared/prompt_icon.tscn" id="3_knmme"]
+[ext_resource type="PackedScene" uid="uid://dc4emcvac7toq" path="res://src/ui/shared/prompt_icon.tscn" id="3_knmme"]
 [ext_resource type="Texture2D" uid="uid://bqulx5utcm8jk" path="res://src/ui/assets/kenney_input-prompts/keyboard_and_mouse_double/keyboard_escape_outline.png" id="4_knmme"]
 
 [node name="CosmeticAvailableOverlay" type="PanelContainer" unique_id=2126949261]

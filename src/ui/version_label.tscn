@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bq1ecmltuj6nk"]
 
-[ext_resource type="Script" uid="uid://lnlr2embnblu" path="res://src/ui/menus/main_menu/version_label.gd" id="1_os4u2"]
+[ext_resource type="Script" uid="uid://lnlr2embnblu" path="res://src/ui/version_label.gd" id="1_os4u2"]
 
 [node name="VersionLabel" type="Label" unique_id=854464690]
 self_modulate = Color(0.30859375, 0.30859375, 0.30859375, 1)

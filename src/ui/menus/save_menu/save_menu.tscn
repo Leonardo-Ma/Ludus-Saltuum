@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://d4mpox43403tw" path="res://src/icons/16x16/folder.png" id="8_tdy6s"]
 [ext_resource type="Script" uid="uid://ub8d45k5dxpl" path="res://src/ui/menus/save_menu/open_save_folder.gd" id="9_xy6o5"]
 [ext_resource type="Script" uid="uid://b7vbaifph2qh7" path="res://src/ui/menus/save_menu/play_button.gd" id="10_button"]
-[ext_resource type="Script" uid="uid://bv36tci0xuy2r" path="res://src/ui/helpers/focus_scroll_container.gd" id="11_focus_scroll"]
+[ext_resource type="Script" uid="uid://bv36tci0xuy2r" path="res://src/ui/shared/focus_scroll_container.gd" id="11_focus_scroll"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_history"]
 content_margin_left = 5.0

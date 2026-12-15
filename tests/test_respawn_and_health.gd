@@ -310,7 +310,7 @@ func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar, ui: UIView) -
 	var transitions: ScreenTransitions = ui.get_node(^"%ScreenTransitions")
 	var transition: ScreenTransitionView = transitions.get_node(^"%ScreenTransitionOverlay")
 	var transition_material: ShaderMaterial = transition.material
-	var indicator: ReturnCheckpointIndicator = hud.get_node(^"%ReturnCheckpoingProgress")
+	var indicator: ReturnCheckpointIndicator = hud.get_node(^"%ReturnCheckpointProgress")
 
 	_send_checkpoint_key(true)
 	await _wait(0.1)

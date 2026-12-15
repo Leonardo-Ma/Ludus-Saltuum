@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://hbi1r0khsj42" path="res://src/ui/menus/settings_menu/key_bindings/key_bindings_panel.gd" id="1_kbp"]
 [ext_resource type="PackedScene" uid="uid://di80ffb0v6qrw" path="res://src/ui/menus/settings_menu/key_bindings/rebinding_row.tscn" id="2_kbp"]
-[ext_resource type="Script" uid="uid://bv36tci0xuy2r" path="res://src/ui/helpers/focus_scroll_container.gd" id="3_focus_scroll"]
+[ext_resource type="Script" uid="uid://bv36tci0xuy2r" path="res://src/ui/shared/focus_scroll_container.gd" id="3_focus_scroll"]
 
 [node name="KeyBindingsPanel" type="VBoxContainer" unique_id=200001]
 process_mode = 3

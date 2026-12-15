@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://brn05ma7gm5a0"]
 
-[ext_resource type="PackedScene" uid="uid://dc4emcvac7toq" path="res://src/ui/menus/shared/prompt_icon.tscn" id="1_icon"]
+[ext_resource type="PackedScene" uid="uid://dc4emcvac7toq" path="res://src/ui/shared/prompt_icon.tscn" id="1_icon"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
 bg_color = Color(0.065, 0.09, 0.11, 0.95)

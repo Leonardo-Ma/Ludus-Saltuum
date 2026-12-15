@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ScreenTransitionPreset" format=3 uid="uid://g1hi6dfwtoic"]
 
-[ext_resource type="Script" uid="uid://dwupoiwf8nobu" path="res://src/ui/overlays/screen_transition/helpers/screen_transition_preset.gd" id="1_4riu8"]
+[ext_resource type="Script" uid="uid://dwupoiwf8nobu" path="res://src/ui/overlays/screen_transition/screen_transition_preset.gd" id="1_4riu8"]
 
 [sub_resource type="Gradient" id="Gradient_r6sjm"]
 

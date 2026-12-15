@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b1o8u6ohbpsd3"]
 
-[ext_resource type="Script" uid="uid://cu4tebx0pja7l" path="res://src/ui/menus/settings_menu/credits/helpers/credit_section_view.gd" id="1_jxr13"]
+[ext_resource type="Script" uid="uid://cu4tebx0pja7l" path="res://src/ui/menus/settings_menu/credits/views/credit_section_view.gd" id="1_jxr13"]
 [ext_resource type="PackedScene" uid="uid://b57tusshlvgh" path="res://src/ui/menus/settings_menu/credits/screens/credit_person_view.tscn" id="2_kvdps"]
 [ext_resource type="PackedScene" uid="uid://bfm1ux1aiwo3q" path="res://src/ui/menus/settings_menu/credits/screens/credit_asset_view.tscn" id="3_twa3p"]
 
