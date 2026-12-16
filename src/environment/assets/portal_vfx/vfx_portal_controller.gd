@@ -50,7 +50,6 @@ extends Node3D
 	set(v):
 		primary_color = v
 		if _check_mesh():
-			light.light_color = primary_color
 			set_portal_param("primary_color", primary_color)
 			particles.material_override.albedo_color = primary_color * emission_strength
 
@@ -107,7 +106,6 @@ extends Node3D
 	set(v):
 		open_amount = v
 		if _check_mesh():
-			light.omni_range = pow(open_amount, 0.4) * 5.0
 			if open_amount == 0.0:
 				particles.hide()
 			else:
@@ -251,7 +249,6 @@ extends Node3D
 @onready var glow_mesh: MeshInstance3D = $GlowMesh
 @onready var stencil_mesh: MeshInstance3D = $StencilMesh
 @onready var particles: GPUParticles3D = $GPUParticles3D
-@onready var light: OmniLight3D = $OmniLight3D
 @onready var anim: AnimationPlayer = $AnimationPlayer
 
 
@@ -261,7 +258,7 @@ func _check_anim() -> void:
 
 
 func _check_mesh() -> bool:
-	if portal_mesh and glow_mesh and stencil_mesh and particles and light:
+	if portal_mesh and glow_mesh and stencil_mesh and particles:
 		return true
 	return false
 

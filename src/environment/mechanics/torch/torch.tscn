@@ -117,5 +117,5 @@ mesh = SubResource("ArrayMesh_onvly")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1858661364]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, -2.2204457e-14, 0, 2.2204457e-14, 1, 0, -0.0010038732, 0.002272114)
+transform = Transform3D(0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0, -0.0010038732, 0.002272114)
 light_color = Color(1, 1, 0.40392157, 1)
