@@ -1,24 +1,20 @@
 extends Area3D
 
-## Tracks the controlled body and recovers players and vehicles crossing the fall plane
+## Tracks the controlled body, damages falling players and recovers players and vehicles
 
 const FALL_RECOVERY_DELAY: float = 2.0
 
 # TODO Check if this is best approach
 @export var attack: Attack
-## The distance below the current checkpoint before the player dies
+## Distance below the current checkpoint where fall recovery starts
 @export var fall_margin: float = 30.0
-@export var hitbox_collision_shape_3d: CollisionShape3D
 
 ## Entity to be followed for fall boundary tracking; set via controlled_entity_changed
 var target: Node3D
 
-@onready var _hitbox: Hitbox = %Hitbox
-
 
 func _ready() -> void:
-	assert(hitbox_collision_shape_3d and attack, "Hitbox shape or attack missing in " + name)
-	_hitbox.attack = attack
+	assert(attack, "Fall attack missing in " + name)
 	set_physics_process(false)
 	body_entered.connect(_on_body_entered)
 	CheckpointManager.checkpoint_activated.connect(_on_checkpoint_changed)
@@ -36,6 +32,9 @@ func _physics_process(_delta: float) -> void:
 
 	global_position.x = target.global_position.x
 	global_position.z = target.global_position.z
+	# Small or fast bodies can pass through the overlap shape in one physics step
+	if target.global_position.y <= global_position.y:
+		_try_recover_target()
 
 
 func _refresh_height() -> void:
@@ -57,7 +56,6 @@ func _on_controlled_entity_changed(entity: Node3D) -> void:
 	if target != null:
 		_refresh_height()
 	set_physics_process(target != null)
-	hitbox_collision_shape_3d.set_deferred(&"disabled", target == null)
 
 
 func _on_body_entered(body: Node3D) -> void:
@@ -66,8 +64,19 @@ func _on_body_entered(body: Node3D) -> void:
 
 func _recover_body(body: Node3D) -> void:
 	if body == target and is_instance_valid(body):
-		ControlledEntityEvents.request_respawn(FALL_RECOVERY_DELAY, CheckpointManager.get_respawn_transform())
+		_try_recover_target()
 	elif body is PlayerCar:
 		# TODO Verify that pushed cars can always recover before they softlock a route
 		var car: PlayerCar = body
 		car.recover_unattended()
+
+
+func _try_recover_target() -> void:
+	if not ControlledEntityEvents.can_request_recovery():
+		return
+	if target is PlayerEntity:
+		var player: PlayerEntity = target
+		player.health.take_damage(attack)
+		if player.health.current_health <= 0:
+			return
+	ControlledEntityEvents.request_respawn(FALL_RECOVERY_DELAY, CheckpointManager.get_respawn_transform())

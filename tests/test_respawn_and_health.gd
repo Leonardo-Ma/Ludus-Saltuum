@@ -5,10 +5,12 @@ extends ProjectTest
 const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const CAR_SCENE: PackedScene = preload("uid://c3c0sejgavc7h") # car.tscn
 const BOUNDARY_SCENE: PackedScene = preload("uid://cf5ku6le2d84s") # floor_level_boundary.tscn
+const SHRINK: ChangeSizeStatus = preload("uid://b86rvjt6lasya") # shrink.tres
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const ENEMY_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
 const BARBARIAN_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 const MAGE_DEFINITION: EnemyDefinition = preload("uid://bs2nf1swis8cm") # skeleton_mage_definition.tres
+const FALL_DAMAGE: int = 10
 
 var _death_count: int = 0
 
@@ -43,6 +45,7 @@ func run_tests() -> void:
 	ApplicationStateManager.request_play_from_save()
 	await _test_first_death(player, boundary)
 	await _test_overlapping_respawns(player, transition)
+	await _test_shrunk_player_falls(player, boundary)
 	await _test_vehicle_falls(player, car, boundary)
 	ui.queue_free()
 	await get_tree().process_frame
@@ -211,11 +214,11 @@ func _test_first_death(player: PlayerEntity, boundary: Area3D) -> void:
 	assert(not CheckpointManager.has_active_checkpoint(), "Expected an unset checkpoint in " + name)
 	assert(CheckpointManager.get_respawn_transform().is_equal_approx(player.starting_transform), "Missing authored fall fallback in " + name)
 	assert(is_equal_approx(boundary.global_position.y, player.starting_transform.origin.y - 30.0), "Fall plane did not initialize in " + name)
-	var lethal: Attack = Attack.new()
-	lethal.hitkill = true
-	player.global_position.x += 5.0
+	player.health.current_health = FALL_DAMAGE
+	player.global_position = Vector3(player.global_position.x + 5.0, boundary.global_position.y - 1.0, player.global_position.z)
 	movement.apply_knockback(Vector3.RIGHT * 8.0)
-	player.health.take_damage(lethal)
+	await _wait(0.1)
+	assert(player.health.current_health == 0 and not player.is_respawning, "Lethal fall bypassed the death sequence in " + name)
 	assert(not movement.has_knockback(), "Death retained knockback in " + name)
 	assert(not input.is_processing_input(), "Dead player retained input in " + name)
 	await _wait(6.8)
@@ -270,6 +273,51 @@ func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransiti
 	player.finish_load()
 	assert(not movement.has_knockback(), "Load retained knockback in " + name)
 	landing_floor.queue_free()
+
+
+func _test_shrunk_player_falls(player: PlayerEntity, boundary: Area3D) -> void:
+	var base_scale: Vector3 = player.scale
+	var recovery_delays: Array[float] = []
+	var recovery_destinations: Array[Vector3] = []
+	var on_respawning: Callable = func(delay: float) -> void:
+		recovery_delays.append(delay)
+	var on_arrival: Callable = func() -> void:
+		recovery_destinations.append(player.global_position)
+	ControlledEntityEvents.player_respawning.connect(on_respawning)
+	ControlledEntityEvents.player_respawn_arrived.connect(on_arrival)
+	for attempt: int in 2:
+		if attempt == 1:
+			var checkpoint: Transform3D = player.starting_transform.translated(Vector3(4.0, 5.0, 0.0))
+			CheckpointManager.restore_checkpoint(CheckpointSaveData.WORLD_CHECKPOINT_KEY, checkpoint)
+		var destination: Vector3 = CheckpointManager.get_respawn_position()
+		player.global_position = destination
+		player.velocity = Vector3.ZERO
+		player.set_physics_process(false)
+		player.status_manager.apply_status(SHRINK)
+		await _wait(PlayerSizeController.RESIZE_DURATION + 0.1)
+		assert(player.scale.is_equal_approx(base_scale * SHRINK.scale_factor), "Player did not finish shrinking in " + name)
+		assert(recovery_delays.size() == attempt, "Shrink above fall plane started recovery in " + name)
+		var health_before_fall: int = player.health.current_health
+
+		# Move one meter on the first physics step so the reduced collider skips the overlap slab
+		player.global_position.y = boundary.global_position.y + 0.5
+		player.velocity = Vector3.DOWN * Engine.physics_ticks_per_second
+		player.set_physics_process(true)
+		await _wait(0.2)
+		assert(player.global_position.y < boundary.global_position.y, "Shrunk player did not cross the fall plane in " + name)
+		assert(player.is_respawning, "Shrunk player skipped fall recovery in " + name)
+		assert(player.health.current_health == health_before_fall - FALL_DAMAGE, "Shrunk fall did not apply fall damage in " + name)
+		assert(recovery_delays.size() == attempt + 1, "Fall started more than one recovery in " + name)
+		var recovery_delay: float = recovery_delays[attempt]
+		await _wait(recovery_delay + maxf(recovery_delay / 2.0, ControlledEntityEvents.RESPAWN_FADE_DURATION))
+		assert(recovery_destinations.size() == attempt + 1, "Shrunk fall recovery did not arrive once in " + name)
+		assert(recovery_destinations[attempt].is_equal_approx(destination), "Shrunk player missed fall recovery destination in " + name)
+		assert(player.status_manager.get_active_statuses().is_empty(), "Fall recovery retained shrink in " + name)
+		assert(player.health.current_health == health_before_fall - FALL_DAMAGE, "Fall recovery changed health again in " + name)
+		assert(not player.is_respawning and recovery_delays.size() == attempt + 1, "Shrunk fall recovery did not finish once in " + name)
+	CheckpointManager.reset_checkpoint()
+	ControlledEntityEvents.player_respawning.disconnect(on_respawning)
+	ControlledEntityEvents.player_respawn_arrived.disconnect(on_arrival)
 
 
 func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar, boundary: Area3D) -> void:

@@ -59,7 +59,7 @@ func get_hold_time_left() -> float:
 func _can_start_return() -> bool:
 	return (
 		ControlledEntityEvents.controlled_entity == _body and ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING)
-		and CheckpointManager.has_active_checkpoint() and ControlledEntityEvents.can_request_checkpoint_return()
+		and CheckpointManager.has_active_checkpoint() and ControlledEntityEvents.can_request_recovery()
 	)
 
 

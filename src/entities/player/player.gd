@@ -84,8 +84,8 @@ func respawn(delay: float, target_transform: Transform3D, is_death: bool = false
 	_player_respawn_controller.respawn(delay, target_transform, is_death)
 
 
-## Reports whether this body can accept a manual checkpoint return
-func can_return_to_checkpoint() -> bool:
+## Reports whether this body can accept fall recovery or manual checkpoint return
+func can_recover() -> bool:
 	return state == PlayerState.ACTIVE and health.current_health > 0
 
 

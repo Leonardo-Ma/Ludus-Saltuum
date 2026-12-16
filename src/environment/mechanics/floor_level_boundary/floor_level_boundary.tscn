@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://dm0m5bu51w0fd" path="res://src/environment/mechanics/floor_level_boundary/floor_level_boundary.gd" id="1_g6x07"]
 [ext_resource type="Script" uid="uid://cxqsapbic2imr" path="res://src/entities/components/combat/attack.gd" id="2_g6x07"]
-[ext_resource type="Script" uid="uid://csig12422io62" path="res://src/entities/components/combat/hitbox.gd" id="2_ojqax"]
 
 [sub_resource type="Resource" id="Resource_g6x07"]
 script = ExtResource("2_g6x07")
@@ -12,23 +11,11 @@ metadata/_custom_type_script = "uid://cxqsapbic2imr"
 [sub_resource type="BoxShape3D" id="BoxShape3D_g6x07"]
 size = Vector3(100, 0.1, 100)
 
-[node name="FloorLevelBoundary" type="Area3D" unique_id=444006995 node_paths=PackedStringArray("hitbox_collision_shape_3d")]
+[node name="FloorLevelBoundary" type="Area3D" unique_id=444006995]
 collision_mask = 3
 script = ExtResource("1_g6x07")
 attack = SubResource("Resource_g6x07")
-hitbox_collision_shape_3d = NodePath("Hitbox/CollisionShape3D")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=74139295]
 shape = SubResource("BoxShape3D_g6x07")
-debug_color = Color(0.9764706, 0, 0, 1)
-
-[node name="Hitbox" type="Area3D" parent="." unique_id=982130054]
-unique_name_in_owner = true
-collision_layer = 32768
-collision_mask = 0
-script = ExtResource("2_ojqax")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox" unique_id=741375312]
-shape = SubResource("BoxShape3D_g6x07")
-disabled = true
 debug_color = Color(0.9764706, 0, 0, 1)
