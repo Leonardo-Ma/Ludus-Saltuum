@@ -12,12 +12,24 @@ metadata/_custom_type_script = "uid://cxqsapbic2imr"
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4hukf"]
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lava"]
+albedo_color = Color(1, 0.32, 0.05, 1)
+emission_enabled = true
+emission = Color(1, 0.28, 0, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_lava"]
+material = SubResource("StandardMaterial3D_lava")
+
 [node name="RisingLava" type="Area3D" unique_id=30082993 node_paths=PackedStringArray("hitbox_shape")]
+collision_layer = 0
+collision_mask = 6
 script = ExtResource("1_cdi7l")
 attack = SubResource("Resource_cdi7l")
 hitbox_shape = NodePath("Hitbox/CollisionShape3D")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1905279518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("BoxShape3D_4hukf")
 
 [node name="Hitbox" type="Area3D" parent="." unique_id=477411676]
@@ -27,4 +39,11 @@ collision_mask = 0
 script = ExtResource("1_6vcg2")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hitbox" unique_id=100566925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("BoxShape3D_4hukf")
+disabled = true
+
+[node name="LavaSurface" type="MeshInstance3D" parent="." unique_id=1878047811]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lava")
