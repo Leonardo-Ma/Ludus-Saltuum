@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://bb8tnq200gex"]
+
+[ext_resource type="Script" uid="uid://wayefwgv2ebr" path="res://src/environment/mechanics/launch_pad/launch_pad.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dtx60jfgyt7mo" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_arrow_2x2x1_blue.fbx" id="2_visual"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger"]
+size = Vector3(2, 0.5, 2)
+
+[node name="LaunchPad" type="Area3D" unique_id=390689807]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1402999748]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("BoxShape3D_trigger")
+
+[node name="Visual" parent="." unique_id=155120559 instance=ExtResource("2_visual")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, -0.9, 0)
