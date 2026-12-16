@@ -98,3 +98,7 @@ mesh = SubResource("ArrayMesh_v82y0")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ButtonBase" unique_id=1065223606]
 shape = SubResource("ConvexPolygonShape3D_74a6b")
+
+[node name="DisableTimer" type="Timer" parent="." unique_id=357731354]
+unique_name_in_owner = true
+one_shot = true
