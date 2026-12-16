@@ -8,6 +8,9 @@ const DASH: SkillDefinition = preload("uid://dq338q84ai7to") # dash.tres
 const START_POSITION: Vector3 = Vector3(0.0, 0.06, 0.0)
 const CAMERA_POSITION: Vector3 = Vector3(0.0, 2.15, 4.0)
 const UNPOINTED_VIEW: Vector3 = Vector3(0.0, 3.0, -4.0)
+const FADE_PROGRESS_TIME: float = 0.75
+const FADE_BEFORE_END: float = 2.7
+const FADE_AFTER_END: float = 0.45
 
 var _world: SubViewport
 var _player: PlayerEntity
@@ -43,7 +46,15 @@ func run_tests() -> void:
 	)
 	await _press_interact()
 	assert(not _rope.visible and not _movement.traversal_active, "Disabled prompt started a grapple in " + name)
-	await _test_aim_cone()
+	_look_at(far_bar.global_position + Vector3(-4.0, 4.0, 0.0))
+	await _wait_ticks(4)
+	assert(
+		_prompt.visible and _prompt.modulate.r < 1.0 and is_equal_approx(_prompt.global_position.z, far_bar.global_position.z),
+		"Off-center distant bar lost its disabled prompt in " + name,
+	)
+	far_bar.queue_free()
+	await _test_preview_reach()
+	await _test_screen_targeting()
 
 	_look_at(UNPOINTED_VIEW)
 	await _wait_ticks(2)
@@ -51,6 +62,7 @@ func run_tests() -> void:
 		_prompt.visible and _prompt.modulate.r == 1.0 and is_equal_approx(_prompt.global_position.x, near_bar.global_position.x),
 		"Nearby prompt did not appear without aiming in " + name,
 	)
+	await _test_prompt_fade()
 	await _test_obstructions(near_bar)
 	await _test_landings(near_bar)
 	await _test_movement_lock()
@@ -61,42 +73,63 @@ func run_tests() -> void:
 
 
 #region Traversal cases
-func _test_aim_cone() -> void:
-	var bar: GrappleBar = _add_bar(Vector3(0.0, 2.15, -7.5))
-	_look_at(bar.global_position + Vector3.UP * 1.3)
+func _test_screen_targeting() -> void:
+	var bar: GrappleBar = _add_bar(Vector3(-4.0, 2.15, -7.5))
+	_look_at(bar.global_position + Vector3.UP * 3.2)
 	await _wait_ticks(4)
 	assert(
 		_prompt.visible and _prompt.modulate.r == 1.0 and is_equal_approx(_prompt.global_position.z, bar.global_position.z),
-		"Off-center bar outside proximity was missed in " + name,
+		"Visible bar far from center was missed in " + name,
 	)
 
 	var other_bar: GrappleBar = _add_bar(bar.global_position + Vector3.RIGHT * 3.2)
-	_look_at(bar.global_position + Vector3(1.65, 0.8, 0.0))
+	_look_at(bar.global_position + Vector3(1.35, 0.8, 0.0))
 	await _wait_ticks(3)
 	var kept_bar: bool = _prompt.visible and is_equal_approx(_prompt.global_position.x, bar.global_position.x)
-	_look_at(bar.global_position + Vector3(2.2, 0.8, 0.0))
+	_look_at(bar.global_position + Vector3(1.95, 0.8, 0.0))
 	await _wait_ticks(3)
 	var switched_bar: bool = _prompt.visible and is_equal_approx(_prompt.global_position.x, other_bar.global_position.x)
 	other_bar.queue_free()
-
-	var wall: StaticBody3D = _add_box(Vector3(0.0, 2.15, -4.9), Vector3(3.0, 3.0, 0.3))
-	_look_at(bar.global_position + Vector3.UP * 1.3)
-	await _wait_ticks(3)
-	var aimed_through_wall: bool = _prompt.visible and is_equal_approx(_prompt.global_position.z, bar.global_position.z)
-	wall.queue_free()
-	_look_at(bar.global_position + Vector3.UP * 3.2)
-	await _wait_ticks(3)
-	var aimed_outside_cone: bool = _prompt.visible and is_equal_approx(_prompt.global_position.z, bar.global_position.z)
 	bar.queue_free()
-	assert(kept_bar and switched_bar, "Overlapping aim cone targets did not stay stable or switch when aim changed in " + name)
-	assert(not aimed_through_wall, "Aim cone selected a bar through a wall in " + name)
-	assert(not aimed_outside_cone, "Aim cone selected a bar outside its angle in " + name)
+	assert(kept_bar and switched_bar, "Highlight did not follow the closest bar on screen in " + name)
+
+
+func _test_preview_reach() -> void:
+	var preview_reach: float = _controller.max_reach * GrappleController.PREVIEW_REACH_MULTIPLIER
+	var bar: GrappleBar = _add_bar(Vector3(0.0, 2.2, -preview_reach - 3.0))
+	_look_at(bar.global_position)
+	await _wait_ticks(4)
+	var previewed_beyond_reach: bool = _controller._offered_bar == bar
+	bar.queue_free()
+	assert(not previewed_beyond_reach, "Bar beyond preview reach showed a disabled prompt in " + name)
+
+
+func _test_prompt_fade() -> void:
+	await _wait_ticks(12)
+	_look_at(CAMERA_POSITION + Vector3.BACK)
+	await _wait_ticks(2)
+	await get_tree().create_timer(FADE_PROGRESS_TIME).timeout
+	assert(_prompt.visible and _prompt.modulate.a > 0.0 and _prompt.modulate.a < 1.0, "Lost prompt did not fade in " + name)
+	await _press_interact()
+	assert(not _rope.visible, "Fading prompt started a grapple in " + name)
+	_look_at(UNPOINTED_VIEW)
+	await _wait_ticks(14)
+	assert(_prompt.visible and is_equal_approx(_prompt.modulate.a, 1.0), "Reselected prompt did not recover opacity in " + name)
+
+	_look_at(CAMERA_POSITION + Vector3.BACK)
+	await _wait_ticks(2)
+	await get_tree().create_timer(FADE_BEFORE_END).timeout
+	assert(_prompt.visible and _prompt.modulate.a > 0.0, "Prompt disappeared before three seconds in " + name)
+	await get_tree().create_timer(FADE_AFTER_END).timeout
+	assert(not _prompt.visible, "Prompt remained after its fade in " + name)
+	_look_at(UNPOINTED_VIEW)
+	await _wait_ticks(3)
 
 
 func _test_obstructions(bar: GrappleBar) -> void:
 	var wall: StaticBody3D = _add_box(Vector3(1.0, 1.4, -1.6), Vector3(4.0, 2.8, 0.3))
 	await _wait_ticks(2)
-	assert(not _prompt.visible, "Wall did not occlude a nearby bar in " + name)
+	assert(_controller._offered_bar == null, "Wall did not occlude a nearby bar in " + name)
 	var original_mask: int = _controller.obstruction_mask
 	_controller.obstruction_mask = bar.collision_layer
 	await _wait_ticks(2)
@@ -190,7 +223,7 @@ func _test_jump_targeting(bar: GrappleBar) -> void:
 	await _wait_ticks(2)
 	var wall: StaticBody3D = _add_box(bar.global_position + Vector3(0.0, 0.2, -2.0), Vector3(1.6, 1.0, 0.2))
 	await _wait_ticks(3)
-	var selected_through_wall: bool = _prompt.visible and is_equal_approx(_prompt.global_position.z, next_bar.global_position.z)
+	var selected_through_wall: bool = _controller._offered_bar == next_bar
 	wall.queue_free()
 	next_bar.queue_free()
 	var nearby_bar: GrappleBar = _add_bar(bar.global_position + Vector3(-2.7, 0.55, -0.5))
@@ -316,7 +349,7 @@ func _test_interruptions(bar: GrappleBar) -> void:
 	assert(_prompt.visible, "Grapple did not recover targeting after a bar was removed in " + name)
 	replacement.queue_free()
 	await _wait_ticks(3)
-	assert(not _prompt.visible, "Removed bar left a stale grapple prompt in " + name)
+	assert(_controller._offered_bar == null, "Removed bar remained selectable in " + name)
 
 
 func _test_controller_removal() -> void:

@@ -1,7 +1,9 @@
 class_name GrappleController
 extends Node
 
-## Selects aimed or nearby grapple bars, casts hook, guides player to bar through collision checked route
+## Selects visible grapple bars, casts hook, guides player to bar through collision checked route
+## Aim assist considers bar prompts from center of camera aim to edge of view
+## Bars beyond reach but within [constant PREVIEW_REACH_MULTIPLIER] times reach show disabled prompt
 ## Responds to control changes and requests exclusive movement from [PlayerMovementComponent] once hook attaches
 
 signal landed_on_bar(bar: GrappleBar)
@@ -19,22 +21,14 @@ enum Offer {
 	ENABLED = 2,
 }
 
-const AIM_CONE_SIDES: int = 16
-const AIM_SWITCH_MARGIN_DEGREES: float = 1.5
+const PREVIEW_REACH_MULTIPLIER: float = 2.0
 
 @export_category("Targeting")
-@export_range(1.0, 40.0, 0.5, "suffix:m") var max_reach: float = 11.0
-@export_range(1.0, 80.0, 0.5, "suffix:m") var aim_distance: float = 30.0:
-	set(distance):
-		aim_distance = distance
+@export_range(1.0, 40.0, 0.5, "suffix:m") var max_reach: float = 11.0:
+	set(reach):
+		max_reach = reach
 		if is_node_ready():
-			_update_aim_cone()
-## Angle from camera aim to edge of aim assist cone
-@export_range(1.0, 20.0, 0.5, "suffix:°") var aim_half_angle: float = 9.0:
-	set(angle):
-		aim_half_angle = angle
-		if is_node_ready():
-			_update_aim_cone()
+			_update_preview_shape()
 ## Layers that block aim and hook travel (World and World Object in player scene)
 @export_flags_3d_physics var obstruction_mask: int
 @export var proximity: Area3D
@@ -48,9 +42,7 @@ const AIM_SWITCH_MARGIN_DEGREES: float = 1.5
 @export var visual: GrappleVisual
 
 var _phase: Phase = Phase.IDLE
-var _nearby_bars: Dictionary[Area3D, GrappleBar] = { }
 var _takeoff_bar: GrappleBar
-var _aimed_bar: GrappleBar
 var _offered_bar: GrappleBar
 var _offer: Offer = Offer.HIDDEN
 var _requested_bar: GrappleBar
@@ -60,8 +52,8 @@ var _route: PackedVector3Array
 var _waypoint: int = 0
 var _reached_step_goal: bool = false
 var _floor_contact: KinematicCollision3D = KinematicCollision3D.new()
-var _aim_cone_query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
-var _aim_cone_result: PhysicsIntersectShapeResult3D = PhysicsIntersectShapeResult3D.new()
+var _preview_query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+var _preview_result: PhysicsIntersectShapeResult3D = PhysicsIntersectShapeResult3D.new()
 var _ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
 
 @onready var _player: PlayerEntity = owner
@@ -75,11 +67,10 @@ var _ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
 func _ready() -> void:
 	assert(_player and proximity and hand and visual, "Grapple dependencies missing in " + name)
 	assert(obstruction_mask != 0 and proximity.collision_mask != 0, "Grapple collision masks missing in " + name)
-	_aim_cone_query.collide_with_areas = true
-	_aim_cone_query.collide_with_bodies = false
-	_update_aim_cone()
+	_preview_query.collide_with_areas = true
+	_preview_query.collide_with_bodies = false
+	_update_preview_shape()
 
-	proximity.area_entered.connect(_on_proximity_entered)
 	proximity.area_exited.connect(_on_proximity_exited)
 
 	_input.interact_pressed.connect(_queue_grapple)
@@ -121,21 +112,15 @@ func cancel() -> void:
 	_phase = Phase.IDLE
 	_requested_bar = null
 	_target = null
-	_set_offer(null, false)
+	_set_offer(null, false, false)
 	visual.hide_line()
 #endregion
 
 
 #region Targeting
-func _on_proximity_entered(area: Area3D) -> void:
-	if area.owner is GrappleBar:
-		_nearby_bars[area] = area.owner
-
-
 func _on_proximity_exited(area: Area3D) -> void:
-	if _nearby_bars.get(area) == _takeoff_bar:
+	if area.owner == _takeoff_bar:
 		_clear_takeoff_bar()
-	_nearby_bars.erase(area)
 
 
 func _on_jumped() -> void:
@@ -161,24 +146,29 @@ func _can_target_bar(bar: GrappleBar, floor_contact: KinematicCollision3D) -> bo
 	return _is_live_bar(bar) and bar != _takeoff_bar and not _has_bar_floor_contact(floor_contact, bar)
 
 
-func _update_aim_cone() -> void:
-	var radius: float = tan(deg_to_rad(aim_half_angle)) * aim_distance
-	var points: PackedVector3Array = PackedVector3Array([Vector3.ZERO])
-	for side: int in range(AIM_CONE_SIDES):
-		var angle: float = TAU * float(side) / float(AIM_CONE_SIDES)
-		points.append(Vector3(cos(angle) * radius, sin(angle) * radius, -aim_distance))
-	var cone: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
-	cone.points = points
-	_aim_cone_query.shape = cone
+func _can_preview_bar(bar: GrappleBar, floor_contact: KinematicCollision3D) -> bool:
+	if not _can_target_bar(bar, floor_contact) or not _camera.is_position_in_frustum(bar.prompt_point.global_position):
+		return false
+	var preview_reach: float = _get_preview_reach()
+	return hand.global_position.distance_squared_to(bar.hook_point.global_position) <= preview_reach * preview_reach
 
 
-func _get_aimed_bar(floor_contact: KinematicCollision3D) -> GrappleBar:
+func _get_preview_reach() -> float:
+	return max_reach * PREVIEW_REACH_MULTIPLIER
+
+
+func _update_preview_shape() -> void:
+	var sphere: SphereShape3D = SphereShape3D.new()
+	sphere.radius = _get_preview_reach()
+	_preview_query.shape = sphere
+
+
+func _get_visible_bar(floor_contact: KinematicCollision3D) -> GrappleBar:
 	var center: Vector2 = _camera.get_viewport().get_visible_rect().get_center()
 	var origin: Vector3 = _camera.project_ray_origin(center)
-	var direction: Vector3 = _camera.project_ray_normal(center)
 	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		origin,
-		origin + direction * aim_distance,
+		_camera.project_position(center, _camera.far),
 		obstruction_mask,
 		[_player.get_rid()],
 	)
@@ -187,60 +177,32 @@ func _get_aimed_bar(floor_contact: KinematicCollision3D) -> GrappleBar:
 	# Prefer a direct hit on a visible beam, including out-of-reach previews
 	if space.intersect_ray_into(ray, _ray_result):
 		var collider: Object = _ray_result.collider
-		if collider is GrappleBar and _can_target_bar(collider, floor_contact):
+		if collider is GrappleBar and _can_preview_bar(collider, floor_contact):
 			return collider
-	return _get_assisted_bar(space, origin, direction, floor_contact)
 
-
-func _get_assisted_bar(space: PhysicsDirectSpaceState3D, origin: Vector3, direction: Vector3, floor_contact: KinematicCollision3D) -> GrappleBar:
-	_aim_cone_query.transform = Transform3D(Basis.looking_at(direction, _camera.global_basis.y), origin)
-	_aim_cone_query.collision_mask = proximity.collision_mask
-	if not space.intersect_shape_into(_aim_cone_query, _aim_cone_result):
+	_preview_query.transform = Transform3D(Basis.IDENTITY, hand.global_position)
+	_preview_query.collision_mask = proximity.collision_mask
+	if not space.intersect_shape_into(_preview_query, _preview_result):
 		return null
 	var best_bar: GrappleBar
-	var best_angle: float = INF
-	var retained_angle: float = INF
-	for index: int in _aim_cone_result.get_intersection_count():
-		var collider: Object = _aim_cone_result.get_collider(index)
+	var best_distance: float = INF
+	for index: int in _preview_result.get_intersection_count():
+		var collider: Object = _preview_result.get_collider(index)
 		if not (collider is Area3D and collider.owner is GrappleBar):
 			continue
 		var bar: GrappleBar = collider.owner
-		if not _can_target_bar(bar, floor_contact) or not _camera.is_position_in_frustum(bar.prompt_point.global_position):
+		if not _can_preview_bar(bar, floor_contact):
 			continue
 		var aim_point: Vector3 = bar.landing_point.global_position
-		var angle: float = rad_to_deg(direction.angle_to(aim_point - origin))
-		if angle >= best_angle and bar != _aimed_bar:
+		var distance: float = center.distance_squared_to(_camera.unproject_position(aim_point))
+		# Keep current aim until another target is better aligned
+		if distance > best_distance or (distance == best_distance and bar != _offered_bar):
 			continue
-		if not _clear_hook_path(origin, aim_point, bar) or not _can_reach(bar):
+		if not _clear_hook_path(origin, aim_point, bar):
 			continue
-		if bar == _aimed_bar:
-			retained_angle = angle
-		if angle < best_angle:
-			best_bar = bar
-			best_angle = angle
-	# Keep current aim until another target is clearly better aligned
-	if best_bar != null and retained_angle <= best_angle + AIM_SWITCH_MARGIN_DEGREES:
-		return _aimed_bar
+		best_bar = bar
+		best_distance = distance
 	return best_bar
-
-
-func _get_nearby_bar(floor_contact: KinematicCollision3D) -> GrappleBar:
-	var nearest: GrappleBar
-	var nearest_distance: float = INF
-	for area: Area3D in _nearby_bars:
-		var bar: GrappleBar = _nearby_bars[area]
-		if not _can_target_bar(bar, floor_contact) or not _camera.is_position_in_frustum(bar.prompt_point.global_position):
-			continue
-		var distance: float = _player.global_position.distance_squared_to(bar.hook_point.global_position)
-		if (
-			(bar == _offered_bar or distance < nearest_distance) and _can_reach(bar)
-			and _clear_hook_path(_camera.global_position, bar.prompt_point.global_position, bar)
-		):
-			if bar == _offered_bar:
-				return bar
-			nearest = bar
-			nearest_distance = distance
-	return nearest
 
 
 func _can_reach(bar: GrappleBar) -> bool:
@@ -256,13 +218,11 @@ func _clear_hook_path(origin: Vector3, endpoint: Vector3, bar: GrappleBar) -> bo
 	return not space.intersect_ray_into(ray, _ray_result) or _ray_result.collider == bar
 
 
-func _set_offer(bar: GrappleBar, enabled: bool) -> void:
+func _set_offer(bar: GrappleBar, enabled: bool, fade_out: bool = true) -> void:
 	var offer: Offer = Offer.HIDDEN
 	if bar != null:
 		offer = Offer.ENABLED if enabled else Offer.DISABLED
-	else:
-		_aimed_bar = null
-	if _offered_bar == bar and _offer == offer:
+	if fade_out and _offered_bar == bar and _offer == offer:
 		return
 	var new_bar: bool = _offer == Offer.HIDDEN or _offered_bar != bar
 	_offered_bar = bar
@@ -270,7 +230,7 @@ func _set_offer(bar: GrappleBar, enabled: bool) -> void:
 	if bar != null:
 		visual.show_prompt(bar.prompt_point.global_position, enabled, new_bar)
 	else:
-		visual.hide_prompt()
+		visual.hide_prompt(fade_out)
 #endregion
 
 
@@ -293,17 +253,10 @@ func _on_motion_preparing(delta: float) -> void:
 		return
 
 	var floor_contact: KinematicCollision3D
-	if not _nearby_bars.is_empty():
+	if proximity.has_overlapping_areas():
 		floor_contact = _get_floor_contact()
-	var bar: GrappleBar = _get_aimed_bar(floor_contact)
-	var enabled: bool
-	if bar != null:
-		_aimed_bar = bar
-		enabled = _can_reach(bar)
-	else:
-		_aimed_bar = null
-		bar = _get_nearby_bar(floor_contact)
-		enabled = bar != null
+	var bar: GrappleBar = _get_visible_bar(floor_contact)
+	var enabled: bool = bar != null and _can_reach(bar)
 	var requested: GrappleBar = _requested_bar
 	_requested_bar = null
 	_set_offer(bar, enabled)
@@ -315,7 +268,7 @@ func _start_cast(bar: GrappleBar) -> void:
 	_target = bar
 	_hook_position = hand.global_position
 	_phase = Phase.CASTING
-	_set_offer(null, false)
+	_set_offer(null, false, false)
 
 
 func _advance_cast(delta: float) -> void:

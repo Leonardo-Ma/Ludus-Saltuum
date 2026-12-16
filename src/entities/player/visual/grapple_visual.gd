@@ -5,11 +5,13 @@ extends Node3D
 
 const PROMPT_RISE: float = 0.24
 const PROMPT_DURATION: float = 0.18
-const DISABLED_TINT: Color = Color(0.69, 0.69, 0.69, 0.66)
+const PROMPT_FADE_DURATION: float = 3.0
+const DISABLED_TINT: Color = Color(0.62, 0.62, 0.62, 0.55)
 
 var _prompt_tween: Tween
 var _prompt_tint: Color = Color.WHITE
 var _prompt_opacity: float = 1.0
+var _prompt_anchor: Vector3
 
 @onready var _prompt: Sprite3D = %Prompt
 @onready var _viewport: SubViewport = %PromptViewport
@@ -22,26 +24,43 @@ func _ready() -> void:
 	_prompt.texture = _viewport.get_texture()
 
 
+## Shows the prompt at a selected bar or updates its enabled state
 func show_prompt(anchor: Vector3, enabled: bool, animate: bool) -> void:
 	_prompt_tint = Color.WHITE if enabled else DISABLED_TINT
-	_prompt.show()
-	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
-	if animate:
-		if _prompt_tween != null:
-			_prompt_tween.kill()
-		_prompt.global_position = anchor - Vector3.UP * PROMPT_RISE
-		_prompt.reset_physics_interpolation()
-		_set_prompt_opacity(0.0)
-		_prompt_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		_prompt_tween.tween_property(_prompt, ^"global_position", anchor, PROMPT_DURATION)
-		_prompt_tween.tween_method(_set_prompt_opacity, 0.0, 1.0, PROMPT_DURATION)
-	else:
+	if not animate:
 		_set_prompt_opacity(_prompt_opacity)
-
-
-func hide_prompt() -> void:
+		return
 	if _prompt_tween != null:
 		_prompt_tween.kill()
+	if not _prompt.visible or anchor != _prompt_anchor:
+		_prompt.global_position = anchor - Vector3.UP * PROMPT_RISE
+		_prompt.reset_physics_interpolation()
+		_prompt_opacity = 0.0
+	_prompt_anchor = anchor
+	_set_prompt_opacity(_prompt_opacity)
+	_prompt.show()
+	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	_prompt_tween = create_tween().set_parallel(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_prompt_tween.tween_property(_prompt, ^"global_position", anchor, PROMPT_DURATION)
+	_prompt_tween.tween_method(_set_prompt_opacity, _prompt_opacity, 1.0, PROMPT_DURATION)
+
+
+## Fades a lost target or clears the prompt immediately when grapple control ends
+func hide_prompt(fade: bool = true) -> void:
+	if not _prompt.visible:
+		return
+	if _prompt_tween != null:
+		_prompt_tween.kill()
+	if not fade:
+		_finish_hiding_prompt()
+		return
+	_prompt_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_prompt_tween.tween_method(_set_prompt_opacity, _prompt_opacity, 0.0, PROMPT_FADE_DURATION)
+	_prompt_tween.tween_callback(_finish_hiding_prompt)
+
+
+func _finish_hiding_prompt() -> void:
+	_prompt_tween = null
 	_prompt.hide()
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
