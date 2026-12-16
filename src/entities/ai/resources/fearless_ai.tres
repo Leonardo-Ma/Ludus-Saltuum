@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AIConfig" format=3 uid="uid://bx18hy35escar"]
+
+[ext_resource type="Script" uid="uid://bvvk88q345vy4" path="res://src/entities/ai/goap/core/ai_config.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://c5rs5bpioolo8" path="res://src/entities/ai/goap/goals/reach_melee_range_goal.gd" id="2_reach_melee"]
+[ext_resource type="Script" uid="uid://o8dqx6i7woqt" path="res://src/entities/ai/goap/goals/kill_enemy_goal.gd" id="3_kill"]
+[ext_resource type="Script" uid="uid://8ib48sr624k3" path="res://src/entities/ai/goap/goals/wander_goal.gd" id="4_wander_goal"]
+[ext_resource type="Script" uid="uid://dycviide8g017" path="res://src/entities/ai/goap/actions/chase_enemy.gd" id="5_chase"]
+[ext_resource type="Script" uid="uid://8sv6xwujwxyk" path="res://src/entities/ai/goap/actions/melee_attack.gd" id="6_melee"]
+[ext_resource type="Script" uid="uid://djjmno7kihjpr" path="res://src/entities/ai/goap/actions/wander_action.gd" id="7_wander_action"]
+[ext_resource type="Script" uid="uid://dk5rrcj4pm04l" path="res://src/entities/ai/goap/actions/investigate_action.gd" id="investigate_action"]
+[ext_resource type="Script" uid="uid://bpwcjpy6x10hk" path="res://src/entities/ai/goap/goals/investigate_goal.gd" id="investigate_goal"]
+
+[resource]
+script = ExtResource("1_config")
+available_actions = Array[Script]([ExtResource("5_chase"), ExtResource("6_melee"), ExtResource("7_wander_action"), ExtResource("investigate_action")])
+available_goals = Array[Script]([ExtResource("2_reach_melee"), ExtResource("3_kill"), ExtResource("4_wander_goal"), ExtResource("investigate_goal")])
