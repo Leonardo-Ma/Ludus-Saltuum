@@ -14,6 +14,9 @@
 [ext_resource type="PackedScene" uid="uid://ddkudu1a3wgd7" path="res://src/systems/shader_warmup/shader_warmup.tscn" id="16_e7lu8"]
 [ext_resource type="PackedScene" uid="uid://cf5ku6le2d84s" path="res://src/environment/mechanics/floor_level_boundary/floor_level_boundary.tscn" id="16_tb146"]
 [ext_resource type="Script" uid="uid://bhouhxvylfdid" path="res://src/systems/procedural_generation/level_chunk_container.gd" id="17_chunks"]
+[ext_resource type="Environment" uid="uid://cukvscwyyjgeh" path="res://src/environment/mechanics/cave/cave_environment.tres" id="18_sif16"]
+[ext_resource type="Environment" uid="uid://dajjvm7dcqc5h" path="res://src/environment/mechanics/outer_space/outer_space_environment.tres" id="19_d7bab"]
+[ext_resource type="Environment" uid="uid://b4tpjnfiksadc" path="res://src/environment/mechanics/gravity_field/heavy_gravity_environment.tres" id="20_ib8ht"]
 [ext_resource type="Resource" uid="uid://kve6fdd5jbes" path="res://src/entities/enemies/resources/enemy_definitions/barbarian_definition.tres" id="barbarian_definition"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_mi8ch"]
@@ -119,3 +122,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -48, 0)
 
 [node name="ShaderWarmup" parent="." unique_id=423066826 instance=ExtResource("16_e7lu8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -88)
+environments = Array[Environment]([ExtResource("18_sif16"), ExtResource("19_d7bab"), ExtResource("20_ib8ht"), ExtResource("3_ib8ht")])
