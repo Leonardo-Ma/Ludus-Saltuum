@@ -98,6 +98,7 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 	assert(monster.is_editable_instance(visual), "Imported rig is hidden in editor for " + monster.name)
 	assert(player.has_animation(&"RESET"), "Missing imported rest pose in " + monster.name)
 	assert(player.has_animation_library(&"melee_cues"), "Melee cue library missing from authored scene in " + monster.name)
+	_test_melee_cue_paths(tree, player, melee)
 
 	var graph: AnimationNodeBlendTree = tree.tree_root
 	var body: AnimationNodeStateMachine = graph.get_node(AnimParams.BODY)
@@ -175,6 +176,25 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 		assert(not tree.get(&"parameters/full_body/active"), "Interrupted or completed melee clip stayed active in " + monster.name)
 		attack_component.reset_cooldown()
 	monster.free()
+
+
+func _test_melee_cue_paths(tree: AnimationTree, player: AnimationPlayer, melee: MeleeCombatController) -> void:
+	var graph: AnimationNodeBlendTree = tree.tree_root
+	var animation_root: Node3D = tree.get_node(tree.root_node)
+	var variants: PackedStringArray = ["strike"]
+	if graph.has_node(&"alternate_strike"):
+		variants.append("alternate")
+
+	for variant: String in variants:
+		var cue: AnimationNodeAnimation = graph.get_node(variant + "_cue")
+		var blend: AnimationNodeAdd2 = graph.get_node(variant + "_contact")
+		var contact: Animation = player.get_animation(cue.animation)
+		var track_path: NodePath = contact.track_get_path(0)
+		assert(
+			blend.filter_enabled and blend.is_path_filtered(track_path),
+			"%s melee filter excludes %s track %s" % [melee.owner.name, cue.animation, track_path],
+		)
+		assert(animation_root.get_node(track_path) == melee, "%s melee cue %s targets the wrong node" % [melee.owner.name, cue.animation])
 #endregion
 
 

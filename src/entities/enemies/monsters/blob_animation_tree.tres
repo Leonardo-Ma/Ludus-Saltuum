@@ -69,7 +69,7 @@ animation = &"CharacterArmature|Bite_Front"
 
 [sub_resource type="AnimationNodeAdd2" id="StrikeContact"]
 filter_enabled = true
-filters = ["../%MeleeCombatController"]
+filters = ["../Controllers/MeleeCombatController"]
 
 [sub_resource type="AnimationNodeAnimation" id="MeleeCue"]
 animation = &"melee_cues/bite"
