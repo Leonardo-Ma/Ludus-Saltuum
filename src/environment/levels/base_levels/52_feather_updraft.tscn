@@ -1,0 +1,91 @@
+[gd_scene format=3 uid="uid://dfe7hupdr4ft2"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="Script" uid="uid://difrst13h47n5" path="res://src/entities/player/skills/skill_definition.gd" id="2_skill_definition"]
+[ext_resource type="Resource" uid="uid://dcw2dwhnvq7ri" path="res://src/entities/player/skills/active_skills/feather_fall.tres" id="3_feather_fall"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="4_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="7_arrow"]
+[ext_resource type="PackedScene" uid="uid://bpdjybjlyk4kn" path="res://src/environment/levels/assets/skill_sign_reminder/skill_sign_reminder.tscn" id="7_m04p8"]
+[ext_resource type="PackedScene" uid="uid://y5l0u6fifvpy" path="res://src/environment/mechanics/hazard/tornado/tornado.tscn" id="8_wind"]
+[ext_resource type="PackedScene" uid="uid://7ugwdowsimwr" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_stone.tscn" id="9_stone"]
+[ext_resource type="PackedScene" uid="uid://db7v7h36s030i" path="res://src/environment/levels/assets/platforms/static_platforms/snow_platform.tscn" id="10_snow"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="11_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
+
+[node name="52FeatherUpdraft" type="Node3D" unique_id=1016321493]
+script = ExtResource("1_chunk")
+min_score = 540
+completion_score = 30
+features = Array[int]([5])
+required_skill = Array[ExtResource("2_skill_definition")]([ExtResource("3_feather_fall")])
+
+[node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("4_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10)
+
+[node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("5_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16, 128.4)
+
+[node name="FirstLift" type="Node3D" parent="." unique_id=655311754]
+
+[node name="LiftPad" parent="FirstLift" unique_id=1345947467 instance=ExtResource("9_stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.636, 13.5)
+
+[node name="SkillSignReminder" parent="FirstLift/LiftPad" unique_id=385017733 instance=ExtResource("7_m04p8")]
+transform = Transform3D(-5, 0, 7.54979e-07, 0, 5, 0, -7.54979e-07, 0, -5, 0, 0.99999994, 2)
+skill_reference = ExtResource("3_feather_fall")
+
+[node name="Updraft" parent="FirstLift" unique_id=1177785589 instance=ExtResource("8_wind")]
+transform = Transform3D(10, 0, 0, 0, 0, 10, 0, -10, 0, 0, 0.8, 18)
+wind_force = 49.0
+
+[node name="GlideLedge" parent="FirstLift" unique_id=204175810 instance=ExtResource("10_snow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2, 46.5)
+
+[node name="ArrowSign" parent="FirstLift" unique_id=975612369 instance=ExtResource("7_arrow")]
+transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 3, 1, 12)
+
+[node name="ColumnChain" type="Node3D" parent="." unique_id=1288676657]
+
+[node name="LedgeUpdraft" parent="ColumnChain" unique_id=1945770527 instance=ExtResource("8_wind")]
+transform = Transform3D(5.8910007, 2.6654205, -0.664564, 0, 1.5724922, 6.3069224, 2.7470188, -5.7160125, 1.425162, 4, 5.8, 48)
+wind_force = 55.0
+
+[node name="FloatingUpdraft" parent="ColumnChain" unique_id=114105368 instance=ExtResource("8_wind")]
+transform = Transform3D(7.5, 0, 0, 0, 0, 7.5, 0, -7.5, 0, -5, 4.6234813, 77)
+wind_force = 56.0
+
+[node name="ShelteredPerch" parent="ColumnChain" unique_id=520001 instance=ExtResource("9_stone")]
+transform = Transform3D(0.6928203, 0, 0.4, 0, 0.8, 0, -0.4, 0, 0.6928203, -5, 3.21, 77)
+
+[node name="RestLedge" parent="ColumnChain" unique_id=650157056 instance=ExtResource("10_snow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1, 102.5)
+
+[node name="RestCheckpoint" parent="ColumnChain" unique_id=1563239566 instance=ExtResource("11_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5.4, 5, 100.2)
+
+[node name="SummitColumn" type="Node3D" parent="." unique_id=127759757]
+
+[node name="SummitUpdraft" parent="SummitColumn" unique_id=440957419 instance=ExtResource("8_wind")]
+transform = Transform3D(10.625184, -2.7367213, 0.7847422, 0, 3.0320108, 10.573878, -2.8470094, -10.213582, 2.9286976, -2, 4.7, 103.5)
+wind_force = 57.0
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=2001532676]
+
+[node name="LiftTopCoin" parent="Collectibles" unique_id=590477280 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.8, 18)
+placement_id = &"3d9e2b041ae2056a3ec8b33a69228573"
+
+[node name="GlideCoin" parent="Collectibles" unique_id=1145387275 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 16.5, 34)
+placement_id = &"811da72de0f65acc2c534877f0f0298a"
+
+[node name="LedgeCoin" parent="Collectibles" unique_id=1203475855 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 6.18, 44)
+placement_id = &"9b073d4531d38832d0dde671325fe60d"
+
+[node name="FloatingTopCoin" parent="Collectibles" unique_id=1303765833 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 15.3, 77)
+placement_id = &"007fa5605dbbb4ac10c1abb2c67e3700"

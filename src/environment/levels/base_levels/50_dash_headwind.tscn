@@ -1,0 +1,96 @@
+[gd_scene format=3 uid="uid://enf2aqhxj4k0"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="Script" uid="uid://difrst13h47n5" path="res://src/entities/player/skills/skill_definition.gd" id="2_skill_definition"]
+[ext_resource type="Resource" uid="uid://dq338q84ai7to" path="res://src/entities/player/skills/active_skills/dash.tres" id="3_dash"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="4_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="6_grass"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="7_arrow"]
+[ext_resource type="PackedScene" uid="uid://bpdjybjlyk4kn" path="res://src/environment/levels/assets/skill_sign_reminder/skill_sign_reminder.tscn" id="8_c3jmg"]
+[ext_resource type="PackedScene" uid="uid://y5l0u6fifvpy" path="res://src/environment/mechanics/hazard/tornado/tornado.tscn" id="8_wind"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="9_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
+
+[node name="50DashHeadwind" type="Node3D" unique_id=1016321493]
+script = ExtResource("1_chunk")
+min_score = 460
+completion_score = 25
+features = Array[int]([5])
+required_skill = Array[ExtResource("2_skill_definition")]([ExtResource("3_dash")])
+
+[node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("4_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 7)
+
+[node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("5_exit")]
+unique_name_in_owner = true
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -38.8, 5, 43.75)
+
+[node name="GrassPlatform" parent="." unique_id=537577895 instance=ExtResource("6_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 12)
+
+[node name="ArrowSign" parent="GrassPlatform" unique_id=975612369 instance=ExtResource("7_arrow")]
+transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 3, 4, -3)
+
+[node name="SkillSignReminder" parent="GrassPlatform" unique_id=385017733 instance=ExtResource("8_c3jmg")]
+transform = Transform3D(-5, 0, 7.54979e-07, 0, 5, 0, -7.54979e-07, 0, -5, 0, 5, 0)
+skill_reference = ExtResource("3_dash")
+
+[node name="FirstGust" type="Node3D" parent="." unique_id=729457814]
+
+[node name="Headwind" parent="FirstGust" unique_id=835288507 instance=ExtResource("8_wind")]
+transform = Transform3D(-6, 0, 0, 0, 6, 0, 0, 0, -6, 0, 1.5, 24)
+wind_force = 58.0
+max_wind_speed = 30.0
+
+[node name="GustIsland" parent="FirstGust" unique_id=2022579425 instance=ExtResource("6_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 32.2)
+
+[node name="CurveGust" type="Node3D" parent="." unique_id=1384354846]
+
+[node name="CurveHeadwind" parent="CurveGust" unique_id=619633347 instance=ExtResource("8_wind")]
+transform = Transform3D(-3.8890872, 0, 3.8890872, 0, 5.5, 0, -3.8890872, 0, -3.8890872, -9, 1.5, 39.7)
+wind_force = 70.0
+max_wind_speed = 30.0
+
+[node name="CurveIsland" parent="CurveGust" unique_id=527454488 instance=ExtResource("6_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.55, -3, 45.75)
+
+[node name="CurveCheckpoint" parent="CurveGust" unique_id=1496262178 instance=ExtResource("9_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -12.5, 1, 46)
+
+[node name="TurnArrow" parent="CurveGust" unique_id=1738136819 instance=ExtResource("7_arrow")]
+transform = Transform3D(-2, 0, 0, 0, 2, 0, 0, 0, -2, -14, 1, 47.5)
+
+[node name="FinalGust" type="Node3D" parent="." unique_id=1973677155]
+
+[node name="StrongHeadwind" parent="FinalGust" unique_id=524256749 instance=ExtResource("8_wind")]
+transform = Transform3D(0, 0, 6, 0, 6, 0, -6, 0, 0, -24.5, 1.7, 43.75)
+wind_force = 88.0
+max_wind_speed = 30.0
+
+[node name="EndLanding" parent="." unique_id=157599275 instance=ExtResource("6_grass")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -33.993347, -3, 43.75)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=918744577]
+
+[node name="GapCoin" parent="Collectibles" unique_id=2055120012 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 19.4)
+placement_id = &"dcfe03b3815bbf52be688a4ad58798c9"
+
+[node name="GustIslandCoin" parent="Collectibles" unique_id=1734389164 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.18, 31)
+placement_id = &"18670074acdca77da98d6b9a1eed7aaf"
+
+[node name="CurveCoin" parent="Collectibles" unique_id=241671875 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.78, 2.2, 36.98)
+placement_id = &"5c0eefb727352a103cd070806b65adfd"
+
+[node name="CurveIslandCoin" parent="Collectibles" unique_id=1519043321 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 1.18, 42)
+placement_id = &"a5da04da237895e1566c8fc78e41df3b"
+
+[node name="FinalGapCoin" parent="Collectibles" unique_id=1481853403 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.35, 2.2, 43.75)
+placement_id = &"59eeb4eb68c7a2d255b7b6483feff776"

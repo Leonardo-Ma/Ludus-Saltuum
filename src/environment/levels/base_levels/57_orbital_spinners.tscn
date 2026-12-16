@@ -1,0 +1,166 @@
+[gd_scene format=3 uid="uid://co8rb1tsp7n2y"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_grass"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_arrow"]
+[ext_resource type="PackedScene" uid="uid://c7tmf6rofuw1j" path="res://src/environment/mechanics/gravity_field/gravity_field.tscn" id="6_gravity"]
+[ext_resource type="PackedScene" uid="uid://b73j2aliqwvvc" path="res://src/environment/mechanics/gameplay_state_area/change_gameplay_state_area_3d.tscn" id="7_gameplay"]
+[ext_resource type="PackedScene" uid="uid://dgadbylu8p54i" path="res://src/environment/mechanics/environment_zone/environment_zone_3d.tscn" id="8_zone"]
+[ext_resource type="Environment" uid="uid://dajjvm7dcqc5h" path="res://src/environment/mechanics/outer_space/outer_space_environment.tres" id="9_space"]
+[ext_resource type="PackedScene" uid="uid://deyytrtdkgh3v" path="res://src/environment/mechanics/hazard/spinner/spinner_hazard.tscn" id="10_spinner"]
+[ext_resource type="PackedScene" uid="uid://7ugwdowsimwr" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_stone.tscn" id="11_stone"]
+[ext_resource type="PackedScene" uid="uid://c8f86k2vkvgrb" path="res://src/environment/levels/assets/outer_space/planet/planet.tscn" id="12_planet"]
+[ext_resource type="PackedScene" uid="uid://5vtkdn6juj00" path="res://src/environment/levels/assets/outer_space/spaceship/spaceship.tscn" id="13_spaceship"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="14_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_space"]
+size = Vector3(40, 80, 203.6)
+
+[node name="57OrbitalSpinners" type="Node3D" unique_id=1016321493]
+script = ExtResource("1_chunk")
+min_score = 760
+completion_score = 48
+features = Array[int]([15, 14])
+
+[node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10.370041)
+
+[node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 230.67)
+
+[node name="SpaceZone" type="Node3D" parent="." unique_id=1827681991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 110.8)
+
+[node name="GravityField" parent="SpaceZone" unique_id=1332139888 instance=ExtResource("6_gravity")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpaceZone/GravityField" unique_id=2035451489]
+shape = SubResource("BoxShape3D_space")
+
+[node name="ChangeGameplayStateArea3D" parent="SpaceZone" unique_id=1024448035 node_paths=PackedStringArray("collision_shape_3d") instance=ExtResource("7_gameplay")]
+target_gameplay_mode = 4
+collision_shape_3d = NodePath("CollisionShape3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpaceZone/ChangeGameplayStateArea3D" unique_id=177563830]
+shape = SubResource("BoxShape3D_space")
+
+[node name="EnvironmentZone3D" parent="SpaceZone" unique_id=507909180 instance=ExtResource("8_zone")]
+target_environment = ExtResource("9_space")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpaceZone/EnvironmentZone3D" unique_id=962755201]
+shape = SubResource("BoxShape3D_space")
+
+[node name="Backdrop" type="Node3D" parent="." unique_id=1404097435]
+
+[node name="Planet" parent="Backdrop" unique_id=1401780389 instance=ExtResource("12_planet")]
+transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -25, -12, 62)
+
+[node name="Planet2" parent="Backdrop" unique_id=2038757974 instance=ExtResource("12_planet")]
+transform = Transform3D(6, 0, 0, 0, 6, 0, 0, 0, 6, 26, -6, 190.4)
+
+[node name="Spaceship" parent="Backdrop" unique_id=1325985534 instance=ExtResource("13_spaceship")]
+transform = Transform3D(0.5735764, 0, 0.819152, 0, 1, 0, -0.819152, 0, 0.5735764, -18, 15, 128.5)
+
+[node name="Spaceship2" parent="Backdrop" unique_id=423277262 instance=ExtResource("13_spaceship")]
+transform = Transform3D(0.6553216, 0, -0.4588611, 0, 0.8, 0, 0.4588611, 0, 0.6553216, 23, 21, 171.3)
+
+[node name="LaunchDeck" parent="." unique_id=223756717 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 15)
+
+[node name="ArrowSign" parent="LaunchDeck" unique_id=975612369 instance=ExtResource("5_arrow")]
+transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 3, 4, -2)
+
+[node name="SingleSpinner" type="Node3D" parent="." unique_id=2055379387]
+
+[node name="Orbit" parent="SingleSpinner" unique_id=1699706283 instance=ExtResource("11_stone")]
+transform = Transform3D(0.7244444, 0, 0.1941143, 0, 0.75, 0, -0.1941143, 0, 0.7244444, 0, 0.73, 35)
+
+[node name="Spinner" parent="SingleSpinner" unique_id=1381516238 instance=ExtResource("10_spinner")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 1, 35.8)
+
+[node name="RestStation" parent="SingleSpinner" unique_id=1240479350 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 60)
+
+[node name="RestCheckpoint" parent="SingleSpinner" unique_id=1887560556 instance=ExtResource("14_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 3, 1, 58)
+
+[node name="TwinSpinners" type="Node3D" parent="." unique_id=324822894]
+
+[node name="Orbit" parent="TwinSpinners" unique_id=1385486156 instance=ExtResource("11_stone")]
+transform = Transform3D(0.6278518, 0, -0.1682324, 0, 0.65, 0, 0.1682324, 0, 0.6278518, -4, 0.76, 81.5)
+
+[node name="Spinner" parent="TwinSpinners" unique_id=1131900944 instance=ExtResource("10_spinner")]
+transform = Transform3D(0.7517541, 0, 0.2736161, 0, 0.8, 0, -0.2736161, 0, 0.7517541, -5.1, 1, 81.5)
+
+[node name="Orbit2" parent="TwinSpinners" unique_id=1737850918 instance=ExtResource("11_stone")]
+transform = Transform3D(0.7101408, 0, 0.41, 0, 0.82, 0, -0.41, 0, 0.7101408, 3.5, 2.7, 104.5)
+
+[node name="Spinner2" parent="TwinSpinners" unique_id=573546547 instance=ExtResource("10_spinner")]
+transform = Transform3D(0.9010672, 0, -0.6309341, 0, 1.1, 0, 0.6309341, 0, 0.9010672, 4.4, 3, 104.5)
+
+[node name="RestStation" parent="TwinSpinners" unique_id=972059586 instance=ExtResource("11_stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.636, 130)
+
+[node name="RestCheckpoint" parent="TwinSpinners" unique_id=616317448 instance=ExtResource("14_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5, 3, 129)
+
+[node name="SpinnerField" type="Node3D" parent="." unique_id=792486294]
+
+[node name="Orbit" parent="SpinnerField" unique_id=1214280280 instance=ExtResource("11_stone")]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, 4, 2.7, 156.5)
+
+[node name="Spinner" parent="SpinnerField" unique_id=2023999990 instance=ExtResource("10_spinner")]
+transform = Transform3D(0.9010672, 0, 0.6309341, 0, 1.1, 0, -0.6309341, 0, 0.9010672, 5.25, 3, 156.5)
+
+[node name="Orbit2" parent="SpinnerField" unique_id=1116212673 instance=ExtResource("11_stone")]
+transform = Transform3D(0.6903786, 0, 0.2930483, 0, 0.75, 0, -0.2930483, 0, 0.6903786, -3, 4.73, 180.5)
+
+[node name="Spinner2" parent="SpinnerField" unique_id=451074627 instance=ExtResource("10_spinner")]
+transform = Transform3D(0.6511378, 0, -0.5463695, 0, 0.85, 0, 0.5463695, 0, 0.6511378, -4.4, 5, 180.5)
+
+[node name="Orbit3" parent="SpinnerField" unique_id=1654150903 instance=ExtResource("11_stone")]
+transform = Transform3D(0.9272888, 0, -0.2484663, 0, 0.96, 0, 0.2484663, 0, 0.9272888, 3, 4.65, 206.5)
+
+[node name="Spinner3" parent="SpinnerField" unique_id=1714418108 instance=ExtResource("10_spinner")]
+transform = Transform3D(0.575, 0, -0.9959292, 0, 1.15, 0, 0.9959292, 0, 0.575, 4.5, 5, 206.5)
+
+[node name="EndLanding" parent="." unique_id=1230416093 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 225.6)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=345521339]
+
+[node name="DriftCoin" parent="Collectibles" unique_id=1127175668 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 24)
+placement_id = &"9e784c02e0394e07a7be2e94167f3e7d"
+
+[node name="ArmCoin" parent="Collectibles" unique_id=1420655397 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 37)
+placement_id = &"e3875be3dbaa3c2a5315eba365e9ead3"
+
+[node name="DriftCoin2" parent="Collectibles" unique_id=1987607522 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 8, 71.5)
+placement_id = &"c905c40cb37afcedce0b2c4a054fd9ab"
+
+[node name="TwinArmCoin" parent="Collectibles" unique_id=748148316 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 1.18, 83.5)
+placement_id = &"22c323d73b5a309c68591e864b4a956d"
+
+[node name="TwinArmCoin2" parent="Collectibles" unique_id=1281307146 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 3.18, 103.5)
+placement_id = &"6b00b5acd343f79a292a32c75e500d6b"
+
+[node name="FieldArmCoin" parent="Collectibles" unique_id=181128567 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 3.18, 155.5)
+placement_id = &"7c854614f2dce6f07772e3b9be6dccfa"
+
+[node name="FieldArmCoin2" parent="Collectibles" unique_id=1333642287 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 12, 200)
+placement_id = &"e17e65f80ea647b7d17b974e4817d038"
+
+[node name="FieldArmCoin3" parent="Collectibles" unique_id=687547555 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 5.18, 204.5)
+placement_id = &"a5d48ee9133f7a4fe967483cf9e66a3c"

@@ -1,0 +1,1278 @@
+[gd_scene format=3 uid="uid://cp0rt4lm07e3k"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_grass"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_arrow"]
+[ext_resource type="PackedScene" uid="uid://b73j2aliqwvvc" path="res://src/environment/mechanics/gameplay_state_area/change_gameplay_state_area_3d.tscn" id="6_gameplay"]
+[ext_resource type="PackedScene" uid="uid://dgadbylu8p54i" path="res://src/environment/mechanics/environment_zone/environment_zone_3d.tscn" id="7_zone"]
+[ext_resource type="Environment" uid="uid://cukvscwyyjgeh" path="res://src/environment/mechanics/cave/cave_environment.tres" id="8_cave"]
+[ext_resource type="PackedScene" uid="uid://c32lde0fr367t" path="res://src/environment/mechanics/portal/portal.tscn" id="9_portal"]
+[ext_resource type="PackedScene" uid="uid://dy7goxhejncoa" path="res://src/environment/mechanics/torch/torch.tscn" id="10_torch"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="11_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://bgorq0jq10mcm" path="res://src/entities/enemies/monsters/ground/skeleton.tscn" id="12_skeleton"]
+[ext_resource type="PackedScene" uid="uid://4av4vqdu7hp3" path="res://src/entities/enemies/monsters/ground/orc.tscn" id="13_orc"]
+[ext_resource type="PackedScene" uid="uid://2flyiiitgtsy" path="res://src/entities/enemies/monsters/ground/ninja.tscn" id="14_ninja"]
+[ext_resource type="PackedScene" uid="uid://w8wt0va6y0hl" path="res://src/entities/enemies/monsters/ground/dino.tscn" id="15_dino"]
+[ext_resource type="PackedScene" uid="uid://bw40wiqr5830" path="res://src/entities/enemies/monsters/ground/cactoro.tscn" id="16_cactoro"]
+[ext_resource type="Script" uid="uid://c7vlyctebljjq" path="res://src/environment/mechanics/ambush_encounter/ambush_encounter.gd" id="17_ambush"]
+[ext_resource type="PackedScene" uid="uid://c84gu3er5ft07" path="res://src/environment/mechanics/hazard/spikes/static/floor_spikes_4x4.tscn" id="18_spikes"]
+[ext_resource type="PackedScene" uid="uid://bmhb7wjnaqbtx" path="res://src/environment/mechanics/spring/spring.tscn" id="19_spring"]
+[ext_resource type="PackedScene" uid="uid://52vfalpro4du" path="res://src/environment/levels/assets/props/breakable_barrel.tscn" id="20_barrel"]
+[ext_resource type="Resource" uid="uid://bx18hy35escar" path="res://src/entities/ai/resources/fearless_ai.tres" id="21_fearless"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cave_zone"]
+size = Vector3(88, 16, 90.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rock"]
+albedo_color = Color(0.27, 0.24, 0.22, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_facade_side"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(39, 40, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_facade_side"]
+size = Vector3(39, 40, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_facade_top"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(10, 20, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_facade_top"]
+size = Vector3(10, 20, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_facade_bottom"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(10, 10, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_facade_bottom"]
+size = Vector3(10, 10, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
+albedo_color = Color(0.2, 0.18, 0.17, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_slab"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(12, 1, 4.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_corridor_slab"]
+size = Vector3(12, 1, 4.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corridor_wall"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(1, 10, 4.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_corridor_wall"]
+size = Vector3(1, 10, 4.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hub_floor_quarter"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(19, 1, 15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hub_slab"]
+size = Vector3(38, 1, 30)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hub_slab"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(38, 1, 30)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hub_front"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(14, 8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hub_front"]
+size = Vector3(14, 8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hub_lintel"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(12, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hub_lintel"]
+size = Vector3(12, 1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hub_back"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(38, 8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hub_back"]
+size = Vector3(38, 8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hub_side"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(1, 8, 28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hub_side"]
+size = Vector3(1, 8, 28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pit_slab"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(12, 1, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pit_slab"]
+size = Vector3(12, 1, 24)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pit_side"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(1, 8, 22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pit_side"]
+size = Vector3(1, 8, 22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chamber_end"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(12, 8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chamber_end"]
+size = Vector3(12, 8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pit_pillar"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(1.6, 1.5, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pit_pillar"]
+size = Vector3(1.6, 1.5, 1.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chamber_slab"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(12, 1, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chamber_slab"]
+size = Vector3(12, 1, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_climb_side"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(1, 11, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_climb_side"]
+size = Vector3(1, 11, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_climb_end"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(12, 11, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_climb_end"]
+size = Vector3(12, 11, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_climb_ledge"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(3.5, 1, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_climb_ledge"]
+size = Vector3(3.5, 1, 5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_climb_balcony"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(2.5, 1, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_climb_balcony"]
+size = Vector3(2.5, 1, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_store_slab"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(12, 1, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_store_slab"]
+size = Vector3(12, 1, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_store_side"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(1, 8, 18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_store_side"]
+size = Vector3(1, 8, 18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_store_partition"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(4.2, 8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_store_partition"]
+size = Vector3(4.2, 8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_store_lintel"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(1.6, 6, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_store_lintel"]
+size = Vector3(1.6, 6, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_floor_half"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(26, 1, 13)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_slab"]
+size = Vector3(26, 1, 26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_slab"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(26, 1, 26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_end"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(26, 8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_end"]
+size = Vector3(26, 8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_trap_side"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(1, 8, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_side"]
+size = Vector3(1, 8, 24)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trap_zone"]
+size = Vector3(24, 8, 24)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_trap_room"]
+vertices = PackedVector3Array(-11.5, 1, 52.5, 11.5, 1, 52.5, 11.5, 1, 75.5, -11.5, 1, 75.5)
+polygons = [PackedInt32Array(0, 1, 2, 3)]
+
+[sub_resource type="BoxMesh" id="BoxMesh_exit_slab"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(18, 1, 14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exit_slab"]
+size = Vector3(18, 1, 14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exit_side"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(1, 8, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exit_side"]
+size = Vector3(1, 8, 12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exit_end"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(18, 8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exit_end"]
+size = Vector3(18, 8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_exit_doorway"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(1, 8, 3.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_exit_doorway"]
+size = Vector3(1, 8, 3.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tunnel_slab"]
+material = SubResource("StandardMaterial3D_floor")
+size = Vector3(11, 1, 6.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tunnel_slab"]
+size = Vector3(11, 1, 6.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tunnel_wall"]
+material = SubResource("StandardMaterial3D_rock")
+size = Vector3(11, 8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tunnel_wall"]
+size = Vector3(11, 8, 1)
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_exit_hall"]
+vertices = PackedVector3Array(16.5, 1, 84.5, 31.5, 1, 84.5, 31.5, 1, 95.5, 16.5, 1, 95.5)
+polygons = [PackedInt32Array(0, 1, 2, 3)]
+
+[node name="54PortalMaze" type="Node3D" unique_id=1016321493]
+script = ExtResource("1_chunk")
+min_score = 620
+completion_score = 46
+features = Array[int]([4, 3, 8, 10, 1, 18])
+
+[node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 8)
+
+[node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 52.5, 5, 90)
+
+[node name="CaveZone" type="Node3D" parent="." unique_id=1878458320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 52.65)
+
+[node name="ChangeGameplayStateArea3D" parent="CaveZone" unique_id=1991539663 node_paths=PackedStringArray("collision_shape_3d") instance=ExtResource("6_gameplay")]
+target_gameplay_mode = 2
+collision_shape_3d = NodePath("CollisionShape3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CaveZone/ChangeGameplayStateArea3D" unique_id=807699461]
+shape = SubResource("BoxShape3D_cave_zone")
+
+[node name="CaveDarkness" parent="CaveZone" unique_id=235665941 instance=ExtResource("7_zone")]
+target_environment = ExtResource("8_cave")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CaveZone/CaveDarkness" unique_id=2050998660]
+shape = SubResource("BoxShape3D_cave_zone")
+
+[node name="Facade" type="StaticBody3D" parent="." unique_id=5420001]
+collision_mask = 0
+
+[node name="LeftMesh" type="MeshInstance3D" parent="Facade" unique_id=5420002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 11, 7.8)
+mesh = SubResource("BoxMesh_facade_side")
+
+[node name="LeftShape" type="CollisionShape3D" parent="Facade" unique_id=5420003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.5, 11, 7.8)
+shape = SubResource("BoxShape3D_facade_side")
+
+[node name="RightMesh" type="MeshInstance3D" parent="Facade" unique_id=5420004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 11, 7.8)
+mesh = SubResource("BoxMesh_facade_side")
+
+[node name="RightShape" type="CollisionShape3D" parent="Facade" unique_id=5420005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.5, 11, 7.8)
+shape = SubResource("BoxShape3D_facade_side")
+
+[node name="TopMesh" type="MeshInstance3D" parent="Facade" unique_id=5420006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, 7.8)
+mesh = SubResource("BoxMesh_facade_top")
+
+[node name="TopShape" type="CollisionShape3D" parent="Facade" unique_id=5420007]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, 7.8)
+shape = SubResource("BoxShape3D_facade_top")
+
+[node name="BottomMesh" type="MeshInstance3D" parent="Facade" unique_id=5420008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 7.8)
+mesh = SubResource("BoxMesh_facade_bottom")
+
+[node name="BottomShape" type="CollisionShape3D" parent="Facade" unique_id=5420009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 7.8)
+shape = SubResource("BoxShape3D_facade_bottom")
+
+[node name="EntryCorridor" type="Node3D" parent="." unique_id=967730726]
+
+[node name="Room" type="StaticBody3D" parent="EntryCorridor" unique_id=5420010]
+collision_mask = 0
+
+[node name="FloorMesh" type="MeshInstance3D" parent="EntryCorridor/Room" unique_id=1365647326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 10.65)
+mesh = SubResource("BoxMesh_corridor_slab")
+
+[node name="FloorShape" type="CollisionShape3D" parent="EntryCorridor/Room" unique_id=1933972631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 10.65)
+shape = SubResource("BoxShape3D_corridor_slab")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="EntryCorridor/Room" unique_id=5420011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.5, 10.65)
+mesh = SubResource("BoxMesh_corridor_slab")
+
+[node name="CeilingShape" type="CollisionShape3D" parent="EntryCorridor/Room" unique_id=5420012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11.5, 10.65)
+shape = SubResource("BoxShape3D_corridor_slab")
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="EntryCorridor/Room" unique_id=257043051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 6, 10.65)
+mesh = SubResource("BoxMesh_corridor_wall")
+
+[node name="LeftWallShape" type="CollisionShape3D" parent="EntryCorridor/Room" unique_id=1839398055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 6, 10.65)
+shape = SubResource("BoxShape3D_corridor_wall")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="EntryCorridor/Room" unique_id=1213319755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 6, 10.65)
+mesh = SubResource("BoxMesh_corridor_wall")
+
+[node name="RightWallShape" type="CollisionShape3D" parent="EntryCorridor/Room" unique_id=1819023292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 6, 10.65)
+shape = SubResource("BoxShape3D_corridor_wall")
+
+[node name="LeftTorch" parent="EntryCorridor" unique_id=5420013 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 100, 0, 0, 0, 100, 100, 0, 0, 4.8, 3.6, 10.65)
+light_energy = 3.0
+
+[node name="RightTorch" parent="EntryCorridor" unique_id=5420014 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -100, 0, 0, 0, 100, -100, 0, 0, -4.8, 3.6, 10.65)
+light_energy = 3.0
+
+[node name="Hub" type="Node3D" parent="." unique_id=1738538540]
+
+[node name="Room" type="StaticBody3D" parent="Hub" unique_id=1117989647]
+collision_mask = 0
+
+[node name="FloorFrontLeftMesh" type="MeshInstance3D" parent="Hub/Room" unique_id=1210658417]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.5, 20.5)
+mesh = SubResource("BoxMesh_hub_floor_quarter")
+
+[node name="FloorFrontRightMesh" type="MeshInstance3D" parent="Hub/Room" unique_id=5422010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.5, 20.5)
+mesh = SubResource("BoxMesh_hub_floor_quarter")
+
+[node name="FloorBackLeftMesh" type="MeshInstance3D" parent="Hub/Room" unique_id=5422011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.5, 35.5)
+mesh = SubResource("BoxMesh_hub_floor_quarter")
+
+[node name="FloorBackRightMesh" type="MeshInstance3D" parent="Hub/Room" unique_id=5422012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.5, 35.5)
+mesh = SubResource("BoxMesh_hub_floor_quarter")
+
+[node name="FloorShape" type="CollisionShape3D" parent="Hub/Room" unique_id=1957053905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 28)
+shape = SubResource("BoxShape3D_hub_slab")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="Hub/Room" unique_id=5420015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 28)
+mesh = SubResource("BoxMesh_hub_slab")
+
+[node name="CeilingShape" type="CollisionShape3D" parent="Hub/Room" unique_id=5420016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 28)
+shape = SubResource("BoxShape3D_hub_slab")
+
+[node name="LeftDoorwayMesh" type="MeshInstance3D" parent="Hub/Room" unique_id=1048992979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5, 13.5)
+mesh = SubResource("BoxMesh_hub_front")
+
+[node name="LeftDoorwayShape" type="CollisionShape3D" parent="Hub/Room" unique_id=115605287]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 5, 13.5)
+shape = SubResource("BoxShape3D_hub_front")
+
+[node name="RightDoorwayMesh" type="MeshInstance3D" parent="Hub/Room" unique_id=1564676907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 5, 13.5)
+mesh = SubResource("BoxMesh_hub_front")
+
+[node name="RightDoorwayShape" type="CollisionShape3D" parent="Hub/Room" unique_id=686801999]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 5, 13.5)
+shape = SubResource("BoxShape3D_hub_front")
+
+[node name="DoorwayLintelMesh" type="MeshInstance3D" parent="Hub/Room" unique_id=5423001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.5, 13.5)
+mesh = SubResource("BoxMesh_hub_lintel")
+
+[node name="DoorwayLintelShape" type="CollisionShape3D" parent="Hub/Room" unique_id=5423002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.5, 13.5)
+shape = SubResource("BoxShape3D_hub_lintel")
+
+[node name="BackWallMesh" type="MeshInstance3D" parent="Hub/Room" unique_id=1941800434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 42.5)
+mesh = SubResource("BoxMesh_hub_back")
+
+[node name="BackWallShape" type="CollisionShape3D" parent="Hub/Room" unique_id=1206435929]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 42.5)
+shape = SubResource("BoxShape3D_hub_back")
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="Hub/Room" unique_id=1781821718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 5, 28)
+mesh = SubResource("BoxMesh_hub_side")
+
+[node name="LeftWallShape" type="CollisionShape3D" parent="Hub/Room" unique_id=1240411488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.5, 5, 28)
+shape = SubResource("BoxShape3D_hub_side")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="Hub/Room" unique_id=1804424599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 5, 28)
+mesh = SubResource("BoxMesh_hub_side")
+
+[node name="RightWallShape" type="CollisionShape3D" parent="Hub/Room" unique_id=1568946847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 5, 28)
+shape = SubResource("BoxShape3D_hub_side")
+
+[node name="RoomLight" type="OmniLight3D" parent="Hub" unique_id=885733400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 28)
+light_color = Color(1, 0.9, 0.75, 1)
+light_energy = 0.8
+omni_range = 22.0
+
+[node name="FrontLeftTorch" parent="Hub" unique_id=1992375949 instance=ExtResource("10_torch")]
+transform = Transform3D(100, 0, 0, 0, 0, 100, 0, -100, 0, 8, 3.6, 14.2)
+light_energy = 3.0
+
+[node name="FrontRightTorch" parent="Hub" unique_id=5420017 instance=ExtResource("10_torch")]
+transform = Transform3D(100, 0, 0, 0, 0, 100, 0, -100, 0, -8, 3.6, 14.2)
+light_energy = 3.0
+
+[node name="BackLeftTorch" parent="Hub" unique_id=5420018 instance=ExtResource("10_torch")]
+transform = Transform3D(-100, 0, 0, 0, 0, 100, 0, 100, 0, 9, 3.6, 41.8)
+light_energy = 3.0
+
+[node name="BackRightTorch" parent="Hub" unique_id=5420019 instance=ExtResource("10_torch")]
+transform = Transform3D(-100, 0, 0, 0, 0, 100, 0, 100, 0, -9, 3.6, 41.8)
+light_energy = 3.0
+
+[node name="LeftWallTorch" parent="Hub" unique_id=5420020 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 100, 0, 0, 0, 100, 100, 0, 0, 17.8, 3.6, 28)
+light_energy = 3.0
+
+[node name="RightWallTorch" parent="Hub" unique_id=5420021 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -100, 0, 0, 0, 100, -100, 0, 0, -17.8, 3.6, 28)
+light_energy = 3.0
+
+[node name="HubCheckpoint" parent="Hub" unique_id=2022200818 instance=ExtResource("11_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 6, 1, 17)
+
+[node name="RedPortal" parent="Hub" unique_id=763825018 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(0, 0, -1.5, 0, 1.5, 0, 1.5, 0, 0, 15.5, 1, 22)
+linked_portal = NodePath("../../RedChamber/ReturnPortal")
+portal_color = Color(1, 0.12, 0.12, 1)
+
+[node name="OrangePortal" parent="Hub" unique_id=5420022 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(0, 0, -1.5, 0, 1.5, 0, 1.5, 0, 0, 15.5, 1, 34)
+linked_portal = NodePath("../../ExitHall/ArrivalPortal")
+portal_color = Color(1, 0.45, 0.05, 1)
+
+[node name="GreenPortal" parent="Hub" unique_id=1723912198 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(0, 0, 1.5, 0, 1.5, 0, -1.5, 0, 0, -15.5, 1, 22)
+linked_portal = NodePath("../../GreenChamber/ReturnPortal")
+portal_color = Color(0.15, 1, 0.3, 1)
+
+[node name="CyanPortal" parent="Hub" unique_id=5420023 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(0, 0, 1.5, 0, 1.5, 0, -1.5, 0, 0, -15.5, 1, 34)
+linked_portal = NodePath("../../CyanChamber/ReturnPortal")
+portal_color = Color(0.1, 0.9, 1, 1)
+
+[node name="BluePortal" parent="Hub" unique_id=2090390338 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(-1.5, 0, 0, 0, 1.5, 0, 0, 0, -1.5, 0, 1, 39.5)
+linked_portal = NodePath("../../TrapRoom/TrapArrivalPortal")
+portal_color = Color(0.2, 0.35, 1, 1)
+
+[node name="RedChamber" type="Node3D" parent="." unique_id=5420027]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 19)
+
+[node name="Room" type="StaticBody3D" parent="RedChamber" unique_id=5420028]
+collision_mask = 0
+
+[node name="FloorMesh" type="MeshInstance3D" parent="RedChamber/Room" unique_id=5420029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 6)
+mesh = SubResource("BoxMesh_pit_slab")
+
+[node name="FloorShape" type="CollisionShape3D" parent="RedChamber/Room" unique_id=5420030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 6)
+shape = SubResource("BoxShape3D_pit_slab")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="RedChamber/Room" unique_id=5420031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 6)
+mesh = SubResource("BoxMesh_pit_slab")
+
+[node name="CeilingShape" type="CollisionShape3D" parent="RedChamber/Room" unique_id=5420032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 6)
+shape = SubResource("BoxShape3D_pit_slab")
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="RedChamber/Room" unique_id=5420033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 5, 6)
+mesh = SubResource("BoxMesh_pit_side")
+
+[node name="LeftWallShape" type="CollisionShape3D" parent="RedChamber/Room" unique_id=5420034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 5, 6)
+shape = SubResource("BoxShape3D_pit_side")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="RedChamber/Room" unique_id=5420035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 5, 6)
+mesh = SubResource("BoxMesh_pit_side")
+
+[node name="RightWallShape" type="CollisionShape3D" parent="RedChamber/Room" unique_id=5420036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 5, 6)
+shape = SubResource("BoxShape3D_pit_side")
+
+[node name="FrontWallMesh" type="MeshInstance3D" parent="RedChamber/Room" unique_id=5420037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -5.5)
+mesh = SubResource("BoxMesh_chamber_end")
+
+[node name="FrontWallShape" type="CollisionShape3D" parent="RedChamber/Room" unique_id=5420038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -5.5)
+shape = SubResource("BoxShape3D_chamber_end")
+
+[node name="BackWallMesh" type="MeshInstance3D" parent="RedChamber/Room" unique_id=5420039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 17.5)
+mesh = SubResource("BoxMesh_chamber_end")
+
+[node name="BackWallShape" type="CollisionShape3D" parent="RedChamber/Room" unique_id=5420040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 17.5)
+shape = SubResource("BoxShape3D_chamber_end")
+
+[node name="SpikePit" type="Node3D" parent="RedChamber" unique_id=5421010]
+
+[node name="Pillars" type="StaticBody3D" parent="RedChamber/SpikePit" unique_id=5421011]
+collision_mask = 0
+
+[node name="PillarMesh" type="MeshInstance3D" parent="RedChamber/SpikePit/Pillars" unique_id=5421012]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 1.5)
+mesh = SubResource("BoxMesh_pit_pillar")
+
+[node name="PillarShape" type="CollisionShape3D" parent="RedChamber/SpikePit/Pillars" unique_id=5421013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 1.5)
+shape = SubResource("BoxShape3D_pit_pillar")
+
+[node name="PillarMesh2" type="MeshInstance3D" parent="RedChamber/SpikePit/Pillars" unique_id=5421014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 1.75, 4.8)
+mesh = SubResource("BoxMesh_pit_pillar")
+
+[node name="PillarShape2" type="CollisionShape3D" parent="RedChamber/SpikePit/Pillars" unique_id=5421015]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 1.75, 4.8)
+shape = SubResource("BoxShape3D_pit_pillar")
+
+[node name="PillarMesh3" type="MeshInstance3D" parent="RedChamber/SpikePit/Pillars" unique_id=5421016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.75, 8.2)
+mesh = SubResource("BoxMesh_pit_pillar")
+
+[node name="PillarShape3" type="CollisionShape3D" parent="RedChamber/SpikePit/Pillars" unique_id=5421017]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.75, 8.2)
+shape = SubResource("BoxShape3D_pit_pillar")
+
+[node name="PillarMesh4" type="MeshInstance3D" parent="RedChamber/SpikePit/Pillars" unique_id=5421018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 1.75, 11.4)
+mesh = SubResource("BoxMesh_pit_pillar")
+
+[node name="PillarShape4" type="CollisionShape3D" parent="RedChamber/SpikePit/Pillars" unique_id=5421019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 1.75, 11.4)
+shape = SubResource("BoxShape3D_pit_pillar")
+
+[node name="Spikes" parent="RedChamber/SpikePit" unique_id=5421020 instance=ExtResource("18_spikes")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 2.5, 0.3, 1.5)
+
+[node name="Spikes2" parent="RedChamber/SpikePit" unique_id=5421021 instance=ExtResource("18_spikes")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -2.5, 0.3, 1.5)
+
+[node name="Spikes3" parent="RedChamber/SpikePit" unique_id=5421022 instance=ExtResource("18_spikes")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 2.5, 0.3, 6.5)
+
+[node name="Spikes4" parent="RedChamber/SpikePit" unique_id=5421023 instance=ExtResource("18_spikes")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -2.5, 0.3, 6.5)
+
+[node name="Spikes5" parent="RedChamber/SpikePit" unique_id=5421024 instance=ExtResource("18_spikes")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 2.5, 0.3, 11.5)
+
+[node name="Spikes6" parent="RedChamber/SpikePit" unique_id=5421025 instance=ExtResource("18_spikes")]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, -2.5, 0.3, 11.5)
+
+[node name="RoomLight" type="OmniLight3D" parent="RedChamber" unique_id=5420041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 6)
+light_color = Color(1, 0.9, 0.75, 1)
+light_energy = 0.6
+omni_range = 16.0
+
+[node name="Torch" parent="RedChamber" unique_id=5420042 instance=ExtResource("10_torch")]
+transform = Transform3D(-100, 0, 0, 0, 0, 100, 0, 100, 0, 0, 3.6, 16.8)
+light_energy = 3.0
+
+[node name="LeftNearTorch" parent="RedChamber" unique_id=5421027 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 100, 0, 0, 0, 100, 100, 0, 0, 4.8, 3.6, 1)
+light_energy = 3.0
+
+[node name="RightFarTorch" parent="RedChamber" unique_id=5421030 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -100, 0, 0, 0, 100, -100, 0, 0, -4.8, 3.6, 11)
+light_energy = 3.0
+
+[node name="ReturnPortal" parent="RedChamber" unique_id=757429169 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 1, -3.5)
+linked_portal = NodePath("../../Hub/RedPortal")
+portal_color = Color(1, 0.12, 0.12, 1)
+
+[node name="ExitPortal" parent="RedChamber" unique_id=5422001 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(-1.5, 0, 0, 0, 1.5, 0, 0, 0, -1.5, -2.5, 1, 16)
+linked_portal = NodePath("../../Hub/RedPortal")
+portal_color = Color(1, 0.12, 0.12, 1)
+
+[node name="GreenChamber" type="Node3D" parent="." unique_id=5420043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0, 19)
+
+[node name="Room" type="StaticBody3D" parent="GreenChamber" unique_id=5420044]
+collision_mask = 0
+
+[node name="FloorMesh" type="MeshInstance3D" parent="GreenChamber/Room" unique_id=5420045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("BoxMesh_chamber_slab")
+
+[node name="FloorShape" type="CollisionShape3D" parent="GreenChamber/Room" unique_id=5420046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_chamber_slab")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="GreenChamber/Room" unique_id=5420047]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.5, 0)
+mesh = SubResource("BoxMesh_chamber_slab")
+
+[node name="CeilingShape" type="CollisionShape3D" parent="GreenChamber/Room" unique_id=5420048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.5, 0)
+shape = SubResource("BoxShape3D_chamber_slab")
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="GreenChamber/Room" unique_id=5420049]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 6.5, 0)
+mesh = SubResource("BoxMesh_climb_side")
+
+[node name="LeftWallShape" type="CollisionShape3D" parent="GreenChamber/Room" unique_id=5420050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 6.5, 0)
+shape = SubResource("BoxShape3D_climb_side")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="GreenChamber/Room" unique_id=5420051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 6.5, 0)
+mesh = SubResource("BoxMesh_climb_side")
+
+[node name="RightWallShape" type="CollisionShape3D" parent="GreenChamber/Room" unique_id=5420052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 6.5, 0)
+shape = SubResource("BoxShape3D_climb_side")
+
+[node name="FrontWallMesh" type="MeshInstance3D" parent="GreenChamber/Room" unique_id=5420053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -5.5)
+mesh = SubResource("BoxMesh_climb_end")
+
+[node name="FrontWallShape" type="CollisionShape3D" parent="GreenChamber/Room" unique_id=5420054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -5.5)
+shape = SubResource("BoxShape3D_climb_end")
+
+[node name="BackWallMesh" type="MeshInstance3D" parent="GreenChamber/Room" unique_id=5420055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 5.5)
+mesh = SubResource("BoxMesh_climb_end")
+
+[node name="BackWallShape" type="CollisionShape3D" parent="GreenChamber/Room" unique_id=5420056]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 5.5)
+shape = SubResource("BoxShape3D_climb_end")
+
+[node name="SpringClimb" type="Node3D" parent="GreenChamber" unique_id=5421040]
+
+[node name="Ledges" type="StaticBody3D" parent="GreenChamber/SpringClimb" unique_id=5421041]
+collision_mask = 0
+
+[node name="LowLedgeMesh" type="MeshInstance3D" parent="GreenChamber/SpringClimb/Ledges" unique_id=5421042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 4, 2)
+mesh = SubResource("BoxMesh_climb_ledge")
+
+[node name="LowLedgeShape" type="CollisionShape3D" parent="GreenChamber/SpringClimb/Ledges" unique_id=5421043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.25, 4, 2)
+shape = SubResource("BoxShape3D_climb_ledge")
+
+[node name="BalconyMesh" type="MeshInstance3D" parent="GreenChamber/SpringClimb/Ledges" unique_id=5421044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 8, 0)
+mesh = SubResource("BoxMesh_climb_balcony")
+
+[node name="BalconyShape" type="CollisionShape3D" parent="GreenChamber/SpringClimb/Ledges" unique_id=5421045]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 8, 0)
+shape = SubResource("BoxShape3D_climb_balcony")
+
+[node name="FloorSpring" parent="GreenChamber/SpringClimb" unique_id=5421046 instance=ExtResource("19_spring")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0.5, 1, 1)
+launch_velocity = 9.5
+
+[node name="LedgeSpring" parent="GreenChamber/SpringClimb" unique_id=5421047 instance=ExtResource("19_spring")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -3.25, 4.5, 2.5)
+launch_velocity = 10.0
+
+[node name="RoomLight" type="OmniLight3D" parent="GreenChamber" unique_id=5420057]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, 0)
+light_color = Color(1, 0.9, 0.75, 1)
+light_energy = 0.6
+omni_range = 12.0
+
+[node name="Torch" parent="GreenChamber" unique_id=5420058 instance=ExtResource("10_torch")]
+transform = Transform3D(-100, 0, 0, 0, 0, 100, 0, 100, 0, 0, 3.6, 4.8)
+light_energy = 3.0
+
+[node name="BalconyTorch" parent="GreenChamber" unique_id=5421050 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 100, 0, 0, 0, 100, 100, 0, 0, 4.8, 10.2, 0)
+light_energy = 3.0
+
+[node name="ReturnPortal" parent="GreenChamber" unique_id=991283682 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 1, -2.5)
+linked_portal = NodePath("../../Hub/GreenPortal")
+portal_color = Color(0.15, 1, 0.3, 1)
+
+[node name="ExitPortal" parent="GreenChamber" unique_id=5422002 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 3.75, 8.5, -4.3)
+linked_portal = NodePath("../../Hub/GreenPortal")
+portal_color = Color(0.15, 1, 0.3, 1)
+
+[node name="CyanChamber" type="Node3D" parent="." unique_id=5420059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0, 37)
+
+[node name="Room" type="StaticBody3D" parent="CyanChamber" unique_id=5420060]
+collision_mask = 0
+
+[node name="FloorMesh" type="MeshInstance3D" parent="CyanChamber/Room" unique_id=5420061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 4)
+mesh = SubResource("BoxMesh_store_slab")
+
+[node name="FloorShape" type="CollisionShape3D" parent="CyanChamber/Room" unique_id=5420062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 4)
+shape = SubResource("BoxShape3D_store_slab")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="CyanChamber/Room" unique_id=5420063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 4)
+mesh = SubResource("BoxMesh_store_slab")
+
+[node name="CeilingShape" type="CollisionShape3D" parent="CyanChamber/Room" unique_id=5420064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 4)
+shape = SubResource("BoxShape3D_store_slab")
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="CyanChamber/Room" unique_id=5420065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 5, 4)
+mesh = SubResource("BoxMesh_store_side")
+
+[node name="LeftWallShape" type="CollisionShape3D" parent="CyanChamber/Room" unique_id=5420066]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 5, 4)
+shape = SubResource("BoxShape3D_store_side")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="CyanChamber/Room" unique_id=5420067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 5, 4)
+mesh = SubResource("BoxMesh_store_side")
+
+[node name="RightWallShape" type="CollisionShape3D" parent="CyanChamber/Room" unique_id=5420068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 5, 4)
+shape = SubResource("BoxShape3D_store_side")
+
+[node name="FrontWallMesh" type="MeshInstance3D" parent="CyanChamber/Room" unique_id=5420069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -5.5)
+mesh = SubResource("BoxMesh_chamber_end")
+
+[node name="FrontWallShape" type="CollisionShape3D" parent="CyanChamber/Room" unique_id=5420070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -5.5)
+shape = SubResource("BoxShape3D_chamber_end")
+
+[node name="BackWallMesh" type="MeshInstance3D" parent="CyanChamber/Room" unique_id=5420071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 13.5)
+mesh = SubResource("BoxMesh_chamber_end")
+
+[node name="BackWallShape" type="CollisionShape3D" parent="CyanChamber/Room" unique_id=5420072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 13.5)
+shape = SubResource("BoxShape3D_chamber_end")
+
+[node name="PartitionLeftMesh" type="MeshInstance3D" parent="CyanChamber/Room" unique_id=5421060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 5, 7.5)
+mesh = SubResource("BoxMesh_store_partition")
+
+[node name="PartitionLeftShape" type="CollisionShape3D" parent="CyanChamber/Room" unique_id=5421061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 5, 7.5)
+shape = SubResource("BoxShape3D_store_partition")
+
+[node name="PartitionRightMesh" type="MeshInstance3D" parent="CyanChamber/Room" unique_id=5421062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 5, 7.5)
+mesh = SubResource("BoxMesh_store_partition")
+
+[node name="PartitionRightShape" type="CollisionShape3D" parent="CyanChamber/Room" unique_id=5421063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 5, 7.5)
+shape = SubResource("BoxShape3D_store_partition")
+
+[node name="VaultLintelMesh" type="MeshInstance3D" parent="CyanChamber/Room" unique_id=5421064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 7.5)
+mesh = SubResource("BoxMesh_store_lintel")
+
+[node name="VaultLintelShape" type="CollisionShape3D" parent="CyanChamber/Room" unique_id=5421065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 7.5)
+shape = SubResource("BoxShape3D_store_lintel")
+
+[node name="Barrels" type="Node3D" parent="CyanChamber" unique_id=5421066]
+
+[node name="VaultBarrel" parent="CyanChamber/Barrels" unique_id=5421067 instance=ExtResource("20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.74, 7.5)
+placement_id = &"5feda1ea8109b5a2bac3ffd63d278ee6"
+
+[node name="Barrel" parent="CyanChamber/Barrels" unique_id=5421068 instance=ExtResource("20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 1.74, 0)
+placement_id = &"b99d4b5431bd19d4476ca13457a63f24"
+
+[node name="Barrel2" parent="CyanChamber/Barrels" unique_id=5421069 instance=ExtResource("20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 1.74, 1.5)
+placement_id = &"515231152af764f8b38611bd333126db"
+
+[node name="Barrel3" parent="CyanChamber/Barrels" unique_id=5421070 instance=ExtResource("20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.74, 0.8)
+placement_id = &"edbbd155daad5af27ca3b040c2e7bc9f"
+
+[node name="Barrel4" parent="CyanChamber/Barrels" unique_id=5421071 instance=ExtResource("20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 1.74, 3.5)
+placement_id = &"7aacec80711df731435a4e53b52bbc05"
+
+[node name="Barrel5" parent="CyanChamber/Barrels" unique_id=5421072 instance=ExtResource("20_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 1.74, 5)
+placement_id = &"d426d09e0391863cab25f3494920d219"
+
+[node name="RoomLight" type="OmniLight3D" parent="CyanChamber" unique_id=5420073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 1)
+light_color = Color(1, 0.9, 0.75, 1)
+light_energy = 0.6
+omni_range = 12.0
+
+[node name="Torch" parent="CyanChamber" unique_id=5420074 instance=ExtResource("10_torch")]
+transform = Transform3D(-100, 0, 0, 0, 0, 100, 0, 100, 0, 0, 3.6, 12.8)
+light_energy = 3.0
+
+[node name="LeftHallTorch" parent="CyanChamber" unique_id=5421074 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 100, 0, 0, 0, 100, 100, 0, 0, 4.8, 3.6, 0.5)
+light_energy = 3.0
+
+[node name="RightHallTorch" parent="CyanChamber" unique_id=5421075 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -100, 0, 0, 0, 100, -100, 0, 0, -4.8, 3.6, 4)
+light_energy = 3.0
+
+[node name="ReturnPortal" parent="CyanChamber" unique_id=5420075 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 1, -3)
+linked_portal = NodePath("../../Hub/CyanPortal")
+portal_color = Color(0.1, 0.9, 1, 1)
+
+[node name="ExitPortal" parent="CyanChamber" unique_id=5422003 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(-1.5, 0, 0, 0, 1.5, 0, 0, 0, -1.5, -2.5, 1, 12.2)
+linked_portal = NodePath("../../Hub/CyanPortal")
+portal_color = Color(0.1, 0.9, 1, 1)
+
+[node name="TrapRoom" type="Node3D" parent="." unique_id=570662351]
+
+[node name="Room" type="StaticBody3D" parent="TrapRoom" unique_id=1861523362]
+collision_mask = 0
+
+[node name="FloorFrontMesh" type="MeshInstance3D" parent="TrapRoom/Room" unique_id=1692121844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 57.5)
+mesh = SubResource("BoxMesh_trap_floor_half")
+
+[node name="FloorBackMesh" type="MeshInstance3D" parent="TrapRoom/Room" unique_id=5422013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 70.5)
+mesh = SubResource("BoxMesh_trap_floor_half")
+
+[node name="FloorShape" type="CollisionShape3D" parent="TrapRoom/Room" unique_id=1004160310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 64)
+shape = SubResource("BoxShape3D_trap_slab")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="TrapRoom/Room" unique_id=5420110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 64)
+mesh = SubResource("BoxMesh_trap_slab")
+
+[node name="CeilingShape" type="CollisionShape3D" parent="TrapRoom/Room" unique_id=5420111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 64)
+shape = SubResource("BoxShape3D_trap_slab")
+
+[node name="FrontWallMesh" type="MeshInstance3D" parent="TrapRoom/Room" unique_id=1266398009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 51.5)
+mesh = SubResource("BoxMesh_trap_end")
+
+[node name="FrontWallShape" type="CollisionShape3D" parent="TrapRoom/Room" unique_id=2073068433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 51.5)
+shape = SubResource("BoxShape3D_trap_end")
+
+[node name="BackWallMesh" type="MeshInstance3D" parent="TrapRoom/Room" unique_id=2053531128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 76.5)
+mesh = SubResource("BoxMesh_trap_end")
+
+[node name="BackWallShape" type="CollisionShape3D" parent="TrapRoom/Room" unique_id=1575601612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 76.5)
+shape = SubResource("BoxShape3D_trap_end")
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="TrapRoom/Room" unique_id=498845118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 5, 64)
+mesh = SubResource("BoxMesh_trap_side")
+
+[node name="LeftWallShape" type="CollisionShape3D" parent="TrapRoom/Room" unique_id=659356553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 5, 64)
+shape = SubResource("BoxShape3D_trap_side")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="TrapRoom/Room" unique_id=1184475156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5, 64)
+mesh = SubResource("BoxMesh_trap_side")
+
+[node name="RightWallShape" type="CollisionShape3D" parent="TrapRoom/Room" unique_id=207886149]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 5, 64)
+shape = SubResource("BoxShape3D_trap_side")
+
+[node name="RoomLight" type="OmniLight3D" parent="TrapRoom" unique_id=381229107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 64)
+light_color = Color(1, 0.9, 0.75, 1)
+light_energy = 0.8
+omni_range = 18.0
+
+[node name="LeftNearTorch" parent="TrapRoom" unique_id=5420113 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 100, 0, 0, 0, 100, 100, 0, 0, 11.8, 3.6, 56)
+light_energy = 3.0
+
+[node name="LeftMidTorch" parent="TrapRoom" unique_id=5421082 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 100, 0, 0, 0, 100, 100, 0, 0, 11.8, 3.6, 64)
+light_energy = 3.0
+
+[node name="LeftFarTorch" parent="TrapRoom" unique_id=5420114 instance=ExtResource("10_torch")]
+transform = Transform3D(0, 100, 0, 0, 0, 100, 100, 0, 0, 11.8, 3.6, 72)
+light_energy = 3.0
+
+[node name="RightNearTorch" parent="TrapRoom" unique_id=5420115 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -100, 0, 0, 0, 100, -100, 0, 0, -11.8, 3.6, 56)
+light_energy = 3.0
+
+[node name="RightMidTorch" parent="TrapRoom" unique_id=5421083 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -100, 0, 0, 0, 100, -100, 0, 0, -11.8, 3.6, 64)
+light_energy = 3.0
+
+[node name="RightFarTorch" parent="TrapRoom" unique_id=5420116 instance=ExtResource("10_torch")]
+transform = Transform3D(0, -100, 0, 0, 0, 100, -100, 0, 0, -11.8, 3.6, 72)
+light_energy = 3.0
+
+[node name="TrapArrivalPortal" parent="TrapRoom" unique_id=1086986716 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 1, 54.5)
+linked_portal = NodePath("../../Hub/BluePortal")
+portal_color = Color(0.2, 0.35, 1, 1)
+
+[node name="TrapExitPortal" parent="TrapRoom" unique_id=1963283673 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(-1.5, 0, 0, 0, 1.5, 0, 0, 0, -1.5, 0, 1, 73.5)
+linked_portal = NodePath("../../ExitHall/ArrivalPortal")
+portal_color = Color(1, 1, 1, 1)
+
+[node name="CombatZone" parent="TrapRoom" unique_id=5420117 node_paths=PackedStringArray("collision_shape_3d") instance=ExtResource("6_gameplay")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 64)
+target_gameplay_mode = 3
+mode_priority = 1
+collision_shape_3d = NodePath("CollisionShape3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrapRoom/CombatZone" unique_id=5420118]
+shape = SubResource("BoxShape3D_trap_zone")
+
+[node name="AmbushTrigger" type="Area3D" parent="TrapRoom" unique_id=5420119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 64)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrapRoom/AmbushTrigger" unique_id=5420120]
+shape = SubResource("BoxShape3D_trap_zone")
+
+[node name="TrapNavigation" type="NavigationRegion3D" parent="TrapRoom" unique_id=5420121]
+navigation_mesh = SubResource("NavigationMesh_trap_room")
+
+[node name="Ambushers" type="Node3D" parent="TrapRoom" unique_id=5420122]
+
+[node name="Skeleton" parent="TrapRoom/Ambushers" unique_id=5420123 instance=ExtResource("12_skeleton")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 1, 62)
+ai_config = ExtResource("21_fearless")
+placement_id = &"a252c20dccb66a732a5bdbe090903886"
+
+[node name="Orc" parent="TrapRoom/Ambushers" unique_id=5420124 instance=ExtResource("13_orc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3, 1, 63)
+ai_config = ExtResource("21_fearless")
+placement_id = &"b58c42a3f4c470fa245c311ee27353f5"
+
+[node name="Ninja" parent="TrapRoom/Ambushers" unique_id=5420125 instance=ExtResource("14_ninja")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 1, 63)
+ai_config = ExtResource("21_fearless")
+placement_id = &"810f2835c93b12bbb0589e6fc5ea2fff"
+
+[node name="Skeleton2" parent="TrapRoom/Ambushers" unique_id=5420126 instance=ExtResource("12_skeleton")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 1, 62)
+ai_config = ExtResource("21_fearless")
+placement_id = &"f1739c7328403ed3558a875815ce473d"
+
+[node name="Orc2" parent="TrapRoom/Ambushers" unique_id=5420127 instance=ExtResource("13_orc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -9, 1, 68)
+ai_config = ExtResource("21_fearless")
+placement_id = &"e58dbbfe37d6302df9d7981618165926"
+
+[node name="Dino" parent="TrapRoom/Ambushers" unique_id=5420128 instance=ExtResource("15_dino")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 1, 69)
+ai_config = ExtResource("21_fearless")
+placement_id = &"a32fb58ce2dfd1959a2308e6452d939b"
+
+[node name="Cactoro" parent="TrapRoom/Ambushers" unique_id=5420129 instance=ExtResource("16_cactoro")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 1, 69)
+ai_config = ExtResource("21_fearless")
+placement_id = &"52c4da9e19d8a49449b24021822d11e0"
+
+[node name="Orc3" parent="TrapRoom/Ambushers" unique_id=5420130 instance=ExtResource("13_orc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9, 1, 68)
+ai_config = ExtResource("21_fearless")
+placement_id = &"f9cc83657a806edba9e08024a7df0d6c"
+
+[node name="Ninja2" parent="TrapRoom/Ambushers" unique_id=5420131 instance=ExtResource("14_ninja")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 1, 72)
+ai_config = ExtResource("21_fearless")
+placement_id = &"0f8d7980ca4e6561d35567b41be0f9b0"
+
+[node name="Skeleton3" parent="TrapRoom/Ambushers" unique_id=5420132 instance=ExtResource("12_skeleton")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 1, 72)
+ai_config = ExtResource("21_fearless")
+placement_id = &"1b567183d1ce53d18d91ec23d0030635"
+
+[node name="AmbushEncounter" type="Node" parent="TrapRoom" unique_id=5420133 node_paths=PackedStringArray("trigger_area", "sealed_portals", "reward_portals", "enemies", "unlock_timer")]
+script = ExtResource("17_ambush")
+trigger_area = NodePath("../AmbushTrigger")
+sealed_portals = [NodePath("../TrapArrivalPortal"), NodePath("../../Hub/BluePortal")]
+reward_portals = [NodePath("../TrapExitPortal")]
+enemies = [NodePath("../Ambushers/Skeleton"), NodePath("../Ambushers/Orc"), NodePath("../Ambushers/Ninja"), NodePath("../Ambushers/Skeleton2"), NodePath("../Ambushers/Orc2"), NodePath("../Ambushers/Dino"), NodePath("../Ambushers/Cactoro"), NodePath("../Ambushers/Orc3"), NodePath("../Ambushers/Ninja2"), NodePath("../Ambushers/Skeleton3")]
+unlock_timer = NodePath("UnlockTimer")
+
+[node name="UnlockTimer" type="Timer" parent="TrapRoom/AmbushEncounter" unique_id=5421086]
+wait_time = 30.0
+one_shot = true
+
+[node name="ExitHall" type="Node3D" parent="." unique_id=1516802103]
+
+[node name="Room" type="StaticBody3D" parent="ExitHall" unique_id=594570226]
+collision_mask = 0
+
+[node name="FloorMesh" type="MeshInstance3D" parent="ExitHall/Room" unique_id=310908034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.5, 90)
+mesh = SubResource("BoxMesh_exit_slab")
+
+[node name="FloorShape" type="CollisionShape3D" parent="ExitHall/Room" unique_id=856880006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.5, 90)
+shape = SubResource("BoxShape3D_exit_slab")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="ExitHall/Room" unique_id=5420134]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 9.5, 90)
+mesh = SubResource("BoxMesh_exit_slab")
+
+[node name="CeilingShape" type="CollisionShape3D" parent="ExitHall/Room" unique_id=5420135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 9.5, 90)
+shape = SubResource("BoxShape3D_exit_slab")
+
+[node name="BackWallMesh" type="MeshInstance3D" parent="ExitHall/Room" unique_id=1147714924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 5, 90)
+mesh = SubResource("BoxMesh_exit_side")
+
+[node name="BackWallShape" type="CollisionShape3D" parent="ExitHall/Room" unique_id=1092185747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 5, 90)
+shape = SubResource("BoxShape3D_exit_side")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="ExitHall/Room" unique_id=1525884150]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 5, 83.5)
+mesh = SubResource("BoxMesh_exit_end")
+
+[node name="RightWallShape" type="CollisionShape3D" parent="ExitHall/Room" unique_id=1922511644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 5, 83.5)
+shape = SubResource("BoxShape3D_exit_end")
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="ExitHall/Room" unique_id=831840248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 5, 96.5)
+mesh = SubResource("BoxMesh_exit_end")
+
+[node name="LeftWallShape" type="CollisionShape3D" parent="ExitHall/Room" unique_id=1499000360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 5, 96.5)
+shape = SubResource("BoxShape3D_exit_end")
+
+[node name="DoorwayRightMesh" type="MeshInstance3D" parent="ExitHall/Room" unique_id=5420136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 5, 85.9)
+mesh = SubResource("BoxMesh_exit_doorway")
+
+[node name="DoorwayRightShape" type="CollisionShape3D" parent="ExitHall/Room" unique_id=5420137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 5, 85.9)
+shape = SubResource("BoxShape3D_exit_doorway")
+
+[node name="DoorwayLeftMesh" type="MeshInstance3D" parent="ExitHall/Room" unique_id=5420138]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 5, 94.1)
+mesh = SubResource("BoxMesh_exit_doorway")
+
+[node name="DoorwayLeftShape" type="CollisionShape3D" parent="ExitHall/Room" unique_id=5420139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.5, 5, 94.1)
+shape = SubResource("BoxShape3D_exit_doorway")
+
+[node name="Tunnel" type="StaticBody3D" parent="ExitHall" unique_id=5420140]
+collision_mask = 0
+
+[node name="FloorMesh" type="MeshInstance3D" parent="ExitHall/Tunnel" unique_id=5420141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0.5, 90)
+mesh = SubResource("BoxMesh_tunnel_slab")
+
+[node name="FloorShape" type="CollisionShape3D" parent="ExitHall/Tunnel" unique_id=5420142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 0.5, 90)
+shape = SubResource("BoxShape3D_tunnel_slab")
+
+[node name="CeilingMesh" type="MeshInstance3D" parent="ExitHall/Tunnel" unique_id=5420143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 9.5, 90)
+mesh = SubResource("BoxMesh_tunnel_slab")
+
+[node name="CeilingShape" type="CollisionShape3D" parent="ExitHall/Tunnel" unique_id=5420144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 9.5, 90)
+shape = SubResource("BoxShape3D_tunnel_slab")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="ExitHall/Tunnel" unique_id=5420145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 5, 87.3)
+mesh = SubResource("BoxMesh_tunnel_wall")
+
+[node name="RightWallShape" type="CollisionShape3D" parent="ExitHall/Tunnel" unique_id=5420146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 5, 87.3)
+shape = SubResource("BoxShape3D_tunnel_wall")
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="ExitHall/Tunnel" unique_id=5420147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 5, 92.7)
+mesh = SubResource("BoxMesh_tunnel_wall")
+
+[node name="LeftWallShape" type="CollisionShape3D" parent="ExitHall/Tunnel" unique_id=5420148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.5, 5, 92.7)
+shape = SubResource("BoxShape3D_tunnel_wall")
+
+[node name="RoomLight" type="OmniLight3D" parent="ExitHall" unique_id=1292103060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 7, 90)
+light_color = Color(1, 0.9, 0.75, 1)
+light_energy = 0.6
+omni_range = 14.0
+
+[node name="RightTorch" parent="ExitHall" unique_id=5420149 instance=ExtResource("10_torch")]
+transform = Transform3D(100, 0, 0, 0, 0, 100, 0, -100, 0, 21, 3.6, 84.2)
+light_energy = 3.0
+
+[node name="LeftTorch" parent="ExitHall" unique_id=5420150 instance=ExtResource("10_torch")]
+transform = Transform3D(-100, 0, 0, 0, 0, 100, 0, 100, 0, 28, 3.6, 95.8)
+light_energy = 3.0
+
+[node name="ArrivalPortal" parent="ExitHall" unique_id=1447915962 node_paths=PackedStringArray("linked_portal") instance=ExtResource("9_portal")]
+transform = Transform3D(0, 0, 1.5, 0, 1.5, 0, -1.5, 0, 0, 18.5, 1, 90)
+linked_portal = NodePath("../../Hub/OrangePortal")
+portal_color = Color(1, 0.45, 0.05, 1)
+
+[node name="TurnArrow" parent="ExitHall" unique_id=677974078 instance=ExtResource("5_arrow")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 30, 1, 94.5)
+
+[node name="HallNavigation" type="NavigationRegion3D" parent="ExitHall" unique_id=540001]
+navigation_mesh = SubResource("NavigationMesh_exit_hall")
+
+[node name="HallSentry" parent="ExitHall/HallNavigation" unique_id=540002 instance=ExtResource("12_skeleton")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 28, 1, 90)
+placement_id = &"cbe3c1c910ed44ad8b913587610ca49b"
+
+[node name="EndLanding" parent="." unique_id=250128233 instance=ExtResource("4_grass")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 50.4, -3, 90)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=236046275]
+
+[node name="HubCoin" parent="Collectibles" unique_id=791568845 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 1.18, 38)
+placement_id = &"a3b09eb3e43ea2f4b4d712109bad7bf7"
+
+[node name="HubCoin2" parent="Collectibles" unique_id=1681720930 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 1.18, 16)
+placement_id = &"0adef9d5ed19fa5eed2284ca1938beb5"
+
+[node name="RedChamberCoin" parent="Collectibles" unique_id=1252921223 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 1.18, 35)
+placement_id = &"e599557207b53f8e08e93ec645bfa85e"
+
+[node name="RedPillarCoin" parent="Collectibles" unique_id=5421100 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.2, 2.68, 23.8)
+placement_id = &"1a80aedf62ad1b3c9868c4963f791b79"
+
+[node name="RedPillarCoin2" parent="Collectibles" unique_id=5421101 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.4, 2.68, 30.4)
+placement_id = &"441ce429c65b4b79c36bed78d0f9e182"
+
+[node name="GreenChamberCoin" parent="Collectibles" unique_id=299852720 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.25, 8.68, 22.5)
+placement_id = &"8cf9a8c341b30b52023bce3303af3f18"
+
+[node name="GreenBalconyCoin" parent="Collectibles" unique_id=5421102 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.25, 8.68, 15.5)
+placement_id = &"3d05c30ce3e827f0b682448d84fc3dc8"
+
+[node name="GreenLedgeCoin" parent="Collectibles" unique_id=5421103 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39, 4.68, 19.5)
+placement_id = &"35adc315d852f8fc75b834fb6326bd5b"
+
+[node name="GreenSpringCoin" parent="Collectibles" unique_id=5421104 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.5, 5, 20)
+placement_id = &"f8d76f346ffefe1e062cf7f137535a2b"
+
+[node name="CyanChamberCoin" parent="Collectibles" unique_id=5420151 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 1.18, 48.5)
+placement_id = &"62ddfded99f5ab5d2d3f04375388e68b"
+
+[node name="CyanVaultCoin" parent="Collectibles" unique_id=5421105 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 1.18, 47.5)
+placement_id = &"93fedae05a19e666c9ff94d3a5280a74"
+
+[node name="CyanVaultCoin2" parent="Collectibles" unique_id=5421106 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -32, 1.18, 47.5)
+placement_id = &"a761145d23d625c43733dd46f2f15317"
+
+[node name="TrapCoin" parent="Collectibles" unique_id=5420154 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 1.18, 74)
+placement_id = &"fdc6b1f30f3f417bdec3081e4fb42811"
+
+[node name="TrapCoin2" parent="Collectibles" unique_id=5420155 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1.18, 74)
+placement_id = &"bec341963d857bfdfa595bfbaafea9f6"
+
+[node name="TunnelCoin" parent="Collectibles" unique_id=213372222 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 1.18, 90)
+placement_id = &"d940ca74d01d544a03fa72ed1f1655b3"
+
+[node name="TunnelCoin2" parent="Collectibles" unique_id=337220708 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 1.18, 90)
+placement_id = &"b26d48599ab68e0e2161979b9da8f424"

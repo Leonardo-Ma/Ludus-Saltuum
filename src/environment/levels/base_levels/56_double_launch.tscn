@@ -1,0 +1,119 @@
+[gd_scene format=3 uid="uid://bdbl2lnch6p4r"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="Script" uid="uid://difrst13h47n5" path="res://src/entities/player/skills/skill_definition.gd" id="2_skill_definition"]
+[ext_resource type="Resource" uid="uid://dw6jynnbqeedp" path="res://src/entities/player/skills/active_skills/double_jump.tres" id="3_double_jump"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="4_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="5_exit"]
+[ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="6_grass"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="7_arrow"]
+[ext_resource type="PackedScene" uid="uid://bb8tnq200gex" path="res://src/environment/mechanics/launch_pad/launch_pad.tscn" id="8_launch_pad"]
+[ext_resource type="PackedScene" uid="uid://bpdjybjlyk4kn" path="res://src/environment/levels/assets/skill_sign_reminder/skill_sign_reminder.tscn" id="8_y4irq"]
+[ext_resource type="PackedScene" uid="uid://bneqpm1wdlci3" path="res://src/environment/levels/assets/platforms/moving_platforms/moving_platform_orange.tscn" id="9_ferry"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="10_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
+
+[sub_resource type="Curve3D" id="Curve3D_rising_ferry"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.8, 0.6, 5.4, 0, 0, 0, 0, 0, 0, -0.5, 0.8, 11.5),
+"tilts": PackedFloat32Array(0, 0, 0)
+}
+point_count = 3
+
+[node name="56DoubleLaunch" type="Node3D" unique_id=1016321493]
+script = ExtResource("1_chunk")
+min_score = 700
+completion_score = 30
+features = Array[int]([17, 6])
+required_skill = Array[ExtResource("2_skill_definition")]([ExtResource("3_double_jump")])
+
+[node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("4_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10)
+
+[node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("5_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15, 144.5)
+
+[node name="ShortLaunch" type="Node3D" parent="." unique_id=1340351058]
+
+[node name="LaunchDeck" parent="ShortLaunch" unique_id=1885895829 instance=ExtResource("6_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 15.6)
+
+[node name="ArrowSign" parent="ShortLaunch/LaunchDeck" unique_id=975612369 instance=ExtResource("7_arrow")]
+transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 3, 4, -2.6000004)
+
+[node name="SkillSignReminder" parent="ShortLaunch/LaunchDeck" unique_id=385017733 instance=ExtResource("8_y4irq")]
+transform = Transform3D(-5, 0, 7.54979e-07, 0, 5, 0, -7.54979e-07, 0, -5, 2, 5, 17.999998)
+skill_reference = ExtResource("3_double_jump")
+
+[node name="ShortPad" parent="ShortLaunch" unique_id=1423979732 instance=ExtResource("8_launch_pad")]
+transform = Transform3D(0.9945219, -0.0584516, 0.086658, 0, 0.8290376, 0.5591929, -0.1045285, -0.5561296, 0.824496, 0, 1, 15)
+launch_speed = 16.0
+control_lock_duration = 0.7
+
+[node name="HighDeck" parent="ShortLaunch" unique_id=647519063 instance=ExtResource("6_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, 40)
+
+[node name="HighDeckCheckpoint" parent="ShortLaunch" unique_id=497926305 instance=ExtResource("10_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4, 5, 39)
+
+[node name="FerryLaunch" type="Node3D" parent="." unique_id=1980100152]
+
+[node name="Ferry" parent="FerryLaunch" unique_id=273089356 instance=ExtResource("9_ferry")]
+transform = Transform3D(3.9701846, 0, 0.4874774, 0, 4, 0, -0.4874774, 0, 3.9701846, 2, 3.95, 45)
+
+[node name="Path3D" parent="FerryLaunch/Ferry" index="3" unique_id=1536531067]
+curve = SubResource("Curve3D_rising_ferry")
+
+[node name="PathFollow3D" parent="FerryLaunch/Ferry/Path3D" index="0" unique_id=1111835856]
+transform = Transform3D(0.9999972, 0, 0, 0, 1, 0, 0, 0, 0.9999986, 0, 0, 0)
+
+[node name="FerryPad" parent="FerryLaunch/Ferry" unique_id=1186255775 instance=ExtResource("8_launch_pad")]
+transform = Transform3D(0.24743581, 0.0692585, -0.12494569, 0, 0.2498913, 0.138517, 0.1428571, -0.119959295, 0.21641228, -0.16337824, 0.3, 0.28895473)
+launch_speed = 16.0
+control_lock_duration = 0.75
+
+[node name="FerryCoin" parent="FerryLaunch/Ferry" unique_id=324096991 instance=ExtResource("gold_coin")]
+transform = Transform3D(0.2857143, 0, 0, 0, 0.2857143, 0, 0, 0, 0.2857143, 0.32, 0.4, -0.16)
+placement_id = &"5db59c671cee54d1a2921697953e98c0"
+
+[node name="FarDeck" parent="FerryLaunch" unique_id=1858444822 instance=ExtResource("6_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 3, 114)
+
+[node name="FarDeckCheckpoint" parent="FerryLaunch" unique_id=734993263 instance=ExtResource("10_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5, 7, 111)
+
+[node name="FinalLaunch" type="Node3D" parent="." unique_id=1505171742]
+
+[node name="FinalPad" parent="FinalLaunch" unique_id=1416853035 instance=ExtResource("8_launch_pad")]
+transform = Transform3D(0.9925462, -0.071633, 0.0985944, 0, 0.809017, 0.5877853, -0.1218693, -0.583404, 0.8029867, -2, 7, 114.5)
+launch_speed = 16.0
+control_lock_duration = 0.75
+
+[node name="EndLanding" parent="." unique_id=1948682298 instance=ExtResource("6_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 139.5)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=156645294]
+
+[node name="ShortArcCoin" parent="Collectibles" unique_id=706770247 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 5.5, 24)
+placement_id = &"418be6dfa52dffa4c01be60c1919395b"
+
+[node name="DoubleJumpCoin" parent="Collectibles" unique_id=1845305774 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 9, 31)
+placement_id = &"cb9d9b67d771763f4f14422e58bcf519"
+
+[node name="FerryArcCoin" parent="Collectibles" unique_id=205107145 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 11, 99)
+placement_id = &"bc73d3523ab3336cd330db4ba5ca9e80"
+
+[node name="FarDeckCoin" parent="Collectibles" unique_id=856907181 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7.18, 111)
+placement_id = &"be02f340bc35fe198750a53a101274b6"
+
+[node name="FinalArcCoin" parent="Collectibles" unique_id=409713331 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 14, 127)
+placement_id = &"b71c5f9804de408189018841c81e4f72"
+
+[editable path="FerryLaunch/Ferry"]

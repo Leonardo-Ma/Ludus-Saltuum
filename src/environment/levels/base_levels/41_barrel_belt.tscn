@@ -1,0 +1,237 @@
+[gd_scene format=3 uid="uid://bteyvh6npd4e"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_grass"]
+[ext_resource type="PackedScene" uid="uid://7utmh1t8nlt6" path="res://src/environment/assets/kaykit_platformer/individual_assets/conveyor_belt.tscn" id="6_belt"]
+[ext_resource type="PackedScene" uid="uid://52vfalpro4du" path="res://src/environment/levels/assets/props/breakable_barrel.tscn" id="7_barrel"]
+[ext_resource type="PackedScene" uid="uid://c84gu3er5ft07" path="res://src/environment/mechanics/hazard/spikes/static/floor_spikes_4x4.tscn" id="8_spikes"]
+[ext_resource type="PackedScene" uid="uid://c6j0bnq1spxsj" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_4x4x1_blue.fbx" id="9_block"]
+[ext_resource type="PackedScene" uid="uid://7oyerdyhi0na" path="res://src/environment/assets/kaykit_platformer/assets/barriers/barrier_4x1x4_blue.fbx" id="10_wall"]
+[ext_resource type="PackedScene" uid="uid://dbyymk2ugem0s" path="res://src/environment/assets/kaykit_platformer/assets/barriers/barrier_2x1x1_blue.fbx" id="11_lintel"]
+[ext_resource type="PackedScene" uid="uid://bbk6p2lpx40ke" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_6x6x1_blue.fbx" id="12_deck"]
+[ext_resource type="PackedScene" uid="uid://c083bfau2yyl0" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_4x2x1_blue.fbx" id="13_island"]
+[ext_resource type="PackedScene" uid="uid://cnuxyjrgq500h" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_6x2x1_blue.fbx" id="14_divider"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="15_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://51ce6tr85aff" path="res://src/entities/enemies/monsters/ground/slime.tscn" id="16_slime"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_finish"]
+vertices = PackedVector3Array(-18.078499, 1.5, 82.4215, -19.328499, 1.5, 83.1715, -19.578499, 1.5, 83.9215, -19.578499, 1.5, 88.1715, -19.078499, 1.5, 89.1715, -17.828499, 1.5, 89.6715, -14.078499, 1.5, 89.6715, -12.328499, 1.5, 84.1715, -12.828499, 1.5, 82.9215, -13.828499, 1.5, 82.4215, -12.328499, 1.5, 87.9215, -12.828499, 1.5, 89.1715)
+polygons = [PackedInt32Array(2, 1, 0), PackedInt32Array(4, 3, 5), PackedInt32Array(5, 3, 6), PackedInt32Array(8, 7, 9), PackedInt32Array(9, 7, 10), PackedInt32Array(10, 11, 6), PackedInt32Array(0, 9, 2), PackedInt32Array(2, 9, 3), PackedInt32Array(3, 9, 10), PackedInt32Array(3, 10, 6)]
+
+[node name="41BarrelBelt" type="Node3D" unique_id=1016321493]
+script = ExtResource("1_chunk")
+min_score = 60
+completion_score = 20
+features = Array[int]([13, 18, 10, 8])
+
+[node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 7.8997803)
+
+[node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 4, 92)
+
+[node name="BeltTrap" type="Node3D" parent="." unique_id=533610290]
+
+[node name="TrapBelt" parent="BeltTrap" unique_id=731558803 instance=ExtResource("6_belt")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.357, 0, 11.049)
+speed = 3.0
+
+[node name="TrapBelt2" parent="BeltTrap" unique_id=1467368523 instance=ExtResource("6_belt")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.357, 0, 19.049)
+speed = 3.0
+
+[node name="TrapBelt3" parent="BeltTrap" unique_id=1979022959 instance=ExtResource("6_belt")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.357, 0, 27.049)
+speed = 3.0
+
+[node name="SpikeBase" parent="BeltTrap" unique_id=1329734134 instance=ExtResource("9_block")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 33.5)
+
+[node name="SpikeStrip" parent="BeltTrap" unique_id=1090646747 instance=ExtResource("8_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 33.5)
+
+[node name="SpikeStrip2" parent="BeltTrap" unique_id=715931979 instance=ExtResource("8_spikes")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 35.5)
+
+[node name="LeftWall" parent="BeltTrap" unique_id=1063662115 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.6, 0.5, 9.5)
+
+[node name="LeftWall2" parent="BeltTrap" unique_id=16957119 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.6, 0.5, 13.5)
+
+[node name="LeftWall3" parent="BeltTrap" unique_id=1472636096 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.6, 0.5, 17.5)
+
+[node name="LeftWall4" parent="BeltTrap" unique_id=1628512314 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.6, 0.5, 21.5)
+
+[node name="LeftWall5" parent="BeltTrap" unique_id=732199140 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.6, 0.5, 25.5)
+
+[node name="LeftWall6" parent="BeltTrap" unique_id=803966971 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.6, 0.5, 29.5)
+
+[node name="LeftWall7" parent="BeltTrap" unique_id=527494478 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.6, 0.5, 33.5)
+
+[node name="LeftWall8" parent="BeltTrap" unique_id=788222971 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 2.6, 0.5, 35.5)
+
+[node name="RightWall" parent="BeltTrap" unique_id=1038477544 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.6, 0.5, 9.5)
+
+[node name="RightWall2" parent="BeltTrap" unique_id=699103115 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.6, 0.5, 13.5)
+
+[node name="RightWall3" parent="BeltTrap" unique_id=391076368 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.6, 0.5, 17.5)
+
+[node name="RightWall4" parent="BeltTrap" unique_id=700670981 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.6, 0.5, 21.5)
+
+[node name="RightWall5" parent="BeltTrap" unique_id=190207363 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.6, 0.5, 27.5)
+
+[node name="RightWall6" parent="BeltTrap" unique_id=1663594573 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.6, 0.5, 31.5)
+
+[node name="RightWall8" parent="BeltTrap" unique_id=2023409319 instance=ExtResource("10_wall")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.6, 0.5, 35.5)
+
+[node name="RightWall7" parent="BeltTrap" unique_id=400034685 instance=ExtResource("10_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7.6, 1, 31.5)
+
+[node name="DoorLintel" parent="BeltTrap" unique_id=466016146 instance=ExtResource("11_lintel")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.6, 3.3, 24.5)
+
+[node name="SideLedge" parent="BeltTrap" unique_id=1593957962 instance=ExtResource("12_deck")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0, 25.5)
+
+[node name="DoorBarrel" parent="BeltTrap" unique_id=1705963938 instance=ExtResource("7_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 1.74, 24.5)
+placement_id = &"e0f05dcdf9840a23cc6eb744bd79e12f"
+
+[node name="UpstreamRun" type="Node3D" parent="." unique_id=1233152642]
+
+[node name="UpstreamBelt" parent="UpstreamRun" unique_id=1104685531 instance=ExtResource("6_belt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.643, 0, 32.451)
+speed = 3.0
+
+[node name="BarrelIsland" parent="UpstreamRun" unique_id=894907185 instance=ExtResource("13_island")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 37)
+
+[node name="UpstreamBelt2" parent="UpstreamRun" unique_id=1629286750 instance=ExtResource("6_belt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.643, 0, 42.451)
+speed = 3.0
+
+[node name="BarrelIsland2" parent="UpstreamRun" unique_id=1166924683 instance=ExtResource("13_island")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 47)
+
+[node name="UpstreamBelt3" parent="UpstreamRun" unique_id=1671834669 instance=ExtResource("6_belt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.643, 0, 52.451)
+speed = 3.0
+
+[node name="IslandBarrel" parent="UpstreamRun" unique_id=968985808 instance=ExtResource("7_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 1.74, 37)
+placement_id = &"37b8bcc591b05d02532749da7b876cfe"
+
+[node name="IslandBarrel2" parent="UpstreamRun" unique_id=190306978 instance=ExtResource("7_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 1.74, 37)
+placement_id = &"de509c3d13718d99cf5e09859602b105"
+
+[node name="IslandBarrel3" parent="UpstreamRun" unique_id=534609637 instance=ExtResource("7_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.7, 1.74, 47)
+placement_id = &"557bfac8c2284c8fb5134b13e6c0972c"
+
+[node name="IslandBarrel4" parent="UpstreamRun" unique_id=730419327 instance=ExtResource("7_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 1.74, 47)
+placement_id = &"bbce826e7dea8623ef20df367d0e0d8c"
+
+[node name="RestPlatform" parent="UpstreamRun" unique_id=465893154 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -3, 62.33)
+
+[node name="RestCheckpoint" parent="UpstreamRun" unique_id=2001631483 instance=ExtResource("15_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -5, 1, 60)
+
+[node name="FinishNavigation" type="NavigationRegion3D" parent="." unique_id=410002]
+navigation_mesh = SubResource("NavigationMesh_finish")
+
+[node name="FinishDeck" parent="FinishNavigation" unique_id=410001 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, -3, 88)
+
+[node name="FinishSlime" parent="." unique_id=410003 instance=ExtResource("16_slime")]
+transform = Transform3D(-0.9659258, 0, 0.258819, 0, 1, 0, -0.258819, 0, -0.9659258, -13.4, 1, 86)
+placement_id = &"b2383ad5847246fb8bc825bdb386c15e"
+
+[node name="TwinBelts" type="Node3D" parent="." unique_id=2144630041]
+
+[node name="ForwardBelt" parent="TwinBelts" unique_id=133491114 instance=ExtResource("6_belt")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -12.457, 0, 68.549)
+speed = 4.0
+
+[node name="ForwardBelt2" parent="TwinBelts" unique_id=1096045621 instance=ExtResource("6_belt")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -12.457, 0, 76.549)
+speed = 4.0
+
+[node name="BackwardBelt" parent="TwinBelts" unique_id=567062649 instance=ExtResource("6_belt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.543, 0, 69.451)
+speed = 3.0
+
+[node name="BackwardBelt2" parent="TwinBelts" unique_id=295331550 instance=ExtResource("6_belt")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6.257, 0, 76.549)
+
+[node name="Divider" parent="TwinBelts" unique_id=1031425154 instance=ExtResource("14_divider")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9, 0, 68)
+
+[node name="Divider2" parent="TwinBelts" unique_id=1560739081 instance=ExtResource("14_divider")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9, 0, 74)
+
+[node name="Divider3" parent="TwinBelts" unique_id=522003682 instance=ExtResource("14_divider")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -9, 0, 78)
+
+[node name="DividerBarrel" parent="TwinBelts" unique_id=1225680624 instance=ExtResource("7_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.74, 68)
+placement_id = &"133539407d1d164b901298881e0f033d"
+
+[node name="DividerBarrel4" parent="TwinBelts" unique_id=1595151787 instance=ExtResource("7_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.74, 71)
+placement_id = &"f54855a077d0d7876164864aab741a57"
+
+[node name="DividerBarrel5" parent="TwinBelts" unique_id=551266020 instance=ExtResource("7_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.74, 77)
+placement_id = &"0d4f95f91f50b14625633b00ca195389"
+
+[node name="DividerBarrel2" parent="TwinBelts" unique_id=1609141708 instance=ExtResource("7_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.74, 74)
+placement_id = &"bfb0c2061acd8fcecaf90ee7a138eb30"
+
+[node name="DividerBarrel3" parent="TwinBelts" unique_id=1908541656 instance=ExtResource("7_barrel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 1.74, 80)
+placement_id = &"bfd044dfea00e78338fae119f487eb93"
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=18385247]
+
+[node name="TrapBeltCoin" parent="Collectibles" unique_id=592007661 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 15)
+placement_id = &"2512af05052c467df34f37a74a778278"
+
+[node name="UpstreamCoin" parent="Collectibles" unique_id=1932284617 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1.18, 42)
+placement_id = &"e9b13a8258423474a259a071ab6ca621"
+
+[node name="UpstreamCoin2" parent="Collectibles" unique_id=531144259 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.18, 51)
+placement_id = &"d72cf464e7b751286f3a2c1ad56b35ec"
+
+[node name="BackwardBeltCoin" parent="Collectibles" unique_id=293084149 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9, 1.18, 70)
+placement_id = &"8bd0f0cfe63cf01d5f317256b408fcba"
+
+[node name="BackwardBeltCoin2" parent="Collectibles" unique_id=1875284020 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.18, 80)
+placement_id = &"f92790714263e87a7a8eae4ad771fbca"

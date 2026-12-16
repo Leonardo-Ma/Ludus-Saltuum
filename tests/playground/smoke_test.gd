@@ -19,7 +19,7 @@ func _run() -> void:
 	var selector: PlaygroundSelector = playground.get_node(^"%Selector")
 	var panel: Control = selector.get_node(^"%Panel")
 	assert(panel.visible and get_tree().paused, "Startup selector did not pause the playground")
-	var fixtures: Array[StringName] = [&"Everything", &"Skills", &"Traversal", &"VehiclesAndPortals", &"Progression", &"Enemies"]
+	var fixtures: Array[StringName] = [&"Everything", &"Skills", &"Traversal", &"VehiclesAndPortals", &"Progression", &"Enemies", &"ChunkSamples"]
 	assert(selector.fixture_buttons.size() == fixtures.size(), "Fixture buttons and smoke coverage differ")
 	for index: int in range(fixtures.size()):
 		selector.present(true)
@@ -34,6 +34,8 @@ func _run() -> void:
 			await _check_vehicle_handoff(playground)
 		elif fixtures[index] == &"Enemies":
 			await _check_combat_sections(playground)
+		elif fixtures[index] == &"ChunkSamples":
+			_check_chunk_samples(playground)
 
 	selector.present(true)
 	selector.fixture_buttons[fixtures.find(&"Progression")].pressed.emit()
@@ -132,6 +134,18 @@ func _check_selector_pause(selector: PlaygroundSelector) -> void:
 		assert(ApplicationStateManager.is_gameplay_active(), "Controller Start changed gameplay state on press %d" % (press + 1))
 		assert(get_tree().paused and get_tree().root.gui_get_focus_owner() == focus, "Controller Start changed selector focus")
 	selector.present(false)
+
+
+func _check_chunk_samples(playground: GameplayPlayground) -> void:
+	var fixture: PlaygroundFixture = playground.get_node(^"Fixtures/ChunkSamples")
+	var skills: SkillsController = playground.get_node(^"%Player/%SkillsController")
+	var chunk_count: int = 0
+	for child: Node in fixture.get_children():
+		if child is LevelChunk:
+			chunk_count += 1
+			for definition: SkillDefinition in child.required_skill:
+				assert(skills.get_skill(definition) != null, "Sample skill missing for " + child.name)
+	assert(chunk_count == 5, "Chunk Samples did not mount five chunks")
 
 
 ## Walks player onto every plate twice, checking that second press replaces a defeated enemy

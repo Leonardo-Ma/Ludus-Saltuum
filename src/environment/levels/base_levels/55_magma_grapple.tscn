@@ -1,0 +1,182 @@
+[gd_scene format=3 uid="uid://dmgm4grp3l5vh"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_grass"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_arrow"]
+[ext_resource type="PackedScene" uid="uid://bod2g08kkmb2t" path="res://src/environment/mechanics/hazard/rising_lava/rising_lava.tscn" id="6_lava"]
+[ext_resource type="PackedScene" uid="uid://dtfr7m08cgo0y" path="res://src/environment/mechanics/grapple/grapple_bar.tscn" id="7_bar"]
+[ext_resource type="PackedScene" uid="uid://7ugwdowsimwr" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_stone.tscn" id="8_stone"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="9_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor_trigger"]
+size = Vector3(16, 6, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ledge_trigger"]
+size = Vector3(6, 4, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_basalt"]
+albedo_color = Color(0.18, 0.15, 0.14, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side_wall"]
+size = Vector3(1, 50, 30)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side_wall"]
+material = SubResource("StandardMaterial3D_basalt")
+size = Vector3(1, 50, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back_wall"]
+size = Vector3(28, 40, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_back_wall"]
+material = SubResource("StandardMaterial3D_basalt")
+size = Vector3(28, 40, 1)
+
+[node name="58MagmaGrapple" type="Node3D" unique_id=1016321493]
+script = ExtResource("1_chunk")
+min_score = 820
+completion_score = 47
+features = Array[int]([7, 16])
+
+[node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1)
+
+[node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 50, 46.4)
+
+[node name="GrassPlatform" parent="." unique_id=537577895 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 5)
+
+[node name="ArrowSign" parent="GrassPlatform" unique_id=975612369 instance=ExtResource("5_arrow")]
+transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 3, 4, -3)
+
+[node name="Lava" type="Node3D" parent="." unique_id=393140767]
+
+[node name="RisingLava" parent="Lava" unique_id=505393047 node_paths=PackedStringArray("activation_areas") instance=ExtResource("6_lava")]
+transform = Transform3D(26, 0, 0, 0, 26, 0, 0, 0, 26, 0, -12, 24)
+rise_speed = 1.15
+activation_areas = [NodePath("../FloorTrigger"), NodePath("../LedgeTrigger")]
+start_depth = 6.0
+max_rise = 56.0
+
+[node name="FloorTrigger" type="Area3D" parent="Lava" unique_id=1507418944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 15)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Lava/FloorTrigger" unique_id=1020627653]
+shape = SubResource("BoxShape3D_floor_trigger")
+
+[node name="LedgeTrigger" type="Area3D" parent="Lava" unique_id=998409865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 25, 21)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Lava/LedgeTrigger" unique_id=1382335390]
+shape = SubResource("BoxShape3D_ledge_trigger")
+
+[node name="Shaft" type="StaticBody3D" parent="." unique_id=704504472]
+collision_mask = 0
+
+[node name="LeftWallMesh" type="MeshInstance3D" parent="Shaft" unique_id=209308367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 24, 24)
+mesh = SubResource("BoxMesh_side_wall")
+
+[node name="LeftWallShape" type="CollisionShape3D" parent="Shaft" unique_id=1124709144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 24, 24)
+shape = SubResource("BoxShape3D_side_wall")
+
+[node name="RightWallMesh" type="MeshInstance3D" parent="Shaft" unique_id=1382719341]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 24, 24)
+mesh = SubResource("BoxMesh_side_wall")
+
+[node name="RightWallShape" type="CollisionShape3D" parent="Shaft" unique_id=1949449490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 24, 24)
+shape = SubResource("BoxShape3D_side_wall")
+
+[node name="BackWallMesh" type="MeshInstance3D" parent="Shaft" unique_id=822602019]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19, 39.5)
+mesh = SubResource("BoxMesh_back_wall")
+
+[node name="BackWallShape" type="CollisionShape3D" parent="Shaft" unique_id=452734440]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19, 39.5)
+shape = SubResource("BoxShape3D_back_wall")
+
+[node name="ShaftFloor" parent="." unique_id=1884147271 instance=ExtResource("8_stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 14)
+
+[node name="LowerChain" type="Node3D" parent="." unique_id=1744183689]
+
+[node name="Bar01" parent="LowerChain" unique_id=1609879479 instance=ExtResource("7_bar")]
+transform = Transform3D(0.9848078, 0, 0.1736482, 0, 1, 0, -0.1736482, 0, 0.9848078, 0, 5.5, 19)
+
+[node name="Bar02" parent="LowerChain" unique_id=203195824 instance=ExtResource("7_bar")]
+transform = Transform3D(0.819152, 0, -0.5735764, 0, 1, 0, 0.5735764, 0, 0.819152, -5, 10.5, 23)
+
+[node name="Ledge" parent="LowerChain" unique_id=852191778 instance=ExtResource("8_stone")]
+transform = Transform3D(0.6761481, 0, 0.1811733, 0, 0.7, 0, -0.1811733, 0, 0.6761481, -7, 11.75, 29)
+
+[node name="Bar03" parent="LowerChain" unique_id=1317956208 instance=ExtResource("7_bar")]
+transform = Transform3D(0.8480481, 0, 0.5299193, 0, 1, 0, -0.5299193, 0, 0.8480481, -1, 17, 32)
+
+[node name="Bar04" parent="LowerChain" unique_id=1544967196 instance=ExtResource("7_bar")]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 6, 21.8, 28)
+
+[node name="MidLedge" parent="." unique_id=1343220319 instance=ExtResource("8_stone")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 6, 23.745, 21)
+
+[node name="MidCheckpoint" parent="." unique_id=1909540724 instance=ExtResource("9_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 7.5, 24, 20)
+
+[node name="UpperChain" type="Node3D" parent="." unique_id=690085589]
+
+[node name="Bar05" parent="UpperChain" unique_id=286964111 instance=ExtResource("7_bar")]
+transform = Transform3D(0.7880108, 0, 0.6156615, 0, 1, 0, -0.6156615, 0, 0.7880108, 1.5, 28.5, 17.5)
+
+[node name="Bar06" parent="UpperChain" unique_id=1118772619 instance=ExtResource("7_bar")]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, -6.5, 33, 21.5)
+
+[node name="Ledge" parent="UpperChain" unique_id=724469598 instance=ExtResource("8_stone")]
+transform = Transform3D(0.6085333, 0, 0.163056, 0, 0.63, 0, -0.163056, 0, 0.6085333, -7.5, 34.77, 28)
+
+[node name="Bar07" parent="UpperChain" unique_id=332375874 instance=ExtResource("7_bar")]
+transform = Transform3D(0.7071068, 0, 0.7071068, 0, 1, 0, -0.7071068, 0, 0.7071068, 1.5, 39.5, 29)
+
+[node name="Bar08" parent="UpperChain" unique_id=422709816 instance=ExtResource("7_bar")]
+transform = Transform3D(0.9612617, 0, -0.2756374, 0, 1, 0, 0.2756374, 0, 0.9612617, 2, 44.7, 36)
+
+[node name="EndLanding" parent="." unique_id=181863429 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 42, 44.33)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=1152980537]
+
+[node name="Bar02Coin" parent="Collectibles" unique_id=1803340105 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 11.1, 23)
+placement_id = &"e0b6df175f0e07dc40e19bfb1936c606"
+
+[node name="LedgeCoin" parent="Collectibles" unique_id=1502154120 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 12.23, 29)
+placement_id = &"79ec09b40b78b7d5a6056d0fd7ab60b4"
+
+[node name="Bar04Coin" parent="Collectibles" unique_id=1281441989 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 22.4, 28)
+placement_id = &"a0324fdb905567b5b475406becb8394b"
+
+[node name="MidLedgeCoin" parent="Collectibles" unique_id=668770033 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 24.18, 22)
+placement_id = &"c6adb4b66286d87faa6eba97aed7a724"
+
+[node name="Bar06Coin" parent="Collectibles" unique_id=1687332786 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 33.6, 21.5)
+placement_id = &"5fdf4b5d132308e4994fb408eb689079"
+
+[node name="SummitCoin" parent="Collectibles" unique_id=257334241 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 45.3, 36)
+placement_id = &"e545749e819d81dbee339120d5dd4ce1"

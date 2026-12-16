@@ -1,0 +1,176 @@
+[gd_scene format=3 uid="uid://bom00x5lrioc"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_grass"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_arrow"]
+[ext_resource type="PackedScene" uid="uid://7utmh1t8nlt6" path="res://src/environment/assets/kaykit_platformer/individual_assets/conveyor_belt.tscn" id="6_belt"]
+[ext_resource type="PackedScene" uid="uid://c32lde0fr367t" path="res://src/environment/mechanics/portal/portal.tscn" id="7_portal"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="8_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
+
+[node name="44PortalBelts" type="Node3D" unique_id=1016321493]
+script = ExtResource("1_chunk")
+min_score = 270
+completion_score = 26
+features = Array[int]([3, 13])
+
+[node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1)
+
+[node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 105)
+
+[node name="GrassPlatform" parent="." unique_id=537577895 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 5)
+
+[node name="ArrowSign" parent="GrassPlatform" unique_id=975612369 instance=ExtResource("5_arrow")]
+transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 3, 4, -3)
+
+[node name="LiftJunction" type="Node3D" parent="." unique_id=1937196137]
+
+[node name="EntryBelt" parent="LiftJunction" unique_id=1609253607 instance=ExtResource("6_belt")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.357, 0, 11.049)
+speed = 3.0
+
+[node name="EntryBelt2" parent="LiftJunction" unique_id=1432350871 instance=ExtResource("6_belt")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.357, 0, 19.049)
+speed = 3.0
+
+[node name="LiftEntryPortal" parent="LiftJunction" unique_id=1965973313 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(-2, 0, 1.748456e-07, 0, 2, 0, -1.748456e-07, 0, -2, 0, 1, 22)
+linked_portal = NodePath("../LiftExitPortal")
+portal_color = Color(0.62, 0.3, 1, 1)
+
+[node name="ReturnBelt" parent="LiftJunction" unique_id=1537266411 instance=ExtResource("6_belt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.643, 15, 14.451)
+speed = 3.0
+
+[node name="ReturnBelt2" parent="LiftJunction" unique_id=1867014172 instance=ExtResource("6_belt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.643, 15, 22.451)
+speed = 3.0
+
+[node name="LiftExitPortal" parent="LiftJunction" unique_id=825146890 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 16, 24.5)
+linked_portal = NodePath("../LiftEntryPortal")
+portal_color = Color(0.62, 0.3, 1, 1)
+
+[node name="HubEntryPortal" parent="LiftJunction" unique_id=1830398973 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -8, 16, 12)
+linked_portal = NodePath("../../ColorHub/HubArrivalPortal")
+portal_color = Color(1, 0.55, 0.15, 1)
+
+[node name="ColorHub" type="Node3D" parent="." unique_id=1935258071]
+
+[node name="Hub" parent="ColorHub" unique_id=1493289963 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 36.33)
+
+[node name="HubArrivalPortal" parent="ColorHub" unique_id=1133461084 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 32)
+linked_portal = NodePath("../../LiftJunction/HubEntryPortal")
+portal_color = Color(1, 0.55, 0.15, 1)
+
+[node name="HubCheckpoint" parent="ColorHub" unique_id=2040709362 instance=ExtResource("8_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 3, 1, 36)
+
+[node name="RedLane" parent="ColorHub" unique_id=257783586 instance=ExtResource("6_belt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.143, 0, 43.451)
+
+[node name="GreenLane" parent="ColorHub" unique_id=1734545127 instance=ExtResource("6_belt")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.357, 0, 42.549)
+speed = 3.0
+
+[node name="BlueLane" parent="ColorHub" unique_id=1295243346 instance=ExtResource("6_belt")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 5.143, 0, 42.549)
+speed = 5.0
+
+[node name="RedLanePortal" parent="ColorHub" unique_id=297276816 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(-2, 0, 1.748456e-07, 0, 2, 0, -1.748456e-07, 0, -2, -5.5, 1, 45.5)
+linked_portal = NodePath("../RedIslandPortal")
+portal_color = Color(1, 0.12, 0.12, 1)
+
+[node name="GreenLanePortal" parent="ColorHub" unique_id=1325688109 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(-2, 0, 1.748456e-07, 0, 2, 0, -1.748456e-07, 0, -2, 0, 1, 45.5)
+linked_portal = NodePath("../../FastLane/GreenArrivalPortal")
+portal_color = Color(0.15, 1, 0.3, 1)
+
+[node name="BlueLanePortal" parent="ColorHub" unique_id=501787168 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(-2, 0, 1.748456e-07, 0, 2, 0, -1.748456e-07, 0, -2, 5.5, 1, 45.5)
+linked_portal = NodePath("../BlueIslandPortal")
+portal_color = Color(0.2, 0.35, 1, 1)
+
+[node name="RedIsland" parent="ColorHub" unique_id=1259125109 instance=ExtResource("4_grass")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -24, -0.5, 33.335)
+
+[node name="RedIslandPortal" parent="ColorHub" unique_id=1695947516 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(8.742278e-08, 0, 1, 0, 1, 0, -1, 0, 8.742278e-08, -26, 3.5, 35.665)
+linked_portal = NodePath("../RedLanePortal")
+portal_color = Color(1, 0.12, 0.12, 1)
+
+[node name="BlueIsland" parent="ColorHub" unique_id=1339882917 instance=ExtResource("4_grass")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 31.5, 0, 36.75)
+
+[node name="BlueIslandPortal" parent="ColorHub" unique_id=830927148 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(-8.742278e-08, 0, -1, 0, 1, 0, 1, 0, -8.742278e-08, 33.5, 4, 40.25)
+linked_portal = NodePath("../BlueLanePortal")
+portal_color = Color(0.2, 0.35, 1, 1)
+
+[node name="FastLane" type="Node3D" parent="." unique_id=1509225293]
+
+[node name="GreenArrivalDeck" parent="FastLane" unique_id=61968741 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 62.33)
+
+[node name="GreenArrivalPortal" parent="FastLane" unique_id=1878771070 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 60)
+linked_portal = NodePath("../../ColorHub/GreenLanePortal")
+portal_color = Color(0.15, 1, 0.3, 1)
+
+[node name="FastBelt" parent="FastLane" unique_id=164359799 instance=ExtResource("6_belt")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.357, 0, 68.549)
+speed = 8.0
+
+[node name="FastBelt2" parent="FastLane" unique_id=995048669 instance=ExtResource("6_belt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.357, 0, 77.451)
+speed = 2.5
+
+[node name="FinalEntryPortal" parent="FastLane" unique_id=1942415185 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(-2, 0, 1.748456e-07, 0, 2, 0, -1.748456e-07, 0, -2, 0, 1, 79.5)
+linked_portal = NodePath("../FinalExitPortal")
+portal_color = Color(0.3, 0.95, 1, 1)
+
+[node name="FinalExitPortal" parent="FastLane" unique_id=428097599 node_paths=PackedStringArray("linked_portal") instance=ExtResource("7_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 96)
+linked_portal = NodePath("../FinalEntryPortal")
+portal_color = Color(0.3, 0.95, 1, 1)
+
+[node name="EndLanding" parent="FastLane" unique_id=1707734362 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 100)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=1642187835]
+
+[node name="ReturnBeltCoin" parent="Collectibles" unique_id=1137310254 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 16.18, 18)
+placement_id = &"84ba4eb251ab12965d954471f20e5c76"
+
+[node name="RedDetourCoin" parent="Collectibles" unique_id=230005038 instance=ExtResource("gold_coin")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -22, 3.68, 36.665)
+placement_id = &"1e6f5b238018b34e2f89770b8f79ac22"
+
+[node name="RedDetourCoin2" parent="Collectibles" unique_id=1164535300 instance=ExtResource("gold_coin")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -22, 3.68, 33.665)
+placement_id = &"1ed14e8596d196ff6d9c19a8c4a5a35d"
+
+[node name="BlueDetourCoin" parent="Collectibles" unique_id=828359366 instance=ExtResource("gold_coin")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 28.5, 4.18, 38.75)
+placement_id = &"430065aae8c63e8bd998697fe6712fa9"
+
+[node name="BlueDetourCoin2" parent="Collectibles" unique_id=456234634 instance=ExtResource("gold_coin")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 31.5, 4.18, 35.75)
+placement_id = &"2466bae57c5ad80d2d6c6ac86d05528d"
+
+[node name="FastBeltCoin" parent="Collectibles" unique_id=1833276318 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 70)
+placement_id = &"0e43a73d4dcfec422f713aff4717f680"

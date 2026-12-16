@@ -1,0 +1,142 @@
+[gd_scene format=3 uid="uid://dnq4n62cmhofl"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_grass"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_arrow"]
+[ext_resource type="PackedScene" uid="uid://c7tmf6rofuw1j" path="res://src/environment/mechanics/gravity_field/gravity_field.tscn" id="6_gravity"]
+[ext_resource type="PackedScene" uid="uid://dgadbylu8p54i" path="res://src/environment/mechanics/environment_zone/environment_zone_3d.tscn" id="7_env_zone"]
+[ext_resource type="Environment" uid="uid://b4tpjnfiksadc" path="res://src/environment/mechanics/gravity_field/heavy_gravity_environment.tres" id="8_heavy_env"]
+[ext_resource type="PackedScene" uid="uid://bmhb7wjnaqbtx" path="res://src/environment/mechanics/spring/spring.tscn" id="9_spring"]
+[ext_resource type="PackedScene" uid="uid://bbk6p2lpx40ke" path="res://src/environment/assets/kaykit_platformer/assets/platforms/platform_6x6x1_blue.fbx" id="10_strip_base"]
+[ext_resource type="PackedScene" uid="uid://c84gu3er5ft07" path="res://src/environment/mechanics/hazard/spikes/static/floor_spikes_4x4.tscn" id="11_spikes"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="12_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_heavy_zone"]
+size = Vector3(20, 40, 64)
+
+[node name="47HeavySprings" type="Node3D" unique_id=1016321493]
+script = ExtResource("1_chunk")
+min_score = 360
+completion_score = 26
+features = Array[int]([19, 1, 10])
+
+[node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1)
+
+[node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, 82.8)
+
+[node name="GrassPlatform" parent="." unique_id=537577895 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 5)
+
+[node name="ArrowSign" parent="GrassPlatform" unique_id=975612369 instance=ExtResource("5_arrow")]
+transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 3, 4, -3)
+
+[node name="HeavyZone" type="Node3D" parent="." unique_id=1802975377]
+
+[node name="GravityField" parent="HeavyZone" unique_id=1753160587 instance=ExtResource("6_gravity")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 41)
+gravity_override = 25.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HeavyZone/GravityField" unique_id=1560861794]
+shape = SubResource("BoxShape3D_heavy_zone")
+
+[node name="EnvironmentZone3D" parent="HeavyZone" unique_id=949425172 instance=ExtResource("7_env_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 41)
+target_environment = ExtResource("8_heavy_env")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HeavyZone/EnvironmentZone3D" unique_id=283519383]
+shape = SubResource("BoxShape3D_heavy_zone")
+
+[node name="HeavyEntry" type="Node3D" parent="." unique_id=1210022898]
+
+[node name="HeavyFloor" parent="HeavyEntry" unique_id=153437191 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 13.6)
+
+[node name="StepSpring" parent="HeavyEntry" unique_id=1933348543 instance=ExtResource("9_spring")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1, 14.3)
+launch_velocity = 12.5
+
+[node name="HeavyStep" parent="HeavyEntry" unique_id=376483251 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 22.2)
+
+[node name="SpikeStrips" type="Node3D" parent="." unique_id=313571917]
+
+[node name="StripSpring" parent="SpikeStrips" unique_id=1486763142 instance=ExtResource("9_spring")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 2.5, 23.3)
+launch_velocity = 23.0
+
+[node name="StripBase" parent="SpikeStrips" unique_id=1456290158 instance=ExtResource("10_strip_base")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 27.5)
+
+[node name="StripSpikes" parent="SpikeStrips" unique_id=2001593801 instance=ExtResource("11_spikes")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 1.73, 27.5)
+
+[node name="StripIsland" parent="SpikeStrips" unique_id=2014930109 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 36.8)
+
+[node name="IslandCheckpoint" parent="SpikeStrips" unique_id=812315858 instance=ExtResource("12_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 3, 2.5, 33.5)
+
+[node name="StripSpring2" parent="SpikeStrips" unique_id=1650651561 instance=ExtResource("9_spring")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -2, 2.5, 38)
+launch_velocity = 21.0
+
+[node name="StripSpikes2" parent="SpikeStrips" unique_id=1806872763 instance=ExtResource("11_spikes")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -2.1823084, 1.92, 42.1)
+
+[node name="StripSpikes3" parent="SpikeStrips" unique_id=715931979 instance=ExtResource("11_spikes")]
+transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 2.378702, 1.92, 42.1)
+
+[node name="StripLanding" parent="SpikeStrips" unique_id=1935434398 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -1, 51.4)
+
+[node name="SpringStair" type="Node3D" parent="." unique_id=483675172]
+
+[node name="StairSpring" parent="SpringStair" unique_id=1628840003 instance=ExtResource("9_spring")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 2, 3, 52.5)
+launch_velocity = 16.0
+
+[node name="StairLedge" parent="SpringStair" unique_id=541234188 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, 60.6)
+
+[node name="StairSpring2" parent="SpringStair" unique_id=18872064 instance=ExtResource("9_spring")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 1, 5.5, 62)
+launch_velocity = 17.0
+
+[node name="StairLedge2" parent="SpringStair" unique_id=113576128 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5, 69.3)
+
+[node name="HeavyExitDeck" parent="SpringStair" unique_id=161677769 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 5, 79)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=891486964]
+
+[node name="StepCoin" parent="Collectibles" unique_id=878708083 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.68, 19.5)
+placement_id = &"8484545466a630dec31700c1a54ac1d1"
+
+[node name="SpringArcCoin" parent="Collectibles" unique_id=85763304 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.8, 27.5)
+placement_id = &"d831242a4694416886b11b3c7e304dba"
+
+[node name="IslandCoin" parent="Collectibles" unique_id=1376395036 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.68, 35)
+placement_id = &"8a094398004da82b31796bc77fce4b6f"
+
+[node name="StairCoin" parent="Collectibles" unique_id=892061419 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 6.68, 57.8)
+placement_id = &"7250f7d77a225b00445b03a0f1b4f706"
+
+[node name="StairCoin2" parent="Collectibles" unique_id=1761259186 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 9.18, 68)
+placement_id = &"c02e6f261ac3b8a8c6767787b28db8f2"
+
+[node name="ExitDeckCoin" parent="Collectibles" unique_id=649666503 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 9.18, 78)
+placement_id = &"0552b6223093e6b534b31b40f5a64055"

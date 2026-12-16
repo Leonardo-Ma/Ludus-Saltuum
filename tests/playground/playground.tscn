@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://cf5ku6le2d84s" path="res://src/environment/mechanics/floor_level_boundary/floor_level_boundary.tscn" id="boundary"]
 [ext_resource type="Script" uid="uid://bhouhxvylfdid" path="res://src/systems/procedural_generation/level_chunk_container.gd" id="chunks"]
+[ext_resource type="PackedScene" uid="uid://brwkh2fpc8m5j" path="res://tests/playground/fixtures/chunk_samples.tscn" id="chunk_samples"]
 [ext_resource type="PackedScene" uid="uid://bd63wmq2jwlm" path="res://tests/playground/fixtures/enemies.tscn" id="enemies"]
 [ext_resource type="Environment" uid="uid://dsshmu8vrps28" path="res://src/environment/world_environment_settings.tres" id="environment"]
 [ext_resource type="PackedScene" uid="uid://bckk5vjq0270" path="res://tests/playground/fixtures/everything.tscn" id="everything"]
@@ -16,7 +17,7 @@
 
 [node name="GameplayPlayground" type="Node3D" unique_id=564304661]
 script = ExtResource("playground")
-fixtures = Array[PackedScene]([ExtResource("everything"), ExtResource("skills"), ExtResource("traversal"), ExtResource("vehicles"), ExtResource("progression"), ExtResource("enemies")])
+fixtures = Array[PackedScene]([ExtResource("everything"), ExtResource("skills"), ExtResource("traversal"), ExtResource("vehicles"), ExtResource("progression"), ExtResource("enemies"), ExtResource("chunk_samples")])
 
 [node name="UI" parent="." unique_id=334084718 instance=ExtResource("ui")]
 

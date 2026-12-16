@@ -29,7 +29,7 @@ corner_radius_bottom_left = 10
 process_mode = 3
 layer = 100
 script = ExtResource("selector")
-fixture_buttons = [NodePath("Panel/Center/Card/Content/Everything"), NodePath("Panel/Center/Card/Content/Fixtures/Skills"), NodePath("Panel/Center/Card/Content/Fixtures/Traversal"), NodePath("Panel/Center/Card/Content/Fixtures/Vehicles"), NodePath("Panel/Center/Card/Content/Fixtures/Progression"), NodePath("Panel/Center/Card/Content/Fixtures/Enemies")]
+fixture_buttons = [NodePath("Panel/Center/Card/Content/Everything"), NodePath("Panel/Center/Card/Content/Fixtures/Skills"), NodePath("Panel/Center/Card/Content/Fixtures/Traversal"), NodePath("Panel/Center/Card/Content/Fixtures/Vehicles"), NodePath("Panel/Center/Card/Content/Fixtures/Progression"), NodePath("Panel/Center/Card/Content/Fixtures/Enemies"), NodePath("Panel/Center/Card/Content/Fixtures/ChunkSamples")]
 
 [node name="Panel" type="Control" parent="." unique_id=65405995]
 unique_name_in_owner = true
@@ -134,6 +134,16 @@ size_flags_horizontal = 3
 tooltip_text = "Isolated, group and infighting humanoids, then every monster"
 text = "Enemies"
 icon = ExtResource("enemies")
+icon_alignment = 1
+vertical_icon_alignment = 0
+
+[node name="ChunkSamples" type="Button" parent="Panel/Center/Card/Content/Fixtures" unique_id=465000005]
+custom_minimum_size = Vector2(158, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Play five authored level chunks"
+text = "Chunk Samples"
+icon = ExtResource("traversal")
 icon_alignment = 1
 vertical_icon_alignment = 0
 

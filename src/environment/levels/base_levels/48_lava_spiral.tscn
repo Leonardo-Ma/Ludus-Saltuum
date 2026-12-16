@@ -1,0 +1,203 @@
+[gd_scene format=3 uid="uid://o7phy77iwmcc"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_grass"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_arrow"]
+[ext_resource type="PackedScene" uid="uid://bod2g08kkmb2t" path="res://src/environment/mechanics/hazard/rising_lava/rising_lava.tscn" id="6_lava"]
+[ext_resource type="PackedScene" uid="uid://bqlyqci0544p3" path="res://src/environment/mechanics/platform/rotating/rotating_platform.tscn" id="7_rotating"]
+[ext_resource type="PackedScene" uid="uid://7ugwdowsimwr" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_stone.tscn" id="8_stone"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="9_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor_trigger"]
+size = Vector3(24, 6, 8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ledge_trigger"]
+size = Vector3(4, 4, 12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_plank"]
+albedo_color = Color(0.38, 0.33, 0.3, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_plank"]
+material = SubResource("StandardMaterial3D_plank")
+size = Vector3(0.34, 0.05, 0.78)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_plank"]
+size = Vector3(0.34, 0.05, 0.78)
+
+[node name="48LavaSpiral" type="Node3D" unique_id=1016321493]
+script = ExtResource("1_chunk")
+min_score = 400
+completion_score = 38
+features = Array[int]([7, 9])
+
+[node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1)
+
+[node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 34, 50.000668)
+
+[node name="GrassPlatform" parent="." unique_id=537577895 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 5)
+
+[node name="ArrowSign" parent="GrassPlatform" unique_id=975612369 instance=ExtResource("5_arrow")]
+transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 3, 4, -3)
+
+[node name="Lava" type="Node3D" parent="." unique_id=1548383371]
+
+[node name="RisingLava" parent="Lava" unique_id=371273563 node_paths=PackedStringArray("activation_areas") instance=ExtResource("6_lava")]
+transform = Transform3D(33, 0, 0, 0, 33, 0, 0, 0, 33, 0, -10, 24)
+rise_speed = 0.6
+activation_areas = [NodePath("../FloorTrigger"), NodePath("../LedgeTrigger")]
+start_depth = 8.0
+max_rise = 39.0
+
+[node name="FloorTrigger" type="Area3D" parent="Lava" unique_id=1702839386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 15)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Lava/FloorTrigger" unique_id=509267995]
+shape = SubResource("BoxShape3D_floor_trigger")
+
+[node name="LedgeTrigger" type="Area3D" parent="Lava" unique_id=1206517840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 14.4, 25.5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Lava/LedgeTrigger" unique_id=1717951422]
+shape = SubResource("BoxShape3D_ledge_trigger")
+
+[node name="ShaftFloor" parent="." unique_id=1626803712 instance=ExtResource("8_stone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 13)
+
+[node name="LowerSpiral" type="Node3D" parent="." unique_id=1903888291]
+
+[node name="Plank" parent="LowerSpiral" unique_id=994256079 instance=ExtResource("7_rotating")]
+transform = Transform3D(0.84242904, 0, -0.53874964, 0, 1, 0, 0.53874964, 0, 0.84242904, 1, 2.75, 17)
+rotation_speed = 18.0
+spin_enabled = true
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="Plank2" parent="LowerSpiral" unique_id=501362856 instance=ExtResource("7_rotating")]
+transform = Transform3D(-0.45078963, 0, 0.89242244, 0, 1, 0, -0.89242244, 0, -0.45078963, 5, 4.5, 19.5)
+rotation_speed = 26.0
+spin_enabled = true
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="Plank3" parent="LowerSpiral" unique_id=1692939190 instance=ExtResource("7_rotating")]
+transform = Transform3D(0.819152, 0, 0.5735764, 0, 1, 0, -0.5735764, 0, 0.819152, 6, 6.25, 24)
+rotation_speed = 0.0
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="Plank4" parent="LowerSpiral" unique_id=788025617 instance=ExtResource("7_rotating")]
+transform = Transform3D(0.9973082, 0, -0.06623967, 0, 1, 0, 0.06623967, 0, 0.9973082, 4.5, 8, 28)
+rotation_speed = 34.0
+spin_enabled = true
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="Plank5" parent="LowerSpiral" unique_id=907073578 instance=ExtResource("7_rotating")]
+transform = Transform3D(-0.777054, 0, 0.6292459, 0, 1, 0, -0.6292459, 0, -0.777054, 0, 9.75, 30.5)
+rotation_speed = 20.0
+spin_enabled = true
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="Plank6" parent="LowerSpiral" unique_id=864123174 instance=ExtResource("7_rotating")]
+transform = Transform3D(0.16848478, 0, -0.98564243, 0, 1, 0, 0.98564243, 0, 0.16848478, -4.5, 11.5, 28.5)
+rotation_speed = 29.0
+spin_enabled = true
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="MidLedge" parent="." unique_id=1145722687 instance=ExtResource("8_stone")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, -7, 13.9, 25.5)
+
+[node name="MidCheckpoint" parent="." unique_id=551747534 instance=ExtResource("9_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -7.5, 14.15, 25)
+
+[node name="UpperSpiral" type="Node3D" parent="." unique_id=498086747]
+
+[node name="Plank7" parent="UpperSpiral" unique_id=1838193120 instance=ExtResource("7_rotating")]
+transform = Transform3D(0.57900226, 0, 0.8147378, 0, 1, 0, -0.8147378, 0, 0.57900226, -4, 16.25, 22)
+rotation_speed = 22.0
+spin_enabled = true
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="Plank8" parent="UpperSpiral" unique_id=1764406592 instance=ExtResource("7_rotating")]
+transform = Transform3D(-0.9963622, 0, -0.083657525, 0, 1, 0, 0.083657525, 0, -0.9963622, 0, 18.5, 19.5)
+rotation_speed = 36.0
+spin_enabled = true
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="Plank9" parent="UpperSpiral" unique_id=282575466 instance=ExtResource("7_rotating")]
+transform = Transform3D(0.5735764, 0, 0.819152, 0, 1, 0, -0.819152, 0, 0.5735764, 4, 20.25, 21.5)
+rotation_speed = 0.0
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="Plank10" parent="UpperSpiral" unique_id=2084191297 instance=ExtResource("7_rotating")]
+transform = Transform3D(-0.68590504, 0, 0.72786194, 0, 1, 0, -0.72786194, 0, -0.68590504, 5.5, 22, 26)
+rotation_speed = 31.0
+spin_enabled = true
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="Plank11" parent="UpperSpiral" unique_id=425746462 instance=ExtResource("7_rotating")]
+transform = Transform3D(-0.99714726, 0, 0.076723315, 0, 1, 0, -0.076723315, 0, -0.99714726, 2, 24, 29.5)
+rotation_speed = 42.0
+spin_enabled = true
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="Plank12" parent="UpperSpiral" unique_id=866299244 instance=ExtResource("7_rotating")]
+transform = Transform3D(-0.6664139, 0, -0.7453422, 0, 1, 0, 0.7453422, 0, -0.6664139, -1.5, 26, 31.5)
+rotation_speed = 24.0
+spin_enabled = true
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="Plank13" parent="UpperSpiral" unique_id=620721113 instance=ExtResource("7_rotating")]
+transform = Transform3D(0.6583652, 0, -0.7520437, 0, 1, 0, 0.7520437, 0, 0.6583652, 0, 28, 34)
+rotation_speed = 34.0
+spin_enabled = true
+platform_mesh = SubResource("BoxMesh_plank")
+platform_shape = SubResource("BoxShape3D_plank")
+
+[node name="EndLanding" parent="." unique_id=866199789 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 27, 44.900665)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=1993645436]
+
+[node name="SpiralCoin" parent="Collectibles" unique_id=1944430342 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.93, 19.5)
+placement_id = &"891353a3c69a62ecae4a94d9a79e17e9"
+
+[node name="SpiralCoin2" parent="Collectibles" unique_id=682014718 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.18, 30.5)
+placement_id = &"d8b9833670003af99255830feeecfa52"
+
+[node name="LedgeCoin" parent="Collectibles" unique_id=1006690131 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 14.33, 26)
+placement_id = &"03fb74886776773fcf819fb4dd0d3e34"
+
+[node name="SpiralCoin3" parent="Collectibles" unique_id=2080556931 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 20.68, 21.5)
+placement_id = &"d922e9a7ce7d34aba06e9399a3e73de0"
+
+[node name="SpiralCoin4" parent="Collectibles" unique_id=2076398594 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 28.43, 34)
+placement_id = &"6251198b7816c26cbaee4bdecc080c9c"

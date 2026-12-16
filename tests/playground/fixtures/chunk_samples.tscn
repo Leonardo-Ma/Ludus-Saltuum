@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://brwkh2fpc8m5j"]
+
+[ext_resource type="PackedScene" uid="uid://dud1x828hiugi" path="res://src/environment/levels/base_levels/46_titan_stride.tscn" id="14_mu2an"]
+[ext_resource type="Script" uid="uid://3roj07jhghji" path="res://src/systems/save/world_state/entity_placement_scope.gd" id="15_rknuw"]
+[ext_resource type="PackedScene" uid="uid://dnq4n62cmhofl" path="res://src/environment/levels/base_levels/47_heavy_springs.tscn" id="16_rknuw"]
+[ext_resource type="PackedScene" uid="uid://o7phy77iwmcc" path="res://src/environment/levels/base_levels/48_lava_spiral.tscn" id="17_pi4nd"]
+[ext_resource type="PackedScene" uid="uid://djrdbxh5mxx0q" path="res://src/environment/levels/base_levels/49_fireball_hive.tscn" id="18_ccbld"]
+[ext_resource type="PackedScene" uid="uid://enf2aqhxj4k0" path="res://src/environment/levels/base_levels/50_dash_headwind.tscn" id="19_kdmhw"]
+[ext_resource type="Resource" uid="uid://dq338q84ai7to" path="res://src/entities/player/skills/active_skills/dash.tres" id="dash"]
+[ext_resource type="Resource" uid="uid://bqq32jxlbtgpc" path="res://src/entities/player/skills/active_skills/fireball.tres" id="fireball"]
+[ext_resource type="Script" uid="uid://bdcsh8f8s5dl" path="res://tests/playground/playground_fixture.gd" id="fixture"]
+[ext_resource type="Script" uid="uid://difrst13h47n5" path="res://src/entities/player/skills/skill_definition.gd" id="skill_definition"]
+
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.21, 0.28, 0.32, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMaterial")
+size = Vector3(52, 0.5, 32)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(52, 0.5, 32)
+
+[node name="ChunkSamples" type="Node3D" unique_id=465000001]
+script = ExtResource("fixture")
+starting_skills = Array[ExtResource("skill_definition")]([ExtResource("fireball"), ExtResource("dash")])
+
+[node name="Floor" type="StaticBody3D" parent="." unique_id=465000002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=465000003]
+mesh = SubResource("FloorMesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=465000004]
+shape = SubResource("FloorShape")
+
+[node name="46TitanStride" parent="." unique_id=1016321493 instance=ExtResource("14_mu2an")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, -1, 17)
+
+[node name="EntityPlacementScope" type="Node" parent="46TitanStride" unique_id=1341760338]
+script = ExtResource("15_rknuw")
+scope_id = &"732b34d9ad136689671df11d799fbf9b"
+
+[node name="47HeavySprings" parent="." unique_id=1308458938 instance=ExtResource("16_rknuw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, -1, 17)
+
+[node name="EntityPlacementScope" type="Node" parent="47HeavySprings" unique_id=1181241609]
+script = ExtResource("15_rknuw")
+scope_id = &"03e225b0cdc62c653edac3dcad1b45d9"
+
+[node name="48LavaSpiral" parent="." unique_id=955359045 instance=ExtResource("17_pi4nd")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 27, -1, 0)
+
+[node name="EntityPlacementScope" type="Node" parent="48LavaSpiral" unique_id=1146160900]
+script = ExtResource("15_rknuw")
+scope_id = &"f65376b3398c4e431e5da3116e0900d9"
+
+[node name="49FireballHive" parent="." unique_id=131048723 instance=ExtResource("18_ccbld")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -1, -17)
+
+[node name="EntityPlacementScope" type="Node" parent="49FireballHive" unique_id=264155284]
+script = ExtResource("15_rknuw")
+scope_id = &"a60c43a93cee99a235a53d6aef953b3f"
+
+[node name="50DashHeadwind" parent="." unique_id=1774477716 instance=ExtResource("19_kdmhw")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -27, -1, 0)
+
+[node name="EntityPlacementScope" type="Node" parent="50DashHeadwind" unique_id=1108233511]
+script = ExtResource("15_rknuw")
+scope_id = &"788ac759defd4fd2358a598632bcef65"

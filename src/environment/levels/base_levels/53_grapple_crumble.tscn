@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://bgr3pcrmb5maa"]
+
+[ext_resource type="Script" uid="uid://dfapcpf4fli57" path="res://src/environment/levels/level_chunk.gd" id="1_chunk"]
+[ext_resource type="PackedScene" uid="uid://cl6psv388cmbx" path="res://src/environment/levels/entrance_trigger.tscn" id="2_entrance"]
+[ext_resource type="PackedScene" uid="uid://bfl3xs2wgfl1v" path="res://src/environment/levels/exit_trigger.tscn" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://0hwlnlpkbsjn" path="res://src/environment/levels/assets/platforms/static_platforms/grass_platform.tscn" id="4_grass"]
+[ext_resource type="PackedScene" uid="uid://trd7ogx3xpwh" path="res://src/environment/levels/assets/props/arrow_sign.tscn" id="5_arrow"]
+[ext_resource type="PackedScene" uid="uid://cmhy34flmgu50" path="res://src/environment/mechanics/platform/disappearing/hexagon_orange.tscn" id="6_crumble"]
+[ext_resource type="PackedScene" uid="uid://dtfr7m08cgo0y" path="res://src/environment/mechanics/grapple/grapple_bar.tscn" id="7_bar"]
+[ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="8_checkpoint"]
+[ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="gold_coin"]
+
+[node name="53GrappleCrumble" type="Node3D" unique_id=1016321493]
+script = ExtResource("1_chunk")
+min_score = 580
+completion_score = 30
+features = Array[int]([16, 2])
+
+[node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_entrance")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1)
+
+[node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_exit")]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, 112)
+
+[node name="GrassPlatform" parent="." unique_id=537577895 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 5)
+
+[node name="ArrowSign" parent="GrassPlatform" unique_id=975612369 instance=ExtResource("5_arrow")]
+transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 3, 4, -3)
+
+[node name="FirstPull" type="Node3D" parent="." unique_id=164478942]
+
+[node name="TakeoffCrumble" parent="FirstPull" unique_id=1809256858 instance=ExtResource("6_crumble")]
+transform = Transform3D(0.5312592, 0, 0.1423505, 0, 0.55, 0, -0.1423505, 0, 0.5312592, 1, 0.8, 11.5)
+fade_out_seconds = 3
+
+[node name="Bar01" parent="FirstPull" unique_id=932318680 instance=ExtResource("7_bar")]
+transform = Transform3D(0.9510565, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.9510565, 2, 3.1999998, 22)
+
+[node name="Crumble" parent="FirstPull" unique_id=409734227 instance=ExtResource("6_crumble")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4, 2.818, 27)
+fade_out_seconds = 2
+
+[node name="Bar02" parent="FirstPull" unique_id=1184239138 instance=ExtResource("7_bar")]
+transform = Transform3D(0.8480481, 0, -0.5299193, 0, 1, 0, 0.5299193, 0, 0.8480481, -4, 6.5, 42)
+
+[node name="MidLedge" parent="." unique_id=658866463 instance=ExtResource("4_grass")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 2, 52)
+
+[node name="MidCheckpoint" parent="." unique_id=1490995513 instance=ExtResource("8_checkpoint")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 6, 51)
+
+[node name="CrumbleChain" type="Node3D" parent="." unique_id=797430265]
+
+[node name="Crumble" parent="CrumbleChain" unique_id=115293874 instance=ExtResource("6_crumble")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -2, 6.818, 58.5)
+fade_out_seconds = 2
+
+[node name="Bar03" parent="CrumbleChain" unique_id=265469029 instance=ExtResource("7_bar")]
+transform = Transform3D(0.9135455, 0, -0.4067366, 0, 1, 0, 0.4067366, 0, 0.9135455, -4, 9.25, 74.5)
+
+[node name="Crumble3" parent="CrumbleChain" unique_id=1187626380 instance=ExtResource("6_crumble")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -2, 7.818, 79)
+fade_out_seconds = 2
+
+[node name="Bar04" parent="CrumbleChain" unique_id=1254281302 instance=ExtResource("7_bar")]
+transform = Transform3D(0.8480481, 0, 0.5299193, 0, 1, 0, -0.5299193, 0, 0.8480481, 5, 11, 93.5)
+
+[node name="SummitPull" type="Node3D" parent="." unique_id=1628808707]
+
+[node name="DropCrumble" parent="SummitPull" unique_id=1379221897 instance=ExtResource("6_crumble")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 4, 7.73, 99.5)
+fade_out_seconds = 3
+
+[node name="Bar05" parent="SummitPull" unique_id=255576830 instance=ExtResource("7_bar")]
+transform = Transform3D(0.9335804, 0, -0.3583679, 0, 1, 0, 0.3583679, 0, 0.9335804, 1, 14, 108)
+
+[node name="Collectibles" type="Node3D" parent="." unique_id=253944612]
+
+[node name="CrumbleCoin" parent="Collectibles" unique_id=222518200 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 5.526944, 31.330292)
+placement_id = &"47ce2a22f62b6526c8dd62066ee50b9c"
+
+[node name="Bar02Coin" parent="Collectibles" unique_id=714525221 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 7, 42)
+placement_id = &"7df028875e89e71113cdabbaa6fa2c87"
+
+[node name="LedgeCoin" parent="Collectibles" unique_id=1780262500 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 6.18, 52)
+placement_id = &"4ea36b07466d7c00f1e489ed2f2f38dc"
+
+[node name="ChainCoin" parent="Collectibles" unique_id=802087764 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 7.25, 59)
+placement_id = &"290e428e3e27c6c8d85c662d77b29bab"
+
+[node name="ChainCoin2" parent="Collectibles" unique_id=977277157 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 8.3, 79)
+placement_id = &"f4b01ee24f664d76d9e9b8031ea5acc7"
+
+[node name="SummitCoin" parent="Collectibles" unique_id=1719129970 instance=ExtResource("gold_coin")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 14.5, 108)
+placement_id = &"78eb7cf41d039a7404918141eef4df9e"
