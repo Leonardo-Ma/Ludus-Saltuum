@@ -3,7 +3,7 @@ extends StaticBody3D
 
 ## Shoves players away from nearest arm on quad spinner
 
-@export_range(0.1, 20.0, 0.1, "or_greater", "suffix:m/s") var push_speed: float = 19.5
+@export_range(0.1, 20.0, 0.1, "or_greater", "suffix:m/s") var push_speed: float = 2
 
 @onready var push_area: Area3D = %PushArea
 

@@ -8,10 +8,10 @@ height = 1.48
 radius = 0.35
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_arm"]
-size = Vector3(0.84, 0.65, 5.5)
+size = Vector3(0.84, 1.445, 5.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_push"]
-size = Vector3(1.65, 0.7, 5.75)
+size = Vector3(1.65, 1.47, 5.75)
 
 [sub_resource type="Animation" id="Animation_reset"]
 resource_name = "RESET"
@@ -66,15 +66,15 @@ sync_to_physics = false
 
 [node name="Model" parent="Pivot" unique_id=1916971404 instance=ExtResource("2_model")]
 
-[node name="StaticBody3D" parent="Pivot/Model/spinner_quad_blue" parent_id_path=PackedInt32Array(1916971404, 2107410511) index="0" unique_id=668764622]
+[node name="StaticBody3D" parent="Pivot/Model/spinner_quad_blue" parent_id_path=PackedInt32Array(1916971404, 1348558230) index="0" unique_id=1410368760]
 process_mode = 4
 
 [node name="LongitudinalArms" type="CollisionShape3D" parent="Pivot" unique_id=937343870]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7225, 0)
 shape = SubResource("BoxShape3D_arm")
 
 [node name="LateralArms" type="CollisionShape3D" parent="Pivot" unique_id=2079768346]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 1.12, 0)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0.7225, 0)
 shape = SubResource("BoxShape3D_arm")
 
 [node name="PushArea" type="Area3D" parent="Pivot" unique_id=179874421]
@@ -84,11 +84,11 @@ collision_mask = 2
 monitorable = false
 
 [node name="LongitudinalPushShape" type="CollisionShape3D" parent="Pivot/PushArea" unique_id=1785400908]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.735, 0)
 shape = SubResource("BoxShape3D_push")
 
 [node name="LateralPushShape" type="CollisionShape3D" parent="Pivot/PushArea" unique_id=297104391]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 1.12, 0)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0.735, 0)
 shape = SubResource("BoxShape3D_push")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=167594619]
