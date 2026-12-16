@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://3wlvsgmg34ww"]
+
+[ext_resource type="Script" uid="uid://btfriulcuycxj" path="res://src/environment/mechanics/hazard/spikes/static_spike_hazard.gd" id="1_hazard"]
+[ext_resource type="Resource" uid="uid://bufvssmrr7kj1" path="res://src/environment/mechanics/hazard/spikes/spike_attack.tres" id="2_attack"]
+[ext_resource type="Script" uid="uid://csig12422io62" path="res://src/entities/components/combat/hitbox.gd" id="3_hitbox"]
+[ext_resource type="Shape3D" uid="uid://bq0r86cc8qrs5" path="res://src/environment/mechanics/hazard/spikes/spikeblock_face_shape.tres" id="4_face"]
+[ext_resource type="PackedScene" uid="uid://nkbqrksow8p6" path="res://src/environment/assets/kaykit_platformer/assets/traps/spikeblock_double_horizontal_blue.fbx" id="5_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_solid"]
+size = Vector3(2, 2, 2)
+
+[node name="MovingSpikeblockDoubleHorizontal" type="AnimatableBody3D" unique_id=1147110637]
+collision_mask = 0
+sync_to_physics = false
+script = ExtResource("1_hazard")
+attack = ExtResource("2_attack")
+
+[node name="SolidShape" type="CollisionShape3D" parent="." unique_id=1685702769]
+shape = SubResource("BoxShape3D_solid")
+
+[node name="Hitbox" type="Area3D" parent="." unique_id=1920985515]
+unique_name_in_owner = true
+collision_layer = 32768
+collision_mask = 0
+monitoring = false
+script = ExtResource("3_hitbox")
+
+[node name="SpikeFace" type="CollisionShape3D" parent="Hitbox" unique_id=1203391759]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -1.5, 0, 0)
+shape = ExtResource("4_face")
+
+[node name="RightFace" type="CollisionShape3D" parent="Hitbox" unique_id=646294957]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 1.5, 0, 0)
+shape = ExtResource("4_face")
+
+[node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="." unique_id=1081598805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+height = 2.0
+vertices = PackedVector3Array(-2, 0, -1, 2, 0, -1, 2, 0, 1, -2, 0, 1)
+
+[node name="Model" parent="." unique_id=1134836699 instance=ExtResource("5_model")]
