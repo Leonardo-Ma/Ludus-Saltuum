@@ -1,17 +1,23 @@
 class_name ConfirmationPopup
 extends PopupTemplate
 
-## Displays icon-based confirmation choices and emits selected result
+## Icon-based yes/no popup, emits selected result. Layout lives in each scene (icons, image, video...)
+## New confirmation = scene with %YesButton and %NoButton using this script or subclass, new [enum Kind] value, child of PopupsManager
 
 signal choice_made(confirmed: bool)
 
-@export var icon_view_scene: PackedScene
+enum Kind {
+	## Content chosen by caller at runtime, see [IconConfirmationPopup]
+	CUSTOM = 0,
+	SKIP_LEVEL = 1,
+}
 
-@onready var _icon_container: HBoxContainer = %IconContainer
-@onready var _yes_button: Button = %YesButton
-@onready var _no_button: Button = %NoButton
+@export var kind: Kind
 
 var _is_active: bool = false
+
+@onready var _yes_button: Button = %YesButton
+@onready var _no_button: Button = %NoButton
 
 
 func _ready() -> void:
@@ -19,18 +25,9 @@ func _ready() -> void:
 	_no_button.pressed.connect(_on_no_pressed)
 
 
-func prepare_confirmation(icons: Array[CompressedTexture2D]) -> void:
+## Arms popup so next choice or close emits [signal choice_made]
+func begin_confirmation() -> void:
 	assert(not _is_active, "Confirmation already active in " + name)
-
-	for index: int in range(_icon_container.get_child_count(), icons.size()):
-		var icon_view: TextureRect = icon_view_scene.instantiate()
-		_icon_container.add_child(icon_view)
-
-	for index: int in _icon_container.get_child_count():
-		var icon_view: TextureRect = _icon_container.get_child(index)
-		icon_view.texture = icons[index] if index < icons.size() else null
-		icon_view.visible = index < icons.size()
-
 	_is_active = true
 
 

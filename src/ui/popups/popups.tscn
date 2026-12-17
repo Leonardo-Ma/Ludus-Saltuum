@@ -14,12 +14,12 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_it2ep")
 
-[node name="SkipLevelConfirm" parent="." unique_id=574868389 node_paths=PackedStringArray("popups_view") instance=ExtResource("1_88p43")]
+[node name="SkipLevelConfirm" parent="." unique_id=574868389 instance=ExtResource("1_88p43")]
 unique_name_in_owner = true
 layout_mode = 1
-popups_view = NodePath("..")
 
 [node name="ConfirmationPopup" parent="." unique_id=300276930 instance=ExtResource("3_prcxa")]
+unique_name_in_owner = true
 layout_mode = 1
 
 [node name="SaveNamePopup" parent="." instance=ExtResource("4_save_name")]

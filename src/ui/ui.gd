@@ -63,12 +63,12 @@ func close_open_popup() -> void:
 	_popups.close_open_popup()
 
 
-func request_confirmation(icons: Array[CompressedTexture2D]) -> bool:
-	if not _popups.open_confirmation(icons):
-		return false
+func request_confirmation(kind: ConfirmationPopup.Kind) -> bool:
+	return await _popups.request_confirmation(kind)
 
-	var confirmed: bool = await _popups.confirmation_popup.choice_made
-	return confirmed
+
+func request_icon_confirmation(icons: Array[CompressedTexture2D]) -> bool:
+	return await _popups.request_icon_confirmation(icons)
 
 
 func open_save_name_editor(current_name: String, submit: Callable, show_keyboard: bool = false) -> void:

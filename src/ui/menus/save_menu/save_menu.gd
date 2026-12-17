@@ -137,7 +137,7 @@ func _on_save_file_item_delete_requested(playthrough_id: int) -> void:
 	if SaveManager.get_latest_slot(playthrough_id) < 0:
 		return
 
-	var confirmed: bool = await UIManager.request_confirmation([Icons.TRASH])
+	var confirmed: bool = await UIManager.request_icon_confirmation([Icons.TRASH])
 
 	if confirmed:
 		SaveManager.delete_playthrough(playthrough_id)

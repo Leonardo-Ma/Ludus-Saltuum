@@ -1,12 +1,11 @@
 [gd_scene format=3 uid="uid://cuc8y4bhxiujy"]
 
 [ext_resource type="Theme" uid="uid://cikfldg8du084" path="res://src/ui/themes/base_theme.tres" id="1_7tf0b"]
-[ext_resource type="Script" uid="uid://17c8vgvjrx8q" path="res://src/ui/popups/confirmation/confirmation_popup.gd" id="2_gfgh2"]
+[ext_resource type="Script" uid="uid://cafjdf78dbllb" path="res://src/ui/popups/confirmation/icon_confirmation_popup.gd" id="2_gfgh2"]
 [ext_resource type="Texture2D" uid="uid://7p2j8n842i0a" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/cross.png" id="3_4md6n"]
 [ext_resource type="PackedScene" uid="uid://5useb8yyafk3" path="res://src/ui/popups/confirmation/confirmation_icon.tscn" id="3_gfgh2"]
-[ext_resource type="Script" uid="uid://bleu482wcy3s1" path="res://src/ui/popups/skip_level_confirm/no_button.gd" id="4_ljttp"]
+[ext_resource type="Script" uid="uid://btijgca3wb05d" path="res://src/ui/shared/ui_button.gd" id="4_ljttp"]
 [ext_resource type="Texture2D" uid="uid://r8ac5it4c01m" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/tick.png" id="6_pw00l"]
-[ext_resource type="Script" uid="uid://dtsfsipg77yyn" path="res://src/ui/popups/skip_level_confirm/yes_button.gd" id="7_r7tm3"]
 
 [node name="GenericConfirmationPopup" type="Control" unique_id=300276930]
 process_mode = 3
@@ -110,4 +109,4 @@ focus_previous = NodePath("%NoButton")
 theme_type_variation = &"PrimaryIconButton"
 icon = ExtResource("6_pw00l")
 expand_icon = true
-script = ExtResource("7_r7tm3")
+script = ExtResource("4_ljttp")

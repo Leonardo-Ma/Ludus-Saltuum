@@ -2,23 +2,26 @@ class_name PopupsManager
 extends Control
 
 ## Coordinates popup exclusivity and cancel input
-
-@onready var confirmation_popup: ConfirmationPopup = $ConfirmationPopup
-@onready var _save_name_popup: SaveNamePopup = %SaveNamePopup
+## Confirmation children register by their [member ConfirmationPopup.kind], callers await choice from request_* methods
 
 var _active_popup: PopupTemplate = null
 var _was_visible_before_popup: bool = false
+var _confirmations: Dictionary[ConfirmationPopup.Kind, ConfirmationPopup] = { }
 
 var _previous_focus_owner: Control
+
+@onready var confirmation_popup: IconConfirmationPopup = %ConfirmationPopup
+@onready var _save_name_popup: SaveNamePopup = %SaveNamePopup
 
 
 func _ready() -> void:
 	for child: Node in get_children():
 		assert(child is PopupTemplate, "Invalid popup child in " + name + ": " + child.name)
+		if child is ConfirmationPopup:
+			_register_confirmation(child)
 
-	assert(confirmation_popup != null and confirmation_popup.get_parent() == self, "ConfirmationPopup must be assigned as a direct child of " + name)
+	assert(confirmation_popup.get_parent() == self, "ConfirmationPopup must be a direct child of " + name)
 
-	confirmation_popup.choice_made.connect(_on_confirmation_choice_made)
 	_save_name_popup.close_requested.connect(close_open_popup)
 	ApplicationStateManager.state_changed.connect(_on_application_state_changed)
 
@@ -36,16 +39,18 @@ func has_open_popup() -> bool:
 	return _active_popup != null
 
 
-func open_confirmation(icons: Array[CompressedTexture2D]) -> bool:
+## Returns choice, false when another popup is already open
+func request_confirmation(kind: ConfirmationPopup.Kind) -> bool:
+	return await _run_confirmation(_confirmations[kind])
+
+
+## Returns choice, false when another popup is already open
+func request_icon_confirmation(icons: Array[CompressedTexture2D]) -> bool:
 	if has_open_popup():
 		return false
 
-	confirmation_popup.prepare_confirmation(icons)
-	if not _open_popup(confirmation_popup):
-		return false
-
-	confirmation_popup.focus_cancel()
-	return true
+	confirmation_popup.set_icons(icons)
+	return await _run_confirmation(confirmation_popup)
 
 
 func open_save_name_editor(current_name: String, submit: Callable, show_keyboard: bool = false) -> void:
@@ -57,12 +62,19 @@ func open_save_name_editor(current_name: String, submit: Callable, show_keyboard
 		_save_name_popup.focus_name(show_keyboard)
 
 
-func request_open(popup: PopupTemplate) -> bool:
-	if has_open_popup() or not is_visible_in_tree():
+func _register_confirmation(popup: ConfirmationPopup) -> void:
+	assert(not _confirmations.has(popup.kind), "Duplicate confirmation kind in " + name + ": " + popup.name)
+	_confirmations[popup.kind] = popup
+	popup.choice_made.connect(_on_confirmation_choice_made.bind(popup))
+
+
+func _run_confirmation(popup: ConfirmationPopup) -> bool:
+	if not _open_popup(popup):
 		return false
 
-	assert(popup.get_parent() == self, "Popup does not belong to " + name)
-	return _open_popup(popup)
+	popup.begin_confirmation()
+	popup.focus_cancel()
+	return await popup.choice_made
 
 
 func _open_popup(popup: PopupTemplate) -> bool:
@@ -98,8 +110,8 @@ func close_all_popups() -> void:
 	close_open_popup()
 
 
-func _on_confirmation_choice_made(_confirmed: bool) -> void:
-	if _active_popup == confirmation_popup:
+func _on_confirmation_choice_made(_confirmed: bool, popup: ConfirmationPopup) -> void:
+	if _active_popup == popup:
 		close_open_popup()
 
 

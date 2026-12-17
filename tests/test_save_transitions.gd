@@ -694,7 +694,8 @@ func _test_save_browser_stick(viewport: SubViewport, browser: SaveMenu, ui: UIVi
 func _test_save_browser_scroll_modals(browser: SaveMenu, ui: UIView) -> void:
 	var list_bar: VScrollBar = browser._playthrough_scroll.get_v_scroll_bar()
 	var history_bar: VScrollBar = browser._history_scroll.get_v_scroll_bar()
-	assert(ui._popups.open_confirmation([]), "Could not open scroll test popup in " + name)
+	ui._popups.request_icon_confirmation([])
+	assert(ui.has_open_popup(), "Could not open scroll test popup in " + name)
 	list_bar.value = 0.0
 	history_bar.value = 0.0
 	_set_right_stick_y(1.0)

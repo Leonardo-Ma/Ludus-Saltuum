@@ -24,8 +24,14 @@ func _unregister_ui() -> void:
 	_ui = null
 
 
-func request_confirmation(icons: Array[CompressedTexture2D]) -> bool:
-	return await _ui.request_confirmation(icons)
+## Returns choice, false when another popup is already open
+func request_confirmation(kind: ConfirmationPopup.Kind) -> bool:
+	return await _ui.request_confirmation(kind)
+
+
+## Returns choice, false when another popup is already open
+func request_icon_confirmation(icons: Array[CompressedTexture2D]) -> bool:
+	return await _ui.request_icon_confirmation(icons)
 
 
 func open_save_name_editor(current_name: String, submit: Callable, show_keyboard: bool = false) -> void:
@@ -49,6 +55,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_hud"):
 		SettingsManager.set_hud_visible(not SettingsManager.settings.hud.hud_visible)
 		_ui.get_viewport().set_input_as_handled()
+		return
+
+	if event.is_action_pressed(&"skip_level") and current_state == ApplicationStateManager.GameState.PLAYING:
+		_ui.get_viewport().set_input_as_handled()
+		_confirm_skip_level()
 		return
 
 	if event.is_action_pressed("ui_cancel"):
@@ -86,3 +97,8 @@ func _on_game_state_changed(new_state: ApplicationStateManager.GameState, _previ
 	if new_state == ApplicationStateManager.GameState.PLAYING:
 		# Return keyboard and gamepad input to gameplay
 		_ui.get_viewport().gui_release_focus()
+
+
+func _confirm_skip_level() -> void:
+	if await request_confirmation(ConfirmationPopup.Kind.SKIP_LEVEL):
+		ChunkManager.skip_current_chunk()
