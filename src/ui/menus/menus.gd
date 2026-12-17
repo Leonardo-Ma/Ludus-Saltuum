@@ -1,20 +1,22 @@
 class_name MenusView
 extends Control
 
-## Shows MenuScreen child registered for current application state, hides the rest
+## Shows MenuScreen child of Screens registered for current application state, hides the rest
+## Owns one background shared by every screen so its scroll stays continuous between screens
 
 var _screens: Dictionary[ApplicationStateManager.GameState, MenuScreen] = { }
 var _active_screen: MenuScreen
 
+@onready var _background: Control = %BackgroundParallax
+@onready var _screens_root: Control = %Screens
 @onready var _pause_menu: PauseMenuView = %PauseMenu
 @onready var _cosmetics_menu: CosmeticsMenuView = %CosmeticsMenu
 
 
 func _ready() -> void:
-	for child: Node in get_children():
-		var screen: MenuScreen = child as MenuScreen
-		assert(screen != null, "Child is not a MenuScreen in " + name + ": " + child.name)
-		assert(not _screens.has(screen.state), "Duplicate menu state in " + name + ": " + child.name)
+	# Typed loop variable errors on any child that is not MenuScreen
+	for screen: MenuScreen in _screens_root.get_children():
+		assert(not _screens.has(screen.state), "Duplicate menu state in " + name + ": " + screen.name)
 		_screens[screen.state] = screen
 
 
@@ -23,6 +25,8 @@ func show_screen(state: ApplicationStateManager.GameState) -> void:
 	for screen_state: ApplicationStateManager.GameState in _screens:
 		_screens[screen_state].visible = screen_state == state
 	visible = _active_screen != null
+	# Hidden Parallax2D keeps autoscrolling otherwise
+	_background.process_mode = Node.PROCESS_MODE_INHERIT if visible else Node.PROCESS_MODE_DISABLED
 
 
 ## Moves the active screen's selected pane by a fractional pixel distance

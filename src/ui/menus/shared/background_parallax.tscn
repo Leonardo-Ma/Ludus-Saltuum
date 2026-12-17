@@ -19,25 +19,28 @@ grow_vertical = 2
 repeat_size = Vector2(1280, 0)
 autoscroll = Vector2(10, 0)
 
-[node name="Sky" type="Sprite2D" parent="Sky" unique_id=2138801639]
+[node name="Sky" type="Sprite2D" parent="Sky" unique_id=2138801639 node_paths=PackedStringArray("_parallax")]
 scale = Vector2(2, 1.686)
 texture = ExtResource("1_7wwu7")
 script = ExtResource("2_355nw")
+_parallax = NodePath("..")
 
 [node name="Background" type="Parallax2D" parent="." unique_id=1996461993]
 repeat_size = Vector2(1280, 0)
 autoscroll = Vector2(25, 0)
 
-[node name="Background" type="Sprite2D" parent="Background" unique_id=896768318]
+[node name="Background" type="Sprite2D" parent="Background" unique_id=896768318 node_paths=PackedStringArray("_parallax")]
 scale = Vector2(2, 1.686)
 texture = ExtResource("2_y2x1n")
 script = ExtResource("2_355nw")
+_parallax = NodePath("..")
 
 [node name="Trees" type="Parallax2D" parent="." unique_id=1596586736]
 repeat_size = Vector2(1280, 0)
 autoscroll = Vector2(20, 0)
 
-[node name="Trees" type="Sprite2D" parent="Trees" unique_id=217329659]
+[node name="Trees" type="Sprite2D" parent="Trees" unique_id=217329659 node_paths=PackedStringArray("_parallax")]
 scale = Vector2(2, 1.686)
 texture = ExtResource("3_355nw")
 script = ExtResource("2_355nw")
+_parallax = NodePath("..")

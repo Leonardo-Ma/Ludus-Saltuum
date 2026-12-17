@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" uid="uid://cikfldg8du084" path="res://src/ui/themes/base_theme.tres" id="1_6j3ed"]
 [ext_resource type="Script" uid="uid://blv3o6kyvqkrm" path="res://src/ui/menus/menus.gd" id="1_tueqh"]
+[ext_resource type="PackedScene" uid="uid://blui2ox13a24b" path="res://src/ui/menus/shared/background_parallax.tscn" id="2_background"]
 [ext_resource type="PackedScene" uid="uid://ckhxplf4oi0ca" path="res://src/ui/menus/main_menu/main_menu.tscn" id="2_mugxh"]
 [ext_resource type="PackedScene" uid="uid://cwtagwmeoqbd5" path="res://src/ui/menus/settings_menu/settings_menu.tscn" id="4_tueqh"]
 [ext_resource type="PackedScene" uid="uid://cqn880fmg3p7l" path="res://src/ui/menus/pause_menu/pause_menu.tscn" id="6_rygc3"]
@@ -10,7 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://bya3c2ljquxqm" path="res://src/ui/menus/cosmetics_menu/cosmetics_menu.tscn" id="8_qendv"]
 
 [node name="Menus" type="Control" unique_id=217563089]
-editor_description = "The menus will be instantiated as child of this node (Main menu, options, pause...)"
+editor_description = "The menus will be instantiated as child of Screens (Main menu, options, pause...), behind them one shared background"
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,32 +21,45 @@ grow_vertical = 2
 theme = ExtResource("1_6j3ed")
 script = ExtResource("1_tueqh")
 
-[node name="MainMenu" parent="." unique_id=1634997965 instance=ExtResource("2_mugxh")]
+[node name="BackgroundParallax" parent="." unique_id=501285105 instance=ExtResource("2_background")]
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="SettingsMenu" parent="." unique_id=377762507 instance=ExtResource("4_tueqh")]
+[node name="Screens" type="Control" parent="." unique_id=1950416585]
 unique_name_in_owner = true
-visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MainMenu" parent="Screens" unique_id=1634997965 instance=ExtResource("2_mugxh")]
+unique_name_in_owner = true
 layout_mode = 1
 
-[node name="PauseMenu" parent="." unique_id=2117240021 instance=ExtResource("6_rygc3")]
-unique_name_in_owner = true
-visible = false
-z_index = 1
-layout_mode = 1
-
-[node name="SaveMenu" parent="." unique_id=1667891420 instance=ExtResource("7_l4a2c")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
-[node name="AchievementsMenu" parent="." unique_id=507852908 instance=ExtResource("8_l1kup")]
+[node name="SettingsMenu" parent="Screens" unique_id=377762507 instance=ExtResource("4_tueqh")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="CosmeticsMenu" parent="." unique_id=1586382864 instance=ExtResource("8_qendv")]
+[node name="PauseMenu" parent="Screens" unique_id=2117240021 instance=ExtResource("6_rygc3")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="SaveMenu" parent="Screens" unique_id=1667891420 instance=ExtResource("7_l4a2c")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="AchievementsMenu" parent="Screens" unique_id=507852908 instance=ExtResource("8_l1kup")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="CosmeticsMenu" parent="Screens" unique_id=1586382864 instance=ExtResource("8_qendv")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
