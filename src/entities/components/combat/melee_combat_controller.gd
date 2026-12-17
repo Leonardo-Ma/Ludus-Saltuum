@@ -5,6 +5,8 @@ extends Node
 
 ## Emitted after a swing is accepted and consumes its cooldown
 signal attack_started
+## Emitted when defender parries or perfect blocks current swing
+signal swing_parried(defender: Node3D, attack: Attack)
 
 const BLOCK_ATTACK_DAMAGE_MULTIPLIER: float = 0.5
 
@@ -76,6 +78,7 @@ func open_attack_window(airborne: bool = false) -> void:
 	var attacker: AggressiveEntity = owner
 	var delivered_attack: Attack = _active_attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
 	delivered_attack.delivery.target_filter = _register_swing_contact
+	delivered_attack.delivery.contact_resolved.connect(_on_swing_contact_resolved)
 	_contact_shape = airborne_shape if airborne else ground_shape
 	if _active_action == AnimKeys.BLOCK_ATTACK:
 		_contact_shape = block_attack_shape
@@ -99,6 +102,12 @@ func _register_swing_contact(defender: Node3D) -> bool:
 		return false
 	_swing_contacts[defender_id] = true
 	return true
+
+
+## Health may reject accepted contact, which reports null result
+func _on_swing_contact_resolved(defender: Node3D, result: HitResult) -> void:
+	if result != null and result.is_parry():
+		swing_parried.emit(defender, result.attack)
 
 
 func _on_action_ended(action_id: StringName) -> void:

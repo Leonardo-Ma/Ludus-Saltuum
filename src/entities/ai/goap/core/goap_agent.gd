@@ -129,6 +129,11 @@ func _get_sorted_goals() -> Array[GoapGoal]:
 	return _sorted_goals_cache
 
 
+## Exits current action and drops plan, replans after replan delay
+func abort_plan() -> void:
+	_clear_current()
+
+
 func _clear_current() -> void:
 	_exit_current_action()
 	_current_goal = null

@@ -31,3 +31,8 @@ func _ready() -> void:
 
 func set_active(active: bool) -> void:
 	goap_agent.set_process(active)
+
+
+## Exits current action and drops plan
+func interrupt() -> void:
+	goap_agent.abort_plan()

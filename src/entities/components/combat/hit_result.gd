@@ -23,3 +23,8 @@ func _init(attack_definition: Attack, hit_outcome: Outcome, applied_health_loss:
 	outcome = hit_outcome
 	health_lost = applied_health_loss
 	knockback_velocity = push_velocity
+
+
+## Parry or perfect block, deflected projectiles excluded
+func is_parry() -> bool:
+	return outcome == Outcome.PERFECT_BLOCK or outcome == Outcome.PARRY

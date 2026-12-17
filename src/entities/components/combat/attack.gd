@@ -20,6 +20,14 @@ extends Resource
 ## Hits whoever casted this
 @export var hits_caster: bool = false
 
+@export_category("Parry")
+## Applied to attacker when its melee swing is parried or perfect blocked, none by default
+@export var parried_status: StatusEffect
+## Replaces status default duration for this attack
+@export var override_parried_duration: bool = false
+## Ignored unless override_parried_duration
+@export_range(0.01, 60.0, 0.01, "suffix:s") var parried_duration: float = 2.0
+
 ## Optional runtime approach on attacks delivered by a weapon or projectile
 var delivery: HitDelivery
 
