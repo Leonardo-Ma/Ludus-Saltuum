@@ -793,7 +793,7 @@ func _test_recycled_route(player: PlayerEntity, world: Node) -> void:
 		1: "uid://dj2polxcruojl", # 01_grass.tscn
 		2: "uid://dokj03gad5hdg", # 07_dungeon.tscn
 	}
-	assert(GameLoadManager.apply_save_data(fixture), "Could not stage turn in " + name)
+	assert(SaveManager._game_loader.apply_save_data(fixture), "Could not stage turn in " + name)
 	var first_survivor: LevelChunk = ChunkManager.get_chunk_by_key(1)
 	var chunk_checkpoint: Checkpoint = first_survivor.get_node("GrassPlatform19/Checkpoint")
 	var coin: Collectible = first_survivor.get_node("GrassPlatform17/GoldCoin")
@@ -830,7 +830,7 @@ func _test_recycled_route(player: PlayerEntity, world: Node) -> void:
 	var chunk_projectile: Projectile = FIREBALL_SCENE.instantiate()
 	world.add_child(world_projectile)
 	first_survivor.add_child(chunk_projectile)
-	assert(GameLoadManager.apply_save_data(static_snapshot), "Static checkpoint restore failed in " + name)
+	assert(SaveManager._game_loader.apply_save_data(static_snapshot), "Static checkpoint restore failed in " + name)
 	assert(world_projectile.is_queued_for_deletion(), "Reload kept a world projectile in " + name)
 	assert(chunk_projectile.is_queued_for_deletion(), "Reload kept a projectile from the outgoing chunk in " + name)
 	assert(player.global_position.is_equal_approx(static_checkpoint.global_position), "Static checkpoint moved with route in " + name)
@@ -991,15 +991,15 @@ func _test_world_states(world: Node) -> void:
 	mage.health.current_health = 0
 	mage.health.died.emit()
 	assert(WorldSaveController.get_entity_state(enemy_id).get(&"killed", false), "Death was missing during its animation in " + name)
-	assert(GameLoadManager.apply_save_data(alive), "Alive snapshot failed during death animation in " + name)
+	assert(SaveManager._game_loader.apply_save_data(alive), "Alive snapshot failed during death animation in " + name)
 	assert(mage.visible and mage.health.current_health == mage.health.max_health, "Interrupted death did not revive enemy in " + name)
-	assert(GameLoadManager.apply_save_data(consumed), "Consumed snapshot failed in " + name)
+	assert(SaveManager._game_loader.apply_save_data(consumed), "Consumed snapshot failed in " + name)
 	await get_tree().process_frame
 	assert(coin.collected and not coin.visible, "Collected coin was visible in " + name)
 	assert(not second_coin.collected, "Loading collected state affected another placement in " + name)
 	assert(not coin.monitoring and mage.collision_shape.disabled and not mage.hurtbox.monitoring, "Consumed entities could still collide in " + name)
 	assert(not mage.visible and mage.health.current_health == 0 and not mage.is_physics_processing(), "Killed enemy remained active in " + name)
-	assert(GameLoadManager.apply_save_data(alive), "Alive snapshot failed in " + name)
+	assert(SaveManager._game_loader.apply_save_data(alive), "Alive snapshot failed in " + name)
 	await get_tree().process_frame
 	assert(not coin.collected and coin.visible, "Loading missed uncollected coin in " + name)
 	assert(
@@ -1007,7 +1007,7 @@ func _test_world_states(world: Node) -> void:
 		"Loading missed alive enemy in " + name,
 	)
 	assert(coin.monitoring and not mage.collision_shape.disabled and mage.hurtbox.monitoring, "Restored entities cannot interact in " + name)
-	assert(GameLoadManager.apply_save_data(consumed), "Second consumed snapshot failed in " + name)
+	assert(SaveManager._game_loader.apply_save_data(consumed), "Second consumed snapshot failed in " + name)
 	WorldSaveController.initialize_new_save_data()
 	assert(not coin.collected and coin.visible and mage.visible, "Reset missed consumed entities in " + name)
 	edited_parent.queue_free()
@@ -1039,7 +1039,7 @@ func _test_breakable_prop_states(player: PlayerEntity) -> void:
 		0: "uid://dokj03gad5hdg", # 07_dungeon.tscn
 		1: "uid://dokj03gad5hdg", # 07_dungeon.tscn
 	}
-	assert(GameLoadManager.apply_save_data(intact), "Could not restore two dungeons in " + name)
+	assert(SaveManager._game_loader.apply_save_data(intact), "Could not restore two dungeons in " + name)
 	var first_dungeon: LevelChunk = ChunkManager.get_chunk_by_key(0)
 	var barrels: Node3D = first_dungeon.get_node(^"Props/Barrels")
 	assert(barrels.get_child_count() == 5, "Dungeon barrel placements changed in " + name)
@@ -1054,7 +1054,7 @@ func _test_breakable_prop_states(player: PlayerEntity) -> void:
 	assert(prop_id != &"" and prop_id != second.persistent_state.entity_id, "Repeated dungeons shared barrel identity in " + name)
 	var malformed: SaveData = SaveManager._build_save_data(MANUAL_SLOT, 0)
 	malformed.world.entity_states[prop_id] = { &"broken": 1 }
-	assert(not GameLoadManager.apply_save_data(malformed), "Invalid barrel state loaded in " + name)
+	assert(not SaveManager._game_loader.apply_save_data(malformed), "Invalid barrel state loaded in " + name)
 	assert(ChunkManager.get_chunk_by_key(0) == first_dungeon and not first.is_broken(), "Rejected load changed live barrel in " + name)
 	await get_tree().process_frame
 	var economy: EconomyController = player.get_node(^"%EconomyController")
@@ -1097,7 +1097,7 @@ func _test_breakable_prop_states(player: PlayerEntity) -> void:
 	assert(not first.has_node(^"Fragments"), "Load replayed break debris in " + name)
 	assert(second.health.current_health == 1 and not second.is_broken(), "Reload changed barrel in another dungeon in " + name)
 
-	assert(GameLoadManager.apply_save_data(intact), "Intact snapshot did not load in " + name)
+	assert(SaveManager._game_loader.apply_save_data(intact), "Intact snapshot did not load in " + name)
 	first = ChunkManager.get_chunk_by_key(0).get_node(^"Props/Barrels/Barrel_02")
 	await get_tree().process_frame
 	solid = first.get_node(^"%SolidShape")

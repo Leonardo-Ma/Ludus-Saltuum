@@ -1,4 +1,5 @@
 # TODO To confirm, as this works as integration, may not make sense to decouple from the systems it uses
+class_name GameLoadManager
 extends Node
 
 ## Integrates save system with world: capture eligibility, respawn save block, snapshot apply order [br]

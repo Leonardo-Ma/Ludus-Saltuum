@@ -26,6 +26,7 @@ var _repository: SaveRepository
 var _writer: BackgroundSaveWriter = BackgroundSaveWriter.new()
 var _autosave: AutosaveScheduler = AutosaveScheduler.new()
 var _cloud_worker: CloudSyncWorker = CloudSyncWorker.new()
+var _game_loader: GameLoadManager = GameLoadManager.new()
 
 var _finishing_local_shutdown: bool = false
 var _capture_thumbnail: Callable
@@ -55,6 +56,8 @@ func _ready() -> void:
 	_autosave.name = "AutosaveScheduler"
 	add_child(_autosave, false, Node.INTERNAL_MODE_BACK)
 	_autosave.save_due.connect(_try_save_automatic)
+	_game_loader.name = "GameLoadManager"
+	add_child(_game_loader, false, Node.INTERNAL_MODE_BACK)
 	ApplicationStateManager.main_menu_opened.connect(_clear_active_run)
 
 	var directory_error: Error = DirAccess.make_dir_recursive_absolute(_repository.store.directory)
@@ -100,7 +103,7 @@ func start_new_playthrough() -> bool:
 
 func _reset_playthrough(playthrough_id: int) -> bool:
 	_finish_pending_write()
-	if is_save_blocked() or not GameLoadManager.is_world_ready():
+	if is_save_blocked() or not _game_loader.is_world_ready():
 		return false
 
 	request_save_block(NEW_GAME)
@@ -161,7 +164,7 @@ func _apply_snapshot(data: SaveData) -> bool:
 	var playthrough_id: int = SaveCatalog.playthrough_id_for(data)
 	if _repository.store.is_retired(playthrough_id) or not SaveMigration.upgrade(data):
 		return false
-	var applied: bool = GameLoadManager.apply_save_data(data)
+	var applied: bool = _game_loader.apply_save_data(data)
 	if applied:
 		_active_playthrough = playthrough_id
 		_autosave.clear()
@@ -388,7 +391,7 @@ func _can_save(starting_playthrough: bool = false) -> bool:
 		return false
 	if not starting_playthrough and not ApplicationStateManager.has_active_run():
 		return false
-	return GameLoadManager.can_capture()
+	return _game_loader.can_capture()
 
 
 func _can_write_slot(slot_index: int) -> bool:
