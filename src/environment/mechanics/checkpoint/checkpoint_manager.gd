@@ -13,6 +13,9 @@ var _has_valid_position: bool = false
 
 
 func _ready() -> void:
+	var save_controller: CheckpointSaveController = CheckpointSaveController.new()
+	save_controller.name = "CheckpointSaveController"
+	add_child(save_controller, false, Node.INTERNAL_MODE_BACK)
 	ChunkManager.chunk_activated.connect(_on_chunk_activated)
 	ChunkManager.chunk_recycled.connect(_on_chunk_recycled)
 

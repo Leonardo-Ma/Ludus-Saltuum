@@ -1,6 +1,8 @@
+class_name CheckpointSaveController
 extends SaveController
 
-## Persists CheckpointManager state, checkpoint restore runs after chunks are restored
+## Persists CheckpointManager state, checkpoint restore runs after chunks are restored [br]
+## Internal child of CheckpointManager, load entry points are static for GameLoadManager
 
 
 func _child_ready() -> void:
@@ -28,7 +30,7 @@ func build_save_data(data: CheckpointSaveData) -> void:
 	data.checkpoint_local_transform = CheckpointManager.get_checkpoint_local_transform()
 
 
-func can_apply_save_data(data: CheckpointSaveData, chunk_keys: Array[int]) -> bool:
+static func can_apply_save_data(data: CheckpointSaveData, chunk_keys: Array[int]) -> bool:
 	if not data.has_checkpoint_position:
 		return true
 	var transform: Transform3D = data.checkpoint_local_transform
@@ -40,6 +42,6 @@ func can_apply_save_data(data: CheckpointSaveData, chunk_keys: Array[int]) -> bo
 	)
 
 
-func apply_save_data(data: CheckpointSaveData, chunk_keys: Array[int]) -> void:
+static func apply_save_data(data: CheckpointSaveData, chunk_keys: Array[int]) -> void:
 	if data.has_checkpoint_position:
 		CheckpointManager.restore_checkpoint(data.resolve_chunk_key(chunk_keys), data.checkpoint_local_transform)

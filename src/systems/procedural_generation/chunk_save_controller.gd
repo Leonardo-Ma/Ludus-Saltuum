@@ -1,6 +1,8 @@
+class_name ChunkSaveController
 extends SaveController
 
-## Persists ChunkManager state and regenerates level on new game
+## Persists ChunkManager state and regenerates level on new game [br]
+## Internal child of ChunkManager
 
 
 func _child_ready() -> void:

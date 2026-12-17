@@ -58,6 +58,10 @@ func _ready() -> void:
 
 	_load_chunk_metadata_from_catalog()
 
+	var save_controller: ChunkSaveController = ChunkSaveController.new()
+	save_controller.name = "ChunkSaveController"
+	add_child(save_controller, false, Node.INTERNAL_MODE_BACK)
+
 	# TODO Double check
 	set_procedural_seed(procedural_seed)
 
