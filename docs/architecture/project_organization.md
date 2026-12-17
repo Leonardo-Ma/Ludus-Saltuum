@@ -18,6 +18,7 @@
 ## Feature co-location
 
 - Everything a feature owns lives in one folder: scene, scripts, resources, feature-only autoloads, save controller
+- Feature save controllers are internal children created by their feature autoload, never autoloads themselves (`CheckpointManager` owns `CheckpointSaveController`)
 - Example: `src/environment/mechanics/checkpoint/` holds `checkpoint_manager.gd` and `checkpoint_save_controller.gd`
 - Example: `src/systems/shader_warmup/` holds `shader_warmup.gd` with its scenes
 - Shared base classes and components live at lowest folder containing every user
@@ -45,6 +46,7 @@
 - System root holds its entry points (autoloads, facades), subdomains hold internals
 - Example: `src/systems/save/` holds `save_manager.gd`, subdomains `cloud/`, `serialization/`, `storage/`, `thumbnail/`, `world_state/`
 - System-owned autoloads stay with their system (`SaveManager`, `ChunkManager`, `Achievements`), not in `src/globals/`
+- Components only their system uses are internal children created in code with `Node.INTERNAL_MODE_BACK`, not autoloads (`GameLoadManager` under `SaveManager`, `MusicCoordinator` under `MusicController`)
 
 ## Audio
 
