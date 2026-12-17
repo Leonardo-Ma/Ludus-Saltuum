@@ -295,9 +295,9 @@ func _test_quit_destinations(player: PlayerEntity) -> void:
 		"Could not add checkpoint fixture in " + name,
 	)
 
-	PauseManager.request_pause("quit")
+	PauseManager.request_pause(PauseManager.Source.QUIT, self)
 	assert(not SaveManager._writer.is_busy() and not SaveManager._autosave._recovery_pending, "Pausing tree for quit started recovery in " + name)
-	PauseManager.release_pause("quit")
+	PauseManager.release_pause(PauseManager.Source.QUIT, self)
 	var capture: ThumbnailCaptureProbe = ThumbnailCaptureProbe.new()
 	var image: Image = _make_preview_image(Color.CORNFLOWER_BLUE)
 	var preview: PackedByteArray = ViewportThumbnailCapturer.encode_webp(image, image.get_size())

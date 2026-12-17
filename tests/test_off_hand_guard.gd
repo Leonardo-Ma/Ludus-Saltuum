@@ -65,7 +65,7 @@ func run_tests() -> void:
 	_incoming_hit.free()
 	ApplicationStateManager.request_main_menu()
 	if not was_paused:
-		PauseManager.release_pause("gameplay")
+		release_main_menu_pause()
 	MusicController.set_direction_enabled(true)
 	print("Off-hand guard test completed")
 
@@ -318,10 +318,10 @@ func _test_unblockable_attack() -> void:
 
 func _test_cancellation() -> void:
 	_send_guard(true)
-	PauseManager.request_pause("off_hand_test")
+	PauseManager.request_pause(PauseManager.Source.DEBUG, self)
 	assert(not _animation.is_action_running(AnimKeys.GUARD), "Pause left guard active in " + name)
 	_send_guard(false)
-	PauseManager.release_pause("off_hand_test")
+	PauseManager.release_pause(PauseManager.Source.DEBUG, self)
 
 	_send_guard(true)
 	assert(_animation.is_action_running(AnimKeys.GUARD), "Guard did not restart after pause in " + name)

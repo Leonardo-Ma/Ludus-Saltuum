@@ -6,7 +6,6 @@ extends CanvasLayer
 signal scenario_requested(index: int)
 signal reset_requested
 
-const PAUSE_SOURCE: String = "playground_selector"
 const ROUTE_INDEX: int = -1
 
 @export var fixture_buttons: Array[Button]
@@ -56,8 +55,8 @@ func present(open: bool) -> void:
 	_panel.visible = open
 	if open:
 		_previous_focus = get_viewport().gui_get_focus_owner()
-		PauseManager.request_pause(PAUSE_SOURCE)
-		MouseModeManager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_VISIBLE, PAUSE_SOURCE)
+		PauseManager.request_pause(PauseManager.Source.DEBUG, self)
+		MouseModeManager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_VISIBLE, self)
 		fixture_buttons[0].grab_focus()
 	else:
 		_release_control()
@@ -66,11 +65,6 @@ func present(open: bool) -> void:
 
 
 func _release_control() -> void:
-	PauseManager.release_pause(PAUSE_SOURCE)
-	MouseModeManager.release(MouseModeManager.Source.DEBUG, PAUSE_SOURCE)
-
-
-func _exit_tree() -> void:
-	if _open:
-		_release_control()
+	PauseManager.release_pause(PauseManager.Source.DEBUG, self)
+	MouseModeManager.release(MouseModeManager.Source.DEBUG, self)
 #endregion

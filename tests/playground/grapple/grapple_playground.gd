@@ -7,11 +7,7 @@ extends Node3D
 
 func _ready() -> void:
 	_player.set_state(PlayerEntity.PlayerState.ACTIVE)
-	MouseModeManager.request_mode(MouseModeManager.Source.GAMEPLAY, Input.MOUSE_MODE_CAPTURED)
-
-
-func _exit_tree() -> void:
-	MouseModeManager.release(MouseModeManager.Source.GAMEPLAY)
+	MouseModeManager.request_mode(MouseModeManager.Source.GAMEPLAY, Input.MOUSE_MODE_CAPTURED, self)
 
 
 func _unhandled_input(event: InputEvent) -> void:

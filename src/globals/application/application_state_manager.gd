@@ -82,18 +82,18 @@ func _on_root_state_entered(new_state: GameState, previous_state: GameState) -> 
 	match new_state:
 		GameState.MAIN_MENU:
 			main_menu_requested.emit()
-			PauseManager.request_pause("gameplay")
+			PauseManager.request_pause(PauseManager.Source.GAMEPLAY, self)
 			main_menu_opened.emit()
 
 		GameState.PLAYING:
-			PauseManager.release_pause("gameplay")
+			PauseManager.release_pause(PauseManager.Source.GAMEPLAY, self)
 			if previous_state == GameState.PAUSED:
 				gameplay_resumed.emit()
 			else:
 				gameplay_started.emit()
 
 		GameState.PAUSED:
-			PauseManager.request_pause("gameplay")
+			PauseManager.request_pause(PauseManager.Source.GAMEPLAY, self)
 			gameplay_paused.emit()
 
 		_:
@@ -191,7 +191,7 @@ func is_quitting() -> bool:
 
 
 func _finish_quit() -> void:
-	PauseManager.request_pause("quit")
+	PauseManager.request_pause(PauseManager.Source.QUIT, self)
 	quit_requested.emit()
 	SaveManager.save_for_quit()
 	SaveManager.request_save_block(&"quit")

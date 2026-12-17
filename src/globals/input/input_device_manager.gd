@@ -119,6 +119,6 @@ func _set_active_device(device_id: int) -> void:
 
 func _apply_mouse_mode() -> void:
 	if active_device != Device.KEYBOARD_MOUSE:
-		MouseModeManager.request_mode(MouseModeManager.Source.DEVICE, Input.MOUSE_MODE_HIDDEN)
+		MouseModeManager.request_mode(MouseModeManager.Source.DEVICE, Input.MOUSE_MODE_HIDDEN, self)
 	else:
-		MouseModeManager.release(MouseModeManager.Source.DEVICE)
+		MouseModeManager.release(MouseModeManager.Source.DEVICE, self)

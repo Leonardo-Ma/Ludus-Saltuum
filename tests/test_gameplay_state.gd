@@ -10,6 +10,7 @@ const ZONE_SCENE: PackedScene = preload("uid://b73j2aliqwvvc") # change_gameplay
 const CHUNK_SCENE: PackedScene = preload("uid://pj23j5mj4bnh") # 04_short_grass_right.tscn
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const MOUSE_MODE_MANAGER: GDScript = preload("uid://buxc8pi1ca70v") # mouse_mode_manager.gd
+const PAUSE_MANAGER: GDScript = preload("uid://ca4leb1u2kaje") # pause_manager.gd
 const TEST_HEIGHT: float = 100.0
 
 var _mode_changes: Array[GameplayStateManager.GameplayMode] = []
@@ -17,6 +18,7 @@ var _mode_changes: Array[GameplayStateManager.GameplayMode] = []
 
 func run_tests() -> void:
 	_test_mouse_mode_priority()
+	_test_pause_manager_exit_order()
 	var was_paused: bool = PauseManager.is_paused()
 	var world: Node3D = Node3D.new()
 	world.name = "GameplayStateTestWorld"
@@ -40,7 +42,7 @@ func run_tests() -> void:
 	ApplicationStateManager.request_main_menu()
 	_assert_mode(GameplayStateManager.GameplayMode.NONE)
 	if not was_paused:
-		PauseManager.release_pause("gameplay")
+		release_main_menu_pause()
 	var stopped_time: float = ApplicationStateManager.get_play_time()
 	world.queue_free()
 	await get_tree().process_frame
@@ -59,19 +61,33 @@ func _test_mouse_mode_priority() -> void:
 		MouseModeManager.Source.DEVICE: Input.MOUSE_MODE_CONFINED_HIDDEN,
 	}
 	for source: MouseModeManager.Source in modes_by_priority:
-		manager.request_mode(source, modes_by_priority[source])
+		manager.request_mode(source, modes_by_priority[source], self)
 	var resolved_modes: Array[Input.MouseMode] = []
 	for source: MouseModeManager.Source in modes_by_priority:
 		resolved_modes.append(manager._get_requested_mode())
-		manager.release(source)
+		manager.release(source, self)
 
-	manager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_CONFINED, "first_overlay")
-	manager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_HIDDEN, "second_overlay")
+	var first_overlay: Node = Node.new()
+	var second_overlay: Node = Node.new()
+	manager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_CONFINED, first_overlay)
+	manager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_HIDDEN, second_overlay)
 	var overlapping_mode: Input.MouseMode = manager._get_requested_mode()
-	manager.release(MouseModeManager.Source.DEBUG, "second_overlay")
+	manager.release(MouseModeManager.Source.DEBUG, second_overlay)
 	var remaining_mode: Input.MouseMode = manager._get_requested_mode()
-	manager.release(MouseModeManager.Source.DEBUG, "first_overlay")
+	manager.release(MouseModeManager.Source.DEBUG, first_overlay)
 	var default_mode: Input.MouseMode = manager._get_requested_mode()
+	first_overlay.free()
+	second_overlay.free()
+
+	var exiting_overlay: Node = Node.new()
+	add_child(exiting_overlay)
+	manager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_HIDDEN, exiting_overlay)
+	manager.request_mode(MouseModeManager.Source.POPUP, Input.MOUSE_MODE_CONFINED, exiting_overlay)
+	# Partial release must keep exit watch for requester's remaining source
+	manager.release(MouseModeManager.Source.POPUP, exiting_overlay)
+	var partially_released_mode: Input.MouseMode = manager._get_requested_mode()
+	exiting_overlay.free()
+	var exited_mode: Input.MouseMode = manager._get_requested_mode()
 	manager.free()
 	Input.mouse_mode = previous_mode
 
@@ -79,6 +95,22 @@ func _test_mouse_mode_priority() -> void:
 	assert(overlapping_mode == Input.MOUSE_MODE_HIDDEN, "Newest debug overlay did not win in " + name)
 	assert(remaining_mode == Input.MOUSE_MODE_CONFINED, "Closing one debug overlay cleared another in " + name)
 	assert(default_mode == Input.MOUSE_MODE_VISIBLE, "Releasing all requests did not restore default mouse mode in " + name)
+	assert(partially_released_mode == Input.MOUSE_MODE_HIDDEN, "Partial release dropped requester's other mouse mode in " + name)
+	assert(exited_mode == Input.MOUSE_MODE_VISIBLE, "Requester leaving tree kept its mouse modes in " + name)
+
+
+## Manager leaving tree first (quit order) must ignore later requester exits instead of reading null tree
+func _test_pause_manager_exit_order() -> void:
+	var was_paused: bool = get_tree().paused
+	var manager: PAUSE_MANAGER = PAUSE_MANAGER.new()
+	add_child(manager)
+	var holder: Node = Node.new()
+	add_child(holder)
+	manager.request_pause(PauseManager.Source.DEBUG, holder)
+	remove_child(manager)
+	holder.free()
+	get_tree().paused = was_paused
+	manager.free()
 
 
 func _test_overlap_exits(player: PlayerEntity) -> void:
@@ -120,12 +152,21 @@ func _test_pause_and_settings(player: PlayerEntity) -> void:
 	await get_tree().process_frame
 	assert(ApplicationStateManager.get_play_time() > elapsed, "Clock did not advance during gameplay in " + name)
 
-	PauseManager.request_pause("gameplay_state_test_popup")
+	PauseManager.request_pause(PauseManager.Source.POPUP, self)
 	elapsed = ApplicationStateManager.get_play_time()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert(ApplicationStateManager.get_play_time() == elapsed, "Clock advanced during independent pause in " + name)
-	PauseManager.release_pause("gameplay_state_test_popup")
+	PauseManager.release_pause(PauseManager.Source.POPUP, self)
+
+	var pause_holder: Node = Node.new()
+	add_child(pause_holder)
+	PauseManager.request_pause(PauseManager.Source.POPUP, pause_holder)
+	PauseManager.request_pause(PauseManager.Source.DEBUG, pause_holder)
+	PauseManager.release_pause(PauseManager.Source.POPUP, pause_holder)
+	assert(PauseManager.is_paused(), "Releasing one pause source dropped another in " + name)
+	pause_holder.free()
+	assert(not PauseManager.is_paused(), "Pause holder leaving tree kept tree paused in " + name)
 
 	var count: int = _mode_changes.size()
 	ApplicationStateManager.request_pause()

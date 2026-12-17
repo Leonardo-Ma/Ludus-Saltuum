@@ -33,7 +33,7 @@ func run_tests() -> void:
 	_test_requester_isolation(transition, transitions)
 	await _test_menu_visibility(transition, transitions)
 	if not was_paused:
-		PauseManager.release_pause("gameplay")
+		release_main_menu_pause()
 	ui.queue_free()
 	await get_tree().process_frame
 

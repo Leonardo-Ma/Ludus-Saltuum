@@ -101,10 +101,10 @@ func _test_health() -> void:
 	assert(component.current_health == 15, "Old regeneration tick healed a new life in " + name)
 
 	component.enable_invulnerability(0.1)
-	PauseManager.request_pause("respawn_health_test")
+	PauseManager.request_pause(PauseManager.Source.DEBUG, self)
 	await _wait(0.4)
 	assert(component.current_health == 15 and component.invulnerable, "Health timers advanced while paused in " + name)
-	PauseManager.release_pause("respawn_health_test")
+	PauseManager.release_pause(PauseManager.Source.DEBUG, self)
 	await _wait(0.3)
 	assert(component.current_health > 15 and not component.invulnerable, "Health timers did not resume in " + name)
 	component.take_damage(lethal)

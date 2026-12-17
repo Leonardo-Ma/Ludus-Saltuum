@@ -72,7 +72,7 @@ func run_tests() -> void:
 
 	ApplicationStateManager.request_main_menu()
 	if not was_paused:
-		PauseManager.release_pause("gameplay")
+		release_main_menu_pause()
 	player.queue_free()
 	await get_tree().process_frame
 	var projectile_hitbox: Hitbox = projectile.get_node("%Hitbox")

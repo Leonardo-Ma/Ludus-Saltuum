@@ -1,6 +1,6 @@
 extends Node
 
-## Centralized mouse mode arbitration via named, priority-ordered requests
+## Centralized mouse mode arbitration via per-requester, priority-ordered requests
 
 ## Highest priority first; first source with an active request wins [br]
 ## NOTE Use explicit names instead of values to allow reordering
@@ -12,6 +12,7 @@ enum Source {
 	DEVICE = 3,
 }
 
+## Values are Dictionary[Node, Input.MouseMode], GDScript has no nested typed collections
 var _requests: Dictionary[Source, Dictionary] = { }
 var _is_web: bool = OS.has_feature("web")
 var _was_mouse_captured: bool = false
@@ -25,9 +26,11 @@ func _ready() -> void:
 
 #region Mode arbitration
 
-## Most recent request wins among requesters sharing a source
-func request_mode(source: Source, mode: Input.MouseMode, requester: String = "") -> void:
-	var source_requests: Dictionary[String, Input.MouseMode] = { }
+## Most recent request wins among requesters sharing a source [br]
+## Request ends on [method release] or when its requester leaves tree
+func request_mode(source: Source, mode: Input.MouseMode, requester: Node) -> void:
+	_watch_requester(requester)
+	var source_requests: Dictionary[Node, Input.MouseMode] = { }
 	if _requests.has(source):
 		source_requests = _requests[source]
 		source_requests.erase(requester)
@@ -36,19 +39,36 @@ func request_mode(source: Source, mode: Input.MouseMode, requester: String = "")
 	_apply()
 
 
-func release(source: Source, requester: String = "") -> void:
-	if _requests.has(source):
-		var source_requests: Dictionary[String, Input.MouseMode] = _requests[source]
-		source_requests.erase(requester)
-		if source_requests.is_empty():
-			_requests.erase(source)
+func release(source: Source, requester: Node) -> void:
+	if _remove_request(source, requester):
+		_unwatch_if_idle(requester)
 	_apply()
+
+
+func _release_source(source: Source) -> void:
+	if not _requests.has(source):
+		return
+	var source_requests: Dictionary[Node, Input.MouseMode] = _requests[source]
+	for requester: Node in source_requests.keys():
+		_remove_request(source, requester)
+		_unwatch_if_idle(requester)
+
+
+func _remove_request(source: Source, requester: Node) -> bool:
+	if not _requests.has(source):
+		return false
+	var source_requests: Dictionary[Node, Input.MouseMode] = _requests[source]
+	if not source_requests.erase(requester):
+		return false
+	if source_requests.is_empty():
+		_requests.erase(source)
+	return true
 
 
 func _get_requested_mode() -> Input.MouseMode:
 	for source: Source in Source.values():
 		if _requests.has(source):
-			var source_requests: Dictionary[String, Input.MouseMode] = _requests[source]
+			var source_requests: Dictionary[Node, Input.MouseMode] = _requests[source]
 			return source_requests.values().back()
 	return Input.MOUSE_MODE_VISIBLE
 
@@ -70,14 +90,39 @@ func _apply() -> void:
 #endregion
 
 
+#region Requester lifetime
+
+## One connection per requester: Godot matches bound callables by base method, so per-source binds would collide
+func _watch_requester(requester: Node) -> void:
+	var on_exit: Callable = _release_requester.bind(requester)
+	if not requester.tree_exiting.is_connected(on_exit):
+		requester.tree_exiting.connect(on_exit, CONNECT_ONE_SHOT)
+
+
+func _unwatch_if_idle(requester: Node) -> void:
+	for source_requests: Dictionary in _requests.values():
+		if source_requests.has(requester):
+			return
+	requester.tree_exiting.disconnect(_release_requester.bind(requester))
+
+
+## Freed holder would otherwise keep its mode winning indefinitely
+func _release_requester(requester: Node) -> void:
+	for source: Source in _requests.keys():
+		_remove_request(source, requester)
+	_apply()
+
+#endregion
+
+
 #region Gameplay capture
 
 func _on_game_state_changed(new_state: ApplicationStateManager.GameState, _previous_state: ApplicationStateManager.GameState) -> void:
-	_requests.erase(Source.MENU)
+	_release_source(Source.MENU)
 	if new_state == ApplicationStateManager.GameState.PLAYING:
-		request_mode(Source.GAMEPLAY, Input.MOUSE_MODE_CAPTURED)
+		request_mode(Source.GAMEPLAY, Input.MOUSE_MODE_CAPTURED, self)
 	else:
-		release(Source.GAMEPLAY)
+		release(Source.GAMEPLAY, self)
 
 
 func _unhandled_input(event: InputEvent) -> void:

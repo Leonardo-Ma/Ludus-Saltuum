@@ -11,8 +11,6 @@ enum HistoryColumn {
 	TAGS = 4,
 }
 
-const CHUNK_HISTORY_PAUSE: String = "chunk_history"
-
 var _previous_focus: Control
 var _decision_history: ChunkDecisionHistory
 var _history_keys: Array[int] = []
@@ -44,8 +42,6 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _decision_history != null:
 		_decision_history.set_recording(false)
-	if is_instance_valid(_history_panel) and _history_panel.visible:
-		_release_history_input()
 #endregion
 
 
@@ -65,8 +61,8 @@ func _set_history_open(open: bool) -> void:
 		_previous_focus = get_viewport().gui_get_focus_owner()
 		_history_panel.show()
 		_refresh_history()
-		PauseManager.request_pause(CHUNK_HISTORY_PAUSE)
-		MouseModeManager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_VISIBLE, CHUNK_HISTORY_PAUSE)
+		PauseManager.request_pause(PauseManager.Source.DEBUG, self)
+		MouseModeManager.request_mode(MouseModeManager.Source.DEBUG, Input.MOUSE_MODE_VISIBLE, self)
 		_history_tree.grab_focus()
 	else:
 		_history_panel.hide()
@@ -76,8 +72,8 @@ func _set_history_open(open: bool) -> void:
 
 
 func _release_history_input() -> void:
-	MouseModeManager.release(MouseModeManager.Source.DEBUG, CHUNK_HISTORY_PAUSE)
-	PauseManager.release_pause(CHUNK_HISTORY_PAUSE)
+	MouseModeManager.release(MouseModeManager.Source.DEBUG, self)
+	PauseManager.release_pause(PauseManager.Source.DEBUG, self)
 #endregion
 
 
