@@ -6,9 +6,10 @@ extends VBoxContainer
 const UNAVAILABLE_TINT: Color = Color(0.6, 0.6, 0.6, 0.8)
 
 var _tracked_skill: BaseSkill
-var _connections: Array[Dictionary] = []
+var _connections: Array[SignalLink] = []
 var _tweens: Array[Tween] = []
 var _charge_tween: Tween
+var _pulse_tween: Tween
 
 @onready var skill_icon: TextureRect = %Skill
 @onready var cooldown_progress: TextureProgressBar = %CooldownProgress
@@ -69,26 +70,16 @@ func _connect_skill_signals(skill: BaseSkill, mode: BaseSkill.HUDMode) -> void:
 			pass
 
 
-func _get_action_key(action_name: String, fallback: String) -> String:
-	if InputMap.has_action(action_name):
-		var events: Array[InputEvent] = InputMap.action_get_events(action_name)
-		for event: InputEvent in events:
-			if event is InputEventKey:
-				return OS.get_keycode_string(event.physical_keycode)
-			if event is InputEventMouseButton:
-				return "M" + str(event.button_index)
-	return fallback
-
-
 func _connect_and_track(sig: Signal, callable: Callable) -> void:
 	sig.connect(callable)
-	_connections.append({ "signal": sig, "callable": callable })
+	_connections.append(SignalLink.new(sig, callable))
 
 
 func cleanup() -> void:
-	for conn: Dictionary in _connections:
-		if conn.signal.is_connected(conn.callable):
-			conn.signal.disconnect(conn.callable)
+	for link: SignalLink in _connections:
+		# Freed skill already dropped its connections, and querying its Signal would log an error
+		if link.source.get_object() != null and link.source.is_connected(link.target):
+			link.source.disconnect(link.target)
 	_connections.clear()
 
 	_tracked_skill = null
@@ -98,11 +89,7 @@ func cleanup() -> void:
 			t.kill()
 	_tweens.clear()
 
-	if has_meta("pulse_tween"):
-		var old_tween: Tween = get_meta("pulse_tween")
-		if is_instance_valid(old_tween):
-			old_tween.kill()
-		remove_meta("pulse_tween")
+	_kill_pulse_tween()
 
 	modulate = Color.WHITE
 	scale = Vector2.ONE
@@ -197,15 +184,17 @@ func _update_charge_display(charges: int) -> void:
 
 
 func _play_pulse_animation() -> void:
-	if has_meta("pulse_tween"):
-		var old_tween: Tween = get_meta("pulse_tween")
-		if is_instance_valid(old_tween):
-			old_tween.kill()
+	_kill_pulse_tween()
+	# Own handle instead of tracked list, killed pulses never emit finished so list would keep them
+	_pulse_tween = create_tween()
+	_pulse_tween.tween_property(self, "scale", Vector2(1.15, 1.15), 0.08)
+	_pulse_tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.08)
 
-	var tween: Tween = _create_tracked_tween()
-	tween.tween_property(self, "scale", Vector2(1.15, 1.15), 0.08)
-	tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.08)
-	set_meta("pulse_tween", tween)
+
+func _kill_pulse_tween() -> void:
+	if _pulse_tween != null and _pulse_tween.is_valid():
+		_pulse_tween.kill()
+	_pulse_tween = null
 
 
 func _show_input_blocked_feedback() -> void:
@@ -218,3 +207,14 @@ func _show_input_blocked_feedback() -> void:
 			modulate = original_modulate,
 	)
 #endregion
+
+
+## Tracked skill signal connection, released on cleanup
+class SignalLink:
+	var source: Signal
+	var target: Callable
+
+
+	func _init(link_source: Signal, link_target: Callable) -> void:
+		source = link_source
+		target = link_target

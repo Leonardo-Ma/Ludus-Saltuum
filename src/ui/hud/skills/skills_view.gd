@@ -6,9 +6,9 @@ extends Control
 
 const SKILL_CATALOGUE: SkillCatalogue = preload("uid://6ygr0ieawafb")
 
-@onready var _skills_container: Container = %SkillsContainer
-
 var _skills: SkillsController
+
+@onready var _skills_container: Container = %SkillsContainer
 
 
 func _ready() -> void:
@@ -42,8 +42,7 @@ func _bind_slot(skill: BaseSkill) -> void:
 	var slot_index: int = SKILL_CATALOGUE.get_order(skill.definition)
 	if slot_index >= 0 and slot_index < _skills_container.get_child_count():
 		var slot: HUDSkillSlot = _skills_container.get_child(slot_index)
-		if slot != null:
-			slot.setup(skill)
+		slot.setup(skill)
 
 
 func _clear_all_slots() -> void:

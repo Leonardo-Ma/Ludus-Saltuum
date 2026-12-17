@@ -51,7 +51,7 @@ grow_vertical = 2
 theme = ExtResource("1_up44w")
 script = ExtResource("2_6kydk")
 
-[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1645878303]
+[node name="SafeArea" type="MarginContainer" parent="." unique_id=1645878303]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -63,57 +63,56 @@ theme_override_constants/margin_top = 15
 theme_override_constants/margin_right = 15
 theme_override_constants/margin_bottom = 15
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=583183313]
+[node name="Columns" type="HBoxContainer" parent="SafeArea" unique_id=583183313]
 layout_mode = 2
 
-[node name="LeftSideContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer" unique_id=2064273424]
+[node name="LeftSideContainer" type="VBoxContainer" parent="SafeArea/Columns" unique_id=2064273424]
 custom_minimum_size = Vector2(336, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 theme_override_constants/separation = 40
-metadata/_edit_use_anchors_ = true
 
-[node name="PlayerHealthbar" parent="MarginContainer/HBoxContainer/LeftSideContainer" unique_id=1575779896 instance=ExtResource("1_jreyb")]
+[node name="PlayerHealthbar" parent="SafeArea/Columns/LeftSideContainer" unique_id=1575779896 instance=ExtResource("1_jreyb")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(336, 44)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer" unique_id=800529395]
+[node name="Economy" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer" unique_id=800529395]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="Score" parent="MarginContainer/HBoxContainer/LeftSideContainer/HBoxContainer" unique_id=1464153600 instance=ExtResource("5_58h30")]
+[node name="Score" parent="SafeArea/Columns/LeftSideContainer/Economy" unique_id=1464153600 instance=ExtResource("5_58h30")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Gold" parent="MarginContainer/HBoxContainer/LeftSideContainer/HBoxContainer" unique_id=694921832 instance=ExtResource("6_u7jpa")]
+[node name="Gold" parent="SafeArea/Columns/LeftSideContainer/Economy" unique_id=694921832 instance=ExtResource("6_u7jpa")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="PowerUps" type="MarginContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer" unique_id=1788304339]
+[node name="PowerUps" type="MarginContainer" parent="SafeArea/Columns/LeftSideContainer" unique_id=1788304339]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("7_raafm")
 
-[node name="PowerUpsContainer" type="GridContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/PowerUps" unique_id=1310403331]
+[node name="PowerUpsContainer" type="GridContainer" parent="SafeArea/Columns/LeftSideContainer/PowerUps" unique_id=1310403331]
 unique_name_in_owner = true
 layout_mode = 2
 columns = 10
 
-[node name="PowerUp" parent="MarginContainer/HBoxContainer/LeftSideContainer/PowerUps/PowerUpsContainer" unique_id=1789230896 instance=ExtResource("7_qtkbr")]
+[node name="PowerUp" parent="SafeArea/Columns/LeftSideContainer/PowerUps/PowerUpsContainer" unique_id=1789230896 instance=ExtResource("7_qtkbr")]
 layout_mode = 2
 
-[node name="PowerUp2" parent="MarginContainer/HBoxContainer/LeftSideContainer/PowerUps/PowerUpsContainer" unique_id=403828577 instance=ExtResource("7_qtkbr")]
+[node name="PowerUp2" parent="SafeArea/Columns/LeftSideContainer/PowerUps/PowerUpsContainer" unique_id=403828577 instance=ExtResource("7_qtkbr")]
 layout_mode = 2
 
-[node name="PowerUp3" parent="MarginContainer/HBoxContainer/LeftSideContainer/PowerUps/PowerUpsContainer" unique_id=1027955728 instance=ExtResource("7_qtkbr")]
+[node name="PowerUp3" parent="SafeArea/Columns/LeftSideContainer/PowerUps/PowerUpsContainer" unique_id=1027955728 instance=ExtResource("7_qtkbr")]
 layout_mode = 2
 
-[node name="GamepadPromptsMargin" type="MarginContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer" unique_id=1030655433]
+[node name="ControlHints" type="MarginContainer" parent="SafeArea/Columns/LeftSideContainer" unique_id=1030655433]
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
@@ -122,17 +121,17 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin" unique_id=863126394]
+[node name="VBoxContainer" type="VBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints" unique_id=863126394]
 layout_mode = 2
 
-[node name="JumpInstructions" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer" unique_id=159028909]
+[node name="JumpInstructions" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer" unique_id=159028909]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="InstructionsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/JumpInstructions" unique_id=1782869595]
+[node name="InstructionsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/JumpInstructions" unique_id=1782869595]
 layout_mode = 2
 
-[node name="Jump" type="TextureRect" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/JumpInstructions/InstructionsPanel" unique_id=1260631698]
+[node name="Jump" type="TextureRect" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/JumpInstructions/InstructionsPanel" unique_id=1260631698]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -140,23 +139,23 @@ texture = ExtResource("15_ulf7a")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="PromptsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/JumpInstructions" unique_id=867169028]
+[node name="PromptsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/JumpInstructions" unique_id=867169028]
 layout_mode = 2
 
-[node name="JumpKey" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/JumpInstructions/PromptsPanel" unique_id=192685747 instance=ExtResource("11_i2hmd")]
+[node name="JumpKey" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/JumpInstructions/PromptsPanel" unique_id=192685747 instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("12_xy2nf")
 action = &"jump"
 
-[node name="AttackInstructions" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer" unique_id=1683361042]
+[node name="AttackInstructions" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer" unique_id=1683361042]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="InstructionsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/AttackInstructions" unique_id=976774847]
+[node name="InstructionsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/AttackInstructions" unique_id=976774847]
 layout_mode = 2
 
-[node name="Attack" type="TextureRect" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/AttackInstructions/InstructionsPanel" unique_id=344234895]
+[node name="Attack" type="TextureRect" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/AttackInstructions/InstructionsPanel" unique_id=344234895]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -164,22 +163,22 @@ texture = ExtResource("15_lb1pd")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="PromptsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/AttackInstructions" unique_id=210439128]
+[node name="PromptsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/AttackInstructions" unique_id=210439128]
 layout_mode = 2
 
-[node name="AttackKey" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/AttackInstructions/PromptsPanel" unique_id=2104228489 instance=ExtResource("11_i2hmd")]
+[node name="AttackKey" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/AttackInstructions/PromptsPanel" unique_id=2104228489 instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("12_tvn8q")
 action = &"attack"
 
-[node name="Move" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer" unique_id=324533584]
+[node name="Move" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer" unique_id=324533584]
 layout_mode = 2
 
-[node name="InstructionsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move" unique_id=1127201369]
+[node name="InstructionsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move" unique_id=1127201369]
 layout_mode = 2
 
-[node name="Movement" type="TextureRect" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move/InstructionsPanel" unique_id=1712443712]
+[node name="Movement" type="TextureRect" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/InstructionsPanel" unique_id=1712443712]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -187,49 +186,49 @@ texture = ExtResource("12_g2kha")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="PromptsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move" unique_id=1232640312]
+[node name="PromptsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move" unique_id=1232640312]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move/PromptsPanel" unique_id=1585026634]
+[node name="HBoxContainer" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel" unique_id=1585026634]
 layout_mode = 2
 
-[node name="MoveInputArrows" type="VBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move/PromptsPanel/HBoxContainer" unique_id=518946224]
+[node name="MoveInputArrows" type="VBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer" unique_id=518946224]
 layout_mode = 2
 
-[node name="Inputs" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows" unique_id=38035328]
+[node name="Inputs" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows" unique_id=38035328]
 layout_mode = 2
 
-[node name="MoveForward" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs" unique_id=627257696 instance=ExtResource("11_i2hmd")]
+[node name="MoveForward" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs" unique_id=627257696 instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("16_whmeo")
 action = &"move_forward"
 
-[node name="Inputs2" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows" unique_id=1550268420]
+[node name="Inputs2" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows" unique_id=1550268420]
 layout_mode = 2
 
-[node name="MoveLeft" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1418796403 instance=ExtResource("11_i2hmd")]
+[node name="MoveLeft" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1418796403 instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("17_t210l")
 action = &"move_left"
 
-[node name="MoveBackward" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=457738913 instance=ExtResource("11_i2hmd")]
+[node name="MoveBackward" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=457738913 instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("18_air4j")
 action = &"move_backward"
 
-[node name="MoveRight" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1398114785 instance=ExtResource("11_i2hmd")]
+[node name="MoveRight" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1398114785 instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("19_lb1pd")
 action = &"move_right"
 
-[node name="MoveInputStick" type="VBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move/PromptsPanel/HBoxContainer" unique_id=1017354544]
+[node name="MoveInputStick" type="VBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer" unique_id=1017354544]
 layout_mode = 2
 
-[node name="Stick" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputStick" unique_id=688084930 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
+[node name="Stick" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputStick" unique_id=688084930 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("16_s7scb")
@@ -239,14 +238,14 @@ keyb_texture_override = SubResource("CompressedTexture2D_t210l")
 device_filter = 2
 linked_container = NodePath("..")
 
-[node name="VehicleInstructions" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer" unique_id=2100816981]
+[node name="VehicleInstructions" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer" unique_id=2100816981]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="InstructionsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/VehicleInstructions" unique_id=2041955620]
+[node name="InstructionsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/VehicleInstructions" unique_id=2041955620]
 layout_mode = 2
 
-[node name="Movement" type="TextureRect" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/VehicleInstructions/InstructionsPanel" unique_id=1649871540]
+[node name="Movement" type="TextureRect" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/VehicleInstructions/InstructionsPanel" unique_id=1649871540]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -254,13 +253,13 @@ texture = ExtResource("20_u7jpa")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="PromptsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/VehicleInstructions" unique_id=1989343397]
+[node name="PromptsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/VehicleInstructions" unique_id=1989343397]
 layout_mode = 2
 
-[node name="VehicleInputs" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/VehicleInstructions/PromptsPanel" unique_id=1745641206]
+[node name="VehicleInputs" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/VehicleInstructions/PromptsPanel" unique_id=1745641206]
 layout_mode = 2
 
-[node name="RightTrigger" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/VehicleInstructions/PromptsPanel/VehicleInputs" unique_id=772331979 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
+[node name="RightTrigger" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/VehicleInstructions/PromptsPanel/VehicleInputs" unique_id=772331979 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("21_t5oo3")
@@ -268,7 +267,7 @@ action = &"vehicle_accelerate"
 device_filter = 2
 linked_container = NodePath("..")
 
-[node name="LeftTrigger" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/VehicleInstructions/PromptsPanel/VehicleInputs" unique_id=1037274555 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
+[node name="LeftTrigger" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/VehicleInstructions/PromptsPanel/VehicleInputs" unique_id=1037274555 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("21_754np")
@@ -276,14 +275,14 @@ action = &"vehicle_brake"
 device_filter = 2
 linked_container = NodePath("..")
 
-[node name="LookAroundInstructions" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer" unique_id=2078266502]
+[node name="LookAroundInstructions" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer" unique_id=2078266502]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="InstructionsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions" unique_id=976264450]
+[node name="InstructionsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions" unique_id=976264450]
 layout_mode = 2
 
-[node name="Look" type="TextureRect" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/InstructionsPanel" unique_id=599163106]
+[node name="Look" type="TextureRect" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/InstructionsPanel" unique_id=599163106]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -291,25 +290,25 @@ texture = ExtResource("27_lb1pd")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="PromptsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions" unique_id=651997863]
+[node name="PromptsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions" unique_id=651997863]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel" unique_id=1620165806]
+[node name="HBoxContainer" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel" unique_id=1620165806]
 layout_mode = 2
 
-[node name="LookInputStick" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer" unique_id=1058298454]
+[node name="LookInputStick" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer" unique_id=1058298454]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick" unique_id=323349456]
+[node name="HBoxContainer" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick" unique_id=323349456]
 layout_mode = 2
 
-[node name="MoveInputArrows" type="VBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer" unique_id=1461446905]
+[node name="MoveInputArrows" type="VBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer" unique_id=1461446905]
 layout_mode = 2
 
-[node name="Inputs" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows" unique_id=1209265895]
+[node name="Inputs" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows" unique_id=1209265895]
 layout_mode = 2
 
-[node name="MoveForward" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows/Inputs" unique_id=70064773 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
+[node name="MoveForward" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows/Inputs" unique_id=70064773 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("26_a7l5u")
@@ -317,10 +316,10 @@ action = &"look_up"
 device_filter = 1
 linked_container = NodePath("../..")
 
-[node name="Inputs2" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows" unique_id=2059397255]
+[node name="Inputs2" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows" unique_id=2059397255]
 layout_mode = 2
 
-[node name="MoveLeft" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1264265615 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
+[node name="MoveLeft" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1264265615 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("27_w7m8p")
@@ -328,7 +327,7 @@ action = &"look_left"
 device_filter = 1
 linked_container = NodePath("../..")
 
-[node name="MoveBackward" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows/Inputs2" unique_id=763043389 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
+[node name="MoveBackward" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows/Inputs2" unique_id=763043389 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("28_ou1av")
@@ -336,7 +335,7 @@ action = &"look_down"
 device_filter = 1
 linked_container = NodePath("../..")
 
-[node name="MoveRight" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1862045417 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
+[node name="MoveRight" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1862045417 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("29_w7m8p")
@@ -344,7 +343,7 @@ action = &"look_right"
 device_filter = 1
 linked_container = NodePath("../..")
 
-[node name="PromptIcon" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer" unique_id=366111759 node_paths=PackedStringArray("flavor_overlay") instance=ExtResource("11_i2hmd")]
+[node name="PromptIcon" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer" unique_id=366111759 node_paths=PackedStringArray("flavor_overlay") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("22_t210l")
@@ -354,7 +353,7 @@ flavor_overlay = NodePath("RoundedArrow")
 keyb_texture_override = ExtResource("19_ljgop")
 metadata/_edit_group_ = true
 
-[node name="RoundedArrow" type="TextureRect" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/PromptIcon" unique_id=809645122]
+[node name="RoundedArrow" type="TextureRect" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/LookAroundInstructions/PromptsPanel/HBoxContainer/LookInputStick/HBoxContainer/PromptIcon" unique_id=809645122]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -368,16 +367,16 @@ texture = ExtResource("25_gcgkn")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="ReturnCheckpoint" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer" unique_id=846917595]
+[node name="ReturnCheckpoint" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer" unique_id=846917595]
 layout_mode = 2
 
-[node name="InstructionsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/ReturnCheckpoint" unique_id=1445843771]
+[node name="InstructionsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/ReturnCheckpoint" unique_id=1445843771]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/ReturnCheckpoint/InstructionsPanel" unique_id=1509927427]
+[node name="HBoxContainer" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/ReturnCheckpoint/InstructionsPanel" unique_id=1509927427]
 layout_mode = 2
 
-[node name="Undo" type="TextureRect" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/ReturnCheckpoint/InstructionsPanel/HBoxContainer" unique_id=485041610]
+[node name="Undo" type="TextureRect" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/ReturnCheckpoint/InstructionsPanel/HBoxContainer" unique_id=485041610]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -385,7 +384,7 @@ texture = ExtResource("31_t5oo3")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="Flag" type="TextureRect" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/ReturnCheckpoint/InstructionsPanel/HBoxContainer" unique_id=1317890631]
+[node name="Flag" type="TextureRect" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/ReturnCheckpoint/InstructionsPanel/HBoxContainer" unique_id=1317890631]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -393,17 +392,17 @@ texture = ExtResource("23_lb1pd")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="PromptsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/ReturnCheckpoint" unique_id=717506907]
+[node name="PromptsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/ReturnCheckpoint" unique_id=717506907]
 layout_mode = 2
 
-[node name="X" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/ReturnCheckpoint/PromptsPanel" unique_id=80538652 instance=ExtResource("11_i2hmd")]
+[node name="X" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/ReturnCheckpoint/PromptsPanel" unique_id=80538652 instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("28_58h30")
 action = &"return_to_checkpoint"
 metadata/_edit_group_ = true
 
-[node name="ReturnCheckpointProgress" type="TextureProgressBar" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/ReturnCheckpoint/PromptsPanel/X" unique_id=603943047]
+[node name="ReturnCheckpointProgress" type="TextureProgressBar" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/ReturnCheckpoint/PromptsPanel/X" unique_id=603943047]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -418,16 +417,16 @@ nine_patch_stretch = true
 texture_progress = ExtResource("25_lb1pd")
 script = ExtResource("25_air4j")
 
-[node name="SkipLevel" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer" unique_id=1118711097]
+[node name="SkipLevel" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer" unique_id=1118711097]
 layout_mode = 2
 
-[node name="InstructionsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/SkipLevel" unique_id=162713195]
+[node name="InstructionsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/SkipLevel" unique_id=162713195]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/SkipLevel/InstructionsPanel" unique_id=1702906019]
+[node name="HBoxContainer" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/SkipLevel/InstructionsPanel" unique_id=1702906019]
 layout_mode = 2
 
-[node name="Skip" type="TextureRect" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/SkipLevel/InstructionsPanel/HBoxContainer" unique_id=801412691]
+[node name="Skip" type="TextureRect" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/SkipLevel/InstructionsPanel/HBoxContainer" unique_id=801412691]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -435,7 +434,7 @@ texture = ExtResource("33_t5oo3")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="Flag" type="TextureRect" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/SkipLevel/InstructionsPanel/HBoxContainer" unique_id=302674459]
+[node name="Flag" type="TextureRect" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/SkipLevel/InstructionsPanel/HBoxContainer" unique_id=302674459]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -443,16 +442,16 @@ texture = ExtResource("23_lb1pd")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="PromptsPanel" type="PanelContainer" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/SkipLevel" unique_id=1042515942]
+[node name="PromptsPanel" type="PanelContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/SkipLevel" unique_id=1042515942]
 layout_mode = 2
 
-[node name="Y" parent="MarginContainer/HBoxContainer/LeftSideContainer/GamepadPromptsMargin/VBoxContainer/SkipLevel/PromptsPanel" unique_id=877317407 instance=ExtResource("11_i2hmd")]
+[node name="Y" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/SkipLevel/PromptsPanel" unique_id=877317407 instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 texture = ExtResource("32_754np")
 action = &"skip_level"
 
-[node name="SkillsPanel" type="VBoxContainer" parent="MarginContainer/HBoxContainer" unique_id=114191235]
+[node name="SkillsPanel" type="VBoxContainer" parent="SafeArea/Columns" unique_id=114191235]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -460,26 +459,26 @@ size_flags_horizontal = 3
 size_flags_vertical = 8
 script = ExtResource("7_8stm2")
 
-[node name="SkillsContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer/SkillsPanel" unique_id=507336758]
+[node name="SkillsContainer" type="HBoxContainer" parent="SafeArea/Columns/SkillsPanel" unique_id=507336758]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Skill" parent="MarginContainer/HBoxContainer/SkillsPanel/SkillsContainer" unique_id=1660509414 instance=ExtResource("13_gy4ue")]
+[node name="Skill" parent="SafeArea/Columns/SkillsPanel/SkillsContainer" unique_id=1660509414 instance=ExtResource("13_gy4ue")]
 layout_mode = 2
 
-[node name="Skill2" parent="MarginContainer/HBoxContainer/SkillsPanel/SkillsContainer" unique_id=216017026 instance=ExtResource("13_gy4ue")]
+[node name="Skill2" parent="SafeArea/Columns/SkillsPanel/SkillsContainer" unique_id=216017026 instance=ExtResource("13_gy4ue")]
 layout_mode = 2
 
-[node name="Skill3" parent="MarginContainer/HBoxContainer/SkillsPanel/SkillsContainer" unique_id=1030572130 instance=ExtResource("13_gy4ue")]
+[node name="Skill3" parent="SafeArea/Columns/SkillsPanel/SkillsContainer" unique_id=1030572130 instance=ExtResource("13_gy4ue")]
 layout_mode = 2
 
-[node name="Skill4" parent="MarginContainer/HBoxContainer/SkillsPanel/SkillsContainer" unique_id=1027499728 instance=ExtResource("13_gy4ue")]
+[node name="Skill4" parent="SafeArea/Columns/SkillsPanel/SkillsContainer" unique_id=1027499728 instance=ExtResource("13_gy4ue")]
 layout_mode = 2
 
-[node name="Skill5" parent="MarginContainer/HBoxContainer/SkillsPanel/SkillsContainer" unique_id=1545854112 instance=ExtResource("13_gy4ue")]
+[node name="Skill5" parent="SafeArea/Columns/SkillsPanel/SkillsContainer" unique_id=1545854112 instance=ExtResource("13_gy4ue")]
 layout_mode = 2
 
-[node name="RightSideContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer" unique_id=1899763402]
+[node name="RightSideContainer" type="VBoxContainer" parent="SafeArea/Columns" unique_id=1899763402]
 layout_mode = 2
 size_flags_horizontal = 10
