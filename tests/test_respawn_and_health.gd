@@ -258,7 +258,7 @@ func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransiti
 	)
 	assert(not input.is_processing_input() and SaveManager.is_save_blocked(), "Pause unlocked an unfinished respawn in " + name)
 	ApplicationStateManager.request_resume()
-	await ControlledEntityEvents.player_respawn_arrived
+	await PossessionManager.player_respawn_arrived
 	assert(player.global_position.is_equal_approx(latest.origin), "Latest respawn missed its destination in " + name)
 	Input.action_press(&"move_right")
 	await _wait(0.4)
@@ -266,7 +266,7 @@ func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransiti
 	assert(player.is_respawning and not input.is_processing_input(), "Input returned during fade-out in " + name)
 	assert(is_equal_approx(player.global_position.x, latest.origin.x), "Movement input affected player during fade-out in " + name)
 	assert(player.global_position.y < latest.origin.y and player.is_on_floor(), "Player did not fall and land during fade-out in " + name)
-	await ControlledEntityEvents.player_finished_respawning
+	await PossessionManager.player_finished_respawning
 	assert(not player.is_respawning and input.is_processing_input(), "Latest respawn left controls locked in " + name)
 	assert(not SaveManager.is_save_blocked(), "Completed respawn kept saving blocked in " + name)
 	movement.apply_knockback(Vector3.RIGHT * 8.0)
@@ -283,8 +283,8 @@ func _test_shrunk_player_falls(player: PlayerEntity, boundary: Area3D) -> void:
 		recovery_delays.append(delay)
 	var on_arrival: Callable = func() -> void:
 		recovery_destinations.append(player.global_position)
-	ControlledEntityEvents.player_respawning.connect(on_respawning)
-	ControlledEntityEvents.player_respawn_arrived.connect(on_arrival)
+	PossessionManager.player_respawning.connect(on_respawning)
+	PossessionManager.player_respawn_arrived.connect(on_arrival)
 	for attempt: int in 2:
 		if attempt == 1:
 			var checkpoint: Transform3D = player.starting_transform.translated(Vector3(4.0, 5.0, 0.0))
@@ -309,15 +309,15 @@ func _test_shrunk_player_falls(player: PlayerEntity, boundary: Area3D) -> void:
 		assert(player.health.current_health == health_before_fall - FALL_DAMAGE, "Shrunk fall did not apply fall damage in " + name)
 		assert(recovery_delays.size() == attempt + 1, "Fall started more than one recovery in " + name)
 		var recovery_delay: float = recovery_delays[attempt]
-		await _wait(recovery_delay + maxf(recovery_delay / 2.0, ControlledEntityEvents.RESPAWN_FADE_DURATION))
+		await _wait(recovery_delay + maxf(recovery_delay / 2.0, PossessionManager.RESPAWN_FADE_DURATION))
 		assert(recovery_destinations.size() == attempt + 1, "Shrunk fall recovery did not arrive once in " + name)
 		assert(recovery_destinations[attempt].is_equal_approx(destination), "Shrunk player missed fall recovery destination in " + name)
 		assert(player.status_manager.get_active_statuses().is_empty(), "Fall recovery retained shrink in " + name)
 		assert(player.health.current_health == health_before_fall - FALL_DAMAGE, "Fall recovery changed health again in " + name)
 		assert(not player.is_respawning and recovery_delays.size() == attempt + 1, "Shrunk fall recovery did not finish once in " + name)
 	CheckpointManager.reset_checkpoint()
-	ControlledEntityEvents.player_respawning.disconnect(on_respawning)
-	ControlledEntityEvents.player_respawn_arrived.disconnect(on_arrival)
+	PossessionManager.player_respawning.disconnect(on_respawning)
+	PossessionManager.player_respawn_arrived.disconnect(on_arrival)
 
 
 func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar, boundary: Area3D) -> void:
@@ -330,7 +330,7 @@ func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar, boundary: Area3D)
 
 	movement.apply_knockback(Vector3.RIGHT * 8.0)
 	car.enter_area.body_entered.emit(player)
-	assert(car.is_driven and ControlledEntityEvents.controlled_entity == car, "Vehicle entry failed in " + name)
+	assert(car.is_driven and PossessionManager.controlled_entity == car, "Vehicle entry failed in " + name)
 	assert(not movement.has_knockback(), "Vehicle entry retained knockback in " + name)
 	_drop_car(car, boundary)
 	await _wait(0.8)
@@ -386,7 +386,7 @@ func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar, ui: UIView) -
 		assert(car.freeze and SaveManager.is_save_blocked(), "Holding R did not start vehicle recovery in " + name)
 		assert(not indicator.visible, "Checkpoint progress remained visible during vehicle recovery in " + name)
 		_send_checkpoint_key(false)
-		await ControlledEntityEvents.player_respawn_arrived
+		await PossessionManager.player_respawn_arrived
 		assert(car.global_position.is_equal_approx(checkpoint.origin), "Holding R did not return car to checkpoint in " + name)
 		assert(
 			transition.is_visible_in_tree() and is_equal_approx(transition_material.get_shader_parameter(&"factor"), 1.0),
@@ -398,14 +398,14 @@ func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar, ui: UIView) -
 		)
 		var look_direction: Vector3 = car.camera.global_position.direction_to(checkpoint.origin + checkpoint.basis.z * 10.0)
 		assert((-car.camera.global_basis.z).is_equal_approx(look_direction), "Camera faced away from recovered car in " + name)
-		await _wait(ControlledEntityEvents.RESPAWN_FADE_DURATION / 2.0)
+		await _wait(PossessionManager.RESPAWN_FADE_DURATION / 2.0)
 		var reveal_factor: float = transition_material.get_shader_parameter(&"factor")
 		assert(car.freeze and reveal_factor > 0.0 and reveal_factor < 1.0, "Car did not stay frozen during reveal in " + name)
 		assert(
 			car.camera_pivot.global_transform.is_equal_approx(car.camera_anchor.global_transform),
 			"Camera drifted during recovery reveal in " + name,
 		)
-		await ControlledEntityEvents.player_finished_respawning
+		await PossessionManager.player_finished_respawning
 		assert(
 			car.is_driven and car.is_physics_processing() and not SaveManager.is_save_blocked(),
 			"Checkpoint return did not restore driving in " + name,
@@ -430,9 +430,9 @@ func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar, ui: UIView) -
 	await _wait(hold_check_delay)
 	assert(player.is_respawning, "Holding R on foot did not start player recovery in " + name)
 	_send_checkpoint_key(false)
-	await ControlledEntityEvents.player_respawn_arrived
+	await PossessionManager.player_respawn_arrived
 	assert(player.global_position.is_equal_approx(checkpoint.origin), "Holding R on foot missed checkpoint in " + name)
-	await ControlledEntityEvents.player_finished_respawning
+	await PossessionManager.player_finished_respawning
 	CheckpointManager.reset_checkpoint()
 
 

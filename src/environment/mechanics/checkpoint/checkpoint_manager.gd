@@ -106,7 +106,7 @@ func respawn_at_required_checkpoint() -> void:
 	assert(has_active_checkpoint(), "No required checkpoint found in " + name)
 
 	var respawn_transform: Transform3D = get_respawn_transform()
-	ControlledEntityEvents.request_respawn(CHECKPOINT_RESPAWN_DELAY, respawn_transform)
+	PossessionManager.request_respawn(CHECKPOINT_RESPAWN_DELAY, respawn_transform)
 
 
 #region Save state access

@@ -41,7 +41,7 @@ func _child_ready() -> void:
 	var skills: SkillsController = %SkillsController
 	assert(skills, "Skills missing for " + name)
 
-	ControlledEntityEvents.player_spawning.emit(self)
+	PossessionManager.player_spawning.emit(self)
 
 	_player_combat_controller.initialize()
 	_player_respawn_controller.initialize()
@@ -56,7 +56,7 @@ func _child_ready() -> void:
 	skills.initialize()
 	_player_state_controller.initialize()
 
-	ControlledEntityEvents.player_finished_spawning.emit(self)
+	PossessionManager.player_finished_spawning.emit(self)
 
 
 func _physics_process(delta: float) -> void:

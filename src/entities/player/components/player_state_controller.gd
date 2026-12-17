@@ -27,7 +27,7 @@ func initialize() -> void:
 	assert(_input and _skills and _camera and _vehicle_rider, "State dependencies missing in " + name)
 	_initialized = true
 	ApplicationStateManager.state_changed.connect(_on_application_state_changed)
-	ControlledEntityEvents.controlled_entity_changed.connect(_refresh_local_control.unbind(1))
+	PossessionManager.controlled_entity_changed.connect(_refresh_local_control.unbind(1))
 	refresh_state()
 
 
@@ -64,8 +64,8 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	_player.set_physics_process(simulate_physics)
 	_player.visible = is_active
 	_skills.set_input_enabled(can_control)
-	if is_active and ControlledEntityEvents.controlled_entity != _player:
-		ControlledEntityEvents.set_controlled_player(_player)
+	if is_active and PossessionManager.controlled_entity != _player:
+		PossessionManager.set_controlled_player(_player)
 	_refresh_local_control()
 
 
@@ -75,7 +75,7 @@ func has_local_control() -> bool:
 
 
 func _refresh_local_control() -> void:
-	var enabled: bool = _gameplay_control_enabled and ControlledEntityEvents.controlled_entity == _player
+	var enabled: bool = _gameplay_control_enabled and PossessionManager.controlled_entity == _player
 	if enabled == _has_local_control:
 		return
 	_has_local_control = enabled

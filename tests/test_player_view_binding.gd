@@ -23,7 +23,7 @@ func run_tests() -> void:
 	var first_input: InputController = first.get_node(^"%InputController")
 	var skill: SkillDefinition = SKILL_CATALOGUE.definitions[0]
 	first_skills.startup_skills = [skill, FEATHER_FALL]
-	ControlledEntityEvents.player_finished_spawning.connect(
+	PossessionManager.player_finished_spawning.connect(
 		func(spawned: Node3D) -> void:
 			assert(spawned == first and first_skills.get_skill(skill) != null, "Spawn completed before startup skills in " + name)
 			assert(not first_input.is_processing_input(), "Player input active during menu spawn in " + name),
@@ -48,7 +48,7 @@ func run_tests() -> void:
 	var active_buff: ActiveStatusEffect = first.status_manager.get_active_statuses()[0]
 	active_buff.process_time(2.0)
 
-	ControlledEntityEvents.set_controlled_player(first)
+	PossessionManager.set_controlled_player(first)
 	var ui: UIView = UI_SCENE.instantiate()
 	add_child(ui)
 	var hud: HUDView = ui.get_node(^"%HUD")
@@ -73,14 +73,14 @@ func run_tests() -> void:
 	pickup.apply_effect(first)
 	assert(is_equal_approx(buff_progress.value, 10.0), "HUD missed extended buff timer in " + name)
 
-	ControlledEntityEvents.set_controlled_player(null)
+	PossessionManager.set_controlled_player(null)
 	assert(score.text == "0" and gold.text == "0" and not hud.skills_panel.visible, "HUD retained state after control was cleared in " + name)
 	assert(not feather_fall_outline.visible, "Unbound HUD kept Feather Fall outline in " + name)
-	ControlledEntityEvents.set_controlled_player(first)
+	PossessionManager.set_controlled_player(first)
 	assert(score.text == "25" and gold.text == "4" and hud.skills_panel.visible, "HUD missed reassigned player's state in " + name)
 	assert(feather_fall_outline.visible, "Rebound HUD missed active Feather Fall in " + name)
 
-	ControlledEntityEvents.set_controlled_player(second)
+	PossessionManager.set_controlled_player(second)
 	assert(
 		is_equal_approx(Achievements.get_progress_ratio(AchievementDefinition.Id.SCORE_100), 0.5),
 		"Achievements missed selected player's score in " + name,
@@ -115,7 +115,7 @@ func run_tests() -> void:
 	_test_cosmetics(ui, second_economy)
 	second.free()
 	assert(score.text == "0" and gold.text == "0", "Unbound HUD retained player state in " + name)
-	assert(ControlledEntityEvents.controlled_entity == null, "Freed player remained assigned as controlled entity in " + name)
+	assert(PossessionManager.controlled_entity == null, "Freed player remained assigned as controlled entity in " + name)
 	ui.free()
 
 
@@ -149,11 +149,11 @@ func _test_cosmetics(ui: UIView, economy: EconomyController) -> void:
 		button.icon == gold_icon.texture and button.icon_alignment == HORIZONTAL_ALIGNMENT_LEFT,
 		"Reset lost purchase icon or alignment in " + name,
 	)
-	var controlled_player: PlayerEntity = ControlledEntityEvents.get_controlled_player()
-	ControlledEntityEvents.set_controlled_player(null)
+	var controlled_player: PlayerEntity = PossessionManager.get_controlled_player()
+	PossessionManager.set_controlled_player(null)
 	assert(button.disabled and button.text == str(price), "Unbound cosmetic did not show a disabled price in " + name)
 	assert(not button.has_theme_color_override(&"font_disabled_color"), "Unbound cosmetic retained affordability color in " + name)
-	ControlledEntityEvents.set_controlled_player(controlled_player)
+	PossessionManager.set_controlled_player(controlled_player)
 	_test_off_hand_shop(cosmetics_menu, economy, cosmetics)
 	_test_character_shop(cosmetics_menu, controlled_player)
 

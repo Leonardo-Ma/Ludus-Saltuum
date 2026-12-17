@@ -99,13 +99,13 @@ func _test_catch_up_and_rise(lava: RisingLava, high_area: Area3D, low_area: Area
 
 func _test_reset_on_respawn(lava: RisingLava, area: Area3D, controlled: CharacterBody3D) -> void:
 	area.body_entered.emit(controlled)
-	ControlledEntityEvents.player_respawning.emit(0.0)
+	PossessionManager.player_respawning.emit(0.0)
 	assert(lava.position.is_equal_approx(AUTHORED_POSITION), "Respawn did not return lava to authored height in " + name)
 	assert(not lava.is_physics_processing(), "Lava kept rising after respawn in " + name)
 	area.body_exited.emit(controlled)
 	await _wait_physics_frames(3)
 	assert(lava.position.is_equal_approx(AUTHORED_POSITION), "Leaving activation area during respawn started lava in " + name)
-	ControlledEntityEvents.player_finished_respawning.emit()
+	PossessionManager.player_finished_respawning.emit()
 
 	await _wait_physics_frames(3)
 	assert(lava.position.is_equal_approx(AUTHORED_POSITION), "Lava rose again before reactivation in " + name)

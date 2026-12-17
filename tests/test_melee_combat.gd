@@ -760,10 +760,10 @@ func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> vo
 	player.respawn(CheckpointManager.CHECKPOINT_RESPAWN_DELAY, player.global_transform)
 	input.attack_pressed.emit()
 	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Respawn startup spent cooldown in " + name)
-	await ControlledEntityEvents.player_respawn_arrived
+	await PossessionManager.player_respawn_arrived
 	input.attack_pressed.emit()
 	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Respawn fade spent cooldown in " + name)
-	await ControlledEntityEvents.player_finished_respawning
+	await PossessionManager.player_finished_respawning
 
 	input.attack_pressed.emit()
 	assert(animation.is_action_running(AnimKeys.MELEE), "Respawn blocked next valid swing in " + name)

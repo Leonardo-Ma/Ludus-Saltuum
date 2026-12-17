@@ -1,6 +1,9 @@
 # TODO Maybe change this to be a controlled to be attached to possible controlled entities?
 extends Node
 
+## Tracks body local player possesses (on foot or vehicle) and routes respawn requests to it [br]
+## Emits respawn lifecycle so presentation and save systems react without knowing body type
+
 #region Player
 @warning_ignore("unused_signal")
 signal player_spawning(player: Node3D)
@@ -21,11 +24,6 @@ var _can_recover: Callable
 var _respawn_owner: Node3D
 
 const RESPAWN_FADE_DURATION: float = 0.5
-
-
-func _ready() -> void:
-	player_respawning.connect(_on_player_respawning)
-	player_finished_respawning.connect(SaveManager.release_save_block.bind(&"player_respawning"))
 
 
 ## Hands control to a body with its respawn handler and optional recovery condition
@@ -98,7 +96,3 @@ func finish_respawn(entity: Node3D) -> void:
 	if _respawn_owner == entity:
 		_respawn_owner = null
 		player_finished_respawning.emit()
-
-
-func _on_player_respawning(_duration: float) -> void:
-	SaveManager.request_save_block(&"player_respawning")

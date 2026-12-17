@@ -306,7 +306,7 @@ func skip_current_chunk() -> void:
 	assert(rider, "VehicleRider missing in " + _player.name)
 	rider.exit_vehicle(_player.position)
 
-	ControlledEntityEvents.request_respawn(SKIP_LEVEL_RESPAWN_DELAY, target_transform)
+	PossessionManager.request_respawn(SKIP_LEVEL_RESPAWN_DELAY, target_transform)
 
 
 func _align_chunk_to_transform(chunk: LevelChunk, target_transform: Transform3D) -> void:
@@ -355,7 +355,7 @@ func _on_chunk_exit_reached(body: Node3D, passed_chunk: LevelChunk) -> void:
 		var skipped_chunk: LevelChunk = _active_chunks[_current_chunk_index]
 		var respawn_transform: Transform3D = skipped_chunk.entrance_trigger.global_transform
 		respawn_transform.basis = respawn_transform.basis.orthonormalized()
-		ControlledEntityEvents.request_respawn(SKIP_LEVEL_RESPAWN_DELAY, respawn_transform)
+		PossessionManager.request_respawn(SKIP_LEVEL_RESPAWN_DELAY, respawn_transform)
 		return
 
 	_player.status_manager.clear_temporary_statuses()

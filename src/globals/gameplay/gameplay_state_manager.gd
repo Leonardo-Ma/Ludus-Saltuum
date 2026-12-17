@@ -33,7 +33,7 @@ var _current_mode: GameplayMode = GameplayMode.NONE
 
 func _ready() -> void:
 	ApplicationStateManager.state_changed.connect(_refresh_mode.unbind(2))
-	ControlledEntityEvents.controlled_entity_changed.connect(_refresh_mode.unbind(1))
+	PossessionManager.controlled_entity_changed.connect(_refresh_mode.unbind(1))
 	_refresh_mode()
 
 
@@ -97,7 +97,7 @@ func release_vehicle_mode(source: Node3D) -> void:
 func _resolve_mode() -> GameplayMode:
 	if not ApplicationStateManager.has_active_run():
 		return GameplayMode.NONE
-	var actor: Node3D = ControlledEntityEvents.controlled_entity
+	var actor: Node3D = PossessionManager.controlled_entity
 	if actor == null:
 		return GameplayMode.NONE
 	if _vehicle_requests.has(actor):

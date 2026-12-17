@@ -27,7 +27,7 @@ buses/default_bus_layout="uid://plxel2xf671u"
 [autoload]
 
 SettingsManager="*uid://caq4tmrxugaw7"
-ControlledEntityEvents="*uid://nvxvnpcycmem"
+PossessionManager="*uid://cs1cia4kgu1av"
 GameLoadManager="*uid://bfkfo6da7q0ba"
 CombatEvents="*uid://u3adpccp2ng4"
 InputBindingManager="*uid://dogtu7flgoe45"

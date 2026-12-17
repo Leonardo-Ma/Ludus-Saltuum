@@ -231,11 +231,11 @@ func _check_vehicle_handoff(playground: GameplayPlayground) -> void:
 	var exit_zone: CarExitZone = playground.get_node(^"Fixtures/VehiclesAndPortals/Car/CarExit")
 	player.global_position = car.global_position
 	await car.driving_started
-	assert(ControlledEntityEvents.controlled_entity == car, "Vehicle proximity did not hand over control")
+	assert(PossessionManager.controlled_entity == car, "Vehicle proximity did not hand over control")
 	await get_tree().physics_frame
 	car.global_position = exit_zone.global_position
 	await car.driving_stopped
-	assert(ControlledEntityEvents.controlled_entity == player, "Vehicle exit zone did not restore on-foot control")
+	assert(PossessionManager.controlled_entity == player, "Vehicle exit zone did not restore on-foot control")
 
 
 func _check_procedural_save(playground: GameplayPlayground) -> void:

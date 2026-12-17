@@ -40,13 +40,13 @@ func respawn(delay: float, target_transform: Transform3D, is_death: bool = false
 	# Wait for the screen to fade in
 	_respawn_tween.tween_interval(delay)
 	_respawn_tween.tween_callback(_arrive.bind(target_transform, is_death))
-	_respawn_tween.tween_interval(maxf(delay / 2.0, ControlledEntityEvents.RESPAWN_FADE_DURATION))
+	_respawn_tween.tween_interval(maxf(delay / 2.0, PossessionManager.RESPAWN_FADE_DURATION))
 	_respawn_tween.tween_callback(_finish_respawn)
 
 	_player.velocity = Vector3.ZERO
 	_movement.clear_knockback()
 	_player.refresh_state()
-	ControlledEntityEvents.begin_respawn(_player, delay)
+	PossessionManager.begin_respawn(_player, delay)
 
 
 func _arrive(target_transform: Transform3D, is_death: bool) -> void:
@@ -61,7 +61,7 @@ func _arrive(target_transform: Transform3D, is_death: bool) -> void:
 		_player.revive()
 	# TODO This is needed because parent class unifies disable entity upon death for players and NPCs
 	_player.refresh_state()
-	ControlledEntityEvents.arrive_at_respawn(_player)
+	PossessionManager.arrive_at_respawn(_player)
 
 
 func _finish_respawn() -> void:
@@ -70,14 +70,14 @@ func _finish_respawn() -> void:
 	_movement.enable_movement()
 	_player.refresh_state()
 	if not is_respawning():
-		ControlledEntityEvents.finish_respawn(_player)
+		PossessionManager.finish_respawn(_player)
 
 
 func _cancel_respawn() -> void:
 	if is_respawning():
 		_respawn_tween.kill()
 		_respawn_tween = null
-		ControlledEntityEvents.finish_respawn(_player)
+		PossessionManager.finish_respawn(_player)
 
 
 func on_death_complete() -> void:

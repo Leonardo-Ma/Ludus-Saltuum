@@ -335,7 +335,7 @@ func _test_cancellation() -> void:
 	_player.respawn(0.0, _player.global_transform)
 	assert(not _animation.is_action_running(AnimKeys.GUARD), "Respawn left guard active in " + name)
 	_send_guard(false)
-	await ControlledEntityEvents.player_finished_respawning
+	await PossessionManager.player_finished_respawning
 	assert(not _animation.is_action_running(AnimKeys.GUARD), "Respawn restarted guard without a press in " + name)
 
 	_send_guard(true)

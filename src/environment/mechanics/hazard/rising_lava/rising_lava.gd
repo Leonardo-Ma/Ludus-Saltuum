@@ -29,8 +29,8 @@ func _child_ready() -> void:
 	for area: Area3D in activation_areas:
 		area.body_entered.connect(_on_activation_area_entered)
 		area.body_exited.connect(_on_activation_area_exited.bind(area))
-	ControlledEntityEvents.player_respawning.connect(_on_player_respawning)
-	ControlledEntityEvents.player_finished_respawning.connect(_on_player_finished_respawning)
+	PossessionManager.player_respawning.connect(_on_player_respawning)
+	PossessionManager.player_finished_respawning.connect(_on_player_finished_respawning)
 
 
 #region Lava movement

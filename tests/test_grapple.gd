@@ -323,12 +323,12 @@ func _test_interruptions(bar: GrappleBar) -> void:
 	await _wait_ticks(4)
 	await _press_interact()
 	await _wait_for_pull()
-	ControlledEntityEvents.set_controlled_player(null)
+	PossessionManager.set_controlled_player(null)
 	assert(
 		_player.state == PlayerEntity.PlayerState.ACTIVE and not _movement.traversal_active and not _rope.visible,
 		"Control handoff did not interrupt active grapple in " + name,
 	)
-	ControlledEntityEvents.set_controlled_player(_player)
+	PossessionManager.set_controlled_player(_player)
 
 	_reset_position(START_POSITION)
 	await _wait_ticks(4)

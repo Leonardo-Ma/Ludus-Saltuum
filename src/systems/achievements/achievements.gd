@@ -40,7 +40,7 @@ func _ready() -> void:
 	_load()
 	# After _load so local unlocks can be merged with backend
 	configure_achievement_backend(SteamAchievementBackend.new())
-	ControlledEntityEvents.controlled_entity_changed.connect(_on_controlled_entity_changed)
+	PossessionManager.controlled_entity_changed.connect(_on_controlled_entity_changed)
 
 
 func configure_achievement_backend(backend: AchievementBackend) -> void:

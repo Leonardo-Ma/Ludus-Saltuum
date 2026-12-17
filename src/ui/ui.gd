@@ -29,8 +29,8 @@ func _ready() -> void:
 
 	present(ApplicationStateManager.get_current_state())
 	SettingsManager.hud_settings_changed.connect(_refresh_hud_visibility)
-	ControlledEntityEvents.controlled_entity_changed.connect(_on_controlled_entity_changed)
-	_on_controlled_entity_changed(ControlledEntityEvents.controlled_entity)
+	PossessionManager.controlled_entity_changed.connect(_on_controlled_entity_changed)
+	_on_controlled_entity_changed(PossessionManager.controlled_entity)
 
 
 #region Menu input
@@ -94,7 +94,7 @@ func _refresh_hud_visibility() -> void:
 func _on_controlled_entity_changed(entity: Node3D) -> void:
 	var checkpoint_input: CheckpointReturnInput = entity.get_node(^"%CheckpointReturnInput") if entity != null else null
 	_hud.bind_checkpoint_return(checkpoint_input)
-	var player: PlayerEntity = ControlledEntityEvents.get_controlled_player()
+	var player: PlayerEntity = PossessionManager.get_controlled_player()
 	if player != _player:
 		bind_player(player)
 

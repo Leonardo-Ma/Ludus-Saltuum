@@ -166,7 +166,7 @@ func _on_enter_area_body_entered(body: Node3D) -> void:
 	set_process(true)
 	add_to_group(Groups.CONTROLLED)
 	GameplayStateManager.request_vehicle_mode(self, driving_gameplay_mode)
-	ControlledEntityEvents.set_controlled_entity(self, driver, recover_at.unbind(1))
+	PossessionManager.set_controlled_entity(self, driver, recover_at.unbind(1))
 	driving_started.emit(_driver)
 
 
@@ -191,8 +191,8 @@ func _on_vehicle_exited(_exit_position: Vector3) -> void:
 	camera.current = false
 
 	var exiting_driver: PlayerEntity = _driver
-	if ControlledEntityEvents.controlled_entity == self and ApplicationStateManager.has_active_run():
-		ControlledEntityEvents.set_controlled_player(exiting_driver)
+	if PossessionManager.controlled_entity == self and ApplicationStateManager.has_active_run():
+		PossessionManager.set_controlled_player(exiting_driver)
 	_driver_rider.vehicle_exited.disconnect(_on_vehicle_exited)
 	_driver_rider = null
 	_driver = null
@@ -227,9 +227,9 @@ func recover_at(delay: float, target_transform: Transform3D) -> void:
 	# Wait for the screen to fade in
 	_recovery_tween.tween_interval(delay)
 	_recovery_tween.tween_callback(_arrive_at_recovery.bind(target_transform))
-	_recovery_tween.tween_interval(ControlledEntityEvents.RESPAWN_FADE_DURATION)
+	_recovery_tween.tween_interval(PossessionManager.RESPAWN_FADE_DURATION)
 	_recovery_tween.tween_callback(_finish_recovery)
-	ControlledEntityEvents.begin_respawn(self, delay)
+	PossessionManager.begin_respawn(self, delay)
 
 
 ## Returns unattended car to its authored location
@@ -251,7 +251,7 @@ func _arrive_at_recovery(target_transform: Transform3D) -> void:
 
 	_snap_camera()
 	reset_physics_interpolation()
-	ControlledEntityEvents.arrive_at_respawn(self)
+	PossessionManager.arrive_at_respawn(self)
 	teleported.emit()
 
 
@@ -259,7 +259,7 @@ func _finish_recovery() -> void:
 	_recovery_tween = null
 	freeze = _was_frozen
 	set_physics_process(is_driven)
-	ControlledEntityEvents.finish_respawn(self)
+	PossessionManager.finish_respawn(self)
 
 
 func _cancel_recovery() -> void:

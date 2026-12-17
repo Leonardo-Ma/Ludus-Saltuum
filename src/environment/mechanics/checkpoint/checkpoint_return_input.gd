@@ -22,9 +22,9 @@ func _ready() -> void:
 	add_child(_hold_timer)
 
 	CheckpointManager.checkpoint_cleared.connect(_cancel_hold)
-	ControlledEntityEvents.controlled_entity_changed.connect(_on_controlled_entity_changed)
-	ControlledEntityEvents.player_respawning.connect(_cancel_hold.unbind(1))
-	_on_controlled_entity_changed(ControlledEntityEvents.controlled_entity)
+	PossessionManager.controlled_entity_changed.connect(_on_controlled_entity_changed)
+	PossessionManager.player_respawning.connect(_cancel_hold.unbind(1))
+	_on_controlled_entity_changed(PossessionManager.controlled_entity)
 
 
 func _exit_tree() -> void:
@@ -58,8 +58,8 @@ func get_hold_time_left() -> float:
 
 func _can_start_return() -> bool:
 	return (
-		ControlledEntityEvents.controlled_entity == _body and ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING)
-		and CheckpointManager.has_active_checkpoint() and ControlledEntityEvents.can_request_recovery()
+		PossessionManager.controlled_entity == _body and ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING)
+		and CheckpointManager.has_active_checkpoint() and PossessionManager.can_request_recovery()
 	)
 
 

@@ -22,9 +22,9 @@ func _ready() -> void:
 	CheckpointManager.checkpoint_cleared.connect(_refresh_height)
 	ChunkManager.chunk_recycled.connect(_on_chunk_recycled)
 	ChunkManager.level_loaded.connect(_refresh_height)
-	ControlledEntityEvents.controlled_entity_changed.connect(_on_controlled_entity_changed)
-	if ControlledEntityEvents.controlled_entity != null:
-		_on_controlled_entity_changed(ControlledEntityEvents.controlled_entity)
+	PossessionManager.controlled_entity_changed.connect(_on_controlled_entity_changed)
+	if PossessionManager.controlled_entity != null:
+		_on_controlled_entity_changed(PossessionManager.controlled_entity)
 
 
 func _physics_process(_delta: float) -> void:
@@ -72,11 +72,11 @@ func _recover_body(body: Node3D) -> void:
 
 
 func _try_recover_target() -> void:
-	if not ControlledEntityEvents.can_request_recovery():
+	if not PossessionManager.can_request_recovery():
 		return
 	if target is PlayerEntity:
 		var player: PlayerEntity = target
 		player.health.take_damage(attack)
 		if player.health.current_health <= 0:
 			return
-	ControlledEntityEvents.request_respawn(FALL_RECOVERY_DELAY, CheckpointManager.get_respawn_transform())
+	PossessionManager.request_respawn(FALL_RECOVERY_DELAY, CheckpointManager.get_respawn_transform())

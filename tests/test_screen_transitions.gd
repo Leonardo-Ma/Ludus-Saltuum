@@ -64,7 +64,7 @@ func _test_respawn_selection(transition: ScreenTransitionView, transitions: Scre
 	transitions._random.seed = TEST_SEED
 
 	for attempt: int in RESPAWN_SAMPLES:
-		ControlledEntityEvents.player_respawning.emit(0.0)
+		PossessionManager.player_respawning.emit(0.0)
 		assert(transition.is_visible_in_tree(), "Respawn did not start a transition in " + name)
 		var cover_color: Color = material.get_shader_parameter(&"base_color")
 		var shape: ScreenTransitionPreset.Shape = material.get_shader_parameter(&"shape")
@@ -74,44 +74,44 @@ func _test_respawn_selection(transition: ScreenTransitionView, transitions: Scre
 		if shape == ScreenTransitionPreset.Shape.DIAMOND and not diamond_directions_seen.has(cover_inverted):
 			diamond_directions_seen.append(cover_inverted)
 
-		ControlledEntityEvents.player_respawn_arrived.emit()
+		PossessionManager.player_respawn_arrived.emit()
 		assert(material.get_shader_parameter(&"shape") == shape, "Reveal selected a different shape in " + name)
 		assert(material.get_shader_parameter(&"base_color") == cover_color, "Reveal selected a different preset in " + name)
 		var expected_inverted: bool = not cover_inverted if shape != ScreenTransitionPreset.Shape.TEXTURE else cover_inverted
 		assert(material.get_shader_parameter(&"invert") == expected_inverted, "Reveal changed sweep unexpectedly in " + name)
 		assert(is_equal_approx(material.get_shader_parameter(&"factor"), 1.0), "Respawn arrival was not covered in " + name)
 
-		ControlledEntityEvents.player_finished_respawning.emit()
+		PossessionManager.player_finished_respawning.emit()
 		assert(not transition.visible and is_zero_approx(material.get_shader_parameter(&"factor")), "Respawn cleanup failed in " + name)
 
 	assert(shapes_seen.size() == ScreenTransitionPreset.Shape.size(), "Respawn pool did not use all four presets in " + name)
 	assert(diamond_directions_seen.size() == 2, "Diamond sweep did not use both directions in " + name)
-	ControlledEntityEvents.player_respawn_arrived.emit()
+	PossessionManager.player_respawn_arrived.emit()
 	assert(not transition.visible, "Arrival restarted a finished transition in " + name)
 
 
 func _test_requester_isolation(transition: ScreenTransitionView, transitions: ScreenTransitions) -> void:
-	ControlledEntityEvents.player_respawning.emit(0.0)
+	PossessionManager.player_respawning.emit(0.0)
 	transitions.cover([transition.preview_preset], 0.0)
 	var material: ShaderMaterial = transition.material
 	var cover_inverted: bool = material.get_shader_parameter(&"invert")
 	ApplicationStateManager.request_pause()
 	assert(transition.is_visible_in_tree(), "Respawn visibility changed a separate transition in " + name)
-	ControlledEntityEvents.player_respawn_arrived.emit()
+	PossessionManager.player_respawn_arrived.emit()
 	assert(material.get_shader_parameter(&"invert") == cover_inverted, "Respawn arrival revealed a separate transition in " + name)
-	ControlledEntityEvents.player_finished_respawning.emit()
+	PossessionManager.player_finished_respawning.emit()
 	assert(transition.is_visible_in_tree(), "Respawn cleanup cancelled a separate transition in " + name)
 	transitions.reset_immediate()
 	ApplicationStateManager.request_resume()
 
 
 func _test_menu_visibility(transition: ScreenTransitionView, transitions: ScreenTransitions) -> void:
-	ControlledEntityEvents.player_respawning.emit(0.0)
+	PossessionManager.player_respawning.emit(0.0)
 	ApplicationStateManager.request_pause()
 	assert(not transition.is_visible_in_tree(), "Active cover obscured pause menu in " + name)
 	ApplicationStateManager.request_resume()
 	assert(transition.is_visible_in_tree(), "Active cover did not return on resume in " + name)
-	ControlledEntityEvents.player_finished_respawning.emit()
+	PossessionManager.player_finished_respawning.emit()
 	ApplicationStateManager.request_main_menu()
 	assert(not transition.visible, "Opening main menu started a transition in " + name)
 	transitions.cover([transition.preview_preset], 0.0)

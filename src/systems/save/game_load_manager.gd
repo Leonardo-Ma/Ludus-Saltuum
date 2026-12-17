@@ -1,7 +1,15 @@
 # TODO To confirm, as this works as integration, may not make sense to decouple from the systems it uses
 extends Node
 
+## Integrates save system with world: capture eligibility, respawn save block, snapshot apply order [br]
 ## Preflights snapshots and applies sections in dependency order
+
+const _RESPAWNING_SAVE_BLOCK: StringName = &"player_respawning"
+
+
+func _ready() -> void:
+	PossessionManager.player_respawning.connect(_on_player_respawning)
+	PossessionManager.player_finished_respawning.connect(_on_player_finished_respawning)
 
 
 ## Reports whether world can receive snapshot data
@@ -58,3 +66,13 @@ func apply_save_data(data: SaveData) -> bool:
 func _get_ready_player() -> PlayerEntity:
 	var player: PlayerEntity = get_tree().get_first_node_in_group(Groups.PLAYERS)
 	return player if player != null and player.is_node_ready() else null
+
+
+#region Respawn save block
+func _on_player_respawning(_duration: float) -> void:
+	SaveManager.request_save_block(_RESPAWNING_SAVE_BLOCK)
+
+
+func _on_player_finished_respawning() -> void:
+	SaveManager.release_save_block(_RESPAWNING_SAVE_BLOCK)
+#endregion

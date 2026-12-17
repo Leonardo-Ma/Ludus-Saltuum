@@ -104,13 +104,13 @@ func _test_actor_scope(world: Node3D, player: PlayerEntity) -> void:
 	var other_player: PlayerEntity = PLAYER_SCENE.instantiate()
 	other_player.position = Vector3(6.0, TEST_HEIGHT, 0.0)
 	world.add_child(other_player)
-	ControlledEntityEvents.set_controlled_player(player)
+	PossessionManager.set_controlled_player(player)
 	await _settle_physics()
 	_assert_mode(GameplayStateManager.GameplayMode.MAZE)
-	ControlledEntityEvents.set_controlled_player(other_player)
+	PossessionManager.set_controlled_player(other_player)
 	_assert_mode(GameplayStateManager.GameplayMode.COMBAT)
 	other_player.free()
-	ControlledEntityEvents.set_controlled_player(player)
+	PossessionManager.set_controlled_player(player)
 	_assert_mode(GameplayStateManager.GameplayMode.MAZE)
 
 
@@ -167,7 +167,7 @@ func _test_vehicle_exit(world: Node3D, player: PlayerEntity) -> void:
 
 	car.global_position = exit_zone.global_position
 	await _settle_physics()
-	assert(not car.is_driven and ControlledEntityEvents.controlled_entity == player, "Exit zone did not return control to player in " + name)
+	assert(not car.is_driven and PossessionManager.controlled_entity == player, "Exit zone did not return control to player in " + name)
 	assert(car.transform.is_equal_approx(car.initial_local_transform), "Exit zone did not reset car in " + name)
 	_assert_mode(GameplayStateManager.GameplayMode.MAZE)
 	assert(hud.player_healthbar.visible, "HUD missed the return to on-foot mode in " + name)
@@ -180,7 +180,7 @@ func _test_vehicle_exit(world: Node3D, player: PlayerEntity) -> void:
 	ApplicationStateManager.request_open_menu(ApplicationStateManager.GameState.SETTINGS)
 	_assert_mode(GameplayStateManager.GameplayMode.OUTER_SPACE)
 	world.remove_child(unloading_car)
-	assert(ControlledEntityEvents.controlled_entity == player, "Vehicle unload did not return control in " + name)
+	assert(PossessionManager.controlled_entity == player, "Vehicle unload did not return control in " + name)
 	unloading_car.free()
 	ApplicationStateManager.request_close_menu()
 	ApplicationStateManager.request_resume()
@@ -207,7 +207,7 @@ func _test_vehicle_portal(world: Node3D, player: PlayerEntity) -> void:
 	await _settle_physics()
 	var car_arrived: bool = car.global_position.is_equal_approx(destination.global_position)
 	var rider_followed: bool = player.global_position.is_equal_approx(car.global_position)
-	var retained_control: bool = ControlledEntityEvents.controlled_entity == car
+	var retained_control: bool = PossessionManager.controlled_entity == car
 	var retained_racing_mode: bool = GameplayStateManager.is_in_mode(GameplayStateManager.GameplayMode.RACING)
 
 	car.exit(Vector3(15.0, TEST_HEIGHT, 0.0))
@@ -244,7 +244,7 @@ func _test_generic_vehicle_zone(world: Node3D, player: PlayerEntity) -> void:
 	await _settle_physics()
 
 	var previous_track: MusicTrack = MusicController.get_current_track()
-	ControlledEntityEvents.set_controlled_entity(vehicle, player, player.respawn)
+	PossessionManager.set_controlled_entity(vehicle, player, player.respawn)
 	await _settle_physics()
 	_assert_mode(GameplayStateManager.GameplayMode.COMBAT)
 	assert(previous_track != null and MusicController.get_current_track() == previous_track, "Combat changed music without a playlist in " + name)
@@ -257,8 +257,8 @@ func _test_generic_vehicle_zone(world: Node3D, player: PlayerEntity) -> void:
 	_assert_mode(GameplayStateManager.GameplayMode.MAZE)
 
 	vehicle.free()
-	assert(ControlledEntityEvents.get_controlled_player() == null, "Vehicle exit retained control in " + name)
-	ControlledEntityEvents.set_controlled_player(player)
+	assert(PossessionManager.get_controlled_player() == null, "Vehicle exit retained control in " + name)
+	PossessionManager.set_controlled_player(player)
 
 
 func _test_area_priority_and_unload(world: Node3D, player: PlayerEntity) -> void:
