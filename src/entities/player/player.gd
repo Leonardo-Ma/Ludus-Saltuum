@@ -52,6 +52,7 @@ func _child_ready() -> void:
 	var size: BodySizeController = %BodySizeController
 	_lifecycle.dying.connect(size.suspend)
 	_lifecycle.revived.connect(size.resume)
+	size.resize_started.connect(_damage_feedback.play_size_change_blink)
 	appearance.initialize()
 	skills.initialize()
 	_player_state_controller.initialize()

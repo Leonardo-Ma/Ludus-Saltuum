@@ -25,6 +25,7 @@ func run_tests() -> void:
 	var base_speed: float = _movement.get_speed()
 
 	await _test_removal_mid_growth(base_scale, base_speed)
+	await _test_resize_blinks_overlay(base_scale)
 	await _test_shrink_replaces_gigantify(base_scale, base_speed)
 	await _test_spawn_snap_starts_no_tween()
 	await _test_spawn_revert_restores_base()
@@ -43,6 +44,23 @@ func _test_removal_mid_growth(base_scale: Vector3, base_speed: float) -> void:
 	await _wait(BodySizeController.RESIZE_DURATION + 0.1)
 	assert(_player.scale.is_equal_approx(base_scale), "Removal mid-growth left scale %s in %s" % [_player.scale, name])
 	assert(is_equal_approx(_movement.get_speed(), base_speed), "Removal did not restore speed in " + name)
+
+
+func _test_resize_blinks_overlay(base_scale: Vector3) -> void:
+	var feedback: EntityDamageFeedback = _player.get_node(^"%EntityDamageFeedback")
+	var blink_window: float = BodySizeController.RESIZE_DURATION + EntityDamageFeedback.SIZE_BLINK_LINGER
+	_apply(GIGANTIFY)
+	await get_tree().physics_frame
+	var blink: Color = feedback._material.albedo_color
+	assert(blink.is_equal_approx(Color(EntityDamageFeedback.SIZE_BLINK_COLOR, blink.a)), "Size change did not blink yellow in " + name)
+	await _wait(blink_window - 0.2)
+	assert(feedback._tween.is_running(), "Size blink stopped before linger ended in " + name)
+
+	_player.status_manager.remove_status(_find(GIGANTIFY))
+	await _wait(blink_window + EntityDamageFeedback.SIZE_BLINK_HALF_PERIOD * 2.0 + 0.1)
+	assert(not feedback._tween.is_running(), "Size blink never ended in " + name)
+	assert(is_zero_approx(feedback._material.albedo_color.a), "Size blink did not end transparent in " + name)
+	assert(_player.scale.is_equal_approx(base_scale), "Blink test left scale %s in %s" % [_player.scale, name])
 
 
 func _test_shrink_replaces_gigantify(base_scale: Vector3, base_speed: float) -> void:

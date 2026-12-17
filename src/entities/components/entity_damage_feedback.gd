@@ -2,12 +2,18 @@
 class_name EntityDamageFeedback
 extends Node
 
-## Hit flash and heal pulse through material overlay on all meshes of body
+## Hit flash, heal pulse and size change blink through material overlay on all meshes of body
 
 const DAMAGE_FLASH_COLOR: Color = Color(1.0, 1.0, 1.0, 0.5)
 const DAMAGE_FLASH_DURATION: float = 0.2
+
 const HEAL_FLASH_COLOR: Color = Color(0.3, 1.0, 0.3, 0.4)
 const HEAL_FLASH_DURATION: float = 1.5
+
+const SIZE_BLINK_COLOR: Color = Color(1.0, 0.9, 0.2, 0.3)
+const SIZE_BLINK_HALF_PERIOD: float = 0.2
+## Blinking continues this long after resize ends
+const SIZE_BLINK_LINGER: float = 1.0
 
 ## Optional source of equipped mesh changes
 @export var weapon_visual: WeaponVisual
@@ -55,6 +61,17 @@ func refresh_meshes() -> void:
 
 	for node: MeshInstance3D in _visual.find_children("*", "MeshInstance3D", true, false):
 		node.material_overlay = _material
+
+
+## Blinks during [param resize_duration] plus SIZE_BLINK_LINGER, each new resize restarts window
+func play_size_change_blink(resize_duration: float) -> void:
+	_kill_tween()
+	_material.albedo_color = Color(SIZE_BLINK_COLOR, 0.0)
+	# Whole blinks only, so loop always ends transparent
+	var blink_count: int = ceili((resize_duration + SIZE_BLINK_LINGER) / (SIZE_BLINK_HALF_PERIOD * 2.0))
+	_tween = create_tween().set_loops(blink_count)
+	_tween.tween_property(_material, "albedo_color:a", SIZE_BLINK_COLOR.a, SIZE_BLINK_HALF_PERIOD).set_trans(Tween.TRANS_SINE)
+	_tween.tween_property(_material, "albedo_color:a", 0.0, SIZE_BLINK_HALF_PERIOD).set_trans(Tween.TRANS_SINE)
 
 
 func _on_hit_resolved(result: HitResult) -> void:

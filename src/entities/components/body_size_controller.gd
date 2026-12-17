@@ -6,6 +6,9 @@ extends Node
 
 # BUG Growth does not check ceiling or wall clearance, body can embed in geometry
 
+## Animated resize only, spawn and revive snaps stay silent
+signal resize_started(duration: float)
+
 const RESIZE_DURATION: float = 1.0
 
 @export var body: CharacterBody3D
@@ -57,6 +60,7 @@ func _set_size_factor(factor: float) -> void:
 	# Body transform changes on physics step, like its collision
 	_resize_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	_resize_tween.tween_property(body, ^"scale", _base_scale * _size_factor, RESIZE_DURATION)
+	resize_started.emit(RESIZE_DURATION)
 
 
 func _snap_to_stat() -> void:
