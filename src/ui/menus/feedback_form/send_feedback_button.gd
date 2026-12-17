@@ -5,16 +5,16 @@ extends UIButton
 
 const INTERNAL_FEEDBACK_CATEGORY: String = "feedback_form"
 
+var _is_submitting: bool = false
+
 @onready var feedback_text_input: TextEdit = %FeedbackTextInput
 @onready var anonymous_feedback_toggle: CheckButton = %AnonymousFeedbackToggle
 
 @onready var like_button: Button = %LikeButton
 @onready var dislike_button: Button = %DislikeButton
 
-@onready var sucess_overlay: PanelContainer = %SucessOverlay
+@onready var success_overlay: PanelContainer = %SuccessOverlay
 @onready var success_overlay_timer: Timer = %SuccessOverlayTimer
-
-var _is_submitting: bool = false
 
 
 func _button_ready() -> void:
@@ -67,12 +67,12 @@ func _handle_submission_result(result: FeedbackAPI.FeedbackSendResult) -> void:
 
 
 func _show_success_overlay() -> void:
-	sucess_overlay.show()
+	success_overlay.show()
 	success_overlay_timer.start()
 
 
 func _on_success_overlay_timer_timeout() -> void:
-	sucess_overlay.hide()
+	success_overlay.hide()
 	_clear_fields()
 
 

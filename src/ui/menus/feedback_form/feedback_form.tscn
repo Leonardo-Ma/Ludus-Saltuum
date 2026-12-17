@@ -114,12 +114,12 @@ icon_alignment = 1
 expand_icon = true
 script = ExtResource("10_k80lp")
 
-[node name="SucessOverlay" type="PanelContainer" parent="." unique_id=1831753313]
+[node name="SuccessOverlay" type="PanelContainer" parent="." unique_id=1831753313]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="HappyFace" type="TextureRect" parent="SucessOverlay" unique_id=2044343648]
+[node name="HappyFace" type="TextureRect" parent="SuccessOverlay" unique_id=2044343648]
 layout_mode = 2
 texture = ExtResource("11_22jhf")
 expand_mode = 1

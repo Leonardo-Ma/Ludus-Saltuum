@@ -2,6 +2,7 @@ extends Node
 
 ## Grabs focus when parent becomes visible
 ## Attach to first focusable button in each menu
+## Must be direct child of BaseButton: deliberate parent-attached component, like CollisionShape3D under its body
 
 @onready var button: BaseButton = get_parent()
 

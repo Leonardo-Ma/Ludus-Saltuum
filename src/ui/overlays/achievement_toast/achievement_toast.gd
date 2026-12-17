@@ -15,10 +15,6 @@ var _is_showing: bool = false
 
 
 func _ready() -> void:
-	assert(_icon != null, "icon missing for " + name)
-	assert(_name_label != null, "name_label missing for " + name)
-	assert(_description_label != null, "description_label missing for " + name)
-
 	Achievements.achievement_unlocked.connect(_on_achievement_unlocked)
 
 

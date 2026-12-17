@@ -24,7 +24,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event is InputEventKey:
 		return
-	if (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+	var key_event: InputEventKey = event
+	if key_event.physical_keycode == KEY_ESCAPE:
 		_stop_listening()
 	else:
 		InputBindingManager.rebind(_listening, event)
@@ -34,7 +35,7 @@ func _input(event: InputEvent) -> void:
 
 func _populate() -> void:
 	for action: StringName in InputBindingManager.REBINDABLE_ACTIONS:
-		var row: RebindingRow = _row_scene.instantiate() as RebindingRow
+		var row: RebindingRow = _row_scene.instantiate()
 		_container.add_child(row)
 		_rows[action] = row
 		row.setup(action)

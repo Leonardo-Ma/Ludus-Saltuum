@@ -11,4 +11,4 @@ func _ready() -> void:
 
 
 func _on_anonymous_feedback(toggled: bool) -> void:
-	visible = !toggled
+	visible = not toggled

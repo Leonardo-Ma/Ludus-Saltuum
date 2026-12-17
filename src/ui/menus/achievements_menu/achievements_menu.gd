@@ -19,7 +19,7 @@ func _populate() -> void:
 		_rows_container.remove_child(child)
 		child.queue_free()
 	for id: AchievementDefinition.Id in Achievements.get_sorted_ids():
-		var row: AchievementRow = _row_scene.instantiate() as AchievementRow
+		var row: AchievementRow = _row_scene.instantiate()
 		_rows_container.add_child(row)
 		row.setup(id, Achievements.get_display_name(id), Achievements.get_description(id))
 

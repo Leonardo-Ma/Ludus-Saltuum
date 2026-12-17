@@ -12,7 +12,7 @@ func _ready() -> void:
 
 
 func _on_anonymous_feedback(toggled: bool) -> void:
-	visible = !toggled
+	visible = not toggled
 
 
 func _on_loaded_avatar(user_id: int, avatar_size: int, avatar_buffer: PackedByteArray) -> void:
