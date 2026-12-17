@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cl08sw3u54ny7"]
 
-[ext_resource type="Script" uid="uid://bc20xmwfj68dg" path="res://src/ui/hud/healthbar/healthbar.gd" id="1_jreyb"]
-[ext_resource type="Shader" uid="uid://cxr7fnjchd78d" path="res://src/ui/hud/healthbar/healthbar_shatter.gdshader" id="4_a7l5u"]
+[ext_resource type="Script" uid="uid://bc20xmwfj68dg" path="res://src/ui/shared/healthbar/healthbar.gd" id="1_jreyb"]
+[ext_resource type="Shader" uid="uid://cxr7fnjchd78d" path="res://src/ui/shared/healthbar/healthbar_shatter.gdshader" id="4_a7l5u"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_y13nm"]
 

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dfkon8k7mqpyt"]
 
 [ext_resource type="Script" uid="uid://bpcotby1x536e" path="res://src/entities/player/visual/grapple_visual.gd" id="1_visual"]
-[ext_resource type="PackedScene" uid="uid://brn05ma7gm5a0" path="res://src/ui/hud/grapple_prompt_badge.tscn" id="2_badge"]
+[ext_resource type="PackedScene" uid="uid://brn05ma7gm5a0" path="res://src/ui/world/grapple_prompt_badge.tscn" id="2_badge"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rope"]
 albedo_color = Color(0.78, 0.55, 0.29, 1)

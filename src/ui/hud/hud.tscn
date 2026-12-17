@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://l8tfyp2lpc7o"]
 
-[ext_resource type="PackedScene" uid="uid://cl08sw3u54ny7" path="res://src/ui/hud/healthbar/healthbar.tscn" id="1_jreyb"]
+[ext_resource type="PackedScene" uid="uid://cl08sw3u54ny7" path="res://src/ui/shared/healthbar/healthbar.tscn" id="1_jreyb"]
 [ext_resource type="Theme" uid="uid://cikfldg8du084" path="res://src/ui/themes/base_theme.tres" id="1_up44w"]
 [ext_resource type="Script" uid="uid://c1nea7ynodcea" path="res://src/ui/hud/hud.gd" id="2_6kydk"]
 [ext_resource type="PackedScene" uid="uid://bgc5cfaenuqdj" path="res://src/ui/shared/score/score.tscn" id="5_58h30"]

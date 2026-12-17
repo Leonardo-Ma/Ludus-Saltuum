@@ -30,14 +30,14 @@
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
 [ext_resource type="AudioStream" uid="uid://doay56c5x3rwr" path="res://src/sound/sfx/combat/chequered_ink/sword_clash_2.wav" id="enemy_clash"]
 [ext_resource type="Script" uid="uid://cn6wbyjrehfyn" path="res://src/entities/enemies/enemy_guard_controller.gd" id="enemy_guard"]
-[ext_resource type="PackedScene" uid="uid://cl08sw3u54ny7" path="res://src/ui/hud/healthbar/healthbar.tscn" id="enemy_healthbar"]
+[ext_resource type="PackedScene" uid="uid://cl08sw3u54ny7" path="res://src/ui/shared/healthbar/healthbar.tscn" id="enemy_healthbar"]
 [ext_resource type="AnimationLibrary" uid="uid://c5s2jk0ej5ris" path="res://src/entities/animation/libraries/resources/enemy_reset_library.tres" id="enemy_reset"]
 [ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="melee_controller"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
 [ext_resource type="Script" uid="uid://dm8nwmbpvtayk" path="res://src/entities/components/combat/projectile_attack_component.gd" id="projectile_attack"]
 [ext_resource type="Script" uid="uid://cgcxia1ne707h" path="res://src/entities/components/stats/stats_component.gd" id="stats_component"]
 [ext_resource type="Script" uid="uid://0qabyveq1ul1" path="res://src/entities/components/weapon_controller.gd" id="weapon_controller"]
-[ext_resource type="Script" uid="uid://btb03md4oot7n" path="res://src/ui/hud/healthbar/world_healthbar.gd" id="world_healthbar"]
+[ext_resource type="Script" uid="uid://btb03md4oot7n" path="res://src/ui/world/world_healthbar.gd" id="world_healthbar"]
 
 [sub_resource type="Resource" id="Resource_kcsny"]
 script = ExtResource("7_djwp5")

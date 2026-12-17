@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b5um7fr7mraye"]
 
-[ext_resource type="Script" uid="uid://bsuawdnvruik5" path="res://src/ui/hud/music_player/music_player.gd" id="1_hlham"]
+[ext_resource type="Script" uid="uid://bsuawdnvruik5" path="res://src/ui/menus/pause_menu/music_player.gd" id="1_hlham"]
 [ext_resource type="Texture2D" uid="uid://cvw72qmip5r4d" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/music.png" id="2_c233a"]
 [ext_resource type="Texture2D" uid="uid://bhvk4bhxhicuj" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/user.png" id="3_x22xg"]
 

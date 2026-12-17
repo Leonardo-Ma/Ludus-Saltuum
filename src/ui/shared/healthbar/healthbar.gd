@@ -64,9 +64,8 @@ func _set_health(new_health: float) -> void:
 	if health < prev_health:
 		timer.start()
 	elif health > prev_health:
-		if damagebar:
-			timer.stop()
-			damagebar.value = health
+		timer.stop()
+		damagebar.value = health
 
 
 func _on_max_health_changed(new_max_health: int) -> void:
