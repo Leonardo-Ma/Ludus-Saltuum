@@ -36,6 +36,7 @@
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
 [ext_resource type="Script" uid="uid://dm8nwmbpvtayk" path="res://src/entities/components/combat/projectile_attack_component.gd" id="projectile_attack"]
 [ext_resource type="Script" uid="uid://cgcxia1ne707h" path="res://src/entities/components/stats/stats_component.gd" id="stats_component"]
+[ext_resource type="Script" uid="uid://dknc1t06nuwuu" path="res://src/entities/components/combat/stun_controller.gd" id="stun_controller"]
 [ext_resource type="Script" uid="uid://0qabyveq1ul1" path="res://src/entities/components/weapon_controller.gd" id="weapon_controller"]
 [ext_resource type="Script" uid="uid://btb03md4oot7n" path="res://src/ui/world/world_healthbar.gd" id="world_healthbar"]
 
@@ -247,6 +248,10 @@ script = ExtResource("26_qurdx")
 unique_name_in_owner = true
 script = ExtResource("melee_controller")
 ground_shape = NodePath("../../Hitbox/CollisionShape3D")
+
+[node name="StunController" type="Node" parent="Controllers" unique_id=1286727529]
+unique_name_in_owner = true
+script = ExtResource("stun_controller")
 
 [node name="GuardController" type="Node" parent="Controllers" unique_id=886964469 node_paths=PackedStringArray("cue_timer", "guard_cue")]
 unique_name_in_owner = true

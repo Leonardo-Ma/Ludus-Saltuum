@@ -25,6 +25,8 @@ var _brain: NPCBrainController
 @onready var goap_controller: GoapMemory = %GoapController
 @onready var perception_system: PerceptionSystem = %PerceptionSystem
 @onready var persistent_state: PersistentState = %PersistentState
+@onready var _animation: AnimationController = %AnimationController
+@onready var _stun: StunController = %StunController
 
 # TODO Decouple from here, GOAP requires a reference from entity
 var projectile_attack_component: ProjectileAttackComponent
@@ -95,10 +97,10 @@ func _child_ready() -> void:
 			melee_action.setup(melee_combat_controller)
 		elif action is MagicAttack:
 			var magic_action: MagicAttack = action
-			var animation: AnimationController = %AnimationController
-			magic_action.setup(animation)
+			magic_action.setup(_animation)
 	if melee_combat_controller:
 		melee_combat_controller.attack_started.connect(perception_system.report_attack)
+		melee_combat_controller.swing_parried.connect(_on_swing_parried)
 
 	_brain = NPCBrainController.new()
 	_brain.setup(self, goap_controller, goals, actions)
@@ -109,6 +111,11 @@ func _child_ready() -> void:
 	hurtbox.hit_resolved.connect(_on_hit_resolved)
 	_lifecycle.disabling.connect(npc_movement_controller.clear_knockback)
 	_lifecycle.reviving.connect(npc_movement_controller.clear_knockback)
+
+	_stun.stun_changed.connect(_on_stun_changed)
+	# Startup statuses may have stunned before this connection
+	if _stun.is_stunned():
+		_on_stun_changed(true)
 
 	add_to_group(Groups.ENEMIES)
 	persistent_state.bind(_restore_state)
@@ -124,7 +131,7 @@ func _on_dying() -> void:
 func _on_revived() -> void:
 	velocity = Vector3.ZERO
 	perception_system.set_scanning_enabled(true)
-	_brain.set_active(true)
+	_refresh_brain_activity()
 
 
 func _restore_state(state: Dictionary) -> void:
@@ -154,4 +161,34 @@ func _on_hit_received(attacker: Node3D) -> void:
 func _on_hit_resolved(result: HitResult) -> void:
 	if _lifecycle.is_alive():
 		npc_movement_controller.apply_knockback(result.knockback_velocity)
+#endregion
+
+
+#region Stun
+# TODO Play dedicated stun animation once rigs provide a clip
+func _on_stun_changed(stunned: bool) -> void:
+	if stunned:
+		# Brain exits its current action first while its state is intact, later calls are idempotent cleanup
+		_brain.interrupt()
+		npc_movement_controller.stop()
+		if melee_combat_controller:
+			melee_combat_controller.interrupt_attack()
+		_animation.abort_action(AnimKeys.MAGIC)
+	_refresh_brain_activity()
+
+
+## Pushes swinger away from its defender when parry left it stunned
+func _on_swing_parried(defender: Node3D, attack: Attack) -> void:
+	# Live query, stays current even inside an outer status mutation
+	if not _stun.is_stunned():
+		return
+	var away_from_defender: Vector3 = global_position - defender.global_position
+	away_from_defender.y = 0.0
+	var push_speed: float = attack.knockback_speed * attack.parried_knockback_ratio
+	npc_movement_controller.apply_knockback(away_from_defender.normalized() * push_speed)
+
+
+## Brain runs only while alive and not stunned
+func _refresh_brain_activity() -> void:
+	_brain.set_active(_lifecycle.is_alive() and not _stun.is_stunned())
 #endregion

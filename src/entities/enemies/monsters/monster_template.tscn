@@ -28,6 +28,7 @@
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
 [ext_resource type="Script" uid="uid://cgcxia1ne707h" path="res://src/entities/components/stats/stats_component.gd" id="stats_component"]
+[ext_resource type="Script" uid="uid://dknc1t06nuwuu" path="res://src/entities/components/combat/stun_controller.gd" id="stun_controller"]
 [ext_resource type="Script" uid="uid://cpusxg43clwxv" path="res://src/entities/components/vfx_controller.gd" id="vfx_controller"]
 
 [sub_resource type="Resource" id="VisualConfig"]
@@ -170,6 +171,10 @@ script = ExtResource("18_animation_bridge")
 unique_name_in_owner = true
 script = ExtResource("25_melee_controller")
 ground_shape = NodePath("../../Hitbox/CollisionShape3D")
+
+[node name="StunController" type="Node" parent="Controllers" unique_id=618647504]
+unique_name_in_owner = true
+script = ExtResource("stun_controller")
 
 [node name="VFXController" type="Node" parent="Controllers" unique_id=1843127501 node_paths=PackedStringArray("status_manager", "overhead_anchor")]
 unique_name_in_owner = true

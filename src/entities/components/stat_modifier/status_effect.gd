@@ -39,6 +39,7 @@ enum RemovalReason {
 ## Groups statuses for cancellation and queries, stored as int in resources, never renumber
 enum Tag {
 	SIZE = 0, ## Changes body size (gigantify and shrink...)
+	STUN = 1, ## Entity cannot attack or defend or move by itself
 }
 
 ## Smallest non-zero tick interval, prevents tick floods per physics step

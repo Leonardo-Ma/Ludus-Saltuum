@@ -5,7 +5,7 @@ extends Node
 
 ## Emitted after a swing is accepted and consumes its cooldown
 signal attack_started
-## Emitted when defender parries or perfect blocks current swing
+## Emitted when defender parries or perfect blocks current swing, after attack parried status reached swinger
 signal swing_parried(defender: Node3D, attack: Attack)
 
 const BLOCK_ATTACK_DAMAGE_MULTIPLIER: float = 0.5
@@ -26,6 +26,7 @@ var _swing_contacts: Dictionary[int, bool] = { }
 @onready var _attack_component: AttackComponent = %AttackComponent
 @onready var _hitbox: Hitbox = %Hitbox
 @onready var _lifecycle: EntityLifecycleController = %EntityLifecycleController
+@onready var _status: StatusManager = %StatusManager
 
 
 func _ready() -> void:
@@ -39,9 +40,11 @@ func _ready() -> void:
 
 
 #region Attack Lifecycle
-## Captures the effective attack when its animation accepts a swing
+## Captures the effective attack when its animation accepts a swing, refused while any STUN-tagged status is active
 func try_attack(shield_bash: bool = false) -> bool:
 	if not can_process() or not _lifecycle.is_alive() or not _attack_component.can_attack():
+		return false
+	if _status.has_status_tag(StatusEffect.Tag.STUN):
 		return false
 	var action_id: StringName = AnimKeys.BLOCK_ATTACK if shield_bash else AnimKeys.MELEE
 	assert(action_id != AnimKeys.BLOCK_ATTACK or block_attack_shape, "Block attack shape missing in " + name)
@@ -106,8 +109,20 @@ func _register_swing_contact(defender: Node3D) -> bool:
 
 ## Health may reject accepted contact, which reports null result
 func _on_swing_contact_resolved(defender: Node3D, result: HitResult) -> void:
-	if result != null and result.is_parry():
-		swing_parried.emit(defender, result.attack)
+	if result == null or not result.is_parry():
+		return
+	_apply_parried_status(defender, result.attack)
+	swing_parried.emit(defender, result.attack)
+
+
+func _apply_parried_status(defender: Node3D, attack: Attack) -> void:
+	if attack.parried_status == null or not _lifecycle.is_alive():
+		return
+	var spec: StatusSpec = StatusSpec.new(attack.parried_status)
+	if attack.override_parried_duration:
+		spec.override_duration(attack.parried_duration)
+	spec.source_id = defender.get_instance_id()
+	_status.apply_status(spec)
 
 
 func _on_action_ended(action_id: StringName) -> void:

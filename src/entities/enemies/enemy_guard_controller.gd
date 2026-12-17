@@ -18,6 +18,7 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 @onready var _animation: AnimationController = %AnimationController
 @onready var _lifecycle: EntityLifecycleController = %EntityLifecycleController
 @onready var _hurtbox: Hurtbox = %Hurtbox
+@onready var _status: StatusManager = %StatusManager
 
 
 func _ready() -> void:
@@ -68,7 +69,10 @@ func resolve_contact(context: HitContext) -> void:
 
 
 func _can_guard() -> bool:
-	return can_process() and _lifecycle.is_alive() and _fighter.is_on_floor() and _animation.can_start_exclusive_action()
+	return (
+		can_process() and _lifecycle.is_alive() and _fighter.is_on_floor()
+		and _animation.can_start_exclusive_action() and not _status.has_status_tag(StatusEffect.Tag.STUN)
+	)
 #endregion
 
 
