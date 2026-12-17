@@ -67,6 +67,24 @@ repos:
         entry: '^\[connection '
         files: \.tscn$
 
+      - id: check-resource-references
+        name: "check scene references and uid sidecars | missing uids, files or node ids break on move or load | save in editor and stage .uid files"
+        language: python
+        entry: python tools/ci/check_resource_references.py
+        files: \.(tscn|tres|gd|gdshader|gdshaderinc)$
+        # Legacy save fixtures keep their original runtime serialization
+        exclude: ^tests/saves/
+
+      - id: check-resource-uid-repository
+        name: "check uid uniqueness and orphan .uid/.import sidecars | duplicated uids load wrong file | duplicate files inside editor and delete sidecar with its file"
+        language: python
+        entry: python tools/ci/check_resource_references.py --repository
+        # Mirrors global addons exclude and check-resource-references fixtures exclude, filenames are not passed
+        args: [--exclude, ^(addons|tests/saves)/]
+        pass_filenames: false
+        # Staged deletions pass no filenames but can orphan sidecars
+        always_run: true
+
       - id: no-custom-type-nodes
         name: ban non unique custom type nodes | editor caches class and misses script changes | use generic Node + attach script
         language: system
