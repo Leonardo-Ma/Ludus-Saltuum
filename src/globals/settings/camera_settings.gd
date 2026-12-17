@@ -1,13 +1,15 @@
 class_name CameraSettings
-extends Resource
+extends SettingsGroup
 
 ## Camera FOV, in degrees
-@export var camera_fov: float = 75.0
+@export_range(50.0, 110.0) var camera_fov: float = 75.0
 
 ## SpringArm3D spring_length, in meters
-@export var camera_distance: float = 3.0
+@export_range(1.5, 6.0) var camera_distance: float = 3.0
 
-@export var mouse_sensitivity_horizontal: float = 0.2
-@export var mouse_sensitivity_vertical: float = 0.2
-@export var gamepad_sensitivity: float = 120.0
+@export_range(0.05, 1.0) var mouse_sensitivity_horizontal: float = 0.2
+@export_range(0.05, 1.0) var mouse_sensitivity_vertical: float = 0.2
+## Degrees per second at full stick, no settings UI yet so only lower bound enforced [br]
+## Floor is quarter of default like mouse slider floor, 0 would leave stick look dead with no UI to restore it
+@export_range(30.0, 360.0, 0.1, "or_greater") var gamepad_sensitivity: float = 120.0
 @export var gamepad_invert_y: bool = false

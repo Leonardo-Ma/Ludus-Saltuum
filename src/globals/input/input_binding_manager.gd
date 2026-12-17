@@ -1,11 +1,8 @@
 extends Node
 
-## Manages key rebinding and persists bindings
+## Manages key rebinding, persists overrides through SettingsManager
 
 signal binding_changed(action: StringName)
-
-const _SAVE_PATH: String = "user://key_bindings.cfg"
-const _SECTION: String = "bindings"
 
 ## In display order, value = icons shown in key bindings row
 const REBINDABLE_ACTIONS: Dictionary[StringName, Array] = {
@@ -34,10 +31,11 @@ var _defaults: Dictionary = { }
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_cache_defaults()
-	_load()
+	_apply_overrides()
+	SettingsManager.key_bindings_settings_changed.connect(_on_key_bindings_settings_changed)
 
 
-## Replaces keyboard and mouse bindings for [param action] with [param event]
+## Replaces keyboard and mouse bindings for [param action] with physical key of [param event]
 ## Sets red if has conflicts. See [method has_conflict]
 ## Gamepad bindings are preserved
 func rebind(action: StringName, event: InputEvent) -> void:
@@ -142,6 +140,13 @@ func get_keyboard_event(action: StringName) -> InputEventKey:
 func _cache_defaults() -> void:
 	for action: StringName in REBINDABLE_ACTIONS:
 		assert(InputMap.has_action(action), "InputBindingManager: action missing from project InputMap: " + action)
+		for event: InputEvent in InputMap.action_get_events(action):
+			var key_event: InputEventKey = event as InputEventKey
+			# Overrides persist physical keys only, logical defaults would reload on wrong key
+			assert(
+				key_event == null or key_event.physical_keycode != KEY_NONE,
+				"Rebindable default '%s' must use physical keycode in %s" % [action, name],
+			)
 		_defaults[action] = InputMap.action_get_events(action).duplicate()
 
 
@@ -151,32 +156,41 @@ func _remove_keyboard_mouse_bindings(action: StringName) -> void:
 			InputMap.action_erase_event(action, event)
 
 
+#region Persistence
+## Stores only actions whose keyboard binding differs from project defaults, always by physical key
 func _save() -> void:
-	var config: ConfigFile = ConfigFile.new()
+	var overrides: Dictionary[StringName, Key] = SettingsManager.settings.key_bindings.overrides
+	overrides.clear()
 	for action: StringName in REBINDABLE_ACTIONS:
 		var event: InputEventKey = get_keyboard_event(action)
 		if event == null or _get_key_codes(InputMap.action_get_events(action)) == _get_key_codes(_defaults[action]):
 			continue
-		(config.set_value(_SECTION, action, { &"physical": int(event.physical_keycode), &"logical": int(event.keycode) }))
-	config.save(_SAVE_PATH)
-
-
-func _load() -> void:
-	var config: ConfigFile = ConfigFile.new()
-	if config.load(_SAVE_PATH) != OK:
-		return
-	for action: StringName in REBINDABLE_ACTIONS:
-		if not config.has_section_key(_SECTION, action):
+		# Checked in release too, KEY_NONE would bind action to nothing on next launch
+		if event.physical_keycode == KEY_NONE:
+			push_error("Non-default binding '%s' bypassed rebind() and has no physical keycode in %s" % [action, name])
 			continue
-		var raw: Variant = config.get_value(_SECTION, action)
+		overrides[action] = event.physical_keycode
+	SettingsManager.save()
+
+
+## Rebuilds rebindable actions from defaults plus saved overrides, non-rebindable actions ignored and pruned on next save
+func _apply_overrides() -> void:
+	var overrides: Dictionary[StringName, Key] = SettingsManager.settings.key_bindings.overrides
+	for action: StringName in overrides:
+		if not REBINDABLE_ACTIONS.has(action):
+			push_warning("Key binding for non-rebindable action '%s' ignored in %s" % [action, name])
+	for action: StringName in REBINDABLE_ACTIONS:
+		_restore_default_events(action)
+		if not overrides.has(action):
+			continue
 		var event: InputEventKey = InputEventKey.new()
-		if raw is Dictionary:
-			var physical: Key = (raw.get(&"physical", 0)) as Key
-			if physical != KEY_NONE:
-				event.physical_keycode = physical
-			else:
-				event.keycode = (raw.get(&"logical", 0)) as Key
-		elif raw is int:
-			event.keycode = raw as Key
+		event.physical_keycode = overrides[action]
 		_remove_keyboard_mouse_bindings(action)
 		InputMap.action_add_event(action, event)
+
+
+func _on_key_bindings_settings_changed() -> void:
+	_apply_overrides()
+	for action: StringName in REBINDABLE_ACTIONS:
+		binding_changed.emit(action)
+#endregion

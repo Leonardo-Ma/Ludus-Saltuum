@@ -1,7 +1,8 @@
 extends Node
 
 ## Loads and applies settings on startup
-## All read and write passes here
+## All read and write passes here [br]
+## Persists to one player-editable ConfigFile, one section per [GameSettings] group
 
 signal gameplay_settings_changed
 signal audio_settings_changed
@@ -9,6 +10,7 @@ signal hud_settings_changed
 signal camera_settings_changed
 signal video_settings_changed
 signal accessibility_settings_changed
+signal key_bindings_settings_changed
 
 signal settings_reset
 
@@ -23,7 +25,7 @@ enum SettingsSection {
 	KEY_BINDINGS = 7,
 }
 
-const _SETTINGS_PATH: String = "user://settings.tres"
+const SETTINGS_PATH: String = "user://settings.cfg"
 
 ## Seconds without size change before a window resize counts as finished
 const _WINDOW_RESIZE_SETTLE_TIME: float = 0.5
@@ -60,6 +62,7 @@ func apply_all() -> void:
 	apply_window()
 	apply_video()
 	apply_accessibility()
+	apply_key_bindings()
 
 
 func apply_gameplay() -> void:
@@ -112,6 +115,10 @@ func apply_accessibility() -> void:
 	accessibility_settings_changed.emit()
 
 
+func apply_key_bindings() -> void:
+	key_bindings_settings_changed.emit()
+
+
 func reset_to_default(section: SettingsSection = SettingsSection.NONE) -> void:
 	match section:
 		SettingsSection.NONE:
@@ -138,6 +145,7 @@ func reset_to_default(section: SettingsSection = SettingsSection.NONE) -> void:
 			apply_accessibility()
 		SettingsSection.KEY_BINDINGS:
 			settings.key_bindings = KeyBindingsSettings.new()
+			apply_key_bindings()
 
 	settings_reset.emit()
 	save()
@@ -223,16 +231,39 @@ func _on_window_resize_settled() -> void:
 
 #region Save and Load
 func save() -> void:
-	var error: Error = ResourceSaver.save(settings, _SETTINGS_PATH)
-	assert(error == OK, "Failed to save settings in " + name)
+	var config: ConfigFile = ConfigFile.new()
+	var sections: Dictionary[String, SettingsGroup] = _get_sections()
+	for section: String in sections:
+		sections[section].write_to(config, section)
+
+	var error: Error = config.save(SETTINGS_PATH)
+	if error != OK:
+		push_error("Failed to save settings (%d) in %s" % [error, name])
 
 
 func _load() -> void:
-	if not ResourceLoader.exists(_SETTINGS_PATH):
+	var config: ConfigFile = ConfigFile.new()
+	var error: Error = config.load(SETTINGS_PATH)
+	if error == ERR_FILE_NOT_FOUND:
+		return
+	if error != OK:
+		push_warning("Unreadable settings file (%d), defaults kept in %s" % [error, name])
 		return
 
-	var loaded_settings: Resource = ResourceLoader.load(_SETTINGS_PATH)
-	assert(loaded_settings is GameSettings, "Invalid settings resource in " + name)
+	var sections: Dictionary[String, SettingsGroup] = _get_sections()
+	for section: String in sections:
+		sections[section].read_from(config, section)
 
-	settings = loaded_settings as GameSettings
+
+## Section names are the file's public format, renaming one resets that group for players
+func _get_sections() -> Dictionary[String, SettingsGroup]:
+	return {
+		"gameplay": settings.gameplay,
+		"audio": settings.audio,
+		"hud": settings.hud,
+		"camera": settings.camera,
+		"video": settings.video,
+		"accessibility": settings.accessibility,
+		"key_bindings": settings.key_bindings,
+	}
 #endregion

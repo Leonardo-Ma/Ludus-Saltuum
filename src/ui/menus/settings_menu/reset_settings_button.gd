@@ -19,6 +19,4 @@ func _on_tab_changed(tab: TabButton) -> void:
 
 
 func _button_pressed() -> void:
-	if _current_section == SettingsManager.SettingsSection.KEY_BINDINGS:
-		InputBindingManager.reset_all()
 	SettingsManager.reset_to_default(_current_section)

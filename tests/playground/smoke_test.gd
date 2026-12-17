@@ -99,7 +99,7 @@ func _check_isolation() -> void:
 	SettingsManager.save()
 	InputBindingManager.reset_all()
 	assert(
-		FileAccess.file_exists("user://settings.tres") and FileAccess.file_exists("user://key_bindings.cfg"),
+		FileAccess.file_exists(SettingsManager.SETTINGS_PATH) and SettingsManager.SETTINGS_PATH.begins_with("user://"),
 		"Settings or bindings did not use user://",
 	)
 

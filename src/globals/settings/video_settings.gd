@@ -1,5 +1,5 @@
 class_name VideoSettings
-extends Resource
+extends SettingsGroup
 
 ## Stores video preferences and supported windowed display sizes
 
@@ -30,8 +30,16 @@ const WINDOWED_RESOLUTIONS: Array[Vector2i] = [
 
 @export var vsync_mode: DisplayServer.VSyncMode = DisplayServer.VSYNC_DISABLED
 
-@export var fps_limit: int = 90
+## 0 = unlimited, values above presets allowed for hand-edited custom caps
+@export_range(0, 240, 1, "or_greater") var fps_limit: int = 90
 
-@export var brightness: float = 1.0
+@export_range(0.5, 1.5) var brightness: float = 1.0
 #@export var contrast: float = 1.0
 #@export var saturation: float = 1.0
+
+
+func _accepts_value(property_name: StringName, value: Variant) -> bool:
+	if property_name == &"windowed_size":
+		var size: Vector2i = value
+		return size.x > 0 and size.y > 0
+	return true

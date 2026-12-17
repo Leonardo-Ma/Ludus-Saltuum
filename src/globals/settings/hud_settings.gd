@@ -1,4 +1,4 @@
 class_name HUDSettings
-extends Resource
+extends SettingsGroup
 
 @export var hud_visible: bool = true

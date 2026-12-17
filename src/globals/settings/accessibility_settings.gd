@@ -1,4 +1,4 @@
 class_name AccessibilitySettings
-extends Resource
+extends SettingsGroup
 
 @export var grayscale_enabled: bool = false

@@ -10,8 +10,13 @@ var _original_other_events: Array[InputEvent] = []
 
 var _config_backup: PackedByteArray = PackedByteArray()
 var _had_config_file: bool = false
+var _overrides_backup: Dictionary[StringName, Key] = { }
+## reset_to_default replaces settings groups, originals are reassigned afterwards
+var _hud_backup: HUDSettings
+var _key_bindings_backup: KeyBindingsSettings
 
 var _binding_changed_actions: Array[StringName] = []
+var _hud_changed_count: int = 0
 
 
 func run_tests() -> void:
@@ -25,10 +30,13 @@ func run_tests() -> void:
 
 	# Snapshot the persisted configuration so the tests cannot permanently
 	# modify the user's saved key bindings.
-	_had_config_file = FileAccess.file_exists(InputBindingManager._SAVE_PATH)
+	_had_config_file = FileAccess.file_exists(SettingsManager.SETTINGS_PATH)
+	_overrides_backup = SettingsManager.settings.key_bindings.overrides.duplicate()
+	_hud_backup = SettingsManager.settings.hud
+	_key_bindings_backup = SettingsManager.settings.key_bindings
 
 	if _had_config_file:
-		_config_backup = FileAccess.get_file_as_bytes(InputBindingManager._SAVE_PATH)
+		_config_backup = FileAccess.get_file_as_bytes(SettingsManager.SETTINGS_PATH)
 
 	# Listen to the public signal so the test verifies the UI notification
 	# contract used by the key-binding UI.
@@ -39,6 +47,9 @@ func run_tests() -> void:
 	_test_reset_action_restores_default()
 	_test_binding_changed_signal()
 	_test_rebind_replaces_mouse_binding()
+	_test_unrelated_reset_keeps_bindings()
+	_test_key_bindings_reset_clears_overrides()
+	_test_non_rebindable_override_pruned()
 
 	_restore_original_bindings()
 
@@ -54,17 +65,27 @@ func _on_binding_changed(action: StringName) -> void:
 	_binding_changed_actions.append(action)
 
 
+func _on_hud_settings_changed() -> void:
+	_hud_changed_count += 1
+
+
 func _restore_config_file() -> void:
+	SettingsManager.settings.hud = _hud_backup
+	SettingsManager.settings.key_bindings = _key_bindings_backup
+	_key_bindings_backup.overrides.assign(_overrides_backup)
+	SettingsManager.apply_hud()
+	# Rebuilds every rebindable action from restored overrides, not only the two test actions
+	SettingsManager.apply_key_bindings()
 	if _had_config_file:
-		var file: FileAccess = FileAccess.open(InputBindingManager._SAVE_PATH, FileAccess.WRITE)
+		var file: FileAccess = FileAccess.open(SettingsManager.SETTINGS_PATH, FileAccess.WRITE)
 
 		assert(file != null, "InputBindingManager test: could not restore saved config")
 
 		if file != null:
 			file.store_buffer(_config_backup)
 
-	elif FileAccess.file_exists(InputBindingManager._SAVE_PATH):
-		DirAccess.remove_absolute(InputBindingManager._SAVE_PATH)
+	elif FileAccess.file_exists(SettingsManager.SETTINGS_PATH):
+		DirAccess.remove_absolute(SettingsManager.SETTINGS_PATH)
 
 
 func _test_rebind_replaces_keyboard_binding_only() -> void:
@@ -206,6 +227,58 @@ func _test_binding_changed_signal() -> void:
 		assert(_binding_changed_actions[0] == _TEST_ACTION, "InputBindingManager: reset_action emitted binding_changed for wrong action")
 
 	_restore_action(_TEST_ACTION)
+
+
+## Real reset path emits settings_reset, which bindings once listened to
+func _test_unrelated_reset_keeps_bindings() -> void:
+	var hidden_hud: HUDSettings = HUDSettings.new()
+	hidden_hud.hud_visible = false
+	SettingsManager.settings.hud = hidden_hud
+	_binding_changed_actions.clear()
+	_hud_changed_count = 0
+	SettingsManager.hud_settings_changed.connect(_on_hud_settings_changed)
+
+	SettingsManager.reset_to_default(SettingsManager.SettingsSection.HUD)
+
+	SettingsManager.hud_settings_changed.disconnect(_on_hud_settings_changed)
+	assert(_hud_changed_count == 1, "SettingsManager: HUD reset emitted hud_settings_changed %d times" % _hud_changed_count)
+	assert(SettingsManager.settings.hud.hud_visible, "SettingsManager: HUD reset kept hidden HUD")
+	assert(_binding_changed_actions.is_empty(), "InputBindingManager: unrelated settings reset rebuilt bindings")
+
+
+func _test_key_bindings_reset_clears_overrides() -> void:
+	# Project default, live InputMap may hold player's own override
+	var default_key: InputEventKey = null
+	for event: InputEvent in InputBindingManager._defaults[_TEST_ACTION]:
+		if event is InputEventKey:
+			default_key = event
+			break
+	assert(default_key != null, "InputBindingManager test: '%s' has no default keyboard binding" % _TEST_ACTION)
+	var new_key: InputEventKey = InputEventKey.new()
+	new_key.physical_keycode = KEY_Y
+	InputBindingManager.rebind(_TEST_ACTION, new_key)
+	assert(SettingsManager.settings.key_bindings.overrides.has(_TEST_ACTION), "InputBindingManager: rebind did not store override")
+	_binding_changed_actions.clear()
+
+	SettingsManager.reset_to_default(SettingsManager.SettingsSection.KEY_BINDINGS)
+
+	assert(SettingsManager.settings.key_bindings.overrides.is_empty(), "SettingsManager: key bindings reset kept overrides")
+	var restored: InputEventKey = InputBindingManager.get_keyboard_event(_TEST_ACTION)
+	assert(restored != null and restored.physical_keycode == default_key.physical_keycode, "InputBindingManager: key bindings reset kept rebound key")
+	for action: StringName in InputBindingManager.REBINDABLE_ACTIONS:
+		assert(_binding_changed_actions.has(action), "InputBindingManager: key bindings reset missed '%s'" % action)
+
+
+func _test_non_rebindable_override_pruned() -> void:
+	SettingsManager.settings.key_bindings.overrides[&"not_an_action"] = KEY_Y
+	SettingsManager.apply_key_bindings()
+	assert(not InputMap.has_action(&"not_an_action"), "InputBindingManager: override created unknown action")
+
+	var new_key: InputEventKey = InputEventKey.new()
+	new_key.physical_keycode = KEY_Y
+	InputBindingManager.rebind(_TEST_ACTION, new_key)
+	assert(not SettingsManager.settings.key_bindings.overrides.has(&"not_an_action"), "InputBindingManager: save kept unknown action override")
+	InputBindingManager.reset_action(_TEST_ACTION)
 
 
 func _restore_original_bindings() -> void:
