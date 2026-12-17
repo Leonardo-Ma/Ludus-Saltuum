@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://crdfg0x23bpm6"]
+
+[ext_resource type="Texture2D" uid="uid://b2ggug31fd52y" path="res://src/icons/16x16/star.png" id="1_star"]
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Pivot:rotation:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_orbit"]
+resource_name = "orbit"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Pivot:rotation:y")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 6.2831855]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_stun"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"orbit": SubResource("Animation_orbit")
+}
+
+[node name="StunStars" type="Node3D" unique_id=1375936483]
+
+[node name="Pivot" type="Node3D" parent="." unique_id=694070683]
+
+[node name="Star1" type="Sprite3D" parent="Pivot" unique_id=24143506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0)
+cast_shadow = 0
+pixel_size = 0.0075
+billboard = 1
+texture_filter = 0
+texture = ExtResource("1_star")
+
+[node name="Star2" type="Sprite3D" parent="Pivot" unique_id=1382806051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0, 0.2598076)
+cast_shadow = 0
+pixel_size = 0.0075
+billboard = 1
+texture_filter = 0
+texture = ExtResource("1_star")
+
+[node name="Star3" type="Sprite3D" parent="Pivot" unique_id=1199538964]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0, -0.2598076)
+cast_shadow = 0
+pixel_size = 0.0075
+billboard = 1
+texture_filter = 0
+texture = ExtResource("1_star")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=655229694]
+libraries/ = SubResource("AnimationLibrary_stun")
+autoplay = &"orbit"

@@ -8,6 +8,7 @@
 [ext_resource type="Environment" uid="uid://dsshmu8vrps28" path="res://src/environment/world_environment_settings.tres" id="6_xvycb"]
 [ext_resource type="Shader" uid="uid://job7divx3qp" path="res://src/ui/overlays/grayscale/grayscale.gdshader" id="8_1twnp"]
 [ext_resource type="Environment" uid="uid://dajjvm7dcqc5h" path="res://src/environment/mechanics/outer_space/outer_space_environment.tres" id="10_jil53"]
+[ext_resource type="PackedScene" uid="uid://crdfg0x23bpm6" path="res://src/entities/components/stat_modifier/statuses/stun/stun_stars.tscn" id="11_stun_stars"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_canvas_preview"]
 resource_local_to_scene = true
@@ -17,13 +18,13 @@ script = ExtResource("1_2j4rg")
 canvas_shaders = Array[Shader]([ExtResource("8_1twnp")])
 environments = Array[Environment]([ExtResource("5_xvycb"), ExtResource("10_jil53")])
 
-[node name="WarmupViewport" type="SubViewport" parent="."]
+[node name="WarmupViewport" type="SubViewport" parent="." unique_id=85238179]
 unique_name_in_owner = true
 own_world_3d = true
 size = Vector2i(4, 4)
 render_target_update_mode = 0
 
-[node name="Samples" type="Node3D" parent="WarmupViewport"]
+[node name="Samples" type="Node3D" parent="WarmupViewport" unique_id=2140015236]
 unique_name_in_owner = true
 process_mode = 4
 
@@ -37,13 +38,16 @@ visible = false
 [node name="WarmupCave" parent="WarmupViewport/Samples" unique_id=1454396207 instance=ExtResource("4_pl7wj")]
 visible = false
 
+[node name="WarmupStunStars" parent="WarmupViewport/Samples" unique_id=1843127504 instance=ExtResource("11_stun_stars")]
+visible = false
+
 [node name="Camera3D" type="Camera3D" parent="WarmupViewport" unique_id=578620101]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 24)
 environment = ExtResource("6_xvycb")
 current = true
 
-[node name="CanvasShaderPreview" type="Polygon2D" parent="WarmupViewport"]
+[node name="CanvasShaderPreview" type="Polygon2D" parent="WarmupViewport" unique_id=335922987]
 unique_name_in_owner = true
 visible = false
 material = SubResource("ShaderMaterial_canvas_preview")

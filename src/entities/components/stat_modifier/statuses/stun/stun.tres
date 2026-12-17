@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="StatusEffect" format=3 uid="uid://e273081e2swa"]
+
+[ext_resource type="Script" uid="uid://4kg3gj68gqnt" path="res://src/entities/components/stat_modifier/status_effect.gd" id="1_status"]
+[ext_resource type="Texture2D" uid="uid://b2ggug31fd52y" path="res://src/icons/16x16/star.png" id="2_hud_icon"]
+[ext_resource type="Script" uid="uid://j3xl7nf8ey5s" path="res://src/entities/components/stat_modifier/status_cue.gd" id="3_cue"]
+[ext_resource type="Script" uid="uid://bgte87j0mb2qf" path="res://src/entities/components/stats/stat_modifier.gd" id="4_0tmx4"]
+[ext_resource type="PackedScene" uid="uid://crdfg0x23bpm6" path="res://src/entities/components/stat_modifier/statuses/stun/stun_stars.tscn" id="4_stars"]
+
+[sub_resource type="Resource" id="Resource_cue"]
+script = ExtResource("3_cue")
+overhead_scene = ExtResource("4_stars")
+flash_color = Color(1, 0.9, 0.2, 0.35)
+
+[resource]
+script = ExtResource("1_status")
+id = &"stun"
+type = 1
+default_duration = 2.0
+tags = Array[int]([1])
+hud_icon = ExtResource("2_hud_icon")
+cue = SubResource("Resource_cue")
+metadata/_custom_type_script = "uid://4kg3gj68gqnt"
