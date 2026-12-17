@@ -85,6 +85,14 @@ repos:
         # Staged deletions pass no filenames but can orphan sidecars
         always_run: true
 
+      - id: check-navigation-obstacle-vertices
+        name: "ban non-zero Y in navigation obstacle vertices | avoidance ignores it and warns at runtime | set Y to 0 and move node position"
+        language: pygrep
+        # Only NavigationObstacle3D nodes hold PackedVector3Array vertices, inherited nodes omit type so [node] section is matched instead
+        entry: '^\[node [^\n]*\n(?:(?!\[)[^\n]*\n)*?vertices = PackedVector3Array\((?:(?:[^,)]*,){3})*[^,)]*,(?!\s*-?0(?:\.0+)?,)[^,)]*,'
+        args: [--multiline]
+        files: \.tscn$
+
       - id: no-custom-type-nodes
         name: ban non unique custom type nodes | editor caches class and misses script changes | use generic Node + attach script
         language: system

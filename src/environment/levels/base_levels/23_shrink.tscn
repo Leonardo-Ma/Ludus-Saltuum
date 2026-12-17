@@ -116,7 +116,7 @@ metadata/_editor_floor_ = Vector3(0, -1, 0)
 
 [node name="NavigationObstacle3D" type="NavigationObstacle3D" parent="Terrain/HiddenPassage/Underground/Walls" unique_id=1004465268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.575, -0.94, 21.955)
-vertices = PackedVector3Array(-2.982, -1, 6, 2.497, -1, 6)
+vertices = PackedVector3Array(-2.982, 0, 6, 2.497, 0, 6)
 affect_navigation_mesh = true
 
 [node name="Traps" type="Node3D" parent="Terrain/HiddenPassage/Underground" unique_id=1102899370]
