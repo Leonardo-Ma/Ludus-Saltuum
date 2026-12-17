@@ -29,6 +29,8 @@ const SETTINGS_PATH: String = "user://settings.cfg"
 
 ## Seconds without size change before a window resize counts as finished
 const _WINDOW_RESIZE_SETTLE_TIME: float = 0.5
+## Seconds without further edits before changes from [method mark_changed] are written
+const _SAVE_SETTLE_TIME: float = 1.0
 
 var settings: GameSettings = GameSettings.new()
 
@@ -36,6 +38,8 @@ var settings: GameSettings = GameSettings.new()
 var environment: Environment = preload("uid://dsshmu8vrps28")
 
 var _resize_settle_timer: Timer
+var _save_settle_timer: Timer
+var _has_unsaved_changes: bool = false
 
 
 func _ready() -> void:
@@ -47,10 +51,23 @@ func _ready() -> void:
 	_resize_settle_timer.timeout.connect(_on_window_resize_settled)
 	add_child(_resize_settle_timer)
 
+	# Always processes, settings are edited while tree is paused
+	_save_settle_timer = Timer.new()
+	_save_settle_timer.one_shot = true
+	_save_settle_timer.wait_time = _SAVE_SETTLE_TIME
+	_save_settle_timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	_save_settle_timer.timeout.connect(commit_changes)
+	add_child(_save_settle_timer)
+
 	get_window().size_changed.connect(_on_window_size_changed)
 
 	_load()
 	apply_all()
+
+
+func _exit_tree() -> void:
+	# Quit while settings screen is still open
+	commit_changes()
 
 
 #region Apply and Reset
@@ -178,7 +195,7 @@ func set_audio_volume(bus: AudioManager.SoundBus, volume: float) -> void:
 		AudioManager.SoundBus.UI:
 			settings.audio.volume_ui = volume
 
-	save()
+	mark_changed()
 	audio_settings_changed.emit()
 #endregion
 
@@ -240,13 +257,29 @@ func _on_window_resize_settled() -> void:
 
 
 #region Save and Load
+## For continuous edits (slider drag...), written once by [method commit_changes] instead of every step [br]
+## Also written once edits settle, so crash with settings screen still open keeps them
+func mark_changed() -> void:
+	_has_unsaved_changes = true
+	_save_settle_timer.start()
+
+
+## Writes edits pending from [method mark_changed]
+func commit_changes() -> void:
+	if _has_unsaved_changes:
+		save()
+
+
 func save() -> void:
+	_save_settle_timer.stop()
 	var config: ConfigFile = ConfigFile.new()
 	var sections: Dictionary[String, SettingsGroup] = _get_sections()
 	for section: String in sections:
 		sections[section].write_to(config, section)
 
 	var error: Error = config.save(SETTINGS_PATH)
+	# Failed write stays pending so next commit retries it
+	_has_unsaved_changes = error != OK
 	if error != OK:
 		push_error("Failed to save settings (%d) in %s" % [error, name])
 
