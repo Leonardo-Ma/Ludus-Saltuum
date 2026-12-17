@@ -3,9 +3,11 @@
 [ext_resource type="Script" uid="uid://ckmipf2d40cqd" path="res://src/ui/shared/gold/gold.gd" id="1_015so"]
 [ext_resource type="Texture2D" uid="uid://bmdg7sc3tlyrv" path="res://src/icons/16x16/coins.png" id="2_chsv5"]
 
-[node name="Gold" type="HBoxContainer" unique_id=694921832]
+[node name="Gold" type="HBoxContainer" unique_id=694921832 node_paths=PackedStringArray("_counter_label", "_counter_icon")]
 custom_minimum_size = Vector2(120, 0)
 script = ExtResource("1_015so")
+_counter_label = NodePath("GoldCounter")
+_counter_icon = NodePath("GoldIcon")
 
 [node name="GoldIcon" type="TextureRect" parent="." unique_id=708937075]
 unique_name_in_owner = true

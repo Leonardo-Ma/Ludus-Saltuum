@@ -3,8 +3,10 @@
 [ext_resource type="Script" uid="uid://c30uhilu8tn5v" path="res://src/ui/shared/score/score.gd" id="1_045bo"]
 [ext_resource type="Texture2D" uid="uid://b2ggug31fd52y" path="res://src/icons/16x16/star.png" id="2_gdvum"]
 
-[node name="Score" type="HBoxContainer" unique_id=1464153600]
+[node name="Score" type="HBoxContainer" unique_id=1464153600 node_paths=PackedStringArray("_counter_label", "_counter_icon")]
 script = ExtResource("1_045bo")
+_counter_label = NodePath("ScoreCounter")
+_counter_icon = NodePath("ScoreIcon")
 
 [node name="ScoreIcon" type="TextureRect" parent="." unique_id=1829642346]
 unique_name_in_owner = true
