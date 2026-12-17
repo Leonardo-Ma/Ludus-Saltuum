@@ -204,11 +204,6 @@ func _on_active_playthrough_retired() -> void:
 		request_main_menu()
 
 
-func _on_settings_reset() -> void:
-	if is_in_settings():
-		SettingsManager.apply_all()
-
-
 ## Pauses only from PLAYING, safe for external triggers (focus loss, Steam overlay, gamepad disconnect)
 func request_pause_if_playing() -> void:
 	if not _quit_in_progress and _current_state == GameState.PLAYING:
