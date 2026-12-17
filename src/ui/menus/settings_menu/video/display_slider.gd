@@ -1,6 +1,6 @@
-extends HSlider
+extends SettingSlider
 
-## To a adjust display (brightness, contrast, saturation)
+## To adjust display (brightness, contrast, saturation)
 
 enum DisplayProperty {
 	BRIGHTNESS = 0,
@@ -11,14 +11,7 @@ enum DisplayProperty {
 @export var property: DisplayProperty
 
 
-func _ready() -> void:
-	assert(property != null, "DisplaySlider: property not set in " + name)
-	value = _get_saved_value()
-	value_changed.connect(_on_value_changed)
-	SettingsManager.settings_reset.connect(_on_settings_reset)
-
-
-func _on_value_changed(new_value: float) -> void:
+func _write_setting(new_value: float) -> void:
 	match property:
 		DisplayProperty.BRIGHTNESS:
 			SettingsManager.settings.video.brightness = new_value
@@ -27,10 +20,10 @@ func _on_value_changed(new_value: float) -> void:
 		DisplayProperty.SATURATION:
 			SettingsManager.settings.video.saturation = new_value
 	SettingsManager.apply_video()
-	SettingsManager.save()
+	SettingsManager.mark_changed()
 
 
-func _get_saved_value() -> float:
+func _read_setting() -> float:
 	match property:
 		DisplayProperty.BRIGHTNESS:
 			return SettingsManager.settings.video.brightness
@@ -39,13 +32,3 @@ func _get_saved_value() -> float:
 		DisplayProperty.SATURATION:
 			return SettingsManager.settings.video.saturation
 	return 1.0
-
-
-func _on_settings_reset() -> void:
-	match property:
-		DisplayProperty.BRIGHTNESS:
-			value = SettingsManager.settings.video.brightness
-		DisplayProperty.CONTRAST:
-			value = SettingsManager.settings.video.contrast
-		DisplayProperty.SATURATION:
-			value = SettingsManager.settings.video.saturation

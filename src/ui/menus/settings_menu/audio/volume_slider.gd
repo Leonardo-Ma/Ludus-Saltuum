@@ -1,4 +1,4 @@
-extends HSlider
+extends SettingSlider
 
 ## HSlider bound to AudioManager category bus. Set category in Inspector
 
@@ -6,24 +6,22 @@ extends HSlider
 @export var bus: AudioManager.SoundBus = AudioManager.SoundBus.UNASSIGNED
 
 
-func _ready() -> void:
+func _slider_ready() -> void:
 	if not AudioManager.BUS_NAMES.has(bus):
 		editable = false
 
-	_sync_volume()
-	value_changed.connect(_on_volume_changed)
-	SettingsManager.audio_settings_changed.connect(_sync_volume)
+	SettingsManager.audio_settings_changed.connect(_sync)
 
 
-func _on_volume_changed(new_value: float) -> void:
+func _format_readout(slider_value: float) -> String:
+	return "%d%%" % roundi(slider_value * 100.0)
+
+
+func _write_setting(new_value: float) -> void:
 	SettingsManager.set_audio_volume(bus, new_value)
 
 
-func _sync_volume() -> void:
-	set_value_no_signal(_get_saved_volume())
-
-
-func _get_saved_volume() -> float:
+func _read_setting() -> float:
 	var audio: AudioSettings = SettingsManager.settings.audio
 	if audio == null:
 		return AudioSettings.DEFAULT_VOLUME

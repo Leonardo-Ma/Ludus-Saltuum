@@ -383,8 +383,8 @@ layout_mode = 2
 texture = ExtResource("28_ha0b3")
 expand_mode = 3
 
-[node name="BrightnessDisplaySlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/VideoOptions/Brightness" unique_id=663037113 instance=ExtResource("28_863by")]
-custom_minimum_size = Vector2(200, 0)
+[node name="BrightnessDisplaySlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/VideoOptions/Brightness" unique_id=663037113 node_paths=PackedStringArray("_readout") instance=ExtResource("28_863by")]
+custom_minimum_size = Vector2(220, 60)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -396,6 +396,15 @@ focus_next = NodePath("../../../../ResetSettingsButton")
 focus_previous = NodePath("../../FpsLimit/FpsLimitOption")
 step = 0.01
 value = 1.0
+_readout = NodePath("../BrightnessNumber")
+
+[node name="BrightnessNumber" type="Label" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/VideoOptions/Brightness" unique_id=553353584]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"SettingReadoutLabel"
+text = "x.xx"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="AudioOptions" type="VBoxContainer" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs" unique_id=1811562513]
 layout_mode = 2
@@ -409,12 +418,14 @@ metadata/_tab_name = ""
 layout_mode = 2
 
 [node name="TextureRect" type="TextureRect" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/GlobalVolume" unique_id=977982703]
+custom_minimum_size = Vector2(128, 60)
 layout_mode = 2
 texture = ExtResource("7_6geaa")
-expand_mode = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="GlobalVolumeSlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/GlobalVolume" unique_id=90230376]
-custom_minimum_size = Vector2(200, 60)
+[node name="GlobalVolumeSlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/GlobalVolume" unique_id=90230376 node_paths=PackedStringArray("_readout")]
+custom_minimum_size = Vector2(220, 60)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -423,9 +434,15 @@ max_value = 1.0
 step = 0.01
 script = ExtResource("5_nap5k")
 bus = 1
+_readout = NodePath("../GlobalVolumeNumber")
 
-[node name="SliderNumber" type="Label" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/GlobalVolume" unique_id=1437650310]
+[node name="GlobalVolumeNumber" type="Label" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/GlobalVolume" unique_id=1437650310]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
+theme_type_variation = &"SettingReadoutLabel"
+text = "xx%"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions" unique_id=1689070524]
 layout_mode = 2
@@ -434,12 +451,14 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="TextureRect" type="TextureRect" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/MusicVolume" unique_id=1948026632]
+custom_minimum_size = Vector2(128, 60)
 layout_mode = 2
 texture = ExtResource("20_6geaa")
-expand_mode = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="MusicSlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/MusicVolume" unique_id=1941083232]
-custom_minimum_size = Vector2(200, 60)
+[node name="MusicSlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/MusicVolume" unique_id=1941083232 node_paths=PackedStringArray("_readout")]
+custom_minimum_size = Vector2(220, 60)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -448,17 +467,28 @@ max_value = 1.0
 step = 0.01
 script = ExtResource("5_nap5k")
 bus = 2
+_readout = NodePath("../MusicNumber")
+
+[node name="MusicNumber" type="Label" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/MusicVolume" unique_id=1145657481]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"SettingReadoutLabel"
+text = "xx%"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="EffectsVolume" type="HBoxContainer" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions" unique_id=430440307]
 layout_mode = 2
 
 [node name="TextureRect" type="TextureRect" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/EffectsVolume" unique_id=350975670]
+custom_minimum_size = Vector2(128, 60)
 layout_mode = 2
 texture = ExtResource("21_6geaa")
-expand_mode = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="EffectsSlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/EffectsVolume" unique_id=425235765]
-custom_minimum_size = Vector2(200, 60)
+[node name="EffectsSlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/EffectsVolume" unique_id=425235765 node_paths=PackedStringArray("_readout")]
+custom_minimum_size = Vector2(220, 60)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -467,17 +497,28 @@ max_value = 1.0
 step = 0.01
 script = ExtResource("5_nap5k")
 bus = 3
+_readout = NodePath("../EffectsNumber")
+
+[node name="EffectsNumber" type="Label" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/EffectsVolume" unique_id=1543513389]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"SettingReadoutLabel"
+text = "xx%"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="UIVolume" type="HBoxContainer" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions" unique_id=1533792080]
 layout_mode = 2
 
 [node name="TextureRect" type="TextureRect" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/UIVolume" unique_id=383704298]
+custom_minimum_size = Vector2(128, 60)
 layout_mode = 2
 texture = ExtResource("10_863by")
-expand_mode = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="UISlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/UIVolume" unique_id=56946327]
-custom_minimum_size = Vector2(200, 60)
+[node name="UISlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/UIVolume" unique_id=56946327 node_paths=PackedStringArray("_readout")]
+custom_minimum_size = Vector2(220, 60)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -486,6 +527,15 @@ max_value = 1.0
 step = 0.01
 script = ExtResource("5_nap5k")
 bus = 4
+_readout = NodePath("../UINumber")
+
+[node name="UINumber" type="Label" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/AudioOptions/UIVolume" unique_id=1174873622]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+theme_type_variation = &"SettingReadoutLabel"
+text = "xx%"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="CameraOptions" type="VBoxContainer" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs" unique_id=412193868]
 visible = false
@@ -499,14 +549,14 @@ metadata/_tab_name = ""
 layout_mode = 2
 
 [node name="FOVIcon" type="TextureRect" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/FOV" unique_id=1048582388]
+custom_minimum_size = Vector2(128, 60)
 layout_mode = 2
-size_flags_horizontal = 3
 texture = ExtResource("25_s445j")
-expand_mode = 3
+expand_mode = 1
 stretch_mode = 5
 
-[node name="FOVSlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/FOV" unique_id=1768547499]
-custom_minimum_size = Vector2(200, 60)
+[node name="FOVSlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/FOV" unique_id=1768547499 node_paths=PackedStringArray("_readout")]
+custom_minimum_size = Vector2(220, 60)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -515,22 +565,28 @@ min_value = 50.0
 max_value = 110.0
 value = 50.0
 script = ExtResource("25_l2uj7")
+_readout = NodePath("../FOVNumber")
 
-[node name="FOVSliderNumber" type="Label" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/FOV" unique_id=1059771985]
+[node name="FOVNumber" type="Label" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/FOV" unique_id=1059771985]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
+theme_type_variation = &"SettingReadoutLabel"
+text = "xxx"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="CameraDistance" type="HBoxContainer" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions" unique_id=2044699645]
 layout_mode = 2
 
 [node name="CamDistanceIcon" type="TextureRect" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/CameraDistance" unique_id=1836024639]
+custom_minimum_size = Vector2(128, 60)
 layout_mode = 2
-size_flags_horizontal = 3
 texture = ExtResource("27_qmcbu")
-expand_mode = 3
+expand_mode = 1
 stretch_mode = 5
 
-[node name="CamDistanceSlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/CameraDistance" unique_id=918271903]
-custom_minimum_size = Vector2(200, 60)
+[node name="CamDistanceSlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/CameraDistance" unique_id=918271903 node_paths=PackedStringArray("_readout")]
+custom_minimum_size = Vector2(220, 60)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -540,9 +596,15 @@ max_value = 6.0
 step = 0.1
 value = 1.5
 script = ExtResource("27_shv1y")
+_readout = NodePath("../CamDistanceNumber")
 
 [node name="CamDistanceNumber" type="Label" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/CameraDistance" unique_id=2101679102]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
+theme_type_variation = &"SettingReadoutLabel"
+text = "x.x"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions" unique_id=1211820478]
 layout_mode = 2
@@ -550,22 +612,27 @@ layout_mode = 2
 [node name="MouseSensitivity" type="HBoxContainer" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions" unique_id=942196597]
 layout_mode = 2
 
-[node name="MouseSensitivityIcon" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/MouseSensitivity" unique_id=192685747 instance=ExtResource("28_7a06q")]
+[node name="Icons" type="HBoxContainer" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/MouseSensitivity" unique_id=1045905716]
+custom_minimum_size = Vector2(128, 60)
 layout_mode = 2
+alignment = 1
+
+[node name="MouseSensitivityIcon" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/MouseSensitivity/Icons" unique_id=192685747 instance=ExtResource("28_7a06q")]
+layout_mode = 2
+size_flags_horizontal = 1
 texture = ExtResource("13_6geaa")
 action = &"look_left"
 prefer_axis = true
 keyb_texture_override = ExtResource("29_7a06q")
 
-[node name="MouseSensitivityIcon2" type="TextureRect" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/MouseSensitivity" unique_id=1362566501]
+[node name="MouseSensitivityIcon2" type="TextureRect" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/MouseSensitivity/Icons" unique_id=1362566501]
 layout_mode = 2
-size_flags_horizontal = 3
 texture = ExtResource("30_4qpmk")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="MouseSensitivitySlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/MouseSensitivity" unique_id=1056038527]
-custom_minimum_size = Vector2(200, 60)
+[node name="MouseSensitivitySlider" type="HSlider" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/MouseSensitivity" unique_id=1056038527 node_paths=PackedStringArray("_readout")]
+custom_minimum_size = Vector2(220, 60)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -575,9 +642,15 @@ max_value = 1.0
 step = 0.01
 value = 0.05
 script = ExtResource("29_fbymy")
+_readout = NodePath("../MouseSensitivityNumber")
 
 [node name="MouseSensitivityNumber" type="Label" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/CameraOptions/MouseSensitivity" unique_id=1533446038]
+custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
+theme_type_variation = &"SettingReadoutLabel"
+text = "x.xx"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="HudOptions" type="VBoxContainer" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs" unique_id=1253832284]
 visible = false
