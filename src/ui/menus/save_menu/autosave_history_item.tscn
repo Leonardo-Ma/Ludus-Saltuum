@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dpwg5gj82mkkx" path="res://src/ui/menus/save_menu/autosave_history_item.gd" id="1_history"]
 [ext_resource type="Texture2D" uid="uid://bkg1s07hgwn6s" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/display.png" id="2_auto"]
 [ext_resource type="Texture2D" uid="uid://cqgd6g3oujuj" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/play.png" id="3_play"]
-[ext_resource type="Script" uid="uid://b7vbaifph2qh7" path="res://src/ui/menus/save_menu/play_button.gd" id="4_button"]
+[ext_resource type="Script" uid="uid://btijgca3wb05d" path="res://src/ui/shared/ui_button.gd" id="4_button"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
 content_margin_left = 5.0

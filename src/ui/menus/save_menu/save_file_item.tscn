@@ -7,8 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://bmdg7sc3tlyrv" path="res://src/icons/16x16/coins.png" id="3_auyt5"]
 [ext_resource type="Texture2D" uid="uid://cqgd6g3oujuj" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/play.png" id="5_06awo"]
 [ext_resource type="Texture2D" uid="uid://biqkiy2y3opd2" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/trash.png" id="6_06awo"]
-[ext_resource type="Script" uid="uid://b7vbaifph2qh7" path="res://src/ui/menus/save_menu/play_button.gd" id="8_53v2h"]
-[ext_resource type="Script" uid="uid://drev3m1qtoc8b" path="res://src/ui/menus/save_menu/delete_button.gd" id="10_ogn8n"]
+[ext_resource type="Script" uid="uid://btijgca3wb05d" path="res://src/ui/shared/ui_button.gd" id="8_53v2h"]
 [ext_resource type="Texture2D" uid="uid://cwf156qhijpke" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/10_editing/pencil.png" id="11_pencil"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_selection"]
@@ -263,4 +262,4 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_4v4yn")
 icon = ExtResource("6_06awo")
 icon_alignment = 1
 expand_icon = true
-script = ExtResource("10_ogn8n")
+script = ExtResource("8_53v2h")

@@ -1,7 +1,8 @@
-@abstract class_name UIButton
+class_name UIButton
 extends Button
 
 ## Base texture button for animation, sfx and more
+## Attach directly when owner handles pressed, extend only for reusable button behavior
 
 const POP_SOUNDS: Array[AudioStream] = [
 	preload("uid://bmmjv51rywjed"), # pop_1.wav
@@ -12,13 +13,10 @@ const POP_SOUNDS: Array[AudioStream] = [
 
 const HOVER_SOUND: AudioStream = preload("uid://cxb6ockccyuf0") # switch1.wav
 
-var _original_modulate: Color
 var _hover_tween: Tween
 
 
 func _ready() -> void:
-	_original_modulate = modulate
-
 	mouse_entered.connect(_on_focused)
 	focus_entered.connect(_on_focused)
 
@@ -37,11 +35,13 @@ func _on_pressed() -> void:
 
 
 ## Function to override instead of _ready
-@abstract func _button_ready() -> void
+func _button_ready() -> void:
+	pass
 
 
 ## Function to override instead of _on_pressed
-@abstract func _button_pressed() -> void
+func _button_pressed() -> void:
+	pass
 
 
 func _on_focused() -> void:
@@ -58,7 +58,6 @@ func _on_focused() -> void:
 
 	_hover_tween = create_tween()
 	_hover_tween.tween_property(self, "scale", Vector2(1.05, 1.05), 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_hover_tween.parallel().tween_property(self, "modulate", modulate, 0.1)
 
 
 func _on_exited() -> void:
@@ -69,4 +68,3 @@ func _on_exited() -> void:
 
 	_hover_tween = create_tween()
 	_hover_tween.tween_property(self, "scale", Vector2.ONE, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_hover_tween.parallel().tween_property(self, "modulate", modulate, 0.1)
