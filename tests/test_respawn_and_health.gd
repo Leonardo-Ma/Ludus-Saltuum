@@ -19,8 +19,7 @@ func run_tests() -> void:
 	await _test_health()
 	await _test_enemy_healthbars()
 
-	var music_state_changed: Callable = MusicCoordinator._on_game_state_changed
-	ApplicationStateManager.state_changed.disconnect(music_state_changed)
+	MusicController.set_direction_enabled(false)
 	MusicController.stop(0.0)
 
 	var world: Node3D = Node3D.new()
@@ -61,7 +60,7 @@ func run_tests() -> void:
 	checkpoint_ui.queue_free()
 	world.queue_free()
 	await get_tree().process_frame
-	ApplicationStateManager.state_changed.connect(music_state_changed)
+	MusicController.set_direction_enabled(true)
 
 
 func _test_health() -> void:

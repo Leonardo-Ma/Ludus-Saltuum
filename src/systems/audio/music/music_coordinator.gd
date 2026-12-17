@@ -1,14 +1,26 @@
+class_name MusicCoordinator
 extends Node
 
-## Coordinates music state with application state and resolved gameplay mode
+## Coordinates music state with application state and resolved gameplay mode [br]
+## Internal child of MusicController, reports resolved state instead of driving playback
+
+signal state_resolved(state: MusicController.MusicState)
 
 var _refresh_queued: bool = false
+var _enabled: bool = true
 
 
 func _ready() -> void:
 	ApplicationStateManager.state_changed.connect(_on_game_state_changed)
 	GameplayStateManager.gameplay_mode_changed.connect(_on_gameplay_mode_changed)
-	_refresh()
+	_queue_refresh()
+
+
+## Disabled direction ignores state changes until re-enabled, then resolves current state
+func set_enabled(enabled: bool) -> void:
+	_enabled = enabled
+	if enabled:
+		_queue_refresh()
 
 
 func _on_game_state_changed(_new_state: ApplicationStateManager.GameState, _previous_state: ApplicationStateManager.GameState) -> void:
@@ -29,8 +41,10 @@ func _queue_refresh() -> void:
 
 func _refresh() -> void:
 	_refresh_queued = false
+	if not _enabled:
+		return
 
-	MusicController.set_state(_resolve_state())
+	state_resolved.emit(_resolve_state())
 
 
 func _resolve_state() -> MusicController.MusicState:

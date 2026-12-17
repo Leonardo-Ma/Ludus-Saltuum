@@ -17,8 +17,7 @@ var _hitbox_point_result: PhysicsIntersectPointResult3D = PhysicsIntersectPointR
 
 
 func run_tests() -> void:
-	var music_state_changed: Callable = MusicCoordinator._on_game_state_changed
-	ApplicationStateManager.state_changed.disconnect(music_state_changed)
+	MusicController.set_direction_enabled(false)
 	MusicController.stop(0.0)
 	var was_paused: bool = get_tree().paused
 
@@ -79,7 +78,7 @@ func run_tests() -> void:
 	var projectile_hitbox: Hitbox = projectile.get_node("%Hitbox")
 	assert(projectile_hitbox.get_attributed_actor() == projectile, "Projectile lost its source when caster left in " + name)
 	projectile.queue_free()
-	ApplicationStateManager.state_changed.connect(music_state_changed)
+	MusicController.set_direction_enabled(true)
 	print("Melee combat test completed")
 
 

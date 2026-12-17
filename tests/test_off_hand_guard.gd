@@ -21,8 +21,7 @@ var _hit_results: Array[HitResult] = []
 
 
 func run_tests() -> void:
-	var music_state_changed: Callable = MusicCoordinator._on_game_state_changed
-	ApplicationStateManager.state_changed.disconnect(music_state_changed)
+	MusicController.set_direction_enabled(false)
 	MusicController.stop(0.0)
 	var was_paused: bool = get_tree().paused
 
@@ -67,7 +66,7 @@ func run_tests() -> void:
 	ApplicationStateManager.request_main_menu()
 	if not was_paused:
 		PauseManager.release_pause("gameplay")
-	ApplicationStateManager.state_changed.connect(music_state_changed)
+	MusicController.set_direction_enabled(true)
 	print("Off-hand guard test completed")
 
 

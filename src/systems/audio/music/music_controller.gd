@@ -27,11 +27,16 @@ var _staging_player: AudioStreamPlayer
 var _fade_tween: Tween
 var _crossfade_duration: float = 1.0
 
+var _coordinator: MusicCoordinator = MusicCoordinator.new()
+
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_current_player = _create_music_player()
 	_staging_player = _create_music_player()
+	_coordinator.name = "MusicCoordinator"
+	_coordinator.state_resolved.connect(set_state)
+	add_child(_coordinator, false, Node.INTERNAL_MODE_BACK)
 
 
 #region Public API
@@ -119,6 +124,11 @@ func stop(fade_duration: float = 1.0) -> void:
 	_fade_tween = create_tween()
 	_fade_tween.tween_property(_current_player, "volume_db", _MUTED_VOLUME_DB, fade_duration)
 	_fade_tween.tween_callback(_current_player.stop)
+
+
+## Disabling keeps current playback until explicit [method set_state] or [method stop]
+func set_direction_enabled(enabled: bool) -> void:
+	_coordinator.set_enabled(enabled)
 
 
 func set_crossfade_duration(duration: float) -> void:

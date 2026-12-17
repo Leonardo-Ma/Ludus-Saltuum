@@ -25,8 +25,7 @@ class ThumbnailCaptureProbe:
 
 
 func run_tests() -> void:
-	var music_state_changed: Callable = MusicCoordinator._on_game_state_changed
-	ApplicationStateManager.state_changed.disconnect(music_state_changed)
+	MusicController.set_direction_enabled(false)
 	MusicController.stop(0.0)
 
 	var world: Node = Node.new()
@@ -72,7 +71,7 @@ func run_tests() -> void:
 	ChunkManager.clear_level()
 	world.queue_free()
 	await get_tree().process_frame
-	ApplicationStateManager.state_changed.connect(music_state_changed)
+	MusicController.set_direction_enabled(true)
 
 
 func _test_thumbnail_capture_registration() -> void:
