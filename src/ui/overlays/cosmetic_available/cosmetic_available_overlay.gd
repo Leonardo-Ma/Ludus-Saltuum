@@ -11,7 +11,7 @@ var _cosmetics: CosmeticsController
 
 
 func _ready() -> void:
-	UIManager.hud_visibility_changed.connect(_on_hud_visibility_changed)
+	SettingsManager.hud_settings_changed.connect(_on_hud_settings_changed)
 
 
 func bind_cosmetics(cosmetics: CosmeticsController) -> void:
@@ -23,8 +23,8 @@ func bind_cosmetics(cosmetics: CosmeticsController) -> void:
 		_cosmetics.affordable_cosmetic_reminded.connect(_on_reminder)
 
 
-func _on_hud_visibility_changed(hud_visible: bool) -> void:
-	if not hud_visible:
+func _on_hud_settings_changed() -> void:
+	if not SettingsManager.settings.hud.hud_visible:
 		_dismiss()
 
 
@@ -35,7 +35,7 @@ func _dismiss() -> void:
 
 
 func _on_reminder() -> void:
-	if not UIManager.hud_visible:
+	if not SettingsManager.settings.hud.hud_visible:
 		return
 
 	if _tween != null:

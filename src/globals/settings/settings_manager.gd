@@ -152,6 +152,16 @@ func reset_to_default(section: SettingsSection = SettingsSection.NONE) -> void:
 #endregion
 
 
+#region HUD
+func set_hud_visible(visible: bool) -> void:
+	if settings.hud.hud_visible == visible:
+		return
+	settings.hud.hud_visible = visible
+	save()
+	hud_settings_changed.emit()
+#endregion
+
+
 #region Audio
 func set_audio_volume(bus: AudioManager.SoundBus, volume: float) -> void:
 	assert(AudioManager.BUS_NAMES.has(bus), "Invalid audio bus in " + name)

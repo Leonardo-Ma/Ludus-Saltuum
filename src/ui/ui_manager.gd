@@ -4,10 +4,6 @@ extends Node
 ## Registers UIView and forwards ApplicationStateManager signals to it
 ## https://refactoring.guru/design-patterns/mediator
 
-signal hud_visibility_changed(visible: bool)
-
-var hud_visible: bool = true
-
 var _ui: UIView
 
 
@@ -18,7 +14,6 @@ func _ready() -> void:
 func register_ui(ui: UIView) -> void:
 	assert(_ui == null, "UIManager: UIView already registered")
 	_ui = ui
-	hud_visible = SettingsManager.settings.hud.hud_visible
 
 	ApplicationStateManager.state_changed.connect(_on_game_state_changed)
 	ui.tree_exiting.connect(_unregister_ui, CONNECT_ONE_SHOT)
@@ -52,7 +47,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed("toggle_hud"):
-		set_hud_visible(not hud_visible)
+		SettingsManager.set_hud_visible(not SettingsManager.settings.hud.hud_visible)
 		_ui.get_viewport().set_input_as_handled()
 		return
 
@@ -83,14 +78,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 		_ui.get_viewport().set_input_as_handled()
 		return
-
-
-func set_hud_visible(visible: bool) -> void:
-	hud_visible = visible
-	SettingsManager.settings.hud.hud_visible = visible
-	SettingsManager.save()
-	hud_visibility_changed.emit(visible)
-	_ui.set_hud_visible(visible)
 
 
 func _on_game_state_changed(new_state: ApplicationStateManager.GameState, _previous_state: ApplicationStateManager.GameState) -> void:

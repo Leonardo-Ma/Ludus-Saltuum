@@ -28,6 +28,7 @@ func _ready() -> void:
 		)
 
 	present(ApplicationStateManager.get_current_state())
+	SettingsManager.hud_settings_changed.connect(_refresh_hud_visibility)
 	ControlledEntityEvents.controlled_entity_changed.connect(_on_controlled_entity_changed)
 	_on_controlled_entity_changed(ControlledEntityEvents.controlled_entity)
 
@@ -51,7 +52,7 @@ func present(state: ApplicationStateManager.GameState) -> void:
 	var is_playing: bool = state == ApplicationStateManager.GameState.PLAYING
 	_menus.show_screen(state)
 	set_process(_menus.visible)
-	_hud.visible = is_playing and UIManager.hud_visible
+	_hud.visible = is_playing and SettingsManager.settings.hud.hud_visible
 	_overlays.visible = is_playing
 	_popups.visible = is_playing
 
@@ -84,8 +85,8 @@ func is_text_keyboard_open() -> bool:
 	return _text_keyboard.is_open()
 
 
-func set_hud_visible(_hud_visible: bool) -> void:
-	_hud.visible = _hud_visible and ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING)
+func _refresh_hud_visibility() -> void:
+	_hud.visible = SettingsManager.settings.hud.hud_visible and ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING)
 #endregion
 
 

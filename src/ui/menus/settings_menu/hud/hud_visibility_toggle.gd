@@ -7,17 +7,16 @@ extends CheckButton
 
 func _ready() -> void:
 	assert(preview_hud != null, "HUDVisibilityToggle: preview_hud not assigned in " + name)
-	button_pressed = UIManager.hud_visible
-	preview_hud.visible = UIManager.hud_visible
+	_on_hud_settings_changed()
 	toggled.connect(_on_toggled)
-	UIManager.hud_visibility_changed.connect(_on_visibility_changed)
+	SettingsManager.hud_settings_changed.connect(_on_hud_settings_changed)
 
 
 func _on_toggled(toggled_on: bool) -> void:
-	UIManager.set_hud_visible(toggled_on)
-	preview_hud.visible = toggled_on
+	SettingsManager.set_hud_visible(toggled_on)
 
 
-func _on_visibility_changed(visibility: bool) -> void:
-	button_pressed = visibility
-	preview_hud.visible = visibility
+func _on_hud_settings_changed() -> void:
+	var hud_visible: bool = SettingsManager.settings.hud.hud_visible
+	set_pressed_no_signal(hud_visible)
+	preview_hud.visible = hud_visible

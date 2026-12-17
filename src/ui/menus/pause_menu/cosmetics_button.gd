@@ -22,7 +22,7 @@ func _button_ready() -> void:
 	_outline_style = _outline.get_theme_stylebox(&"panel") as StyleBoxFlat
 	ApplicationStateManager.gameplay_paused.connect(_on_gameplay_paused)
 	ApplicationStateManager.gameplay_resumed.connect(_stop_outline)
-	UIManager.hud_visibility_changed.connect(_on_hud_visibility_changed)
+	SettingsManager.hud_settings_changed.connect(_on_hud_settings_changed)
 
 
 func _button_pressed() -> void:
@@ -31,14 +31,14 @@ func _button_pressed() -> void:
 
 
 func _on_gameplay_paused() -> void:
-	if not UIManager.hud_visible or not is_instance_valid(_cosmetics) or not _cosmetics.consume_reminder():
+	if not SettingsManager.settings.hud.hud_visible or not is_instance_valid(_cosmetics) or not _cosmetics.consume_reminder():
 		return
 
 	_play_outline()
 
 
-func _on_hud_visibility_changed(hud_visible: bool) -> void:
-	if not hud_visible:
+func _on_hud_settings_changed() -> void:
+	if not SettingsManager.settings.hud.hud_visible:
 		_stop_outline()
 
 
