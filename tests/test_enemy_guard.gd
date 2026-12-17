@@ -22,10 +22,10 @@ func run_tests() -> void:
 	get_tree().paused = false
 	_test_serialized_odds()
 	_add_solid(Vector3(0.0, TEST_HEIGHT - 0.5, 0.0), Vector3(24.0, 1.0, 24.0))
-	var defender_definition: EnemyDefinition = BASE_DEFINITION.duplicate()
+	var defender_definition: EnemyDefinition = _without_parry_stun(BASE_DEFINITION)
 	defender_definition.guard_arc_degrees = 90.0
 	_defender = _spawn_enemy(Vector3(0.0, TEST_HEIGHT + 0.2, 0.0), defender_definition)
-	_shooter = _spawn_enemy(Vector3(0.0, TEST_HEIGHT + 0.2, 4.0), BASE_DEFINITION)
+	_shooter = _spawn_enemy(Vector3(0.0, TEST_HEIGHT + 0.2, 4.0), _without_parry_stun(BASE_DEFINITION))
 	var shooter_guard: EnemyGuardController = _shooter.get_node(^"%GuardController")
 	shooter_guard.configure_odds(0.0, 0.0, 0.0)
 	_shooter.remove_from_group(Groups.ENEMIES)
@@ -73,6 +73,14 @@ func _test_serialized_odds() -> void:
 	preview.definition = loaded
 	assert(preview._get_configuration_warnings().size() == 2, "Missing over-budget guard warnings in " + name)
 	preview.free()
+
+
+## Guard checks expect parried attackers to keep swinging, parry stun is covered by test_parry_stun
+func _without_parry_stun(definition: EnemyDefinition) -> EnemyDefinition:
+	var isolated: EnemyDefinition = definition.duplicate()
+	isolated.attack = definition.attack.duplicate()
+	isolated.attack.parried_status = null
+	return isolated
 
 
 func _spawn_enemy(position: Vector3, definition: EnemyDefinition) -> HumanoidEnemy:
