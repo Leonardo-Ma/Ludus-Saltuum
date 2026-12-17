@@ -2,7 +2,7 @@ class_name GamepadIconMap
 extends RefCounted
 
 ## Maps gamepad input events to icon textures
-## Views pass InputManager.device_changed values to swap the active map
+## Views pass InputDeviceManager.device_changed values to swap the active map
 ## Emits map_changed on device change
 
 signal map_changed
@@ -20,10 +20,10 @@ func get_icon_for_event(event: InputEvent) -> Texture2D:
 	return null
 
 
-func set_device(device: InputManager.Device) -> void:
+func set_device(device: InputDeviceManager.Device) -> void:
 	match device:
-		InputManager.Device.GAMEPAD_PLAYSTATION:
+		InputDeviceManager.Device.GAMEPAD_PLAYSTATION:
 			_gamepad_map = PlaystationMap.new()
-		InputManager.Device.GAMEPAD_XBOX, InputManager.Device.GAMEPAD_GENERIC:
+		InputDeviceManager.Device.GAMEPAD_XBOX, InputDeviceManager.Device.GAMEPAD_GENERIC:
 			_gamepad_map = XboxMap.new()
 	map_changed.emit()

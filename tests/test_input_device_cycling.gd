@@ -13,9 +13,9 @@ func run_tests() -> void:
 		ProjectSettings.get_setting_with_override("display/window/subwindows/embed_subwindows"),
 		"Enable Embed Subwindows in Project Settings to keep gamepad input within open dropdowns in " + name,
 	)
-	var keyboard_was_navigating: bool = InputManager._keyboard_navigating
+	var keyboard_was_navigating: bool = InputDeviceManager._keyboard_navigating
 	await _test_detection()
-	InputManager._keyboard_navigating = keyboard_was_navigating
+	InputDeviceManager._keyboard_navigating = keyboard_was_navigating
 	_test_mouse_input_dispatch()
 	print("Input device detection test completed")
 
@@ -56,22 +56,25 @@ func _test_ui() -> void:
 
 func _test_detection() -> void:
 	Input.joy_connection_changed.emit(TEST_JOYPAD, true)
-	InputManager._connected_gamepads[TEST_JOYPAD] = InputManager.Device.GAMEPAD_PLAYSTATION
+	InputDeviceManager._connected_gamepads[TEST_JOYPAD] = InputDeviceManager.Device.GAMEPAD_PLAYSTATION
 	Input.joy_connection_changed.emit(OTHER_JOYPAD, true)
 	_press_gamepad_button(TEST_JOYPAD)
 	_send_key(true)
 	_send_key(false)
 	await get_tree().process_frame
-	assert(InputManager.active_device == InputManager.Device.KEYBOARD_MOUSE, "Earlier queued gamepad input overrode newer keyboard input in " + name)
+	assert(
+		InputDeviceManager.active_device == InputDeviceManager.Device.KEYBOARD_MOUSE,
+		"Earlier queued gamepad input overrode newer keyboard input in " + name,
+	)
 
 	_send_key(true)
 	_press_gamepad_button(TEST_JOYPAD)
 	_send_key(true, true)
 	_send_key(false)
-	InputManager._input(InputEventMouseMotion.new())
+	InputDeviceManager._input(InputEventMouseMotion.new())
 	await get_tree().process_frame
 	assert(
-		InputManager.active_device == InputManager.Device.GAMEPAD_PLAYSTATION,
+		InputDeviceManager.active_device == InputDeviceManager.Device.GAMEPAD_PLAYSTATION,
 		"Gamepad did not take over by next frame after incidental events in " + name,
 	)
 	await _test_ui()
@@ -80,18 +83,18 @@ func _test_detection() -> void:
 	Input.joy_connection_changed.emit(OTHER_JOYPAD, false)
 	await get_tree().process_frame
 	assert(
-		InputManager.active_device == InputManager.Device.GAMEPAD_PLAYSTATION,
+		InputDeviceManager.active_device == InputDeviceManager.Device.GAMEPAD_PLAYSTATION,
 		"Disconnected pending gamepad displaced connected device in " + name,
 	)
 
 	Input.joy_connection_changed.emit(OTHER_JOYPAD, true)
 	Input.joy_connection_changed.emit(TEST_JOYPAD, false)
-	assert(InputManager.active_device == InputManager.Device.KEYBOARD_MOUSE, "Active device stayed on unplugged controller in " + name)
+	assert(InputDeviceManager.active_device == InputDeviceManager.Device.KEYBOARD_MOUSE, "Active device stayed on unplugged controller in " + name)
 
 	_press_gamepad_button(OTHER_JOYPAD)
 	Input.joy_connection_changed.emit(OTHER_JOYPAD, false)
 	await get_tree().process_frame
-	assert(InputManager.active_device == InputManager.Device.KEYBOARD_MOUSE, "Queued detection restored disconnected device in " + name)
+	assert(InputDeviceManager.active_device == InputDeviceManager.Device.KEYBOARD_MOUSE, "Queued detection restored disconnected device in " + name)
 
 
 func _send_key(pressed: bool, echo: bool = false) -> void:

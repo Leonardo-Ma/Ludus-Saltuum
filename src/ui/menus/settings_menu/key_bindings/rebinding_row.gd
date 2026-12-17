@@ -39,9 +39,9 @@ func setup(action: StringName) -> void:
 	)
 	_gamepad_icon_map.map_changed.connect(_refresh_gamepad)
 	InputBindingManager.binding_changed.connect(_on_binding_changed)
-	InputManager.device_changed.connect(_on_device_changed)
+	InputDeviceManager.device_changed.connect(_on_device_changed)
 	_refresh_icon()
-	_on_device_changed(InputManager.active_device)
+	_on_device_changed(InputDeviceManager.active_device)
 
 
 ## Exposes actions that reveal this row when focused
@@ -80,13 +80,13 @@ func _on_binding_changed(action: StringName) -> void:
 		_refresh_icon()
 
 
-func _on_device_changed(device: InputManager.Device) -> void:
+func _on_device_changed(device: InputDeviceManager.Device) -> void:
 	_update_gamepad_visibility()
 	_gamepad_icon_map.set_device(device)
 
 
 func _update_gamepad_visibility() -> void:
-	_gamepad_icons.visible = InputManager.is_gamepad_active()
+	_gamepad_icons.visible = InputDeviceManager.is_gamepad_active()
 
 
 func _refresh_icon() -> void:
@@ -117,7 +117,7 @@ func _refresh_gamepad() -> void:
 	for index: int in icons.size():
 		var icon: TextureRect = icons[index]
 
-		if index >= textures.size() or not InputManager.is_gamepad_active():
+		if index >= textures.size() or not InputDeviceManager.is_gamepad_active():
 			icon.visible = false
 			icon.texture = null
 			continue

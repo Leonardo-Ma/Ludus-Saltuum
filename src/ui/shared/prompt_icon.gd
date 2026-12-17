@@ -28,9 +28,9 @@ var _gamepad_icon_map: GamepadIconMap = GamepadIconMap.new()
 
 func _ready() -> void:
 	_gamepad_icon_map.map_changed.connect(refresh)
-	InputManager.device_changed.connect(_on_device_changed)
+	InputDeviceManager.device_changed.connect(_on_device_changed)
 	InputBindingManager.binding_changed.connect(_on_binding_changed)
-	_on_device_changed(InputManager.active_device)
+	_on_device_changed(InputDeviceManager.active_device)
 
 
 func _on_binding_changed(changed_action: StringName) -> void:
@@ -50,9 +50,9 @@ func refresh() -> void:
 func _is_device_allowed() -> bool:
 	match device_filter:
 		DeviceFilter.KEYBOARD_MOUSE:
-			return not InputManager.is_gamepad_active()
+			return not InputDeviceManager.is_gamepad_active()
 		DeviceFilter.GAMEPAD:
-			return InputManager.is_gamepad_active()
+			return InputDeviceManager.is_gamepad_active()
 	return true
 
 
@@ -62,7 +62,7 @@ func _resolve() -> Texture2D:
 
 	var events: Array[InputEvent] = InputMap.action_get_events(action)
 
-	if InputManager.is_gamepad_active():
+	if InputDeviceManager.is_gamepad_active():
 		return _resolve_gamepad(events)
 
 	return _resolve_keyboard(events)
@@ -111,5 +111,5 @@ func _resolve_keyboard(events: Array[InputEvent]) -> Texture2D:
 	return KeyboardIconMap.get_mouse_motion_icon(action)
 
 
-func _on_device_changed(device: InputManager.Device) -> void:
+func _on_device_changed(device: InputDeviceManager.Device) -> void:
 	_gamepad_icon_map.set_device(device)

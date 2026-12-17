@@ -8,7 +8,7 @@ extends Node
 
 func _ready() -> void:
 	button.visibility_changed.connect(_on_parent_visibility_changed)
-	InputManager.device_changed.connect(_on_device_changed)
+	InputDeviceManager.device_changed.connect(_on_device_changed)
 
 	if button.is_visible_in_tree():
 		await _grab_focus_if_available()
@@ -18,12 +18,12 @@ func _on_parent_visibility_changed() -> void:
 	if not button.is_visible_in_tree():
 		return
 
-	if InputManager.is_focus_navigation_active():
+	if InputDeviceManager.is_focus_navigation_active():
 		await _grab_focus_if_available()
 
 
-func _on_device_changed(device: InputManager.Device) -> void:
-	if device == InputManager.Device.KEYBOARD_MOUSE:
+func _on_device_changed(device: InputDeviceManager.Device) -> void:
+	if device == InputDeviceManager.Device.KEYBOARD_MOUSE:
 		return
 
 	if not button.is_visible_in_tree() or get_viewport().gui_get_focus_owner() != null:

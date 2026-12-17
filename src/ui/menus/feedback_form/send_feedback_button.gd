@@ -96,7 +96,7 @@ func _gather_analytics() -> Dictionary[String, String]:
 	if playtime_minutes > 0.0:
 		feedback_props["playtime_minutes"] = str(playtime_minutes)
 
-	var input_device: String = str(InputManager.active_device)
+	var input_device: String = str(InputDeviceManager.active_device)
 	feedback_props["input_device"] = input_device
 
 	var platform: String = OS.get_name().to_lower()
