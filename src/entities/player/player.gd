@@ -49,7 +49,7 @@ func _child_ready() -> void:
 	_lifecycle.disabling.connect(_movement.clear_knockback)
 	_lifecycle.reviving.connect(_movement.clear_knockback)
 	# Death animation owns scale until revive restores it
-	var size: PlayerSizeController = %PlayerSizeController
+	var size: BodySizeController = %BodySizeController
 	_lifecycle.dying.connect(size.suspend)
 	_lifecycle.revived.connect(size.resume)
 	appearance.initialize()

@@ -54,6 +54,7 @@ data = PackedVector3Array(0.8002, 0.0436, 1.2142999, 0.8002, 0, 1.2271999, 0.669
 [sub_resource type="Resource" id="Resource_route_speed_boost"]
 script = ExtResource("28_status_collectible")
 status_effect = ExtResource("29_speed_status")
+override_duration = true
 duration = 18.0
 
 [node name="37JupiterOutpost" type="Node3D" unique_id=370000001]

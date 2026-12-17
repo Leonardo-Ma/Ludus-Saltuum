@@ -1,90 +1,101 @@
 class_name ActiveStatusEffect
 extends RefCounted
 
-## Owns runtime state for one active status effect instance
+## Owns runtime state for one active status effect instance [br]
+## Times are GameplayClock seconds, infinite instances end at INF
 
-signal expired(active_status: ActiveStatusEffect)
+var handle: int
+var effect: StatusEffect
+var stacks: int = 1
+var start_time: float
+var end_time: float
+## Last scheduled tick, advanced by tick_interval instead of now so frame timing never drifts schedule
+var last_tick_time: float
+var source_id: int
+## Innate statuses (passives) are always infinite and survive clears
+var is_innate: bool
+## False once removed, so late callbacks in same frame are ignored
+var is_active: bool = true
+## StatsComponent group, 0 when effect has no modifiers
+var modifier_handle: int = 0
 
-var status: StatusEffect
-var target: AggressiveEntity
-## Runtime classification
-var type: StatusEffect.StatusType
-## Runtime tags, initialized from status.tags
-var tags: Array[StringName] = []
-var current_stacks: int = 1
-var remaining_time: float
+var remaining_time: float:
+	get:
+		if is_infinite():
+			return INF
+		return maxf(end_time - GameplayClock.now(), 0.0)
+
 ## Full timer span, including extensions, for progress display
-var total_duration: float
-var tick_timer: float
-var duration: float
-var stack_mode: StatusEffect.StackMode
-var max_stacks: int
-var tick_interval: float
-var _expired: bool = false
+var total_duration: float:
+	get:
+		if is_infinite():
+			return INF
+		return end_time - start_time
 
 
-func _init(
-	_status: StatusEffect,
-	_target: AggressiveEntity,
-	_duration: float,
-	_stack_mode: StatusEffect.StackMode,
-	_max_stacks: int,
-	_tick_interval: float,
-) -> void:
-	status = _status
-	target = _target
-	type = _status.type
-	tags = _status.tags
-	duration = _duration
-	stack_mode = _stack_mode
-	max_stacks = _max_stacks
-	tick_interval = _tick_interval
-	remaining_time = _duration
-	total_duration = _duration
-	tick_timer = _tick_interval
-	status.on_apply(self)
-
-
-func process_time(delta: float) -> void:
-	if _expired:
-		return
-
-	if tick_interval > 0.0:
-		tick_timer -= delta
-		while tick_timer <= 0.0 and not _expired:
-			status.on_tick(self, tick_interval)
-			tick_timer += tick_interval
-
-	if not is_infinite():
-		remaining_time -= delta
-		if remaining_time <= 0.0:
-			expired.emit(self)
-
-
-func handle_reapplication() -> void:
-	match stack_mode:
-		StatusEffect.StackMode.STACK:
-			if current_stacks < max_stacks:
-				current_stacks += 1
-		StatusEffect.StackMode.REPLACE:
-			remaining_time = duration
-			total_duration = duration
-			tick_timer = tick_interval
-		StatusEffect.StackMode.ADD_DURATION:
-			if not is_infinite():
-				remaining_time += duration
-				total_duration += duration
-		StatusEffect.StackMode.NONE:
-			pass
-
-
-func remove() -> void:
-	if _expired:
-		return
-
-	_expired = true
-	status.on_remove(self)
+func _init(instance_handle: int, spec: StatusSpec, now: float, innate: bool) -> void:
+	handle = instance_handle
+	effect = spec.effect
+	source_id = spec.source_id
+	is_innate = innate
+	start_time = now
+	end_time = INF if innate or spec.duration_policy == StatusEffect.DurationPolicy.INFINITE else now + spec.duration
+	last_tick_time = now
 
 
 func is_infinite() -> bool:
-	return duration < 0.0
+	return is_inf(end_time)
+
+
+## First tick happens one interval after application
+func is_tick_due(limit: float) -> bool:
+	if effect.tick_interval <= 0.0:
+		return false
+	var elapsed: float = limit - last_tick_time
+	return elapsed > effect.tick_interval or is_equal_approx(elapsed, effect.tick_interval)
+
+
+## Follows stacking rules of existing effect, returns whether anything changed [br]
+## Tick schedule is never reset, so repeated applications cannot starve ticks [br]
+## Innate instances ignore reapplication, so temporary stacks or sources never survive clears
+func reapply(spec: StatusSpec, now: float) -> bool:
+	if is_innate or effect.stack_mode == StatusEffect.StackMode.NONE:
+		return false
+
+	var previous_stacks: int = stacks
+	var previous_start_time: float = start_time
+	var previous_end_time: float = end_time
+	var previous_source_id: int = source_id
+	match effect.stack_mode:
+		StatusEffect.StackMode.STACK:
+			stacks = mini(stacks + 1, effect.max_stacks)
+			_refresh_duration(spec, now)
+		StatusEffect.StackMode.REPLACE:
+			_refresh_duration(spec, now)
+		StatusEffect.StackMode.ADD_DURATION:
+			_extend_duration(spec)
+	source_id = spec.source_id
+	return (stacks != previous_stacks or start_time != previous_start_time or end_time != previous_end_time or source_id != previous_source_id)
+
+
+## Infinite instances (innate included) never become finite [br]
+## Applications ending no later than current end change nothing, so progress display never resets for same end time
+func _refresh_duration(spec: StatusSpec, now: float) -> void:
+	if is_infinite():
+		return
+	if spec.duration_policy == StatusEffect.DurationPolicy.INFINITE:
+		end_time = INF
+		return
+	if now + spec.duration <= end_time:
+		return
+	start_time = now
+	end_time = now + spec.duration
+
+
+func _extend_duration(spec: StatusSpec) -> void:
+	if is_infinite():
+		return
+	if spec.duration_policy == StatusEffect.DurationPolicy.INFINITE:
+		end_time = INF
+		return
+	end_time += spec.duration

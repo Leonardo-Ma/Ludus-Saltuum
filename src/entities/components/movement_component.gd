@@ -10,15 +10,13 @@ signal knockback_started
 signal knockback_finished
 
 @export var movement: Movement
+## Final speed and jump values, base values come from movement
+@export var stats: StatsComponent
 
 var movement_enabled: bool = true
 
 ## Runtime bonuses and multipliers
-var speed_bonus: float = 0.0
-var speed_multiplier: float = 1.0
 var gravity_multiplier: float = 1.0
-var jump_bonus: float = 0.0
-var jump_multiplier: float = 1.0
 ## Applied to gravity only while falling
 var fall_gravity_multiplier: float = 1.0
 
@@ -40,15 +38,17 @@ var _knockback_velocity: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	assert(movement != null, "Movement missing for " + owner.name)
+	stats.set_base_value(StatModifier.Stat.MOVE_SPEED, movement.speed)
+	stats.set_base_value(StatModifier.Stat.JUMP_VELOCITY, movement.jump_velocity)
 	_child_ready()
 
 
 func get_speed() -> float:
-	return (movement.speed + speed_bonus) * speed_multiplier
+	return stats.get_value(StatModifier.Stat.MOVE_SPEED)
 
 
 func get_jump_velocity() -> float:
-	return (movement.jump_velocity + jump_bonus) * jump_multiplier
+	return stats.get_value(StatModifier.Stat.JUMP_VELOCITY)
 
 
 ## Executed by entity's _physics_process

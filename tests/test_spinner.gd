@@ -5,7 +5,7 @@ extends ProjectTest
 const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const DECK_SCENE: PackedScene = preload("uid://bbk6p2lpx40ke") # platform_6x6x1_blue.fbx
 const SPINNER_SCENE: PackedScene = preload("uid://deyytrtdkgh3v") # spinner_hazard.tscn
-const SHRINK: ChangeSizeStatus = preload("uid://b86rvjt6lasya") # shrink.tres
+const SHRINK: StatusEffect = preload("uid://b86rvjt6lasya") # shrink.tres
 const START_POSITION: Vector3 = Vector3(-2.75, 0.04, -2.75)
 
 
@@ -56,9 +56,11 @@ func run_tests() -> void:
 	area.monitoring = false
 	player.global_position = START_POSITION
 	player.velocity = Vector3.ZERO
-	var shrunk_scale: Vector3 = player.scale * SHRINK.scale_factor
-	player.status_manager.apply_status(SHRINK)
-	await get_tree().create_timer(PlayerSizeController.RESIZE_DURATION, false).timeout
+	var base_scale: Vector3 = player.scale
+	player.status_manager.apply_status(StatusSpec.new(SHRINK))
+	var stats: StatsComponent = player.get_node(^"%StatsComponent")
+	var shrunk_scale: Vector3 = base_scale * stats.get_value(StatModifier.Stat.BODY_SCALE)
+	await get_tree().create_timer(BodySizeController.RESIZE_DURATION, false).timeout
 	await _wait_for_physics(2)
 	assert(player.scale.is_equal_approx(shrunk_scale), "Player did not finish shrinking in " + name)
 	await _test_arm_collision(player, area)

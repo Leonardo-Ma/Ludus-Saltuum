@@ -180,8 +180,9 @@ func _test_repeated_chunk_exit(player: PlayerEntity) -> void:
 	var chunk: LevelChunk = ChunkManager.get_active_chunks()[0]
 	var economy: EconomyController = player.get_node(^"%EconomyController")
 	var starting_score: int = economy.score
-	var status: SpeedBoostStatus = SpeedBoostStatus.new()
-	player.status_manager.apply_status(status)
+	var status: StatusEffect = StatusEffect.new()
+	status.id = &"test_temporary"
+	player.status_manager.apply_status(StatusSpec.new(status))
 	chunk.exit_trigger.body_entered.emit(player)
 	var completion_score: int = economy.score
 	assert(
@@ -190,7 +191,7 @@ func _test_repeated_chunk_exit(player: PlayerEntity) -> void:
 	)
 	assert(player.status_manager.get_active_statuses().is_empty(), "First chunk exit retained temporary status in " + name)
 
-	player.status_manager.apply_status(status)
+	player.status_manager.apply_status(StatusSpec.new(status))
 	chunk.exit_trigger.body_entered.emit(player)
 	assert(player.status_manager.get_active_statuses().is_empty(), "Repeated chunk exit retained temporary status in " + name)
 	assert(economy.score == completion_score, "Repeated chunk exit awarded score again in " + name)

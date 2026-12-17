@@ -1,10 +1,24 @@
-[gd_resource type="Resource" script_class="JumpBoostStatus" format=3 uid="uid://c83km0rbkiout"]
+[gd_resource type="Resource" script_class="StatusEffect" format=3 uid="uid://c83km0rbkiout"]
 
-[ext_resource type="Script" uid="uid://bm1gkgun5gr70" path="res://src/entities/components/stat_modifier/status_effects/jump_boost_status.gd" id="1_f1lja"]
+[ext_resource type="Script" uid="uid://4kg3gj68gqnt" path="res://src/entities/components/stat_modifier/status_effect.gd" id="1_f1lja"]
 [ext_resource type="Texture2D" uid="uid://01223baevlix" path="res://src/icons/16x16/jump.png" id="2_hud_icon"]
+[ext_resource type="Script" uid="uid://bgte87j0mb2qf" path="res://src/entities/components/stats/stat_modifier.gd" id="3_modifier"]
+[ext_resource type="Script" uid="uid://j3xl7nf8ey5s" path="res://src/entities/components/stat_modifier/status_cue.gd" id="4_cue"]
+
+[sub_resource type="Resource" id="Resource_cue"]
+script = ExtResource("4_cue")
+trail_color = Color(0.6, 0.35, 0.95, 0.8)
+
+[sub_resource type="Resource" id="Resource_jump_velocity"]
+script = ExtResource("3_modifier")
+stat = 1
+value = 5.0
 
 [resource]
 script = ExtResource("1_f1lja")
+id = &"jump_up"
 type = 0
+modifiers = Array[ExtResource("3_modifier")]([SubResource("Resource_jump_velocity")])
 hud_icon = ExtResource("2_hud_icon")
-metadata/_custom_type_script = "uid://sx06xo701l0n"
+cue = SubResource("Resource_cue")
+metadata/_custom_type_script = "uid://4kg3gj68gqnt"

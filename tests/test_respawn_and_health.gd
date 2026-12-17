@@ -5,7 +5,7 @@ extends ProjectTest
 const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const CAR_SCENE: PackedScene = preload("uid://c3c0sejgavc7h") # car.tscn
 const BOUNDARY_SCENE: PackedScene = preload("uid://cf5ku6le2d84s") # floor_level_boundary.tscn
-const SHRINK: ChangeSizeStatus = preload("uid://b86rvjt6lasya") # shrink.tres
+const SHRINK: StatusEffect = preload("uid://b86rvjt6lasya") # shrink.tres
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const ENEMY_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
 const BARBARIAN_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
@@ -292,9 +292,11 @@ func _test_shrunk_player_falls(player: PlayerEntity, boundary: Area3D) -> void:
 		player.global_position = destination
 		player.velocity = Vector3.ZERO
 		player.set_physics_process(false)
-		player.status_manager.apply_status(SHRINK)
-		await _wait(PlayerSizeController.RESIZE_DURATION + 0.1)
-		assert(player.scale.is_equal_approx(base_scale * SHRINK.scale_factor), "Player did not finish shrinking in " + name)
+		player.status_manager.apply_status(StatusSpec.new(SHRINK))
+		var stats: StatsComponent = player.get_node(^"%StatsComponent")
+		var shrunk_scale: Vector3 = base_scale * stats.get_value(StatModifier.Stat.BODY_SCALE)
+		await _wait(BodySizeController.RESIZE_DURATION + 0.1)
+		assert(player.scale.is_equal_approx(shrunk_scale), "Player did not finish shrinking in " + name)
 		assert(recovery_delays.size() == attempt, "Shrink above fall plane started recovery in " + name)
 		var health_before_fall: int = player.health.current_health
 

@@ -40,13 +40,15 @@ func run_tests() -> void:
 	second_economy.add_score(50)
 	second_economy.add_gold(8)
 
+	var extending_buff: StatusEffect = SPEED_BUFF.duplicate()
+	extending_buff.stack_mode = StatusEffect.StackMode.ADD_DURATION
 	var pickup: StatusCollectible = StatusCollectible.new()
-	pickup.status_effect = SPEED_BUFF
-	pickup.stack_mode = StatusEffect.StackMode.ADD_DURATION
-	pickup.tick_interval = 0.0
+	pickup.status_effect = extending_buff
 	pickup.apply_effect(first)
 	var active_buff: ActiveStatusEffect = first.status_manager.get_active_statuses()[0]
-	active_buff.process_time(2.0)
+	# Simulates 2 seconds already elapsed
+	active_buff.start_time -= 2.0
+	active_buff.end_time -= 2.0
 
 	PossessionManager.set_controlled_player(first)
 	var ui: UIView = UI_SCENE.instantiate()
@@ -106,10 +108,12 @@ func run_tests() -> void:
 	)
 	assert(hud.skills_panel.visible, "New player's skills did not update HUD in " + name)
 	assert(hud.player_healthbar.value == second.health.current_health, "New player's health did not update HUD in " + name)
-	second.status_manager.apply_status(SPEED_BUFF, 5.0, StatusEffect.StackMode.REPLACE, 1, 0.0)
+	var second_spec: StatusSpec = StatusSpec.new(SPEED_BUFF)
+	second_spec.override_duration(5.0)
+	second.status_manager.apply_status(second_spec)
 	assert(buff_slot.visible and is_zero_approx(buff_progress.value), "Direct status application did not update HUD in " + name)
 	var second_buff: ActiveStatusEffect = second.status_manager.get_active_statuses()[0]
-	second_buff.process_time(5.0)
+	second.status_manager.update_timers(second_buff.end_time)
 	assert(not buff_slot.visible, "Expired buff stayed visible in " + name)
 
 	_test_cosmetics(ui, second_economy)

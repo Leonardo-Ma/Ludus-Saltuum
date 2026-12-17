@@ -36,7 +36,7 @@
 [ext_resource type="Script" uid="uid://5or2vf5kpdix" path="res://src/entities/player/components/vehicle_rider.gd" id="32_vehiclerider"]
 [ext_resource type="Script" uid="uid://grgmrh5nfxle" path="res://src/entities/player/components/cosmetics_controller.gd" id="32_xm7nl"]
 [ext_resource type="Script" uid="uid://bkp1xy01pk8yn" path="res://src/entities/player/components/portal_controller.gd" id="33_portalcontroller"]
-[ext_resource type="Script" uid="uid://dlfu7gaxbvwqw" path="res://src/entities/player/components/player_size_controller.gd" id="34_sizecontroller"]
+[ext_resource type="Script" uid="uid://b2sr3j5p33whd" path="res://src/entities/components/body_size_controller.gd" id="34_sizecontroller"]
 [ext_resource type="Resource" uid="uid://ci1uuquxq5oi" path="res://src/entities/animation/resources/profiles/player_animation_profile.tres" id="36_oyxv6"]
 [ext_resource type="Script" uid="uid://dy5dgrr8j1a32" path="res://src/entities/animation/core/player_animation_bridge.gd" id="37_l2t0n"]
 [ext_resource type="Script" uid="uid://btuyxkleak0qc" path="res://src/entities/components/entity_lifecycle_controller.gd" id="38_ts1rd"]
@@ -54,6 +54,7 @@
 [ext_resource type="Script" uid="uid://p7nksncfrnax" path="res://src/entities/components/combat/health_component.gd" id="health_component"]
 [ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="melee_controller"]
 [ext_resource type="Script" uid="uid://b6jx60d5y0uqa" path="res://src/entities/components/off_hand_visual.gd" id="off_hand_visual"]
+[ext_resource type="Script" uid="uid://cgcxia1ne707h" path="res://src/entities/components/stats/stats_component.gd" id="stats_component"]
 [ext_resource type="Script" uid="uid://0qabyveq1ul1" path="res://src/entities/components/weapon_controller.gd" id="weapon_controller"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_wjvoe"]
@@ -652,15 +653,18 @@ fov = 37.8493
 
 [node name="Controls" type="Node" parent="." unique_id=634230869]
 
-[node name="PlayerMovementComponent" type="Node3D" parent="Controls" unique_id=1813678786 node_paths=PackedStringArray("camera")]
+[node name="PlayerMovementComponent" type="Node3D" parent="Controls" unique_id=1813678786 node_paths=PackedStringArray("camera", "stats")]
 unique_name_in_owner = true
 script = ExtResource("8_ebec5")
 camera = NodePath("../../CamRoot")
 movement = SubResource("Resource_3j5rn")
+stats = NodePath("../../Lifecycle/StatsComponent")
 
-[node name="PlayerSizeController" type="Node" parent="Controls" unique_id=1987654323]
+[node name="BodySizeController" type="Node" parent="Controls" unique_id=1987654323 node_paths=PackedStringArray("body", "stats")]
 unique_name_in_owner = true
 script = ExtResource("34_sizecontroller")
+body = NodePath("../..")
+stats = NodePath("../../Lifecycle/StatsComponent")
 
 [node name="InputController" type="Node" parent="Controls" unique_id=1804300917]
 unique_name_in_owner = true
@@ -742,9 +746,10 @@ script = ExtResource("combat_noise_emitter")
 
 [node name="Presentation" type="Node" parent="." unique_id=1598503833]
 
-[node name="VFXController" type="Node" parent="Presentation" unique_id=476175254]
+[node name="VFXController" type="Node" parent="Presentation" unique_id=476175254 node_paths=PackedStringArray("status_manager")]
 unique_name_in_owner = true
 script = ExtResource("31_gxh5t")
+status_manager = NodePath("../../Lifecycle/StatusManager")
 
 [node name="EntityDamageFeedback" type="Node" parent="Presentation" unique_id=1979702343 node_paths=PackedStringArray("weapon_visual", "off_hand_visual")]
 unique_name_in_owner = true
@@ -820,9 +825,14 @@ script = ExtResource("41_y8r58")
 unique_name_in_owner = true
 script = ExtResource("42_8dxlo")
 
-[node name="StatusManager" type="Node" parent="Lifecycle" unique_id=972557881]
+[node name="StatusManager" type="Node" parent="Lifecycle" unique_id=972557881 node_paths=PackedStringArray("stats")]
 unique_name_in_owner = true
 script = ExtResource("19_s033l")
+stats = NodePath("../StatsComponent")
+
+[node name="StatsComponent" type="Node" parent="Lifecycle" unique_id=1739201846]
+unique_name_in_owner = true
+script = ExtResource("stats_component")
 
 [node name="Hitbox" type="Area3D" parent="." unique_id=58706734]
 unique_name_in_owner = true

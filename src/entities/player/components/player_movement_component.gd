@@ -26,6 +26,11 @@ var traversal_active: bool:
 
 var _traversal_owner: Node
 var _was_on_floor: bool = false
+var _crouch_modifiers: Array[StatModifier] = [
+	StatModifier.create(StatModifier.Stat.MOVE_SPEED, StatModifier.Operation.MULTIPLY, CROUCH_SPEED_MULTIPLIER),
+]
+## StatsComponent group while crouching, 0 when standing
+var _crouch_modifier_handle: int = 0
 
 @onready var _player: PlayerEntity = owner
 
@@ -180,5 +185,9 @@ func _set_crouching(active: bool) -> void:
 	if is_crouching == active:
 		return
 	is_crouching = active
-	speed_multiplier *= CROUCH_SPEED_MULTIPLIER if active else 1.0 / CROUCH_SPEED_MULTIPLIER
+	if active:
+		_crouch_modifier_handle = stats.add_modifier_group(_crouch_modifiers, 1)
+	else:
+		stats.remove_modifier_group(_crouch_modifier_handle)
+		_crouch_modifier_handle = 0
 	crouch_toggled.emit(active)

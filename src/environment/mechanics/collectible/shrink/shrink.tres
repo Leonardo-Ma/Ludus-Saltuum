@@ -1,12 +1,31 @@
-[gd_resource type="Resource" script_class="ChangeSizeStatus" format=3 uid="uid://b86rvjt6lasya"]
+[gd_resource type="Resource" script_class="StatusEffect" format=3 uid="uid://b86rvjt6lasya"]
 
-[ext_resource type="Script" uid="uid://c4ugtconyjoou" path="res://src/entities/components/stat_modifier/status_effects/change_size_status.gd" id="1_ggejc"]
+[ext_resource type="Script" uid="uid://4kg3gj68gqnt" path="res://src/entities/components/stat_modifier/status_effect.gd" id="1_ggejc"]
 [ext_resource type="Texture2D" uid="uid://ba8mk8t0mx82y" path="res://src/icons/16x16/potion.png" id="2_hud_icon"]
+[ext_resource type="Script" uid="uid://bgte87j0mb2qf" path="res://src/entities/components/stats/stat_modifier.gd" id="3_modifier"]
+
+[sub_resource type="Resource" id="Resource_body_scale"]
+script = ExtResource("3_modifier")
+stat = 2
+operation = 2
+value = 0.1
+
+[sub_resource type="Resource" id="Resource_move_speed"]
+script = ExtResource("3_modifier")
+operation = 2
+value = 0.4
+
+[sub_resource type="Resource" id="Resource_jump_velocity"]
+script = ExtResource("3_modifier")
+stat = 1
+operation = 2
+value = 0.6
 
 [resource]
 script = ExtResource("1_ggejc")
-scale_factor = 0.1
-speed_multiplier = 0.4
-jump_multiplier = 0.6
+id = &"shrink"
+modifiers = Array[ExtResource("3_modifier")]([SubResource("Resource_body_scale"), SubResource("Resource_move_speed"), SubResource("Resource_jump_velocity")])
+tags = Array[int]([0])
+cancels_tags = Array[int]([0])
 hud_icon = ExtResource("2_hud_icon")
-metadata/_custom_type_script = "uid://c4ugtconyjoou"
+metadata/_custom_type_script = "uid://4kg3gj68gqnt"

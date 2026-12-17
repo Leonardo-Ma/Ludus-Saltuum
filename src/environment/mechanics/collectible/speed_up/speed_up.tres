@@ -1,11 +1,23 @@
-[gd_resource type="Resource" script_class="SpeedBoostStatus" format=3 uid="uid://62y38laatth2"]
+[gd_resource type="Resource" script_class="StatusEffect" format=3 uid="uid://62y38laatth2"]
 
-[ext_resource type="Script" uid="uid://sx06xo701l0n" path="res://src/entities/components/stat_modifier/status_effects/speed_boost_status.gd" id="1_4vc1q"]
+[ext_resource type="Script" uid="uid://4kg3gj68gqnt" path="res://src/entities/components/stat_modifier/status_effect.gd" id="1_4vc1q"]
 [ext_resource type="Texture2D" uid="uid://ckymx5j2we16r" path="res://src/icons/16x16/arrow_speed.png" id="2_hud_icon"]
+[ext_resource type="Script" uid="uid://bgte87j0mb2qf" path="res://src/entities/components/stats/stat_modifier.gd" id="3_modifier"]
+[ext_resource type="Script" uid="uid://j3xl7nf8ey5s" path="res://src/entities/components/stat_modifier/status_cue.gd" id="4_cue"]
+
+[sub_resource type="Resource" id="Resource_cue"]
+script = ExtResource("4_cue")
+trail_color = Color(0.3, 0.6, 1, 0.8)
+
+[sub_resource type="Resource" id="Resource_move_speed"]
+script = ExtResource("3_modifier")
+value = 3.8
 
 [resource]
 script = ExtResource("1_4vc1q")
-bonus_speed = 3.8
+id = &"speed_up"
 type = 0
+modifiers = Array[ExtResource("3_modifier")]([SubResource("Resource_move_speed")])
 hud_icon = ExtResource("2_hud_icon")
-metadata/_custom_type_script = "uid://sx06xo701l0n"
+cue = SubResource("Resource_cue")
+metadata/_custom_type_script = "uid://4kg3gj68gqnt"

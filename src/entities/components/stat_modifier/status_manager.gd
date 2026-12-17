@@ -2,8 +2,17 @@
 class_name StatusManager
 extends Node
 
+## Owns active statuses of one entity and registers their stat modifiers [br]
+## Every mutation goes through public calls here, statuses_changed fires once per outermost call [br]
+## Observers are notified before effect hooks run, so nested changes from hooks keep observer order
+
 signal statuses_changed
-signal status_removed(status_id: StringName)
+signal status_added(active_status: ActiveStatusEffect)
+## Stacks, duration or source changed by reapplication
+signal status_changed(active_status: ActiveStatusEffect)
+signal status_removed(active_status: ActiveStatusEffect, reason: StatusEffect.RemovalReason)
+
+@export var stats: StatsComponent
 
 @export_category("Statuses")
 ## Statuses that are permanent/innate (like passives or racial bonuses)
@@ -11,93 +20,241 @@ signal status_removed(status_id: StringName)
 ## Statuses applied at startup that remain until removed or cleared with temporary statuses
 @export var initial_statuses: Array[StatusEffect] = []
 
-var _active_statuses: Dictionary[StringName, ActiveStatusEffect] = { }
+## Keyed by handle, insertion order is application order
+var _active_statuses: Dictionary[int, ActiveStatusEffect] = { }
+var _next_handle: int = 1
+var _mutation_depth: int = 0
+var _has_pending_change: bool = false
 
-var _target: AggressiveEntity
 
-
+#region Startup
+## Applied in own _ready, so stats include startup statuses once owner is ready [br]
+## Siblings earlier in tree still read values without them in their own _ready
 func _ready() -> void:
-	_target = get_owner() as AggressiveEntity
-	assert(_target != null, "StatusManager target is not AggressiveEntity: " + self.name)
-	# Effects reach into owner components, so startup statuses wait until whole owner scene is ready
-	assert(not _target.is_node_ready(), "Owner already ready, startup statuses would never apply in " + name)
-	_target.ready.connect(_apply_startup_statuses, CONNECT_ONE_SHOT)
-
-
-func _apply_startup_statuses() -> void:
+	_begin_mutation()
 	for status: StatusEffect in permanent_statuses:
-		if status:
-			assert(
-				status.resource_path.get_extension() == "tres",
-				"status " + name + " must be external .tres attached, not edited in editor inspector",
-			)
-			apply_status(status)
+		_apply_startup_status(status, true)
 	for status: StatusEffect in initial_statuses:
-		if status:
-			assert(
-				status.resource_path.get_extension() == "tres",
-				"status " + name + " must be external .tres attached, not edited in editor inspector",
-			)
-			apply_status(status)
+		_apply_startup_status(status, false)
+	_end_mutation()
+	_update_processing()
 
 
-func _process(delta: float) -> void:
-	assert(_target, "StatusManager target missing in " + name)
+func _apply_startup_status(status: StatusEffect, innate: bool) -> void:
+	if status == null:
+		return
+	assert(status.resource_path.get_extension() == "tres", "status " + name + " must be external .tres attached, not edited in editor inspector")
+	var spec: StatusSpec = StatusSpec.new(status)
+	spec.make_infinite()
+	_apply(spec, innate)
+#endregion
+
+
+#region Application
+## Starts status or reapplies it following stack mode of active instance
+func apply_status(spec: StatusSpec) -> void:
+	_begin_mutation()
+	_apply(spec, false)
+	_end_mutation()
+
+
+func _apply(spec: StatusSpec, innate: bool) -> void:
+	_assert_valid_spec(spec)
+	var now: float = GameplayClock.now()
+	var existing: ActiveStatusEffect = _find_stackable(spec)
+	if existing == null:
+		_cancel_conflicting(spec.effect)
+		# on_remove hooks of cancelled statuses may have started same status meanwhile
+		existing = _find_stackable(spec)
+	if existing != null:
+		_reapply(existing, spec, now)
+		return
+
+	var active: ActiveStatusEffect = ActiveStatusEffect.new(_next_handle, spec, now, innate)
+	_next_handle += 1
+	_active_statuses[active.handle] = active
+	if not active.effect.modifiers.is_empty():
+		active.modifier_handle = stats.add_modifier_group(active.effect.modifiers, active.stacks)
+	_has_pending_change = true
+	status_added.emit(active)
+	# Observer may have removed it, on_apply after on_remove would never be undone
+	if active.is_active:
+		active.effect.on_apply(active, self)
+
+
+func _reapply(active: ActiveStatusEffect, spec: StatusSpec, now: float) -> void:
+	var previous_stacks: int = active.stacks
+	if not active.reapply(spec, now):
+		return
+	if active.modifier_handle != 0 and active.stacks != previous_stacks:
+		stats.update_modifier_group(active.modifier_handle, active.stacks)
+	_has_pending_change = true
+	status_changed.emit(active)
+
+
+## PER_TARGET shares one instance per id, PER_SOURCE one per id and source
+func _find_stackable(spec: StatusSpec) -> ActiveStatusEffect:
 	for active: ActiveStatusEffect in _active_statuses.values():
-		active.process_time(delta)
+		if active.effect.id != spec.effect.id:
+			continue
+		assert(
+			active.effect == spec.effect,
+			"Statuses " + active.effect.resource_path + " and " + spec.effect.resource_path + " share id " + spec.effect.id + " in " + name,
+		)
+		if active.effect.stacking_scope == StatusEffect.StackingScope.PER_TARGET or active.source_id == spec.source_id:
+			return active
+	return null
 
 
+## Other sources of same status are never cancelled by its own tags
+func _cancel_conflicting(effect: StatusEffect) -> void:
+	if effect.cancels_tags.is_empty():
+		return
+	_remove_where(
+		func(active: ActiveStatusEffect) -> bool:
+			return active.effect.id != effect.id and _has_any_tag(active, effect.cancels_tags),
+		StatusEffect.RemovalReason.CANCELLED,
+	)
+
+
+func _assert_valid_spec(spec: StatusSpec) -> void:
+	assert(spec.effect != null, "Status spec without effect in " + name)
+	var effect: StatusEffect = spec.effect
+	assert(not effect.id.is_empty(), "Status " + effect.resource_path + " missing id in " + name)
+	assert(
+		spec.duration_policy == StatusEffect.DurationPolicy.INFINITE or spec.duration > 0.0,
+		"Status " + effect.id + " applied with non-positive duration in " + name,
+	)
+	assert(effect.max_stacks >= 1, "Status " + effect.id + " max_stacks below 1 in " + name)
+	assert(
+		is_zero_approx(effect.tick_interval) or effect.tick_interval >= StatusEffect.MIN_TICK_INTERVAL,
+		"Status " + effect.id + " tick_interval below minimum in " + name,
+	)
+#endregion
+
+
+#region Removal
+## Ignores instances already removed earlier in same frame (hooks, expiry...)
+func remove_status(active: ActiveStatusEffect, reason: StatusEffect.RemovalReason = StatusEffect.RemovalReason.REMOVED) -> void:
+	if not active.is_active:
+		return
+	assert(_active_statuses.get(active.handle) == active, "Status " + active.effect.id + " belongs to another manager than " + name)
+	_begin_mutation()
+	active.is_active = false
+	_active_statuses.erase(active.handle)
+	if active.modifier_handle != 0:
+		stats.remove_modifier_group(active.modifier_handle)
+		active.modifier_handle = 0
+	_has_pending_change = true
+	status_removed.emit(active, reason)
+	active.effect.on_remove(active, self, reason)
+	_end_mutation()
+
+
+## Innate statuses are never removed by tag
+func remove_statuses_with_tags(tags: Array[StatusEffect.Tag], reason: StatusEffect.RemovalReason = StatusEffect.RemovalReason.CANCELLED) -> void:
+	_remove_where(
+		func(active: ActiveStatusEffect) -> bool:
+			return _has_any_tag(active, tags),
+		reason,
+	)
+
+
+## Keeps innate statuses, initial statuses stay cleared
+func clear_temporary_statuses() -> void:
+	_remove_where(
+		func(_active: ActiveStatusEffect) -> bool:
+			return true,
+		StatusEffect.RemovalReason.CLEARED,
+	)
+
+
+## [param predicate] never sees innate statuses
+func _remove_where(predicate: Callable, reason: StatusEffect.RemovalReason) -> void:
+	_begin_mutation()
+	for active: ActiveStatusEffect in _active_statuses.values():
+		if active.is_active and not active.is_innate and predicate.call(active):
+			remove_status(active, reason)
+	_end_mutation()
+
+
+func _has_any_tag(active: ActiveStatusEffect, tags: Array[StatusEffect.Tag]) -> bool:
+	for tag: StatusEffect.Tag in tags:
+		if active.effect.tags.has(tag):
+			return true
+	return false
+#endregion
+
+
+#region Timing
+func _physics_process(_delta: float) -> void:
+	update_timers(GameplayClock.now())
+
+
+## Runs due ticks, then expiries, up to [param now] [br]
+## Driven by physics step, public for deterministic stepping (tests, future server tick...)
+func update_timers(now: float) -> void:
+	_begin_mutation()
+	for active: ActiveStatusEffect in _active_statuses.values():
+		_update_instance_timers(active, now)
+		# Hook removed this manager from tree, remaining work belongs to new owner state
+		if not is_inside_tree():
+			break
+	_end_mutation()
+
+
+## Ticks due at expiry run before removal, limit follows end_time changed by hooks
+func _update_instance_timers(active: ActiveStatusEffect, now: float) -> void:
+	while active.is_active and active.is_tick_due(minf(now, active.end_time)):
+		active.last_tick_time += active.effect.tick_interval
+		active.effect.on_tick(active, self)
+		if not is_inside_tree():
+			return
+	if active.is_active and now >= active.end_time:
+		remove_status(active, StatusEffect.RemovalReason.EXPIRED)
+
+
+## Physics step only runs while some status can tick or expire
+func _update_processing() -> void:
+	var needs_timers: bool = _active_statuses.values().any(
+		func(active: ActiveStatusEffect) -> bool:
+			return not active.is_infinite() or active.effect.tick_interval > 0.0,
+	)
+	set_physics_process(needs_timers)
+#endregion
+
+
+#region Change notification
+func _begin_mutation() -> void:
+	_mutation_depth += 1
+
+
+func _end_mutation() -> void:
+	_mutation_depth -= 1
+	if _mutation_depth > 0 or not _has_pending_change:
+		return
+	_has_pending_change = false
+	_update_processing()
+	statuses_changed.emit()
+#endregion
+
+
+#region Queries
 ## Current effects in application order for status displays and other consumers
 func get_active_statuses() -> Array[ActiveStatusEffect]:
 	return _active_statuses.values()
 
 
-func apply_status(
-	status: StatusEffect,
-	duration: float = -1.0,
-	stack_mode: StatusEffect.StackMode = StatusEffect.StackMode.REPLACE,
-	max_stacks: int = 1,
-	tick_interval: float = 1.0,
-) -> void:
-	# Same ID from different resource (shrink over gigantify) replaces instead of refreshing
-	if _active_statuses.has(status.get_id()) and _active_statuses[status.get_id()].status != status:
-		remove_status(status.get_id())
-
-	if _active_statuses.has(status.get_id()):
-		var active_status: ActiveStatusEffect = _active_statuses[status.get_id()]
-		active_status.duration = duration
-		active_status.stack_mode = stack_mode
-		active_status.max_stacks = max_stacks
-		active_status.tick_interval = tick_interval
-		active_status.handle_reapplication()
-	else:
-		var new_active: ActiveStatusEffect = ActiveStatusEffect.new(status, _target, duration, stack_mode, max_stacks, tick_interval)
-		new_active.expired.connect(_on_status_expired)
-		_active_statuses[status.get_id()] = new_active
-
-	statuses_changed.emit()
+func has_active_effect(id: StringName) -> bool:
+	return _active_statuses.values().any(
+		func(active: ActiveStatusEffect) -> bool:
+			return active.effect.id == id,
+	)
 
 
-func remove_status(status_id: StringName) -> void:
-	if _active_statuses.has(status_id):
-		var active: ActiveStatusEffect = _active_statuses[status_id]
-		active.expired.disconnect(_on_status_expired)
-		active.remove()
-		_active_statuses.erase(status_id)
-		status_removed.emit(status_id)
-		statuses_changed.emit()
-
-
-func _on_status_expired(active_status: ActiveStatusEffect) -> void:
-	remove_status(active_status.status.get_id())
-
-
-func clear_temporary_statuses() -> void:
-	var keys_to_remove: Array[StringName] = []
-	for key: StringName in _active_statuses:
-		var active: ActiveStatusEffect = _active_statuses[key]
-		if active.status not in permanent_statuses:
-			keys_to_remove.append(key)
-
-	for key: StringName in keys_to_remove:
-		remove_status(key)
+func has_status_tag(tag: StatusEffect.Tag) -> bool:
+	return _active_statuses.values().any(
+		func(active: ActiveStatusEffect) -> bool:
+			return active.effect.tags.has(tag),
+	)
+#endregion

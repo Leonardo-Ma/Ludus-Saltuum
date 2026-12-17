@@ -35,6 +35,7 @@
 [ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="melee_controller"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
 [ext_resource type="Script" uid="uid://dm8nwmbpvtayk" path="res://src/entities/components/combat/projectile_attack_component.gd" id="projectile_attack"]
+[ext_resource type="Script" uid="uid://cgcxia1ne707h" path="res://src/entities/components/stats/stats_component.gd" id="stats_component"]
 [ext_resource type="Script" uid="uid://0qabyveq1ul1" path="res://src/entities/components/weapon_controller.gd" id="weapon_controller"]
 [ext_resource type="Script" uid="uid://btb03md4oot7n" path="res://src/ui/hud/healthbar/world_healthbar.gd" id="world_healthbar"]
 
@@ -189,9 +190,10 @@ script = ExtResource("18_qurdx")
 unique_name_in_owner = true
 script = ExtResource("projectile_attack")
 
-[node name="NPCMovementController" type="Node3D" parent="Components" unique_id=1768493993]
+[node name="NPCMovementController" type="Node3D" parent="Components" unique_id=1768493993 node_paths=PackedStringArray("stats")]
 unique_name_in_owner = true
 script = ExtResource("19_nw04b")
+stats = NodePath("../../Status/StatsComponent")
 
 [node name="WeaponController" type="Node" parent="Components" unique_id=1903887241]
 unique_name_in_owner = true
@@ -205,9 +207,10 @@ apply_weapon_attack_rate = false
 unique_name_in_owner = true
 script = ExtResource("18_h6n62")
 
-[node name="VFXController" type="Node" parent="Controllers" unique_id=92317038]
+[node name="VFXController" type="Node" parent="Controllers" unique_id=92317038 node_paths=PackedStringArray("status_manager")]
 unique_name_in_owner = true
 script = ExtResource("22_ju7vx")
+status_manager = NodePath("../../Status/StatusManager")
 
 [node name="PerceptionSystem" type="Node" parent="Controllers" unique_id=1183982017]
 unique_name_in_owner = true
@@ -272,9 +275,14 @@ debug_enabled = true
 
 [node name="Status" type="Node" parent="." unique_id=295181189]
 
-[node name="StatusManager" type="Node" parent="Status" unique_id=1436513430]
+[node name="StatusManager" type="Node" parent="Status" unique_id=1436513430 node_paths=PackedStringArray("stats")]
 unique_name_in_owner = true
 script = ExtResource("23_o0y4x")
+stats = NodePath("../StatsComponent")
+
+[node name="StatsComponent" type="Node" parent="Status" unique_id=1739201847]
+unique_name_in_owner = true
+script = ExtResource("stats_component")
 
 [node name="HealthbarBillboard" type="Sprite3D" parent="." unique_id=1786106663 node_paths=PackedStringArray("healthbar")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)

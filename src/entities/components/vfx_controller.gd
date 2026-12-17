@@ -4,10 +4,21 @@ extends Node
 
 ## Manages entity afterimages and particle effects
 
+## Source of status trails
+@export var status_manager: StatusManager
+
 var _feather_particles: GPUParticles3D
 var _trails: Dictionary[StringName, GPUParticles3D] = { }
 
-@onready var entity: CharacterBody3D = owner as CharacterBody3D
+@onready var entity: CharacterBody3D = owner
+
+
+func _ready() -> void:
+	# Trails are children of entity, which cannot take children while setting up its own
+	if entity.is_node_ready():
+		_bind_status_cues()
+	else:
+		entity.ready.connect(_bind_status_cues, CONNECT_ONE_SHOT)
 
 
 #region Ghost Trails
@@ -129,4 +140,28 @@ func _create_trail(color: Color, rise_acceleration: float) -> GPUParticles3D:
 	particles.draw_pass_1 = quad
 
 	return particles
+#endregion
+
+
+#region Status Cues
+## Snapshot first, so statuses applied before binding still show their trail
+func _bind_status_cues() -> void:
+	for active: ActiveStatusEffect in status_manager.get_active_statuses():
+		_on_status_added(active)
+	status_manager.status_added.connect(_on_status_added)
+	status_manager.status_removed.connect(_on_status_removed)
+
+
+func _on_status_added(active: ActiveStatusEffect) -> void:
+	var cue: StatusCue = active.effect.cue
+	if cue != null:
+		set_trail(active.effect.id, true, cue.trail_color)
+
+
+## Another source may still keep same status active
+func _on_status_removed(active: ActiveStatusEffect, _reason: StatusEffect.RemovalReason) -> void:
+	var cue: StatusCue = active.effect.cue
+	if cue == null:
+		return
+	set_trail(active.effect.id, status_manager.has_active_effect(active.effect.id), cue.trail_color)
 #endregion

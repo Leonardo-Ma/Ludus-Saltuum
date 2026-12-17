@@ -27,6 +27,7 @@
 [ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="25_melee_controller"]
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
+[ext_resource type="Script" uid="uid://cgcxia1ne707h" path="res://src/entities/components/stats/stats_component.gd" id="stats_component"]
 
 [sub_resource type="Resource" id="VisualConfig"]
 script = ExtResource("4_visual_config")
@@ -114,14 +115,20 @@ unique_name_in_owner = true
 script = ExtResource("7_attack")
 attack = ExtResource("8_attack_stats")
 
-[node name="NPCMovementController" type="Node3D" parent="Components" unique_id=199462117]
+[node name="NPCMovementController" type="Node3D" parent="Components" unique_id=199462117 node_paths=PackedStringArray("stats")]
 unique_name_in_owner = true
 script = ExtResource("9_movement")
 movement = SubResource("Movement")
+stats = NodePath("../StatsComponent")
 
-[node name="StatusManager" type="Node" parent="Components" unique_id=199462118]
+[node name="StatusManager" type="Node" parent="Components" unique_id=199462118 node_paths=PackedStringArray("stats")]
 unique_name_in_owner = true
 script = ExtResource("20_status")
+stats = NodePath("../StatsComponent")
+
+[node name="StatsComponent" type="Node" parent="Components" unique_id=1739201848]
+unique_name_in_owner = true
+script = ExtResource("stats_component")
 
 [node name="Controllers" type="Node" parent="." unique_id=199462119]
 
