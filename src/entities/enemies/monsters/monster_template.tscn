@@ -28,6 +28,7 @@
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
 [ext_resource type="Script" uid="uid://cgcxia1ne707h" path="res://src/entities/components/stats/stats_component.gd" id="stats_component"]
+[ext_resource type="Script" uid="uid://cpusxg43clwxv" path="res://src/entities/components/vfx_controller.gd" id="vfx_controller"]
 
 [sub_resource type="Resource" id="VisualConfig"]
 script = ExtResource("4_visual_config")
@@ -144,9 +145,10 @@ script = ExtResource("12_perception")
 unique_name_in_owner = true
 script = ExtResource("13_lifecycle")
 
-[node name="EntityDamageFeedback" type="Node" parent="Controllers" unique_id=199462123]
+[node name="EntityDamageFeedback" type="Node" parent="Controllers" unique_id=199462123 node_paths=PackedStringArray("status_manager")]
 unique_name_in_owner = true
 script = ExtResource("14_damage_feedback")
+status_manager = NodePath("../../Components/StatusManager")
 
 [node name="EntityCombatAudio" type="Node" parent="Controllers" unique_id=199462124]
 unique_name_in_owner = true
@@ -168,6 +170,12 @@ script = ExtResource("18_animation_bridge")
 unique_name_in_owner = true
 script = ExtResource("25_melee_controller")
 ground_shape = NodePath("../../Hitbox/CollisionShape3D")
+
+[node name="VFXController" type="Node" parent="Controllers" unique_id=1843127501 node_paths=PackedStringArray("status_manager", "overhead_anchor")]
+unique_name_in_owner = true
+script = ExtResource("vfx_controller")
+status_manager = NodePath("../../Components/StatusManager")
+overhead_anchor = NodePath("../../OverheadAnchor")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=199462127]
 unique_name_in_owner = true
@@ -220,3 +228,6 @@ offset_top = 1.0
 offset_right = -1.0
 offset_bottom = -1.0
 initial_health_source = NodePath("../../../Components/HealthComponent")
+
+[node name="OverheadAnchor" type="Marker3D" parent="." unique_id=1843127502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)

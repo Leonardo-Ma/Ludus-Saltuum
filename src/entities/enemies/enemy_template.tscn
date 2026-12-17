@@ -207,10 +207,11 @@ apply_weapon_attack_rate = false
 unique_name_in_owner = true
 script = ExtResource("18_h6n62")
 
-[node name="VFXController" type="Node" parent="Controllers" unique_id=92317038 node_paths=PackedStringArray("status_manager")]
+[node name="VFXController" type="Node" parent="Controllers" unique_id=92317038 node_paths=PackedStringArray("status_manager", "overhead_anchor")]
 unique_name_in_owner = true
 script = ExtResource("22_ju7vx")
 status_manager = NodePath("../../Status/StatusManager")
+overhead_anchor = NodePath("../../OverheadAnchor")
 
 [node name="PerceptionSystem" type="Node" parent="Controllers" unique_id=1183982017]
 unique_name_in_owner = true
@@ -220,10 +221,11 @@ script = ExtResource("20_tbbw0")
 unique_name_in_owner = true
 script = ExtResource("21_5h4r3")
 
-[node name="EntityDamageFeedback" type="Node" parent="Controllers" unique_id=1755163676 node_paths=PackedStringArray("weapon_visual")]
+[node name="EntityDamageFeedback" type="Node" parent="Controllers" unique_id=1755163676 node_paths=PackedStringArray("weapon_visual", "status_manager")]
 unique_name_in_owner = true
 script = ExtResource("22_n1si8")
 weapon_visual = NodePath("../../Visual/WeaponVisual")
+status_manager = NodePath("../../Status/StatusManager")
 
 [node name="EntityCombatAudio" type="Node" parent="Controllers" unique_id=645684150]
 unique_name_in_owner = true
@@ -338,6 +340,9 @@ health = NodePath("../Components/HealthComponent")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox" unique_id=621494799]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0.548, 0)
 shape = SubResource("CylinderShape3D_aulef")
+
+[node name="OverheadAnchor" type="Marker3D" parent="." unique_id=1843127503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
 
 [editable path="Visual"]
 [editable path="GuardCue"]

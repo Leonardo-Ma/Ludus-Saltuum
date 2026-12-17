@@ -57,3 +57,6 @@ target_position = Vector3(0, -8, 0)
 
 [node name="HealthbarBillboard" parent="." index="9" unique_id=199462132]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+
+[node name="OverheadAnchor" parent="." unique_id=1843127502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.93, 0)

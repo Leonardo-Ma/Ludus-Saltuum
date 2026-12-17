@@ -125,18 +125,18 @@ _data = {
 
 [node name="Slime" unique_id=199462111 instance=ExtResource("1_monster")]
 
-[node name="CollisionShape3D" parent="." index="0" unique_id=199462112]
+[node name="CollisionShape3D" parent="." index="1" unique_id=199462112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 shape = SubResource("BodyShape")
 
-[node name="AnimationTree" parent="." index="1" unique_id=199462113]
+[node name="AnimationTree" parent="." index="2" unique_id=199462113]
 root_node = NodePath("%Visual")
 tree_root = SubResource("AnimationTree")
 
-[node name="AnimationController" parent="Controllers" parent_id_path=PackedInt32Array(199462119) index="5" unique_id=199462125]
+[node name="AnimationController" parent="Controllers" parent_id_path=PackedInt32Array(199462119) index="6" unique_id=199462125]
 profile = ExtResource("3_profile")
 
-[node name="NavigationAgent3D" parent="." index="4" unique_id=199462127]
+[node name="NavigationAgent3D" parent="." index="5" unique_id=199462127]
 radius = 0.43
 
 [node name="CollisionShape3D" parent="Hitbox" parent_id_path=PackedInt32Array(199462128) index="0" unique_id=199462129]
@@ -147,14 +147,17 @@ shape = SubResource("StrikeShape")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
 shape = SubResource("HurtShape")
 
-[node name="HealthbarBillboard" parent="." index="7" unique_id=199462132]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
-
 [node name="Visual" parent="." index="8" unique_id=199462136 instance=ExtResource("2_visual")]
 unique_name_in_owner = true
 transform = Transform3D(0, 0, -0.32, 0, 0.32, 0, 0.32, 0, 0, 0, 0, 0)
 
 [node name="AnimationPlayer" parent="Visual" index="1" unique_id=2053082296]
 libraries/melee_cues = SubResource("MeleeCues")
+
+[node name="HealthbarBillboard" parent="." index="9" unique_id=199462132]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+
+[node name="OverheadAnchor" parent="." index="10" unique_id=1843127502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.37, 0)
 
 [editable path="Visual"]

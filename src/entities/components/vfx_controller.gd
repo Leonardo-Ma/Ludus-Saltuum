@@ -4,11 +4,15 @@ extends Node
 
 ## Manages entity afterimages and particle effects
 
-## Source of status trails
+## Source of status trails and overhead cues
 @export var status_manager: StatusManager
+## Optional parent of overhead status cues
+@export var overhead_anchor: Marker3D
 
 var _feather_particles: GPUParticles3D
 var _trails: Dictionary[StringName, GPUParticles3D] = { }
+## Keyed by scene, so different statuses sharing scene show one instance
+var _overhead_cues: Dictionary[PackedScene, Node3D] = { }
 
 @onready var entity: CharacterBody3D = owner
 
@@ -154,8 +158,14 @@ func _bind_status_cues() -> void:
 
 func _on_status_added(active: ActiveStatusEffect) -> void:
 	var cue: StatusCue = active.effect.cue
-	if cue != null:
+	if cue == null:
+		return
+	if cue.trail_color.a > 0.0:
 		set_trail(active.effect.id, true, cue.trail_color)
+	if cue.overhead_scene != null and overhead_anchor != null and not _overhead_cues.has(cue.overhead_scene):
+		var overhead: Node3D = cue.overhead_scene.instantiate()
+		overhead_anchor.add_child(overhead)
+		_overhead_cues[cue.overhead_scene] = overhead
 
 
 ## Another source may still keep same status active
@@ -163,5 +173,19 @@ func _on_status_removed(active: ActiveStatusEffect, _reason: StatusEffect.Remova
 	var cue: StatusCue = active.effect.cue
 	if cue == null:
 		return
-	set_trail(active.effect.id, status_manager.has_active_effect(active.effect.id), cue.trail_color)
+	if cue.trail_color.a > 0.0:
+		set_trail(active.effect.id, status_manager.has_active_effect(active.effect.id), cue.trail_color)
+	if cue.overhead_scene != null and _overhead_cues.has(cue.overhead_scene) and not _is_overhead_scene_in_use(cue.overhead_scene):
+		var overhead: Node3D = _overhead_cues[cue.overhead_scene]
+		_overhead_cues.erase(cue.overhead_scene)
+		# Teardown may have freed anchor children first
+		if is_instance_valid(overhead):
+			overhead.queue_free()
+
+
+func _is_overhead_scene_in_use(scene: PackedScene) -> bool:
+	return status_manager.get_active_statuses().any(
+		func(other: ActiveStatusEffect) -> bool:
+			return other.effect.cue != null and other.effect.cue.overhead_scene == scene,
+	)
 #endregion

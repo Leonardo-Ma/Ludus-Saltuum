@@ -2,7 +2,7 @@
 class_name EntityDamageFeedback
 extends Node
 
-## Hit flash, heal pulse and size change blink through material overlay on all meshes of body
+## Hit flash, heal pulse, size change blink and status cue flash through material overlay on all meshes of body
 
 const DAMAGE_FLASH_COLOR: Color = Color(1.0, 1.0, 1.0, 0.5)
 const DAMAGE_FLASH_DURATION: float = 0.2
@@ -18,6 +18,8 @@ const SIZE_BLINK_LINGER: float = 1.0
 ## Optional source of equipped mesh changes
 @export var weapon_visual: WeaponVisual
 @export var off_hand_visual: OffHandVisual
+## Optional source of status cue flashes
+@export var status_manager: StatusManager
 
 @onready var _entity: CharacterBody3D = owner
 @onready var _visual: Node3D = %Visual
@@ -53,6 +55,8 @@ func initialize() -> void:
 	_health.died.connect(_kill_tween)
 	_hurtbox.hit_resolved.connect(_on_hit_resolved)
 	_health.health_changed.connect(_on_health_changed)
+	if status_manager:
+		status_manager.status_added.connect(_on_status_added)
 
 
 ## Call after meshes were swapped so damage overlay covers new meshes
@@ -77,23 +81,34 @@ func play_size_change_blink(resize_duration: float) -> void:
 func _on_hit_resolved(result: HitResult) -> void:
 	if result.outcome != HitResult.Outcome.HIT:
 		return
-	_kill_tween()
-	_material.albedo_color = DAMAGE_FLASH_COLOR
 	if _health.current_health <= 0:
+		_kill_tween()
+		_material.albedo_color = DAMAGE_FLASH_COLOR
 		return
-	_tween = create_tween()
-	_tween.tween_property(_material, "albedo_color:a", 0.0, DAMAGE_FLASH_DURATION).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_play_flash(DAMAGE_FLASH_COLOR, DAMAGE_FLASH_DURATION, Tween.TRANS_CUBIC, Tween.EASE_OUT)
 
 
 func _on_health_changed(new_health: int) -> void:
 	if new_health > _prev_health:
-		_kill_tween()
 		# Flash green on heal (pulse)
-		_material.albedo_color = HEAL_FLASH_COLOR
-		_tween = create_tween()
-		_tween.tween_property(_material, "albedo_color:a", 0.0, HEAL_FLASH_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_play_flash(HEAL_FLASH_COLOR, HEAL_FLASH_DURATION, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 
 	_prev_health = new_health
+
+
+func _on_status_added(active: ActiveStatusEffect) -> void:
+	var cue: StatusCue = active.effect.cue
+	if _health.current_health <= 0 or cue == null or cue.flash_color.a <= 0.0:
+		return
+	_play_flash(cue.flash_color, cue.flash_duration, Tween.TRANS_SINE, Tween.EASE_OUT)
+
+
+## Shows [param color] at once, then fades it out over [param duration]
+func _play_flash(color: Color, duration: float, transition: Tween.TransitionType, easing: Tween.EaseType) -> void:
+	_kill_tween()
+	_material.albedo_color = color
+	_tween = create_tween()
+	_tween.tween_property(_material, "albedo_color:a", 0.0, duration).set_trans(transition).set_ease(easing)
 
 
 func _kill_tween() -> void:
