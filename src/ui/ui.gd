@@ -4,6 +4,9 @@ extends CanvasLayer
 
 ## View controller UI scene root. Implements View of MVC
 ## Registers itself to UIManager
+## Child order defines layering back to front (Gameplay, Menus, Transitions, Popups, Notifications, Diagnostics, TextKeyboard)
+## z_index stays 0 so drawing and input picking agree
+## Only GrayscaleOverlay leaves that order: own CanvasLayer (layer 100) tints every tier above
 
 const MENU_SCROLL_MAX_SPEED: float = 1000.0
 const MENU_SCROLL_EXPONENT: float = 2.0
@@ -13,6 +16,7 @@ var _player: PlayerEntity
 @onready var _menus: MenusView = %Menus
 @onready var _hud: HUDView = %HUD
 @onready var _overlays: OverlaysView = %Overlays
+@onready var _environment_fade: EnvironmentFadeOverlay = %EnvironmentFade
 @onready var _popups: PopupsManager = %Popups
 @onready var _debug: DebugView = %DebugInterface
 @onready var _text_keyboard: TextKeyboard = %TextKeyboard
@@ -20,12 +24,6 @@ var _player: PlayerEntity
 
 func _ready() -> void:
 	UIManager.register_ui(self)
-
-	for child: Control in get_children():
-		assert(
-			child.z_index != 0,
-			child.name + " is missing CanvasItem > Ordering > Z Index. All children of UI must have manual screen ordering set",
-		)
 
 	present(ApplicationStateManager.get_current_state())
 	SettingsManager.hud_settings_changed.connect(_refresh_hud_visibility)
@@ -124,7 +122,8 @@ func _on_player_exiting() -> void:
 
 func _clear_player_features() -> void:
 	_hud.bind_player_features(null, null, null, null)
-	_overlays.bind_player_features(null, null, null)
+	_overlays.bind_player_features(null, null)
+	_environment_fade.bind_transition(null)
 	_menus.bind_player_features(null, null)
 	if is_instance_valid(_debug):
 		_debug.bind_player(null, null)
@@ -136,7 +135,8 @@ func _bind_player_features() -> void:
 	var cosmetics: CosmeticsController = _player.get_node(^"%CosmeticsController")
 	var transition: EnvironmentTransitionController = _player.get_node(^"%EnvironmentTransitionController")
 	_hud.bind_player_features(economy, skills, _player.health, _player.status_manager)
-	_overlays.bind_player_features(_player.health, cosmetics, transition)
+	_overlays.bind_player_features(_player.health, cosmetics)
+	_environment_fade.bind_transition(transition)
 	_menus.bind_player_features(economy, cosmetics)
 	if is_instance_valid(_debug):
 		var movement: PlayerMovementComponent = _player.get_node(^"%PlayerMovementComponent")

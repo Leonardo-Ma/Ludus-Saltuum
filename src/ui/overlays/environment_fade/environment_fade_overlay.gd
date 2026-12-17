@@ -1,11 +1,9 @@
 class_name EnvironmentFadeOverlay
-extends CanvasLayer
+extends ColorRect
 
 ## Covers a view change by displaying current camera transition progress
 
 var _controller: EnvironmentTransitionController
-
-@onready var _fade_rect: ColorRect = $FadeRect
 
 
 func bind_transition(controller: EnvironmentTransitionController) -> void:
@@ -18,4 +16,5 @@ func bind_transition(controller: EnvironmentTransitionController) -> void:
 
 
 func _set_coverage(coverage: float) -> void:
-	_fade_rect.modulate.a = coverage
+	modulate.a = coverage
+	visible = coverage > 0.0

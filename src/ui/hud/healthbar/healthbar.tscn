@@ -28,7 +28,6 @@ shader_parameter/crack_scale = 14.0
 shader_parameter/crack_color = Color(0.05, 0.05, 0.05, 1)
 
 [node name="Healthbar" type="ProgressBar" unique_id=1575779896]
-z_index = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -42,7 +41,7 @@ script = ExtResource("1_jreyb")
 
 [node name="Damagebar" type="ProgressBar" parent="." unique_id=1633898337]
 unique_name_in_owner = true
-z_index = -1
+show_behind_parent = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

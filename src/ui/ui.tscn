@@ -17,48 +17,31 @@
 [ext_resource type="Resource" uid="uid://bevo3frykow0m" path="res://src/ui/overlays/screen_transition/resources/circle_teal.tres" id="15_circle"]
 [ext_resource type="Resource" uid="uid://b0qkljcm8guyw" path="res://src/ui/overlays/screen_transition/resources/triangle_purple.tres" id="16_triangle"]
 [ext_resource type="Resource" uid="uid://ccskmne7vn2x4" path="res://src/ui/overlays/screen_transition/resources/ink_blobs_sides_to_center.tres" id="17_ink"]
+[ext_resource type="PackedScene" uid="uid://cw4qfdu6bkinv" path="res://src/ui/overlays/environment_fade/environment_fade_overlay.tscn" id="18_environment_fade"]
+[ext_resource type="PackedScene" uid="uid://bapvsqksml318" path="res://src/ui/overlays/achievement_toast/achievement_toast.tscn" id="19_achievement_toast"]
+[ext_resource type="Shader" uid="uid://job7divx3qp" path="res://src/ui/overlays/grayscale/grayscale.gdshader" id="20_grayscale_shader"]
+[ext_resource type="Script" uid="uid://ddttyvdbetggu" path="res://src/ui/overlays/grayscale/grayscale_overlay.gd" id="21_grayscale_script"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grayscale"]
+shader = ExtResource("20_grayscale_shader")
 
 [node name="UI" type="CanvasLayer" unique_id=670172270]
 process_mode = 3
 script = ExtResource("1_7abqo")
 
-[node name="Overlays" parent="." unique_id=1930051961 instance=ExtResource("3_cywme")]
-unique_name_in_owner = true
-visible = false
+[node name="Gameplay" type="Control" parent="." unique_id=717895834]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 mouse_behavior_recursive = 1
 
-[node name="RespawnTransitionPresenter" type="Node" parent="Overlays" unique_id=1956521661 node_paths=PackedStringArray("_screen_transitions")]
-script = ExtResource("12_respawn")
-_screen_transitions = NodePath("../../ScreenTransitions")
-_presets = Array[ExtResource("13_preset")]([ExtResource("14_diamond"), ExtResource("15_circle"), ExtResource("16_triangle"), ExtResource("17_ink")])
-
-[node name="HUD" parent="." unique_id=1333227325 instance=ExtResource("3_dakun")]
+[node name="CenterScreenDot" type="ColorRect" parent="Gameplay" unique_id=401992933]
 unique_name_in_owner = true
-visible = false
-z_index = 1
-mouse_filter = 2
-mouse_behavior_recursive = 1
-
-[node name="Menus" parent="." unique_id=217563089 instance=ExtResource("2_dakun")]
-unique_name_in_owner = true
-z_index = 4
-mouse_filter = 2
-
-[node name="Popups" parent="." unique_id=1969549540 instance=ExtResource("8_cx7gx")]
-unique_name_in_owner = true
-visible = false
-z_index = 5
-mouse_filter = 2
-theme = ExtResource("8_t30i7")
-
-[node name="DebugInterface" parent="." unique_id=1832192178 instance=ExtResource("4_bi8hs")]
-unique_name_in_owner = true
-z_index = 6
-
-[node name="CenterScreenDot" type="ColorRect" parent="." unique_id=401992933]
-unique_name_in_owner = true
-z_index = -1
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -73,13 +56,96 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("7_gucsq")
 
-[node name="VersionLabel" parent="." unique_id=854464690 instance=ExtResource("9_t30i7")]
-z_index = 200
+[node name="Overlays" parent="Gameplay" unique_id=1930051961 instance=ExtResource("3_cywme")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+mouse_filter = 2
+
+[node name="HUD" parent="Gameplay" unique_id=1333227325 instance=ExtResource("3_dakun")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+mouse_filter = 2
+
+[node name="EnvironmentFade" parent="Gameplay" unique_id=1059863390 instance=ExtResource("18_environment_fade")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="Menus" parent="." unique_id=217563089 instance=ExtResource("2_dakun")]
+unique_name_in_owner = true
+mouse_filter = 2
+
+[node name="Transitions" type="Control" parent="." unique_id=1961834365]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ScreenTransitions" parent="Transitions" unique_id=223730287 instance=ExtResource("11_transitions")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="RespawnTransitionPresenter" type="Node" parent="Transitions" unique_id=1956521661 node_paths=PackedStringArray("_screen_transitions")]
+script = ExtResource("12_respawn")
+_screen_transitions = NodePath("../ScreenTransitions")
+_presets = Array[ExtResource("13_preset")]([ExtResource("14_diamond"), ExtResource("15_circle"), ExtResource("16_triangle"), ExtResource("17_ink")])
+
+[node name="Popups" parent="." unique_id=1969549540 instance=ExtResource("8_cx7gx")]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme = ExtResource("8_t30i7")
+
+[node name="Notifications" type="Control" parent="." unique_id=2128207360]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+mouse_behavior_recursive = 1
+
+[node name="AchievementToast" parent="Notifications" unique_id=131548610 instance=ExtResource("19_achievement_toast")]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = -200.0
+offset_top = -74.0
+
+[node name="Diagnostics" type="Control" parent="." unique_id=960686845]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DebugInterface" parent="Diagnostics" unique_id=1832192178 instance=ExtResource("4_bi8hs")]
+unique_name_in_owner = true
+layout_mode = 1
+
+[node name="VersionLabel" parent="Diagnostics" unique_id=854464690 instance=ExtResource("9_t30i7")]
+layout_mode = 1
 
 [node name="TextKeyboard" parent="." unique_id=2035414488 instance=ExtResource("10_keyboard")]
 unique_name_in_owner = true
-z_index = 201
 
-[node name="ScreenTransitions" parent="." unique_id=223730287 instance=ExtResource("11_transitions")]
+[node name="GrayscaleOverlay" type="CanvasLayer" parent="." unique_id=569608881]
+layer = 100
+visible = false
+script = ExtResource("21_grayscale_script")
+
+[node name="GrayscaleRect" type="ColorRect" parent="GrayscaleOverlay" unique_id=1185040414]
 unique_name_in_owner = true
-z_index = 2
+material = SubResource("ShaderMaterial_grayscale")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
