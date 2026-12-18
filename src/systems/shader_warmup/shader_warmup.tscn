@@ -9,6 +9,7 @@
 [ext_resource type="Shader" uid="uid://job7divx3qp" path="res://src/ui/overlays/grayscale/grayscale.gdshader" id="8_1twnp"]
 [ext_resource type="Environment" uid="uid://dajjvm7dcqc5h" path="res://src/environment/mechanics/outer_space/outer_space_environment.tres" id="10_jil53"]
 [ext_resource type="PackedScene" uid="uid://crdfg0x23bpm6" path="res://src/entities/components/stat_modifier/statuses/stun/stun_stars.tscn" id="11_stun_stars"]
+[ext_resource type="PackedScene" uid="uid://k6eg1vo33572" path="res://src/systems/shader_warmup/warmup_impact_effects.tscn" id="12_impact_effects"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_canvas_preview"]
 resource_local_to_scene = true
@@ -39,6 +40,9 @@ visible = false
 visible = false
 
 [node name="WarmupStunStars" parent="WarmupViewport/Samples" unique_id=1843127504 instance=ExtResource("11_stun_stars")]
+visible = false
+
+[node name="WarmupImpactEffects" parent="WarmupViewport/Samples" unique_id=1873402292 instance=ExtResource("12_impact_effects")]
 visible = false
 
 [node name="Camera3D" type="Camera3D" parent="WarmupViewport" unique_id=578620101]

@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://k6eg1vo33572"]
+
+[ext_resource type="Script" uid="uid://dhf4tr0ncxtvf" path="res://src/systems/shader_warmup/warmup_impact_effects.gd" id="1_warmup"]
+[ext_resource type="PackedScene" uid="uid://dm1ct28lnx45" path="res://src/entities/vfx/impact/impact_hit.tscn" id="2_hit"]
+[ext_resource type="PackedScene" uid="uid://yfoib4chuffc" path="res://src/entities/vfx/impact/impact_block.tscn" id="3_block"]
+[ext_resource type="PackedScene" uid="uid://m18lpalggbir" path="res://src/entities/vfx/impact/impact_perfect_block.tscn" id="4_perfect_block"]
+[ext_resource type="PackedScene" uid="uid://i8p8ivivm7jq" path="res://src/entities/vfx/impact/impact_wood.tscn" id="5_wood"]
+[ext_resource type="PackedScene" uid="uid://rkshjkf2lfjq" path="res://src/entities/vfx/impact/impact_fire.tscn" id="6_fire"]
+
+[node name="WarmupImpactEffects" type="Node3D" unique_id=1873402291 node_paths=PackedStringArray("effects")]
+process_mode = 3
+script = ExtResource("1_warmup")
+effects = [NodePath("Hit"), NodePath("Block"), NodePath("PerfectBlock"), NodePath("Wood"), NodePath("Fire")]
+
+[node name="Hit" parent="." unique_id=1309874521 instance=ExtResource("2_hit")]
+
+[node name="Block" parent="." unique_id=1520983647 instance=ExtResource("3_block")]
+
+[node name="PerfectBlock" parent="." unique_id=1460928373 instance=ExtResource("4_perfect_block")]
+
+[node name="Wood" parent="." unique_id=1129384756 instance=ExtResource("5_wood")]
+
+[node name="Fire" parent="." unique_id=1938475620 instance=ExtResource("6_fire")]
