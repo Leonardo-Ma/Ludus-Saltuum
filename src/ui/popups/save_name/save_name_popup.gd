@@ -45,7 +45,7 @@ func hide_popup() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or UIManager.is_text_keyboard_open() or not event.is_action_pressed(&"ui_cancel", false, true):
+	if not is_visible_in_tree() or UIManager.is_text_keyboard_open() or not event.is_action_pressed(InputActions.UI_CANCEL, false, true):
 		return
 
 	get_viewport().set_input_as_handled()

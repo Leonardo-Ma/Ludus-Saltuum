@@ -6,10 +6,10 @@ extends Control
 const LETTER_ROWS: Array[String] = ["1234567890", "qwertyuiop", "asdfghjkl'", "zxcvbnm,.-"]
 const SYMBOL_ROWS: Array[String] = ["!@#$%^&*()", "[]{}<>/\\|~", "`_+=:;\"?€£", "áéíóúñçüàê"]
 const DIRECTIONS: Dictionary[StringName, Vector2i] = {
-	&"ui_left": Vector2i.LEFT,
-	&"ui_right": Vector2i.RIGHT,
-	&"ui_up": Vector2i.UP,
-	&"ui_down": Vector2i.DOWN,
+	InputActions.UI_LEFT: Vector2i.LEFT,
+	InputActions.UI_RIGHT: Vector2i.RIGHT,
+	InputActions.UI_UP: Vector2i.UP,
+	InputActions.UI_DOWN: Vector2i.DOWN,
 }
 const DOCK_MARGIN: float = 12.0
 
@@ -165,7 +165,7 @@ func _input(event: InputEvent) -> void:
 	if _target == null:
 		return
 
-	if event.is_action_pressed(&"ui_cancel", false, true):
+	if event.is_action_pressed(InputActions.UI_CANCEL, false, true):
 		get_viewport().set_input_as_handled()
 		if _target is LineEdit and _target.has_ime_text():
 			_target.cancel_ime()
@@ -175,7 +175,7 @@ func _input(event: InputEvent) -> void:
 			_finish()
 	elif visible and _handle_key_navigation(event):
 		get_viewport().set_input_as_handled()
-	elif _target is LineEdit and event is InputEventKey and event.is_action_pressed(&"ui_text_submit", false, true):
+	elif _target is LineEdit and event is InputEventKey and event.is_action_pressed(InputActions.UI_TEXT_SUBMIT, false, true):
 		get_viewport().set_input_as_handled()
 		if _target.has_ime_text():
 			_target.apply_ime()
@@ -186,19 +186,19 @@ func _input(event: InputEvent) -> void:
 func _handle_key_navigation(event: InputEvent) -> bool:
 	if event is InputEventMouseButton and event.is_pressed():
 		_keyboard_navigating = false
-	if event.is_action_pressed(&"ui_focus_next", false, true) or event.is_action_pressed(&"ui_focus_prev", false, true):
+	if event.is_action_pressed(InputActions.UI_FOCUS_NEXT, false, true) or event.is_action_pressed(InputActions.UI_FOCUS_PREV, false, true):
 		_keyboard_navigating = event is InputEventKey
-		_step_key_selection(-1 if event.is_action_pressed(&"ui_focus_prev", false, true) else 1)
+		_step_key_selection(-1 if event.is_action_pressed(InputActions.UI_FOCUS_PREV, false, true) else 1)
 		return true
 
 	if event is InputEventKey:
 		if not _keyboard_navigating:
 			return false
-		if event.is_action_pressed(&"ui_text_submit", false, true):
+		if event.is_action_pressed(InputActions.UI_TEXT_SUBMIT, false, true):
 			_selected_key().press()
 			return true
 	elif event is InputEventJoypadButton or event is InputEventJoypadMotion:
-		if event.is_action_pressed(&"ui_accept", false, true):
+		if event.is_action_pressed(InputActions.UI_ACCEPT, false, true):
 			_selected_key().press()
 			return true
 	else:

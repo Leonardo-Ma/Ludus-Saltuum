@@ -37,12 +37,12 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_released(&"return_to_checkpoint"):
+	if event.is_action_released(InputActions.RETURN_TO_CHECKPOINT):
 		_cancel_hold()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed(&"return_to_checkpoint") or not _hold_timer.is_stopped():
+	if not event.is_action_pressed(InputActions.RETURN_TO_CHECKPOINT) or not _hold_timer.is_stopped():
 		return
 	if get_viewport().gui_get_focus_owner() != null or not _can_start_return():
 		return

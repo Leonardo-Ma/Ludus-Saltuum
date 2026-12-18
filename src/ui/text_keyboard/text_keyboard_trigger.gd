@@ -29,11 +29,11 @@ func open_keyboard() -> bool:
 
 
 func _on_field_gui_input(event: InputEvent) -> void:
-	if event is InputEventJoypadButton and event.is_action_pressed(&"ui_accept", false, true):
+	if event is InputEventJoypadButton and event.is_action_pressed(InputActions.UI_ACCEPT, false, true):
 		if open_keyboard():
 			field.accept_event()
 	elif event is InputEventKey and event.is_pressed():
-		if _enter_opens_keyboard and event.is_action_pressed(&"ui_text_submit", false, true) and _can_begin_keyboard_editing():
+		if _enter_opens_keyboard and event.is_action_pressed(InputActions.UI_TEXT_SUBMIT, false, true) and _can_begin_keyboard_editing():
 			if open_keyboard():
 				field.accept_event()
 		elif event.unicode >= 32:

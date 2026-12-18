@@ -36,7 +36,7 @@ func _process(delta: float) -> void:
 	if has_open_popup() or is_text_keyboard_open():
 		return
 
-	var axis: float = Input.get_axis(&"menu_scroll_up", &"menu_scroll_down")
+	var axis: float = Input.get_axis(InputActions.MENU_SCROLL_UP, InputActions.MENU_SCROLL_DOWN)
 	if axis != 0.0:
 		var response: float = signf(axis) * pow(absf(axis), MENU_SCROLL_EXPONENT)
 		_menus.scroll_vertical_by(response * MENU_SCROLL_MAX_SPEED * delta)

@@ -41,7 +41,7 @@ func process_input() -> void:
 
 
 func _can_extra_jump() -> bool:
-	if not Input.is_action_just_pressed("jump"):
+	if not Input.is_action_just_pressed(InputActions.JUMP):
 		return false
 	if _jumps_remaining <= 0:
 		return false

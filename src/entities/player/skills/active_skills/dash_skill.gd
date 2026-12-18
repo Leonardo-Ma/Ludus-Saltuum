@@ -53,7 +53,7 @@ func process_input() -> void:
 	if skills_controller.is_sliding or not skills_controller.movement_controller.allows_movement_input() or _dash_cooldown > 0.0:
 		return
 
-	if Input.is_action_just_pressed("dash"):
+	if Input.is_action_just_pressed(InputActions.DASH):
 		_start_dash()
 
 
@@ -76,7 +76,7 @@ func _start_dash() -> void:
 	_dash_cooldown = dash_cooldown
 	cooldown_started.emit(_dash_cooldown)
 
-	var input_vec: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+	var input_vec: Vector2 = Input.get_vector(InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT, InputActions.MOVE_FORWARD, InputActions.MOVE_BACKWARD)
 	if input_vec == Vector2.ZERO:
 		input_vec = Vector2(0, -1)
 

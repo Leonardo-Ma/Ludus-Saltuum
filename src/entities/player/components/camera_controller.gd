@@ -70,7 +70,7 @@ func _input(event: InputEvent) -> void:
 #region Gamepad (right stick)
 func _process(delta: float) -> void:
 	assert(player, "Camera actor missing in " + name)
-	var look_input: Vector2 = Input.get_vector("look_left", "look_right", "look_down", "look_up")
+	var look_input: Vector2 = Input.get_vector(InputActions.LOOK_LEFT, InputActions.LOOK_RIGHT, InputActions.LOOK_DOWN, InputActions.LOOK_UP)
 	if look_input.length() > 0.1: # small deadzone
 		var h: float = look_input.x * gamepad_look_sensitivity * delta
 		var v: float = -look_input.y * gamepad_look_sensitivity * delta * (1.0 if gamepad_look_invert_y else -1.0)

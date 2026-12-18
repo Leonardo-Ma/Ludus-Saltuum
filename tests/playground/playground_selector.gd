@@ -29,10 +29,10 @@ func _ready() -> void:
 
 #region Shortcuts
 func _input(event: InputEvent) -> void:
-	if _is_selector_shortcut(event) or (_open and event.is_action_pressed(&"ui_cancel")):
+	if _is_selector_shortcut(event) or (_open and event.is_action_pressed(InputActions.UI_CANCEL)):
 		get_viewport().set_input_as_handled()
 		present(not _open)
-	elif _open and (event.is_action(&"pause") or event.is_action_pressed(&"debug_chunk_history")):
+	elif _open and (event.is_action(InputActions.PAUSE) or event.is_action_pressed(InputActions.DEBUG_CHUNK_HISTORY)):
 		get_viewport().set_input_as_handled()
 
 

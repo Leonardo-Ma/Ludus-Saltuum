@@ -51,7 +51,7 @@ func bind_player(player: PlayerEntity, movement: PlayerMovementComponent) -> voi
 
 #region Chunk History Controls
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"debug_chunk_history") or (_history_panel.visible and event.is_action_pressed(&"ui_cancel")):
+	if event.is_action_pressed(InputActions.DEBUG_CHUNK_HISTORY) or (_history_panel.visible and event.is_action_pressed(InputActions.UI_CANCEL)):
 		_set_history_open(not _history_panel.visible)
 		get_viewport().set_input_as_handled()
 

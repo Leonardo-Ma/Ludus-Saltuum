@@ -2,8 +2,10 @@ extends ProjectTest
 
 ## Verifies InputBindingManager rebind, conflict detection, reset defaults, signal, and cleanup
 
-const _TEST_ACTION: StringName = &"jump"
-const _OTHER_ACTION: StringName = &"attack"
+const _TEST_ACTION: StringName = InputActions.JUMP
+const _OTHER_ACTION: StringName = InputActions.ATTACK
+## Deliberately absent from InputMap
+const _UNKNOWN_ACTION: StringName = &"not_an_action"
 
 var _original_events: Array[InputEvent] = []
 var _original_other_events: Array[InputEvent] = []
@@ -270,14 +272,14 @@ func _test_key_bindings_reset_clears_overrides() -> void:
 
 
 func _test_non_rebindable_override_pruned() -> void:
-	SettingsManager.settings.key_bindings.overrides[&"not_an_action"] = KEY_Y
+	SettingsManager.settings.key_bindings.overrides[_UNKNOWN_ACTION] = KEY_Y
 	SettingsManager.apply_key_bindings()
-	assert(not InputMap.has_action(&"not_an_action"), "InputBindingManager: override created unknown action")
+	assert(not InputMap.has_action(_UNKNOWN_ACTION), "InputBindingManager: override created unknown action")
 
 	var new_key: InputEventKey = InputEventKey.new()
 	new_key.physical_keycode = KEY_Y
 	InputBindingManager.rebind(_TEST_ACTION, new_key)
-	assert(not SettingsManager.settings.key_bindings.overrides.has(&"not_an_action"), "InputBindingManager: save kept unknown action override")
+	assert(not SettingsManager.settings.key_bindings.overrides.has(_UNKNOWN_ACTION), "InputBindingManager: save kept unknown action override")
 	InputBindingManager.reset_action(_TEST_ACTION)
 
 

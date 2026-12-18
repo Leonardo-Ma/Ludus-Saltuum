@@ -20,20 +20,20 @@ func _is_ui_interacting() -> bool:
 
 # Guard release needs to reach combat even when UI handles the event
 func _input(event: InputEvent) -> void:
-	if event.is_action_released(&"guard"):
+	if event.is_action_released(InputActions.GUARD):
 		guard_released.emit()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton and _is_ui_interacting():
 		return
-	var is_guard_press: bool = event.is_action_pressed(&"guard")
-	if is_guard_press or event.is_action_pressed(&"attack"):
+	var is_guard_press: bool = event.is_action_pressed(InputActions.GUARD)
+	if is_guard_press or event.is_action_pressed(InputActions.ATTACK):
 		MouseModeManager.capture_from_click(event)
 		if is_guard_press:
 			guard_pressed.emit()
 		else:
 			attack_pressed.emit()
 		get_viewport().set_input_as_handled()
-	elif Input.is_action_just_pressed_by_event(&"interact", event):
+	elif Input.is_action_just_pressed_by_event(InputActions.INTERACT, event):
 		interact_pressed.emit()

@@ -11,5 +11,5 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"pause"):
+	if event.is_action_pressed(InputActions.PAUSE):
 		get_tree().quit()

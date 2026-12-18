@@ -23,7 +23,7 @@ func run_tests() -> void:
 func _test_ui() -> void:
 	var logical_key: InputEventKey = InputEventKey.new()
 	logical_key.keycode = KEY_Z
-	InputMap.action_add_event(&"jump", logical_key)
+	InputMap.action_add_event(InputActions.JUMP, logical_key)
 
 	var ui: UIView = UI_SCENE.instantiate()
 	add_child(ui)
@@ -36,7 +36,7 @@ func _test_ui() -> void:
 	var settings: MenuScreen = menus.get_node(^"%SettingsMenu")
 	var tab: SettingsTabButton = settings.get_node(^"RootContainer/SettingsContainer/TabMarginContainer/TabContainer/KeyBindingsTab")
 	var panel: KeyBindingsPanel = tab.panel
-	var row: RebindingRow = panel._rows[&"jump"]
+	var row: RebindingRow = panel._rows[InputActions.JUMP]
 	var icons: HBoxContainer = row.get_node(^"%GamepadIconsContainer")
 	var icon: TextureRect = icons.get_child(0)
 	var extra_icon: TextureRect = icons.get_child(1)
@@ -51,7 +51,7 @@ func _test_ui() -> void:
 	assert(not key_button.disabled and not reset_button.disabled, "Hidden settings retained rebinding capture in " + name)
 	await get_tree().process_frame
 	ui.free()
-	InputMap.action_erase_event(&"jump", logical_key)
+	InputMap.action_erase_event(InputActions.JUMP, logical_key)
 
 
 func _test_detection() -> void:

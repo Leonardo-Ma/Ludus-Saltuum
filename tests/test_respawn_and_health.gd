@@ -259,9 +259,9 @@ func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransiti
 	ApplicationStateManager.request_resume()
 	await PossessionManager.player_respawn_arrived
 	assert(player.global_position.is_equal_approx(latest.origin), "Latest respawn missed its destination in " + name)
-	Input.action_press(&"move_right")
+	Input.action_press(InputActions.MOVE_RIGHT)
 	await _wait(0.4)
-	Input.action_release(&"move_right")
+	Input.action_release(InputActions.MOVE_RIGHT)
 	assert(player.is_respawning and not input.is_processing_input(), "Input returned during fade-out in " + name)
 	assert(is_equal_approx(player.global_position.x, latest.origin.x), "Movement input affected player during fade-out in " + name)
 	assert(player.global_position.y < latest.origin.y and player.is_on_floor(), "Player did not fall and land during fade-out in " + name)

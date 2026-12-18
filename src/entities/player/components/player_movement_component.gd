@@ -91,7 +91,12 @@ func disable_movement(duration: float) -> void:
 # TODO Possibly multiply by delta? This breaks any size change (shrink/gigantify) though
 func movement_logic() -> void:
 	# Get raw input vector (works for keyboard and gamepad left stick)
-	var input_direction: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+	var input_direction: Vector2 = Input.get_vector(
+		InputActions.MOVE_LEFT,
+		InputActions.MOVE_RIGHT,
+		InputActions.MOVE_FORWARD,
+		InputActions.MOVE_BACKWARD,
+	)
 	var input_length: float = input_direction.length()
 
 	# Apply deadzone to ignore tiny stick movements (keyboard always gives 1.0)
@@ -159,7 +164,7 @@ func jump_air_logic(delta: float, can_move: bool) -> void:
 		return
 
 	# Ground jump, only when coyote time is still valid
-	if Input.is_action_just_pressed("jump") and coyote_timer > 0.0:
+	if Input.is_action_just_pressed(InputActions.JUMP) and coyote_timer > 0.0:
 		jump(get_jump_velocity())
 		jumped.emit()
 
@@ -177,7 +182,7 @@ func reset_stance() -> void:
 
 
 func _crouch_logic() -> void:
-	if Input.is_action_just_pressed("crouch") and owner.is_on_floor():
+	if Input.is_action_just_pressed(InputActions.CROUCH) and owner.is_on_floor():
 		_set_crouching(not is_crouching)
 
 

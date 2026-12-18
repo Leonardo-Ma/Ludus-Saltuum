@@ -30,7 +30,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or _active_popup == null:
 		return
 
-	if event.is_action_pressed("ui_cancel") and not event.is_echo():
+	if event.is_action_pressed(InputActions.UI_CANCEL) and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		close_open_popup()
 

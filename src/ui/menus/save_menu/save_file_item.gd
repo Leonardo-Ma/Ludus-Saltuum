@@ -109,7 +109,7 @@ func _on_delete_pressed() -> void:
 
 
 func _on_rename_gui_input(event: InputEvent) -> void:
-	if event.is_action(&"ui_accept", true) or event is InputEventMouseButton or event is InputEventScreenTouch:
+	if event.is_action(InputActions.UI_ACCEPT, true) or event is InputEventMouseButton or event is InputEventScreenTouch:
 		_rename_with_keyboard = event is InputEventKey or event is InputEventJoypadButton
 
 

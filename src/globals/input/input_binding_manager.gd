@@ -6,22 +6,22 @@ signal binding_changed(action: StringName)
 
 ## In display order, value = icons shown in key bindings row
 const REBINDABLE_ACTIONS: Dictionary[StringName, Array] = {
-	&"move_left": [Icons.CHARACTER_MOVEMENT, Icons.ARROW_LEFT],
-	&"move_right": [Icons.CHARACTER_MOVEMENT, Icons.ARROW_RIGHT],
-	&"move_forward": [Icons.CHARACTER_MOVEMENT, Icons.ARROW_UP],
-	&"move_backward": [Icons.CHARACTER_MOVEMENT, Icons.ARROW_DOWN],
-	&"jump": [Icons.JUMP],
-	&"crouch": [Icons.CHARACTER_MOVEMENT, Icons.ARROW_DOWN],
-	&"attack": [Icons.ATTACK],
-	&"guard": [Icons.SHIELD],
-	&"interact": [Icons.INTERACT],
+	InputActions.MOVE_LEFT: [Icons.CHARACTER_MOVEMENT, Icons.ARROW_LEFT],
+	InputActions.MOVE_RIGHT: [Icons.CHARACTER_MOVEMENT, Icons.ARROW_RIGHT],
+	InputActions.MOVE_FORWARD: [Icons.CHARACTER_MOVEMENT, Icons.ARROW_UP],
+	InputActions.MOVE_BACKWARD: [Icons.CHARACTER_MOVEMENT, Icons.ARROW_DOWN],
+	InputActions.JUMP: [Icons.JUMP],
+	InputActions.CROUCH: [Icons.CHARACTER_MOVEMENT, Icons.ARROW_DOWN],
+	InputActions.ATTACK: [Icons.ATTACK],
+	InputActions.GUARD: [Icons.SHIELD],
+	InputActions.INTERACT: [Icons.INTERACT],
 	#&"ui_accept": [ , ],
 	#&"ui_cancel": [ , ],
-	&"return_to_checkpoint": [Icons.UNDO, Icons.FLAG],
-	&"look_left": [Icons.EYE, Icons.ARROW_LEFT],
-	&"look_right": [Icons.EYE, Icons.ARROW_RIGHT],
-	&"look_up": [Icons.EYE, Icons.ARROW_UP],
-	&"look_down": [Icons.EYE, Icons.ARROW_DOWN],
+	InputActions.RETURN_TO_CHECKPOINT: [Icons.UNDO, Icons.FLAG],
+	InputActions.LOOK_LEFT: [Icons.EYE, Icons.ARROW_LEFT],
+	InputActions.LOOK_RIGHT: [Icons.EYE, Icons.ARROW_RIGHT],
+	InputActions.LOOK_UP: [Icons.EYE, Icons.ARROW_UP],
+	InputActions.LOOK_DOWN: [Icons.EYE, Icons.ARROW_DOWN],
 }
 
 ## Before user overrides

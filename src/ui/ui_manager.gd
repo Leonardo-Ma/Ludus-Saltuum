@@ -52,17 +52,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if current_state == ApplicationStateManager.GameState.MAIN_MENU:
 		return
 
-	if event.is_action_pressed("toggle_hud"):
+	if event.is_action_pressed(InputActions.TOGGLE_HUD):
 		SettingsManager.set_hud_visible(not SettingsManager.settings.hud.hud_visible)
 		_ui.get_viewport().set_input_as_handled()
 		return
 
-	if event.is_action_pressed(&"skip_level") and current_state == ApplicationStateManager.GameState.PLAYING:
+	if event.is_action_pressed(InputActions.SKIP_LEVEL) and current_state == ApplicationStateManager.GameState.PLAYING:
 		_ui.get_viewport().set_input_as_handled()
 		_confirm_skip_level()
 		return
 
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed(InputActions.UI_CANCEL):
 		if _ui.has_open_popup():
 			_ui.close_open_popup()
 			_ui.get_viewport().set_input_as_handled()
@@ -78,7 +78,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_ui.get_viewport().set_input_as_handled()
 			return
 
-	if event.is_action_pressed("pause"):
+	if event.is_action_pressed(InputActions.PAUSE):
 		match current_state:
 			ApplicationStateManager.GameState.PLAYING:
 				ApplicationStateManager.request_pause()

@@ -85,13 +85,13 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	assert(is_driven, "Car not driven in " + name)
 
-	var forward: bool = Input.is_action_pressed("move_forward") or Input.is_action_pressed("vehicle_accelerate")
-	var backward: bool = Input.is_action_pressed("move_backward") or Input.is_action_pressed("vehicle_brake")
+	var forward: bool = Input.is_action_pressed(InputActions.MOVE_FORWARD) or Input.is_action_pressed(InputActions.VEHICLE_ACCELERATE)
+	var backward: bool = Input.is_action_pressed(InputActions.MOVE_BACKWARD) or Input.is_action_pressed(InputActions.VEHICLE_BRAKE)
 
 	#var speed: float = linear_velocity.length()
 	var forward_speed: float = -global_basis.z.dot(linear_velocity)
 
-	var steering_input: float = Input.get_axis("move_right", "move_left")
+	var steering_input: float = Input.get_axis(InputActions.MOVE_RIGHT, InputActions.MOVE_LEFT)
 
 	speed_ratio = clampf(absf(forward_speed) / max_speed, 0.0, 1.0)
 

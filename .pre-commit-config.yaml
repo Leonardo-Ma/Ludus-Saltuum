@@ -350,6 +350,20 @@ repos:
         files: \.gd$
         exclude: ^(src/globals/input/mouse_mode_manager\.gd|tests/)
       # ----------------------------------------------------------
+      # Identifiers
+      # Single-line checks, code after first # on a line is ignored
+      # Per-line opt-out: # string-id: <hook-id> <reason>
+      # Limits: multi-line calls, # inside strings before a call, literals inside expressions or two-level nested calls,
+      # receiver types and names held in variables or constants are not detected
+      # ----------------------------------------------------------
+      - id: no-input-action-literals
+        name: "ban input action string literals | typo fails silently at runtime | use InputActions constants"
+        language: pygrep
+        # Literal must start a top-level argument, nested helper calls one level deep are skipped
+        # Argument skipper [^(),\n]*(?:\([^()\n]*\)[^(),\n]*)?, splits each argument one way only, keeping matching linear
+        entry: '^(?!.*#\s*string-id:\s*no-input-action-literals\s+\S)[^#\n]*(?:\b(?:is_action(?:_just)?_(?:pressed|released)(?:_by_event)?|is_action|get_action_(?:raw_)?strength|get_axis|get_vector|action_press|action_release|has_action|add_action|erase_action|action_get_events|action_add_event|action_erase_events?|action_has_event|action_(?:set|get)_deadzone)\((?:[^(),\n]*(?:\([^()\n]*\)[^(),\n]*)?,)*[ \t]*&?["'']|\.action\s*=\s*&?["''])'
+        files: \.gd$
+      # ----------------------------------------------------------
       # Legacy Godot syntax
       # ----------------------------------------------------------
 

@@ -112,10 +112,10 @@ func _press_toward(camera: CameraController, direction: Vector3) -> void:
 	var back: Vector3 = camera.global_basis.z
 	var horizontal: float = direction.dot(Vector3(right.x, 0.0, right.z).normalized())
 	var vertical: float = direction.dot(Vector3(back.x, 0.0, back.z).normalized())
-	Input.action_press(&"move_right" if horizontal >= 0.0 else &"move_left", absf(horizontal))
-	Input.action_press(&"move_backward" if vertical >= 0.0 else &"move_forward", absf(vertical))
+	Input.action_press(InputActions.MOVE_RIGHT if horizontal >= 0.0 else InputActions.MOVE_LEFT, absf(horizontal))
+	Input.action_press(InputActions.MOVE_BACKWARD if vertical >= 0.0 else InputActions.MOVE_FORWARD, absf(vertical))
 
 
 func _release_movement() -> void:
-	for action: StringName in [&"move_left", &"move_right", &"move_forward", &"move_backward"]:
+	for action: StringName in [InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT, InputActions.MOVE_FORWARD, InputActions.MOVE_BACKWARD]:
 		Input.action_release(action)

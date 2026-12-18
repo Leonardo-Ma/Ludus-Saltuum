@@ -32,7 +32,7 @@ func _test_round_trip() -> void:
 	# Empty group must write nothing and read without error
 	GameplaySettings.new().write_to(config, "gameplay")
 	var bindings: KeyBindingsSettings = KeyBindingsSettings.new()
-	bindings.overrides[&"jump"] = KEY_Y
+	bindings.overrides[InputActions.JUMP] = KEY_Y
 	bindings.write_to(config, "key_bindings")
 
 	var reparsed: ConfigFile = ConfigFile.new()
@@ -58,7 +58,7 @@ func _test_round_trip() -> void:
 	GameplaySettings.new().read_from(reparsed, "gameplay")
 	var loaded_bindings: KeyBindingsSettings = KeyBindingsSettings.new()
 	loaded_bindings.read_from(reparsed, "key_bindings")
-	assert(loaded_bindings.overrides.get(&"jump", KEY_NONE) == KEY_Y, "Key binding lost in " + name)
+	assert(loaded_bindings.overrides.get(InputActions.JUMP, KEY_NONE) == KEY_Y, "Key binding lost in " + name)
 
 
 func _test_rejects_invalid_values() -> void:
@@ -107,8 +107,8 @@ func _test_rejects_invalid_values() -> void:
 func _test_key_bindings_text_format() -> void:
 	var config: ConfigFile = ConfigFile.new()
 	var bindings: KeyBindingsSettings = KeyBindingsSettings.new()
-	bindings.overrides[&"jump"] = KEY_SPACE
-	bindings.overrides[&"attack"] = KEY_NONE
+	bindings.overrides[InputActions.JUMP] = KEY_SPACE
+	bindings.overrides[InputActions.ATTACK] = KEY_NONE
 	bindings.write_to(config, "key_bindings")
 	assert(config.encode_to_text().contains("jump=\"Space\""), "Key binding not saved as readable key name in " + name)
 	assert(not config.has_section_key("key_bindings", "attack"), "Unnamed key written as empty binding in " + name)
