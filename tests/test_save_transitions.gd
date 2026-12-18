@@ -348,9 +348,9 @@ func _test_quit_destinations(player: PlayerEntity) -> void:
 	assert(not SaveManager.has_save(MANUAL_SLOT), "Quit created a detached save in " + name)
 
 	economy.gold = 40
-	SaveManager.request_save_block(&"player_respawning")
+	SaveManager.request_save_block(SaveManager.BlockSource.RESPAWNING)
 	SaveManager.save_for_quit()
-	SaveManager.release_save_block(&"player_respawning")
+	SaveManager.release_save_block(SaveManager.BlockSource.RESPAWNING)
 	assert(SaveManager.get_slot_data(recovery_slot).player.gold == 30, "Quit saved an incomplete respawn in " + name)
 
 	var legacy_slot: int = SaveCatalog.LEGACY_TOTAL_SLOTS - 1

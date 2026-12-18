@@ -16,12 +16,18 @@ signal cloud_sync_failed(slot_index: int, operation: CloudSaveSync.Operation)
 signal reset_requested
 signal reset_finished
 
-const LOADING: StringName = &"loading"
-const NEW_GAME: StringName = &"new_game"
-const STORAGE_UNAVAILABLE: StringName = &"storage_unavailable"
-const WRITING: StringName = &"writing"
+## Reasons saving is blocked, saving resumes once every requested source is released
+enum BlockSource {
+	LOADING = 0,
+	NEW_GAME = 1,
+	STORAGE_UNAVAILABLE = 2,
+	WRITING = 3,
+	RESPAWNING = 4,
+	QUIT = 5,
+	DEBUG = 6,
+}
 
-var _save_block_sources: Dictionary[StringName, bool] = { }
+var _save_block_sources: Dictionary[BlockSource, bool] = { }
 var _repository: SaveRepository
 var _writer: BackgroundSaveWriter = BackgroundSaveWriter.new()
 var _autosave: AutosaveScheduler = AutosaveScheduler.new()
@@ -63,7 +69,7 @@ func _ready() -> void:
 	var directory_error: Error = DirAccess.make_dir_recursive_absolute(_repository.store.directory)
 	if directory_error != OK:
 		push_error("%s could not create save directory (%d)" % [name, directory_error])
-		request_save_block(STORAGE_UNAVAILABLE)
+		request_save_block(BlockSource.STORAGE_UNAVAILABLE)
 		return
 	_recover_and_sync_slots()
 
@@ -106,12 +112,12 @@ func _reset_playthrough(playthrough_id: int) -> bool:
 	if is_save_blocked() or not _game_loader.is_world_ready():
 		return false
 
-	request_save_block(NEW_GAME)
+	request_save_block(BlockSource.NEW_GAME)
 	reset_requested.emit()
 	reset_finished.emit()
 	_active_playthrough = playthrough_id
 	_autosave.clear()
-	release_save_block(NEW_GAME)
+	release_save_block(BlockSource.NEW_GAME)
 	return true
 
 
@@ -129,13 +135,13 @@ func load_playthrough(playthrough_id: int) -> bool:
 		return false
 	var candidates: Array[SaveCatalog.SaveEntry] = _repository.get_playthrough_entries(playthrough_id)
 
-	request_save_block(LOADING)
+	request_save_block(BlockSource.LOADING)
 	var applied: bool = false
 	for entry: SaveCatalog.SaveEntry in candidates:
 		if _repository.try_recovery_candidates(entry.slot_index, playthrough_id, _apply_snapshot):
 			applied = true
 			break
-	release_save_block(LOADING)
+	release_save_block(BlockSource.LOADING)
 	return applied
 
 
@@ -154,9 +160,9 @@ func load_from_slot(slot_index: int) -> bool:
 	var data: SaveData = get_slot_data(slot_index)
 	if data == null:
 		return false
-	request_save_block(LOADING)
+	request_save_block(BlockSource.LOADING)
 	var applied: bool = _apply_snapshot(data)
-	release_save_block(LOADING)
+	release_save_block(BlockSource.LOADING)
 	return applied
 
 
@@ -191,11 +197,11 @@ func rename_playthrough(playthrough_id: int, display_name: String) -> bool:
 		return true
 	var name_revision: int = name_entry.display_name_modified_at_usec if name_entry != null else 0
 
-	request_save_block(WRITING)
+	request_save_block(BlockSource.WRITING)
 	var data: SaveData = _repository.store.rename_playthrough_snapshot(slot_index, playthrough_id, display_name, name_revision)
 	if data != null:
 		_publish_write(data)
-	release_save_block(WRITING)
+	release_save_block(BlockSource.WRITING)
 	return data != null
 
 
@@ -213,14 +219,14 @@ func delete_playthrough(playthrough_id: int) -> bool:
 	if latest_slot < 0 and not _repository.store.is_retired(playthrough_id):
 		return false
 
-	request_save_block(WRITING)
+	request_save_block(BlockSource.WRITING)
 	var retired: bool = _repository.store.remember_retirement(playthrough_id)
 	if retired:
 		_retire_locally([playthrough_id])
 		_cloud_worker.queue_retirement(playthrough_id)
 		_cloud_worker.flush()
 		save_changed.emit(latest_slot)
-	release_save_block(WRITING)
+	release_save_block(BlockSource.WRITING)
 	return retired
 
 
@@ -271,11 +277,11 @@ func get_latest_slot(playthrough_id: int = -1) -> int:
 
 #region Save eligibility and autosave scheduling
 ## Blocks saving while [param source] is mid-transition (respawn, load...)
-func request_save_block(source: StringName) -> void:
+func request_save_block(source: BlockSource) -> void:
 	_save_block_sources[source] = true
 
 
-func release_save_block(source: StringName) -> void:
+func release_save_block(source: BlockSource) -> void:
 	_save_block_sources.erase(source)
 	if not is_save_blocked() and (_autosave.is_timed_pending() or _autosave.is_recovery_pending()):
 		_try_save_automatic.call_deferred()
@@ -309,11 +315,11 @@ func save_for_quit() -> void:
 	if _can_save():
 		var recovery_number: int = _get_recovery_number()
 		if recovery_number > 0:
-			request_save_block(WRITING)
+			request_save_block(BlockSource.WRITING)
 			var recovery_data: SaveData = _capture_autosave(recovery_number)
 			if _repository.store.persist(recovery_data.slot_index, recovery_data, true):
 				_publish_write(recovery_data)
-			release_save_block(WRITING)
+			release_save_block(BlockSource.WRITING)
 	_finishing_local_shutdown = false
 
 
@@ -348,7 +354,7 @@ func _start_background_write(number: int, restart_timer: bool) -> void:
 		if restart_timer:
 			_autosave.restart_timer()
 		return
-	request_save_block(WRITING)
+	request_save_block(BlockSource.WRITING)
 	var data: SaveData = _capture_autosave(number).duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
 	var encode: Callable = _capture_thumbnail.call() if _capture_thumbnail.is_valid() else Callable()
 	_writer.start(_repository.store, data, encode, _on_autosave_written.bind(restart_timer))
@@ -359,7 +365,7 @@ func _on_autosave_written(data: SaveData, persisted: bool, restart_timer: bool) 
 		_publish_write(data)
 	if restart_timer and not _repository.store.is_retired(_active_playthrough):
 		_autosave.restart_timer()
-	release_save_block(WRITING)
+	release_save_block(BlockSource.WRITING)
 
 
 func _finish_pending_write() -> void:
@@ -379,10 +385,10 @@ func _write_recovery() -> int:
 	var number: int = _get_recovery_number()
 	if number < 1:
 		return -1
-	request_save_block(WRITING)
+	request_save_block(BlockSource.WRITING)
 	var data: SaveData = _capture_autosave(number)
 	var persisted: bool = _persist_and_publish_slot(data.slot_index, data, true)
-	release_save_block(WRITING)
+	release_save_block(BlockSource.WRITING)
 	return data.slot_index if persisted else -1
 
 
@@ -447,7 +453,7 @@ func _recover_and_sync_slots() -> void:
 	var remote_files: PackedStringArray = _cloud_worker.list_files()
 	if not _repository.store.load_retirements():
 		push_error("%s could not load playthrough retirements in %s" % [name, _repository.store.directory])
-		request_save_block(STORAGE_UNAVAILABLE)
+		request_save_block(BlockSource.STORAGE_UNAVAILABLE)
 		return
 	var retirements: Array[int] = _repository.store.retired_playthrough_ids()
 	if not retirements.is_empty():

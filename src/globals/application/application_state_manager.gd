@@ -194,7 +194,7 @@ func _finish_quit() -> void:
 	PauseManager.request_pause(PauseManager.Source.QUIT, self)
 	quit_requested.emit()
 	SaveManager.save_for_quit()
-	SaveManager.request_save_block(&"quit")
+	SaveManager.request_save_block(SaveManager.BlockSource.QUIT)
 	await SaveManager.finish_cloud_shutdown()
 	get_tree().quit()
 

@@ -5,7 +5,6 @@ extends Node3D
 
 const ROUTE_SEED: int = 4802
 const PROCEDURAL_ROUTE: int = -1
-const FIXTURE_SAVE_BLOCK: StringName = &"playground_fixture"
 
 static var _next_scenario: int = PROCEDURAL_ROUTE
 static var _show_selector_on_start: bool = true
@@ -48,7 +47,7 @@ func _start_scenario() -> void:
 		var fixture: PlaygroundFixture = fixtures[_active_scenario].instantiate()
 		_fixture_mount.add_child(fixture)
 		fixture.prepare_player(_player)
-		SaveManager.request_save_block(FIXTURE_SAVE_BLOCK)
+		SaveManager.request_save_block(SaveManager.BlockSource.DEBUG)
 		ApplicationStateManager.main_menu_requested.connect(_on_fixture_main_menu)
 		ApplicationStateManager.request_play_from_save()
 
@@ -94,5 +93,5 @@ func _reload_scenario(index: int) -> void:
 
 
 func _exit_tree() -> void:
-	SaveManager.release_save_block(FIXTURE_SAVE_BLOCK)
+	SaveManager.release_save_block(SaveManager.BlockSource.DEBUG)
 #endregion

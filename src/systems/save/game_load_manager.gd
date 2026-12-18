@@ -5,8 +5,6 @@ extends Node
 ## Integrates save system with world: capture eligibility, respawn save block, snapshot apply order [br]
 ## Preflights snapshots and applies sections in dependency order
 
-const _RESPAWNING_SAVE_BLOCK: StringName = &"player_respawning"
-
 
 func _ready() -> void:
 	PossessionManager.player_respawning.connect(_on_player_respawning)
@@ -71,9 +69,9 @@ func _get_ready_player() -> PlayerEntity:
 
 #region Respawn save block
 func _on_player_respawning(_duration: float) -> void:
-	SaveManager.request_save_block(_RESPAWNING_SAVE_BLOCK)
+	SaveManager.request_save_block(SaveManager.BlockSource.RESPAWNING)
 
 
 func _on_player_finished_respawning() -> void:
-	SaveManager.release_save_block(_RESPAWNING_SAVE_BLOCK)
+	SaveManager.release_save_block(SaveManager.BlockSource.RESPAWNING)
 #endregion
