@@ -153,7 +153,14 @@ func _test_shape_surface_points() -> void:
 	_assert_closest_point(box_node, Vector3(22.0, TEST_HEIGHT + 5.0, 0.2), Vector3(20.5, TEST_HEIGHT + 1.0, 0.2), "Box corner edge")
 	_assert_closest_point(box_node, Vector3(20.3, TEST_HEIGHT + 0.1, 0.0), Vector3(20.5, TEST_HEIGHT + 0.1, 0.0), "Box interior")
 
-	for shape_node: CollisionShape3D in [cylinder_node, turned_node, capsule_node, box_node]:
+	var sphere: SphereShape3D = SphereShape3D.new()
+	sphere.radius = 0.5
+	var sphere_node: CollisionShape3D = _add_shape(sphere, Transform3D(Basis.IDENTITY, Vector3(50.0, TEST_HEIGHT, 0.0)))
+	_assert_closest_point(sphere_node, Vector3(50.0, TEST_HEIGHT + 3.0, 0.0), Vector3(50.0, TEST_HEIGHT + 0.5, 0.0), "Sphere outside")
+	_assert_closest_point(sphere_node, Vector3(50.1, TEST_HEIGHT, 0.0), Vector3(50.5, TEST_HEIGHT, 0.0), "Sphere interior")
+	_assert_closest_point(sphere_node, Vector3(50.0, TEST_HEIGHT, 0.0), Vector3(50.0, TEST_HEIGHT, -0.5), "Sphere center")
+
+	for shape_node: CollisionShape3D in [cylinder_node, turned_node, capsule_node, box_node, sphere_node]:
 		shape_node.queue_free()
 
 
