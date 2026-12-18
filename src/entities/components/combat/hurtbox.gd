@@ -56,7 +56,7 @@ func _on_area_entered(area: Area3D) -> void:
 
 	var result: HitResult
 	if health.can_take_damage(attack):
-		result = _resolve_contact(attack, defender.global_position)
+		result = _resolve_contact(attack, hitbox.get_contact_position(), defender.global_position)
 
 	if delivery:
 		delivery.contact_resolved.emit(defender, result)
@@ -65,7 +65,7 @@ func _on_area_entered(area: Area3D) -> void:
 		hit_received.emit(hit_source)
 
 
-func _resolve_contact(attack: Attack, target_position: Vector3) -> HitResult:
+func _resolve_contact(attack: Attack, contact_position: Vector3, target_position: Vector3) -> HitResult:
 	var context: HitContext = HitContext.new(attack)
 	for resolver: Callable in _defense_resolvers.duplicate():
 		if resolver.is_valid():
@@ -85,9 +85,22 @@ func _resolve_contact(attack: Attack, target_position: Vector3) -> HitResult:
 		and health.current_health > 0 and attack.delivery and definition.knockback_speed > 0.0
 	):
 		knockback_velocity = attack.delivery.get_knockback_velocity(target_position)
-	return HitResult.new(definition, context.outcome, health_lost, knockback_velocity)
+	var impact_position: Vector3 = CollisionShapeSurface.get_closest_point(_get_shape_node(), contact_position)
+	var impact_direction: Vector3 = Vector3.ZERO
+	if attack.delivery:
+		impact_direction = attack.delivery.get_impact_direction(target_position)
+	return HitResult.new(definition, context.outcome, health_lost, knockback_velocity, impact_position, impact_direction)
 
 
 func _on_direct_damage_applied(attack: Attack, health_lost: int) -> void:
-	hit_resolved.emit(HitResult.new(attack, HitResult.Outcome.HIT, health_lost))
+	hit_resolved.emit(HitResult.new(attack, HitResult.Outcome.HIT, health_lost, Vector3.ZERO, _get_center()))
+
+
+## World-space center of first shape, impact point for direct damage without contact
+func _get_center() -> Vector3:
+	return _get_shape_node().global_position
+
+
+func _get_shape_node() -> CollisionShape3D:
+	return shape_owner_get_owner(get_shape_owners()[0])
 #endregion

@@ -16,13 +16,26 @@ var outcome: Outcome
 var health_lost: int
 ## World-space horizontal velocity for a surviving target
 var knockback_velocity: Vector3
+## World-space point where strike landed
+var impact_position: Vector3
+## World-space unit direction strike traveled, zero when its source is unknown
+var impact_direction: Vector3
 
 
-func _init(attack_definition: Attack, hit_outcome: Outcome, applied_health_loss: int, push_velocity: Vector3 = Vector3.ZERO) -> void:
+func _init(
+	attack_definition: Attack,
+	hit_outcome: Outcome,
+	applied_health_loss: int,
+	push_velocity: Vector3 = Vector3.ZERO,
+	contact_point: Vector3 = Vector3.ZERO,
+	contact_heading: Vector3 = Vector3.ZERO,
+) -> void:
 	attack = attack_definition
 	outcome = hit_outcome
 	health_lost = applied_health_loss
 	knockback_velocity = push_velocity
+	impact_position = contact_point
+	impact_direction = contact_heading
 
 
 ## Parry or perfect block, deflected projectiles excluded

@@ -1,7 +1,7 @@
 class_name HitDelivery
 extends RefCounted
 
-## Pairs shared attack definition with world-space approach for guard checks and knockback
+## Pairs shared attack definition with world-space approach for guard checks, knockback and impact direction
 ## Melee uses attacker position at impact, while projectiles use current travel direction
 ## An absent melee source yields no direction
 
@@ -45,6 +45,11 @@ func direction_toward_source(target_position: Vector3) -> Vector3:
 
 ## Returns world-space horizontal velocity away from source or along projectile travel
 func get_knockback_velocity(target_position: Vector3) -> Vector3:
-	var direction: Vector3 = -direction_toward_source(target_position)
+	var direction: Vector3 = get_impact_direction(target_position)
 	direction.y = 0.0
 	return direction.normalized() * definition.knockback_speed
+
+
+## Returns world-space unit direction strike travels, zero without source
+func get_impact_direction(target_position: Vector3) -> Vector3:
+	return -direction_toward_source(target_position).normalized()
