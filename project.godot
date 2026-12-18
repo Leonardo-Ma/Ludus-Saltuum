@@ -47,6 +47,7 @@ ChunkManager="*uid://qsxf8ht6hmse"
 CheckpointManager="*uid://cimfiv457vauf"
 Talo="*res://addons/talo/talo_manager.gd"
 PerceptionEvents="*uid://p7ercv3vnt5a"
+AILODManager="*uid://baea0e1a1me06"
 
 [debug]
 

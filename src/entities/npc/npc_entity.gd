@@ -17,10 +17,15 @@ const MELEE_RANGE_SQUARED: float = 1.44 # 1.2 * 1.2
 @export var ai_config: AIConfig
 ## Required when an AI configuration includes MeleeAttack
 @export var melee_combat_controller: MeleeCombatController
+## Optional simulation level of detail, entity always runs FULL without it
+@export var ai_lod: AILODComponent
 
 var goap_agent: GoapAgent
 
 var _brain: NPCBrainController
+var _dormant: bool = false
+# Restored on wake, keeps any mode set before dormancy
+var _awake_process_mode: Node.ProcessMode = Node.PROCESS_MODE_INHERIT
 
 @onready var npc_movement_controller: NPCMovementController = %NPCMovementController
 @onready var goap_controller: GoapMemory = %GoapController
@@ -125,6 +130,9 @@ func _child_ready() -> void:
 	if _stun.is_stunned():
 		_on_stun_changed(true)
 
+	if ai_lod:
+		_setup_ai_lod()
+
 	add_to_group(Groups.ENEMIES)
 	persistent_state.bind(_restore_state)
 
@@ -140,6 +148,7 @@ func _on_revived() -> void:
 	velocity = Vector3.ZERO
 	perception_system.set_scanning_enabled(true)
 	_refresh_brain_activity()
+	_set_ai_lod_evaluated(true)
 
 
 func _restore_state(state: Dictionary) -> void:
@@ -154,6 +163,9 @@ func _stop_ai() -> void:
 	_brain.set_active(false)
 	perception_system.set_scanning_enabled(false)
 	npc_movement_controller.stop()
+	# Death sequence must finish, frozen mid-death would trap corpse until observed
+	# Corpses have no AI to rate and would take FULL budget from living subjects, revive rates again
+	_set_ai_lod_evaluated(false)
 
 
 func _on_death_complete() -> void:
@@ -176,12 +188,7 @@ func _on_hit_resolved(result: HitResult) -> void:
 # TODO Play dedicated stun animation once rigs provide a clip
 func _on_stun_changed(stunned: bool) -> void:
 	if stunned:
-		# Brain exits its current action first while its state is intact, later calls are idempotent cleanup
-		_brain.interrupt()
-		npc_movement_controller.stop()
-		if melee_combat_controller:
-			melee_combat_controller.interrupt_attack()
-		_animation.abort_action(AnimKeys.MAGIC)
+		_interrupt_activity()
 	_refresh_brain_activity()
 
 
@@ -199,4 +206,62 @@ func _on_swing_parried(defender: Node3D, attack: Attack) -> void:
 ## Brain runs only while alive and not stunned
 func _refresh_brain_activity() -> void:
 	_brain.set_active(_lifecycle.is_alive() and not _stun.is_stunned())
+
+
+## Stops plan, route and any attack in progress
+func _interrupt_activity() -> void:
+	# Brain exits its current action first while its state is intact, later calls are idempotent cleanup
+	_brain.interrupt()
+	npc_movement_controller.stop()
+	if melee_combat_controller:
+		melee_combat_controller.interrupt_attack()
+	_animation.abort_action(AnimKeys.MAGIC)
+#endregion
+
+
+#region AI LOD
+func _setup_ai_lod() -> void:
+	# Seeing or shooting a player at reduced rate would silently degrade combat
+	var engagement_range: float = perception_system.get_visual_range()
+	if projectile_attack_component and projectile_attack_component.projectile_attack:
+		engagement_range = maxf(engagement_range, projectile_attack_component.projectile_attack.max_range)
+	assert(ai_lod.covers_radius(engagement_range), "AILODComponent FULL band below engagement range in " + name)
+
+	# Dormant bodies and areas stay in physics space: still solid and hittable, no exit and enter churn on overlapping areas
+	var collision_objects: Array[CollisionObject3D] = [self, hitbox, hurtbox]
+	for collision_object: CollisionObject3D in collision_objects:
+		collision_object.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+
+	# Any resolved hit wakes (blocked, parried, direct damage...), not only health loss
+	hurtbox.hit_resolved.connect(ai_lod.wake.unbind(1))
+	# Target in sight keeps combat ahead in FULL budget
+	perception_system.perception_updated.connect(ai_lod.wake.unbind(1))
+	ai_lod.tier_changed.connect(_on_ai_lod_tier_changed)
+	ai_lod.set_evaluated(true)
+
+
+func _set_ai_lod_evaluated(evaluated: bool) -> void:
+	if ai_lod:
+		ai_lod.set_evaluated(evaluated)
+
+
+## DORMANT freezes whole entity natively, collision stays active [br]
+## While DORMANT AI LOD owns root process_mode, independent of process flags owned by lifecycle and stun
+func _on_ai_lod_tier_changed(tier: AILODComponent.Tier) -> void:
+	if tier == AILODComponent.Tier.DORMANT:
+		_interrupt_activity()
+		# Interrupt handlers may have woken entity or stopped rating meanwhile
+		if ai_lod.get_tier() != AILODComponent.Tier.DORMANT:
+			return
+		_dormant = true
+		_awake_process_mode = process_mode
+		process_mode = Node.PROCESS_MODE_DISABLED
+		return
+
+	if _dormant:
+		_dormant = false
+		process_mode = _awake_process_mode
+	var reduced: bool = tier == AILODComponent.Tier.REDUCED
+	_brain.set_tick_interval(ai_lod.config.reduced_tick_interval if reduced else 0.0)
+	perception_system.set_scan_interval_scale(ai_lod.config.reduced_scan_interval_scale if reduced else 1.0)
 #endregion

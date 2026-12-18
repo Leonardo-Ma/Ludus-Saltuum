@@ -1,3 +1,4 @@
 # Specific Godot 
 inout
 sav
+lod

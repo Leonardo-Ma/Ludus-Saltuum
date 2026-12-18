@@ -27,6 +27,8 @@
 [ext_resource type="Script" uid="uid://wqopxvagomo6" path="res://src/entities/components/combat/hurtbox.gd" id="25_ljr68"]
 [ext_resource type="Script" uid="uid://cpnmaicmyhwd6" path="res://src/entities/components/entity_debug_label.gd" id="26_5e42j"]
 [ext_resource type="Script" uid="uid://b25o16tsbfvax" path="res://src/entities/animation/core/npc_animation_bridge.gd" id="26_qurdx"]
+[ext_resource type="Script" uid="uid://b5yuib73hsr08" path="res://src/entities/components/ai_lod_component.gd" id="ai_lod_component"]
+[ext_resource type="Resource" uid="uid://c54ji023nyxhk" path="res://src/systems/ai_lod/default_ai_lod_config.tres" id="ai_lod_config"]
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
 [ext_resource type="AudioStream" uid="uid://doay56c5x3rwr" path="res://src/sound/sfx/combat/chequered_ink/sword_clash_2.wav" id="enemy_clash"]
 [ext_resource type="Script" uid="uid://cn6wbyjrehfyn" path="res://src/entities/enemies/enemy_guard_controller.gd" id="enemy_guard"]
@@ -69,12 +71,13 @@ size = Vector3(1, 1.083667, 0.562427)
 height = 1.2686714
 radius = 0.24023438
 
-[node name="HumanoidEnemy" type="CharacterBody3D" unique_id=280064195 node_paths=PackedStringArray("melee_combat_controller")]
+[node name="HumanoidEnemy" type="CharacterBody3D" unique_id=280064195 node_paths=PackedStringArray("melee_combat_controller", "ai_lod")]
 collision_layer = 4
 collision_mask = 15
 script = ExtResource("1_cqc8c")
 perception_config = SubResource("Resource_k6n52")
 melee_combat_controller = NodePath("Controllers/MeleeCombatController")
+ai_lod = NodePath("AILODComponent")
 
 [node name="PersistentState" type="Node" parent="." unique_id=797737293]
 unique_name_in_owner = true
@@ -348,6 +351,12 @@ shape = SubResource("CylinderShape3D_aulef")
 
 [node name="OverheadAnchor" type="Marker3D" parent="." unique_id=1843127503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+
+[node name="AILODComponent" type="Node" parent="." unique_id=1384932278 node_paths=PackedStringArray("tracked_body")]
+unique_name_in_owner = true
+script = ExtResource("ai_lod_component")
+config = ExtResource("ai_lod_config")
+tracked_body = NodePath("..")
 
 [editable path="Visual"]
 [editable path="GuardCue"]

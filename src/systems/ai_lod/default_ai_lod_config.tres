@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="AILODConfig" format=3 uid="uid://c54ji023nyxhk"]
+
+[ext_resource type="Script" uid="uid://bsqt5y1wm1tsa" path="res://src/systems/ai_lod/ai_lod_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
