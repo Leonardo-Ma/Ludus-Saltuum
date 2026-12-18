@@ -22,6 +22,7 @@ const REACH_VERTICAL_TOLERANCE: float = 4.0
 
 var _final_target: Vector3 = Vector3.ZERO
 var _desired_direction: Vector3 = Vector3.ZERO
+var _facing_target: Vector3 = Vector3.INF
 var _safe_horizontal_velocity: Vector3 = Vector3.ZERO
 var _has_route: bool = false
 var _allow_detour: bool = false
@@ -183,7 +184,27 @@ func can_reach(target: Vector3) -> bool:
 	return _is_path_clear(origin, target) or _find_detour(target).is_finite()
 
 
+## Yaw target applied every physics frame while no route moves body, cleared by stop(), clear_facing() and new routes [br]
+## Keeps turning smooth when GOAP ticks at reduced rate
+func face_toward(target: Vector3) -> void:
+	assert(target.is_finite(), "NPCMovementController: non-finite facing target in " + owner.name)
+	_facing_target = target
+
+
+## Drops facing target, route and velocity stay untouched
+func clear_facing() -> void:
+	_facing_target = Vector3.INF
+
+
+## Route direction while moving, otherwise direction to facing target, zero when neither exists
+func get_facing_direction() -> Vector3:
+	if not _desired_direction.is_zero_approx() or not _facing_target.is_finite():
+		return _desired_direction
+	return _facing_target - _character_owner.global_position
+
+
 func stop() -> void:
+	_facing_target = Vector3.INF
 	_requires_body_clearance = false
 	_has_route = false
 	_route_needs_refresh = false
@@ -194,6 +215,7 @@ func stop() -> void:
 func _plan_route(target: Vector3, allow_detour: bool, force_detour: bool) -> bool:
 	var origin: Vector3 = _character_owner.global_position
 	var waypoint: Vector3 = target
+	_facing_target = Vector3.INF
 	_final_target = target
 	_allow_detour = allow_detour
 	_detour_active = false

@@ -42,11 +42,7 @@ func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
 	entity.goap_controller.force_refresh_blackboard()
 
 	var enemy_position: Vector3 = _blackboard[GoapKeys.ENEMY_POSITION]
-	var direction: Vector3 = entity.global_position.direction_to(enemy_position)
-	direction.y = 0.0
-	if direction.length_squared() > 0.001:
-		var target_rotation_y: float = atan2(direction.x, direction.z)
-		entity.global_rotation.y = lerp_angle(entity.global_rotation.y, target_rotation_y, 10.0 * _delta)
+	entity.npc_movement_controller.face_toward(enemy_position)
 
 	if _cooldown_timer != null and _cooldown_timer.time_left > 0.0:
 		return false
@@ -57,3 +53,9 @@ func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
 	entity.projectile_attack_component.fire(enemy_position + Vector3.UP * AIM_HEIGHT, entity)
 	_cooldown_timer = entity.get_tree().create_timer(entity.projectile_attack_component.projectile_attack.rate, false)
 	return true
+
+
+## Clears facing target so idle body stops turning toward old enemy position
+func exit(_actor: Node) -> void:
+	var entity: NPCEntity = _actor
+	entity.npc_movement_controller.clear_facing()

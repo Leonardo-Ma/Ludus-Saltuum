@@ -37,12 +37,12 @@ func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
 	entity.npc_movement_controller.stop()
 
 	var enemy_pos: Vector3 = _blackboard[GoapKeys.ENEMY_POSITION]
-	var direction: Vector3 = entity.global_position.direction_to(enemy_pos)
-	direction.y = 0.0
-
-	if direction.length_squared() > 0.001:
-		direction = direction.normalized()
-		var target_rotation_y: float = atan2(direction.x, direction.z)
-		entity.global_rotation.y = lerp_angle(entity.global_rotation.y, target_rotation_y, 10.0 * _delta)
+	entity.npc_movement_controller.face_toward(enemy_pos)
 
 	return _melee.try_attack()
+
+
+## Clears facing target so idle body stops turning toward old enemy position
+func exit(_actor: Node) -> void:
+	var entity: NPCEntity = _actor
+	entity.npc_movement_controller.clear_facing()

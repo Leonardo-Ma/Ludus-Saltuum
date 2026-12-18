@@ -4,6 +4,7 @@ extends AggressiveEntity
 ## Abstract base for GOAP, perception and persistent enemy identity
 
 const TURN_SPEED: float = 10.0
+const MIN_TURN_LENGTH_SQUARED: float = 0.001
 const MELEE_RANGE_SQUARED: float = 1.44 # 1.2 * 1.2
 
 @export_category("Perception System")
@@ -41,10 +42,7 @@ func _physics_process(delta: float) -> void:
 	assert(npc_movement_controller, "NPCMovementController missing in " + name)
 	npc_movement_controller.move(delta)
 
-	var direction: Vector3 = npc_movement_controller.get_desired_direction()
-	if not direction.is_zero_approx():
-		var target_rotation_y: float = atan2(direction.x, direction.z)
-		global_rotation.y = lerp_angle(global_rotation.y, target_rotation_y, 1.0 - exp(-TURN_SPEED * delta))
+	_turn_toward(npc_movement_controller.get_facing_direction(), delta)
 
 	var horizontal_velocity: Vector3 = npc_movement_controller.get_horizontal_velocity()
 	velocity.x = horizontal_velocity.x
@@ -57,6 +55,16 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_handle_movement_collisions()
 	npc_movement_controller.finish_knockback_step(delta)
+
+
+## Frame-rate independent yaw toward horizontal [param direction]
+func _turn_toward(direction: Vector3, delta: float) -> void:
+	direction.y = 0.0
+	# Near-vertical directions give unstable yaw
+	if direction.length_squared() <= MIN_TURN_LENGTH_SQUARED:
+		return
+	var target_rotation_y: float = atan2(direction.x, direction.z)
+	global_rotation.y = lerp_angle(global_rotation.y, target_rotation_y, 1.0 - exp(-TURN_SPEED * delta))
 
 
 func _handle_movement_collisions() -> void:
