@@ -33,6 +33,11 @@ func set_active(active: bool) -> void:
 	goap_agent.set_process(active)
 
 
+## Seconds between GOAP ticks, 0 ticks every frame
+func set_tick_interval(seconds: float) -> void:
+	goap_agent.set_tick_interval(seconds)
+
+
 ## Exits current action and drops plan
 func interrupt() -> void:
 	goap_agent.abort_plan()

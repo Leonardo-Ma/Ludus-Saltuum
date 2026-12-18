@@ -21,6 +21,20 @@ var _action_planner: GoapActionPlanner
 var _goal_switch_cooldown: float = 0.0
 var _replan_cooldown: float = 0.0
 var _sorted_goals_cache: Array[GoapGoal] = [] # Cache for performance
+# Godot has no per-node tick interval, so frames count down to next tick
+var _tick_interval: float = 0.0
+# Phase only, never passed as elapsed time
+var _time_until_tick: float = 0.0
+# Real time since last tick, passed whole to next tick
+var _elapsed_since_tick: float = 0.0
+
+
+## Seconds between ticks, 0 ticks every frame [br]
+## Random first phase spreads agents sharing an interval across frames, elapsed time stays real
+func set_tick_interval(seconds: float) -> void:
+	assert(seconds >= 0.0 and is_finite(seconds), "GoapAgent: invalid tick interval in " + name)
+	_tick_interval = seconds
+	_time_until_tick = randf() * seconds
 
 
 ## Returns null while no goal is selected
@@ -33,9 +47,21 @@ func get_current_action() -> GoapAction:
 	return _current_plan[_current_plan_step] if _current_action_started else null
 
 
-# For ever frame, is current goal still highest priority?
-# if not request the action planner a new plan for new highest priority
 func _process(delta: float) -> void:
+	_elapsed_since_tick += delta
+	_time_until_tick -= delta
+	if _time_until_tick > 0.0:
+		return
+	# Keeps overshoot so period does not stretch with frame time, never schedules past tick
+	_time_until_tick = maxf(_time_until_tick + _tick_interval, 0.0)
+	var tick_delta: float = _elapsed_since_tick
+	_elapsed_since_tick = 0.0
+	_tick(tick_delta)
+
+
+# For every tick, is current goal still highest priority?
+# if not request the action planner a new plan for new highest priority
+func _tick(delta: float) -> void:
 	assert(_goap_memory and _action_planner, "GoapAgent: init() not called in " + name)
 
 	_goal_switch_cooldown -= delta

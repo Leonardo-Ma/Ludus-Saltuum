@@ -26,6 +26,7 @@ var _combat_reports: Dictionary[int, KnownEntityData]
 var investigation_position: Vector3 = Vector3.ZERO
 var _visual_processor: VisualProcessor
 var _scan_timer: Timer
+var _scan_interval_scale: float = 1.0
 var _investigation_expires_at: float = 0.0
 var _last_stimulus_time: float = -INF
 var _can_share_investigation: bool = false
@@ -76,12 +77,26 @@ func set_scanning_enabled(enabled: bool) -> void:
 	_scan_timer.paused = not enabled
 
 
+## Multiplies update interval, 1 keeps configured rate [br]
+## Faster rate reschedules pending scan, so leaving reduced rate reacts at once
+func set_scan_interval_scale(interval_scale: float) -> void:
+	assert(interval_scale > 0.0 and is_finite(interval_scale), "PerceptionSystem: invalid scan interval scale in " + name)
+	_scan_interval_scale = interval_scale
+	var longest_delay: float = config.update_interval * interval_scale * (1.0 + UPDATE_JITTER)
+	if _scan_timer.time_left > longest_delay:
+		_schedule_scan(randf_range(0.0, config.update_interval * interval_scale))
+
+
+func get_visual_range() -> float:
+	return config.visual.visual_range
+
+
 func _schedule_scan(delay: float) -> void:
 	_scan_timer.start(maxf(delay, 1.0 / Engine.physics_ticks_per_second))
 
 
 func _on_scan_timeout() -> void:
-	_schedule_scan(config.update_interval * randf_range(1.0 - UPDATE_JITTER, 1.0 + UPDATE_JITTER))
+	_schedule_scan(config.update_interval * _scan_interval_scale * randf_range(1.0 - UPDATE_JITTER, 1.0 + UPDATE_JITTER))
 	_process_perception()
 
 
