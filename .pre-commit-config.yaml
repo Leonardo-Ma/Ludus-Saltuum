@@ -355,6 +355,7 @@ repos:
       # Per-line opt-out: # string-id: <hook-id> <reason>
       # Limits: multi-line calls, # inside strings before a call, literals inside expressions or two-level nested calls,
       # receiver types and names held in variables or constants are not detected
+      # Known false positive: Callable.call("payload") matches Object.call reflection, use opt-out
       # ----------------------------------------------------------
       - id: no-input-action-literals
         name: "ban input action string literals | typo fails silently at runtime | use InputActions constants"
@@ -362,6 +363,13 @@ repos:
         # Literal must start a top-level argument, nested helper calls one level deep are skipped
         # Argument skipper [^(),\n]*(?:\([^()\n]*\)[^(),\n]*)?, splits each argument one way only, keeping matching linear
         entry: '^(?!.*#\s*string-id:\s*no-input-action-literals\s+\S)[^#\n]*(?:\b(?:is_action(?:_just)?_(?:pressed|released)(?:_by_event)?|is_action|get_action_(?:raw_)?strength|get_axis|get_vector|action_press|action_release|has_action|add_action|erase_action|action_get_events|action_add_event|action_erase_events?|action_has_event|action_(?:set|get)_deadzone)\((?:[^(),\n]*(?:\([^()\n]*\)[^(),\n]*)?,)*[ \t]*&?["'']|\.action\s*=\s*&?["''])'
+        files: \.gd$
+
+      - id: no-string-reflection
+        name: "ban string method, signal and property reflection | typo fails silently and breaks on rename | use Callable/Signal syntax, typed access or is checks"
+        language: pygrep
+        # Checks only the argument holding the method, signal or property name, payload arguments may be strings
+        entry: '^(?!.*#\s*string-id:\s*no-string-reflection\s+\S)[^#\n]*(?:\b(?:call|call_deferred|call_deferred_thread_group|call_thread_safe|callv|has_method|has_signal|connect|disconnect|is_connected|get_indexed|set_indexed|rpc|rpc_config|add_user_signal|has_user_signal|remove_user_signal)\(\s*[&^]?["'']|\b(?:call_group|set_group|rpc_id|Callable(?:\.create)?|Signal)\([^(),\n]*(?:\([^()\n]*\)[^(),\n]*)?,[ \t]*[&^]?["'']|\b(?:call_group_flags|set_group_flags)\((?:[^(),\n]*(?:\([^()\n]*\)[^(),\n]*)?,){2}[ \t]*[&^]?["'']|\bemit_signal\()'
         files: \.gd$
       # ----------------------------------------------------------
       # Legacy Godot syntax

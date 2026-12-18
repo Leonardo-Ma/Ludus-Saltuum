@@ -51,7 +51,7 @@ func _ready() -> void:
 		entity.magic_casted.connect(report_attack)
 		if entity.perception_config:
 			config = entity.perception_config
-		if entity.get("debug_perception"):
+		if entity.debug_perception:
 			debug_mode = true
 
 	if config == null:
@@ -123,9 +123,9 @@ func _process_perception() -> void:
 #region Target Memory
 ## Erases target from known_entities if its health reached zero, returns true if purged
 func _purge_if_dead(target: Node) -> bool:
-	if not (target.has_method("get_health") or "health" in target):
+	if not ("health" in target):
 		return false
-	var target_health: HealthComponent = target.get_health() if target.has_method("get_health") else target.get("health")
+	var target_health: HealthComponent = target.get("health")
 	if target_health and target_health.current_health <= 0:
 		known_entities.erase(target)
 		return true

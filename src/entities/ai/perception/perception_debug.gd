@@ -26,7 +26,7 @@ func _ready() -> void:
 	_mesh_instance.material_override = material
 
 	# Add to top level so it doesn't move with the AI
-	get_tree().root.call_deferred("add_child", _mesh_instance)
+	get_tree().root.add_child.call_deferred(_mesh_instance)
 
 	_perception_system.perception_updated.connect(_on_perception_updated)
 
@@ -41,7 +41,7 @@ func _on_perception_updated(_detections: Array) -> void:
 		return
 
 	# Delay drawing slightly to let physics sync
-	call_deferred("_draw_debug")
+	_draw_debug.call_deferred()
 
 
 func _process(_delta: float) -> void:

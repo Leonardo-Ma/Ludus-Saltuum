@@ -85,9 +85,8 @@ func _has_line_of_sight(owner_node: Node3D, target: Node3D) -> bool:
 	return not space_state.intersect_ray_into(query, _ray_result) or _ray_result.collider == target
 
 
-func _calculate_stealth_penalty(target: Node3D) -> float:
-	if target.has_method("get_stealth_value"):
-		return target.call("get_stealth_value")
+# TODO Read stealth from typed provider (... StealthComponent) once stealth exists
+func _calculate_stealth_penalty(_target: Node3D) -> float:
 	return 0.0
 
 
