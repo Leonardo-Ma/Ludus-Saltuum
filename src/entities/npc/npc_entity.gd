@@ -9,6 +9,7 @@ const MELEE_RANGE_SQUARED: float = 1.44 # 1.2 * 1.2
 
 @export_category("Perception System")
 @export var perception_config: PerceptionConfig
+# TODO Replace with Array[Faction] enum export, group strings typed in inspector fail silently
 @export var target_groups: Array[String] = [Groups.PLAYERS]
 @export var debug_perception: bool = false
 

@@ -201,6 +201,8 @@ func _record_scene_recency(scene_uid: String) -> void:
 
 
 #region Save and Load
+# TODO Replace String-keyed state dict with typed @export fields on ChunkSaveData
+# Compile-checked keys and codec type validation replace is_valid_save_state, needs save version bump and SaveMigration step
 func get_save_state() -> Dictionary:
 	return {
 		"recent_chunk_scene_uids": _recent_chunk_scene_uids.duplicate(),

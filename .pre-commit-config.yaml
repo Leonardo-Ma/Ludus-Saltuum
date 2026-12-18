@@ -117,7 +117,8 @@ repos:
       - id: no-string-group-names
         name: "ban raw string group names | silent fail | use Groups constants"
         language: pygrep
-        entry: '(add_to_group|remove_from_group|is_in_group|get_tree\(\)\.get_nodes_in_group)\(\s*"'
+        # Same opt-out and comment handling as Identifiers section, *_flags variants take group as second argument
+        entry: '^(?!.*#\s*string-id:\s*no-string-group-names\s+\S)[^#\n]*(?:\b(?:add_to_group|remove_from_group|is_in_group|has_group|get_nodes_in_group|get_first_node_in_group|get_node_count_in_group|call_group|notify_group|set_group)\(\s*&?["'']|\b(?:call_group_flags|notify_group_flags|set_group_flags)\([^(),\n]*(?:\([^()\n]*\)[^(),\n]*)?,[ \t]*&?["''])'
         files: \.gd$
 
       - id: no-get-node-or-null
