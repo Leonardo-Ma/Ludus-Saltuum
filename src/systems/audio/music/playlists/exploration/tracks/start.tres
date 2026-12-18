@@ -5,7 +5,6 @@
 
 [resource]
 script = ExtResource("1_inooh")
-key = "start"
 stream = ExtResource("2_5cw3b")
 song_name = "Start"
 author = "chajamakesmusic"

@@ -5,7 +5,6 @@
 
 [resource]
 script = ExtResource("1_phwom")
-key = "lost_signal"
 stream = ExtResource("2_phwom")
 song_name = "Lost Signal"
 author = "Alkakrab"

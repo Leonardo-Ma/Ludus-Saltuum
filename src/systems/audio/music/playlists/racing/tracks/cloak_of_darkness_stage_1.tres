@@ -5,7 +5,6 @@
 
 [resource]
 script = ExtResource("1_codu5")
-key = "cloak_of_darkness_stage_1"
 stream = ExtResource("2_codu5")
 song_name = "Cloak Of Darkness"
 author = "Abstraction"

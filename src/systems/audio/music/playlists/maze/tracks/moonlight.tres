@@ -5,7 +5,6 @@
 
 [resource]
 script = ExtResource("1_u8wpm")
-key = "moonlight"
 stream = ExtResource("2_u8wpm")
 song_name = "Moonlight"
 author = "Crow Shade"

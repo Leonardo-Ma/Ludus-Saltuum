@@ -75,13 +75,13 @@ func play(track: MusicTrack) -> void:
 	_fade_tween.tween_callback(_staging_player.stop)
 
 
-## Changes current music state and optionally selects track by resource name
-func set_state(new_state: MusicState, track_key: String = "") -> void:
+## Changes current music state
+func set_state(new_state: MusicState) -> void:
 	# Combat has no playlist yet. Keep playing the current track
 	if new_state == MusicState.COMBAT:
 		return
 
-	if new_state == _current_state and track_key.is_empty():
+	if new_state == _current_state:
 		return
 
 	if new_state == MusicState.SILENCE:
@@ -89,15 +89,8 @@ func set_state(new_state: MusicState, track_key: String = "") -> void:
 		return
 
 	var playlist: MusicPlaylist = _get_playlist(new_state)
-	var track: MusicTrack
-
-	if not track_key.is_empty():
-		track = playlist.get_track_by_key(track_key)
-		assert(track != null, "Track key '" + track_key + "' not found in music playlist in " + name)
-		playlist.consume_track(track)
-	else:
-		track = playlist.pick_next_track(_current_track)
-		assert(track != null, "No music tracks available for state in " + name)
+	var track: MusicTrack = playlist.pick_next_track(_current_track)
+	assert(track != null, "No music tracks available for state in " + name)
 
 	_current_state = new_state
 

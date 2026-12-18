@@ -5,7 +5,6 @@
 
 [resource]
 script = ExtResource("1_gwgdd")
-key = "blossom"
 stream = ExtResource("2_gwgdd")
 song_name = "Blossom"
 author = "chajamakesmusic"

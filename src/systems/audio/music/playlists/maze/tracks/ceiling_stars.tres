@@ -5,7 +5,6 @@
 
 [resource]
 script = ExtResource("1_ahwg8")
-key = "ceiling_stars"
 stream = ExtResource("2_ahwg8")
 song_name = "Ceiling Stars"
 author = "Crow Shade"

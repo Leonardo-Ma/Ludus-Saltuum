@@ -6,14 +6,6 @@ extends Resource
 var _remaining_tracks: Array[MusicTrack] = []
 
 
-func get_track_by_key(track_key: String) -> MusicTrack:
-	for track: MusicTrack in tracks:
-		if track.key == track_key:
-			return track
-
-	return null
-
-
 func pick_next_track(current_track: MusicTrack) -> MusicTrack:
 	if tracks.is_empty():
 		return null
@@ -22,10 +14,6 @@ func pick_next_track(current_track: MusicTrack) -> MusicTrack:
 		_refill_track_bag(current_track)
 
 	return _remaining_tracks.pop_back()
-
-
-func consume_track(track: MusicTrack) -> void:
-	_remaining_tracks.erase(track)
 
 
 func reset() -> void:

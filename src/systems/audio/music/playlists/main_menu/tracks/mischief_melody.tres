@@ -5,7 +5,6 @@
 
 [resource]
 script = ExtResource("1_s2lia")
-key = "mischief_melody"
 stream = ExtResource("2_flidg")
 song_name = "Mischief Melody"
 author = "Abstraction"

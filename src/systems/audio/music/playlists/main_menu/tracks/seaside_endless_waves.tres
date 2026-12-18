@@ -5,7 +5,6 @@
 
 [resource]
 script = ExtResource("1_t4cka")
-key = "seaside_endless_waves"
 stream = ExtResource("2_t4cka")
 song_name = "Seaside Endless Waves"
 author = "Abstraction"

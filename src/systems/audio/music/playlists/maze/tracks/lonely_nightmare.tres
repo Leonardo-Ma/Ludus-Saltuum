@@ -5,7 +5,6 @@
 
 [resource]
 script = ExtResource("1_8eeey")
-key = "lonely_nightmare"
 stream = ExtResource("2_8eeey")
 song_name = "Lonely Nightmare"
 author = "Crow Shade"

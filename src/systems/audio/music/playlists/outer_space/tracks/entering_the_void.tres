@@ -5,7 +5,6 @@
 
 [resource]
 script = ExtResource("1_piq5m")
-key = "entering_the_void"
 stream = ExtResource("2_ovh3p")
 song_name = "Entering the Void"
 author = "Alkakrab"
