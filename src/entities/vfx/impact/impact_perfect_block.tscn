@@ -1,0 +1,112 @@
+[gd_scene format=3 uid="uid://m18lpalggbir"]
+
+[ext_resource type="Script" uid="uid://mw5a8i4ujshe" path="res://src/systems/vfx/one_shot_vfx.gd" id="1_one_shot"]
+[ext_resource type="Material" uid="uid://by15ult53wyeg" path="res://src/entities/vfx/impact/impact_particle_material.tres" id="2_material"]
+
+[sub_resource type="Gradient" id="Gradient_sparks"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 0.96, 0.75, 1, 1, 0.75, 0.25, 0.9, 1, 0.45, 0.1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_sparks"]
+gradient = SubResource("Gradient_sparks")
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_shrink"]
+curve = SubResource("Curve_shrink")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sparks"]
+direction = Vector3(0, 0.2, 1)
+spread = 80.0
+initial_velocity_min = 4.0
+initial_velocity_max = 7.0
+gravity = Vector3(0, -4, 0)
+damping_min = 8.0
+damping_max = 12.0
+scale_min = 0.8
+scale_max = 1.2
+scale_curve = SubResource("CurveTexture_shrink")
+color_ramp = SubResource("GradientTexture1D_sparks")
+
+[sub_resource type="QuadMesh" id="QuadMesh_sparks"]
+size = Vector2(0.05, 0.28)
+
+[sub_resource type="Gradient" id="Gradient_flash"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.85, 0.4, 1, 1, 0.65, 0.2, 0.85, 0.9, 0.45, 0.1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_flash"]
+gradient = SubResource("Gradient_flash")
+
+[sub_resource type="Curve" id="Curve_punch"]
+_data = [Vector2(0, 0.35), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.85), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_punch"]
+curve = SubResource("Curve_punch")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_flash"]
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("CurveTexture_punch")
+color_ramp = SubResource("GradientTexture1D_flash")
+
+[sub_resource type="QuadMesh" id="QuadMesh_flash"]
+
+[sub_resource type="Gradient" id="Gradient_core"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 0.9, 1, 1, 0.88, 0.5, 0.9, 1, 0.65, 0.2, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_core"]
+gradient = SubResource("Gradient_core")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_core"]
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+scale_curve = SubResource("CurveTexture_punch")
+color_ramp = SubResource("GradientTexture1D_core")
+
+[sub_resource type="QuadMesh" id="QuadMesh_core"]
+size = Vector2(0.4, 0.4)
+
+[node name="ImpactPerfectBlock" type="Node3D" unique_id=362107332 node_paths=PackedStringArray("emitters")]
+script = ExtResource("1_one_shot")
+emitters = [NodePath("Sparks"), NodePath("Flash"), NodePath("Core")]
+
+[node name="Sparks" type="GPUParticles3D" parent="." unique_id=72135346]
+material_override = ExtResource("2_material")
+emitting = false
+amount = 16
+lifetime = 0.22
+one_shot = true
+explosiveness = 1.0
+transform_align = 3
+process_material = SubResource("ParticleProcessMaterial_sparks")
+draw_pass_1 = SubResource("QuadMesh_sparks")
+
+[node name="Flash" type="GPUParticles3D" parent="." unique_id=367168278]
+material_override = ExtResource("2_material")
+emitting = false
+amount = 1
+lifetime = 0.1
+one_shot = true
+explosiveness = 1.0
+transform_align = 1
+transform_align_channel_filter = 1
+process_material = SubResource("ParticleProcessMaterial_flash")
+draw_pass_1 = SubResource("QuadMesh_flash")
+
+[node name="Core" type="GPUParticles3D" parent="." unique_id=921832972]
+sorting_offset = 0.1
+material_override = ExtResource("2_material")
+emitting = false
+amount = 1
+lifetime = 0.07
+one_shot = true
+explosiveness = 1.0
+transform_align = 1
+transform_align_channel_filter = 1
+process_material = SubResource("ParticleProcessMaterial_core")
+draw_pass_1 = SubResource("QuadMesh_core")

@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://7vnaubt3c128" path="res://src/entities/enemies/enemy_definition.gd" id="9_ii4fv"]
 [ext_resource type="Script" uid="uid://cx0jguneos6kp" path="res://src/entities/equipment/weapon_asset.gd" id="10_c1w3l"]
 [ext_resource type="Resource" uid="uid://faeio5xc2xun" path="res://src/entities/equipment/weapons/skeleton_staff.tres" id="11_oran0"]
+[ext_resource type="PackedScene" uid="uid://rkshjkf2lfjq" path="res://src/entities/vfx/impact/impact_fire.tscn" id="12_impact_fire"]
 
 [sub_resource type="Resource" id="Resource_1itw8"]
 script = ExtResource("5_exvjn")
@@ -28,6 +29,7 @@ projectile_scene = ExtResource("7_k1dhd")
 type = 2
 damage = 25
 hits_caster = true
+impact_effect = ExtResource("12_impact_fire")
 metadata/_custom_type_script = "uid://b14wamm35ys53"
 
 [resource]

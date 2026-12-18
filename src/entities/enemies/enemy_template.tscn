@@ -34,6 +34,8 @@
 [ext_resource type="Script" uid="uid://cn6wbyjrehfyn" path="res://src/entities/enemies/enemy_guard_controller.gd" id="enemy_guard"]
 [ext_resource type="PackedScene" uid="uid://cl08sw3u54ny7" path="res://src/ui/shared/healthbar/healthbar.tscn" id="enemy_healthbar"]
 [ext_resource type="AnimationLibrary" uid="uid://c5s2jk0ej5ris" path="res://src/entities/animation/libraries/resources/enemy_reset_library.tres" id="enemy_reset"]
+[ext_resource type="Resource" uid="uid://ehw4urrr1taf" path="res://src/entities/vfx/impact/flesh_impact_profile.tres" id="flesh_impact_profile"]
+[ext_resource type="Script" uid="uid://t70y4lda3ox8" path="res://src/entities/components/impact_effect_emitter.gd" id="impact_effect_emitter"]
 [ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="melee_controller"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
 [ext_resource type="Script" uid="uid://dm8nwmbpvtayk" path="res://src/entities/components/combat/projectile_attack_component.gd" id="projectile_attack"]
@@ -235,6 +237,11 @@ status_manager = NodePath("../../Status/StatusManager")
 unique_name_in_owner = true
 script = ExtResource("23_8icye")
 block_sound = ExtResource("enemy_clash")
+
+[node name="ImpactEffectEmitter" type="Node" parent="Controllers" unique_id=1004934630]
+unique_name_in_owner = true
+script = ExtResource("impact_effect_emitter")
+profile = ExtResource("flesh_impact_profile")
 
 [node name="CombatNoiseEmitter" type="Node" parent="Controllers" unique_id=205056352]
 unique_name_in_owner = true

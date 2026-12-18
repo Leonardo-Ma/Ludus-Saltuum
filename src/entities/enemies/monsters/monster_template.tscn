@@ -28,6 +28,8 @@
 [ext_resource type="Script" uid="uid://b5yuib73hsr08" path="res://src/entities/components/ai_lod_component.gd" id="ai_lod_component"]
 [ext_resource type="Resource" uid="uid://c54ji023nyxhk" path="res://src/systems/ai_lod/default_ai_lod_config.tres" id="ai_lod_config"]
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
+[ext_resource type="Resource" uid="uid://ehw4urrr1taf" path="res://src/entities/vfx/impact/flesh_impact_profile.tres" id="flesh_impact_profile"]
+[ext_resource type="Script" uid="uid://t70y4lda3ox8" path="res://src/entities/components/impact_effect_emitter.gd" id="impact_effect_emitter"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
 [ext_resource type="Script" uid="uid://cgcxia1ne707h" path="res://src/entities/components/stats/stats_component.gd" id="stats_component"]
 [ext_resource type="Script" uid="uid://dknc1t06nuwuu" path="res://src/entities/components/combat/stun_controller.gd" id="stun_controller"]
@@ -184,6 +186,11 @@ unique_name_in_owner = true
 script = ExtResource("vfx_controller")
 status_manager = NodePath("../../Components/StatusManager")
 overhead_anchor = NodePath("../../OverheadAnchor")
+
+[node name="ImpactEffectEmitter" type="Node" parent="Controllers" unique_id=1586254017]
+unique_name_in_owner = true
+script = ExtResource("impact_effect_emitter")
+profile = ExtResource("flesh_impact_profile")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=199462127]
 unique_name_in_owner = true

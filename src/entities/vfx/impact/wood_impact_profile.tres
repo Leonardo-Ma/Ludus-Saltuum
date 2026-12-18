@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ImpactEffectProfile" format=3 uid="uid://blm4m0252udk"]
+
+[ext_resource type="Script" uid="uid://c7f2ro0kkujw" path="res://src/entities/vfx/impact/impact_effect_profile.gd" id="1_profile"]
+[ext_resource type="PackedScene" uid="uid://i8p8ivivm7jq" path="res://src/entities/vfx/impact/impact_wood.tscn" id="2_hit"]
+
+[resource]
+script = ExtResource("1_profile")
+outcome_effects = Dictionary[int, PackedScene]({
+0: ExtResource("2_hit")
+})

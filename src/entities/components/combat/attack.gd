@@ -30,6 +30,10 @@ extends Resource
 ## Share of knockback_speed pushing swinger away from its defender when parry stuns it
 @export_range(0.0, 2.0, 0.05, "or_greater") var parried_knockback_ratio: float = 0.5
 
+@export_category("Presentation")
+## Optional effect replacing target surface response on unguarded hits, zero damage ones included (fire burst...)
+@export var impact_effect: PackedScene
+
 ## Optional runtime approach on attacks delivered by a weapon or projectile
 var delivery: HitDelivery
 
