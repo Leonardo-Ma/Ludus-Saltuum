@@ -14,15 +14,17 @@ func get_custom_class_name() -> String:
 
 
 func is_valid(_blackboard: Dictionary) -> bool:
-	return _blackboard[GoapKeys.HAS_INVESTIGATION_POINT] and not _blackboard[GoapKeys.IN_COMBAT] and not _blackboard[GoapKeys.LOW_HEALTH]
+	return (
+		_blackboard[GoapKeys.Fact.HAS_INVESTIGATION_POINT] and not _blackboard[GoapKeys.Fact.IN_COMBAT] and not _blackboard[GoapKeys.Fact.LOW_HEALTH]
+	)
 
 
 func get_preconditions() -> Dictionary:
-	return { GoapKeys.HAS_INVESTIGATION_POINT: true }
+	return { GoapKeys.Fact.HAS_INVESTIGATION_POINT: true }
 
 
 func get_effects() -> Dictionary:
-	return { GoapKeys.IS_INVESTIGATING: true }
+	return { GoapKeys.Fact.IS_INVESTIGATING: true }
 
 
 func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:

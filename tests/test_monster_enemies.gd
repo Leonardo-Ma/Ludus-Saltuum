@@ -384,38 +384,38 @@ func _test_flee_waits_for_all_threats(target: CombatTarget) -> void:
 	monster.health.current_health = 1
 	perception.report_stimulus(monster.position)
 	memory._refresh_blackboard()
-	assert(not blackboard[GoapKeys.NEEDS_TO_FLEE], "Generic noise triggered fleeing in " + name)
+	assert(not blackboard[GoapKeys.Fact.NEEDS_TO_FLEE], "Generic noise triggered fleeing in " + name)
 
 	perception.report_hit(target)
 	perception.report_hit(second_target)
 	ally.perception_system.report_attack()
 	memory._refresh_blackboard()
-	assert(blackboard[GoapKeys.NEEDS_TO_FLEE], "Nearby threat did not start fleeing in " + name)
+	assert(blackboard[GoapKeys.Fact.NEEDS_TO_FLEE], "Nearby threat did not start fleeing in " + name)
 
 	monster.health.reset()
 	var sighting: KnownEntityData = perception.known_entities[second_target]
 	sighting.last_detection_time -= perception.config.memory_duration + 1.0
 	monster.position = Vector3.LEFT * 26.0
 	memory._refresh_blackboard()
-	assert(blackboard[GoapKeys.NEEDS_TO_FLEE], "Clearing first enemy ended retreat near second enemy in " + name)
-	var threats: PackedVector3Array = blackboard[GoapKeys.FLEE_THREAT_POSITIONS]
+	assert(blackboard[GoapKeys.Fact.NEEDS_TO_FLEE], "Clearing first enemy ended retreat near second enemy in " + name)
+	var threats: PackedVector3Array = blackboard[GoapKeys.Fact.FLEE_THREAT_POSITIONS]
 	assert(threats.has(second_target.position), "Flee forgot an enemy's last known position in " + name)
 
 	monster.position = Vector3.LEFT * 43.0
 	memory._refresh_blackboard()
-	assert(blackboard[GoapKeys.NEEDS_TO_FLEE], "Clearing enemies ended retreat near reported combat in " + name)
+	assert(blackboard[GoapKeys.Fact.NEEDS_TO_FLEE], "Clearing enemies ended retreat near reported combat in " + name)
 	monster.position = Vector3.LEFT * 49.0
 	memory._refresh_blackboard()
-	assert(not blackboard[GoapKeys.NEEDS_TO_FLEE], "Retreat continued after clearing every threat by 30 m in " + name)
+	assert(not blackboard[GoapKeys.Fact.NEEDS_TO_FLEE], "Retreat continued after clearing every threat by 30 m in " + name)
 
 	ally.position = monster.position
 	ally.perception_system.report_attack()
 	monster.health.current_health = 1
 	memory._refresh_blackboard()
-	assert(blackboard[GoapKeys.NEEDS_TO_FLEE], "Nearby combat did not restart retreat in " + name)
+	assert(blackboard[GoapKeys.Fact.NEEDS_TO_FLEE], "Nearby combat did not restart retreat in " + name)
 	ally.free()
 	memory._refresh_blackboard()
-	assert(not blackboard[GoapKeys.NEEDS_TO_FLEE], "Freed combat source kept retreat active in " + name)
+	assert(not blackboard[GoapKeys.Fact.NEEDS_TO_FLEE], "Freed combat source kept retreat active in " + name)
 
 	monster.free()
 	second_target.free()

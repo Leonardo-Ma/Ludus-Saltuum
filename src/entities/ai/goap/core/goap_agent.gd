@@ -197,16 +197,22 @@ func init(actor: Node, goals: Array[GoapGoal], goap_memory: GoapMemory, actions:
 func _assert_blackboard_keys(goals: Array[GoapGoal], actions: Array[GoapAction], actor_name: String) -> void:
 	var blackboard: Dictionary = _goap_memory.get_blackboard()
 	for goal: GoapGoal in goals:
-		for key: String in goal.get_desired_state():
-			assert(blackboard.has(key), "GoapAgent: goal %s uses unknown key '%s' in %s" % [goal.get_custom_class_name(), key, actor_name])
-	for action: GoapAction in actions:
-		for key: String in action.get_preconditions():
+		for key: GoapKeys.Fact in goal.get_desired_state():
 			assert(
 				blackboard.has(key),
-				"GoapAgent: action %s precondition unknown key '%s' in %s" % [action.get_custom_class_name(), key, actor_name],
+				"GoapAgent: goal %s uses unknown key '%s' in %s" % [goal.get_custom_class_name(), GoapKeys.describe(key), actor_name],
 			)
-		for key: String in action.get_effects():
-			assert(blackboard.has(key), "GoapAgent: action %s effect unknown key '%s' in %s" % [action.get_custom_class_name(), key, actor_name])
+	for action: GoapAction in actions:
+		for key: GoapKeys.Fact in action.get_preconditions():
+			assert(
+				blackboard.has(key),
+				"GoapAgent: action %s precondition unknown key '%s' in %s" % [action.get_custom_class_name(), GoapKeys.describe(key), actor_name],
+			)
+		for key: GoapKeys.Fact in action.get_effects():
+			assert(
+				blackboard.has(key),
+				"GoapAgent: action %s effect unknown key '%s' in %s" % [action.get_custom_class_name(), GoapKeys.describe(key), actor_name],
+			)
 
 
 func _get_best_goal() -> GoapGoal:

@@ -37,10 +37,13 @@ func _load_all_scripts_in_dir(dir_path: String) -> Array[Object]:
 
 func test_goal_action_consistency(_goals: Array[Object], _actions: Array[Object]) -> void:
 	for goal: Object in _goals:
-		for key: String in goal.get_desired_state().keys():
+		for key: GoapKeys.Fact in goal.get_desired_state():
 			var found: bool = false
 			for action: Object in _actions:
 				if action.get_effects().has(key):
 					found = true
 					break
-			assert(found, "GOAP TEST FAIL: No action effect matches desired state key '%s' for goal '%s'" % [key, goal.get_class()])
+			assert(
+				found,
+				"GOAP TEST FAIL: No action effect matches desired state key '%s' for goal '%s'" % [GoapKeys.describe(key), goal.get_class()],
+			)

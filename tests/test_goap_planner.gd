@@ -2,6 +2,11 @@ extends ProjectTest
 
 ## Verifies GoapActionPlanner finds valid, optimal plans and terminates safely
 
+## Planner is key-agnostic, aliases reuse production facts as abstract keys
+const DOOR_OPEN: GoapKeys.Fact = GoapKeys.Fact.ENEMY_ALIVE
+const HAS_KEY: GoapKeys.Fact = GoapKeys.Fact.ENEMY_NEARBY
+const ROUTE_STEP: GoapKeys.Fact = GoapKeys.Fact.POSITION
+
 
 class CheapAction:
 	extends GoapAction
@@ -28,7 +33,7 @@ class CheapAction:
 
 
 	func get_effects() -> Dictionary:
-		return { "door_open": true }
+		return { DOOR_OPEN: true }
 
 
 	func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
@@ -63,11 +68,11 @@ class ExpensiveAction:
 
 
 	func get_preconditions() -> Dictionary:
-		return { "has_key": true }
+		return { HAS_KEY: true }
 
 
 	func get_effects() -> Dictionary:
-		return { "door_open": true }
+		return { DOOR_OPEN: true }
 
 
 class GetKeyAction:
@@ -86,7 +91,7 @@ class GetKeyAction:
 
 
 	func get_effects() -> Dictionary:
-		return { "has_key": true }
+		return { HAS_KEY: true }
 
 
 class OpenDoorGoal:
@@ -97,7 +102,7 @@ class OpenDoorGoal:
 
 
 	func get_desired_state() -> Dictionary:
-		return { "door_open": true }
+		return { DOOR_OPEN: true }
 
 
 class ConsumeKeyAction:
@@ -108,7 +113,7 @@ class ConsumeKeyAction:
 
 
 	func get_effects() -> Dictionary:
-		return { "door_open": true, "has_key": false }
+		return { DOOR_OPEN: true, HAS_KEY: false }
 
 
 class RecoverKeyAction:
@@ -119,14 +124,14 @@ class RecoverKeyAction:
 
 
 	func is_valid(blackboard: Dictionary) -> bool:
-		return blackboard["door_open"] == true
+		return blackboard[DOOR_OPEN] == true
 
 
 class KeepKeyGoal:
 	extends OpenDoorGoal
 
 	func get_desired_state() -> Dictionary:
-		return { "door_open": true, "has_key": true }
+		return { DOOR_OPEN: true, HAS_KEY: true }
 
 
 class DoorMemory:
@@ -134,7 +139,7 @@ class DoorMemory:
 
 	func init(actor: Node) -> void:
 		_actor = actor
-		_blackboard = { "door_open": false }
+		_blackboard = { DOOR_OPEN: false }
 
 
 	func _refresh_blackboard() -> void:
@@ -164,11 +169,11 @@ class RouteAction:
 
 
 	func get_preconditions() -> Dictionary:
-		return { "route_step": _from_step }
+		return { ROUTE_STEP: _from_step }
 
 
 	func get_effects() -> Dictionary:
-		return { "route_step": _to_step, "door_open": _to_step > GoapActionPlanner.MAX_DEPTH }
+		return { ROUTE_STEP: _to_step, DOOR_OPEN: _to_step > GoapActionPlanner.MAX_DEPTH }
 
 
 func run_tests() -> void:
@@ -249,11 +254,11 @@ func _test_conflicting_effects() -> void:
 	var consume_key: ConsumeKeyAction = ConsumeKeyAction.new()
 	var recover_key: RecoverKeyAction = RecoverKeyAction.new()
 	var goal: KeepKeyGoal = KeepKeyGoal.new()
-	var blackboard: Dictionary = { "has_key": true, "door_open": false }
+	var blackboard: Dictionary = { HAS_KEY: true, DOOR_OPEN: false }
 	planner.set_actions([recover_key, consume_key])
 
 	assert(planner.get_plan(goal, blackboard) == [consume_key, recover_key], "Expected plan to restore key after opening door in " + name)
-	assert(blackboard == { "has_key": true, "door_open": false }, "Planning must preserve live blackboard in " + name)
+	assert(blackboard == { HAS_KEY: true, DOOR_OPEN: false }, "Planning must preserve live blackboard in " + name)
 
 	goal.free()
 	consume_key.free()
@@ -270,10 +275,10 @@ func _test_depth_limit_preserves_shorter_route() -> void:
 	var actions: Array[GoapAction] = [finish]
 	for step: int in range(max_depth):
 		actions.append(RouteAction.new(step, step + 1, 0))
-	var blackboard: Dictionary = { "route_step": 0, "door_open": false }
+	var blackboard: Dictionary = { ROUTE_STEP: 0, DOOR_OPEN: false }
 	planner.set_actions(actions)
 	assert(planner.get_plan(goal, blackboard).is_empty(), "Expected route beyond step limit to fail in " + name)
-	var reachable_state: Dictionary = { "route_step": 1, "door_open": false }
+	var reachable_state: Dictionary = { ROUTE_STEP: 1, DOOR_OPEN: false }
 	assert(planner.get_plan(goal, reachable_state).size() == max_depth, "Expected route at step limit to succeed in " + name)
 
 	actions.append(shortcut)

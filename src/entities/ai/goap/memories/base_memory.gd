@@ -25,21 +25,21 @@ func init(actor: Node) -> void:
 	entity.health.revived.connect(_clear_flee_state)
 
 	_blackboard = {
-		GoapKeys.POSITION: _actor.position,
-		GoapKeys.ENEMY_ALIVE: false,
-		GoapKeys.ENEMY_NEARBY: false,
-		GoapKeys.ENEMY_IN_MELEE_RANGE: false,
-		GoapKeys.ENEMY_IN_RANGED_RANGE: false,
-		GoapKeys.ENEMY_POSITION: Vector3(),
-		GoapKeys.IN_COMBAT: false,
-		GoapKeys.LOW_HEALTH: false,
-		GoapKeys.NEEDS_TO_FLEE: false,
-		GoapKeys.FLEE_THREAT_POSITIONS: PackedVector3Array(),
-		GoapKeys.IS_WANDERING: false,
-		GoapKeys.ENEMY_REACHABLE: true,
-		GoapKeys.HAS_INVESTIGATION_POINT: false,
-		GoapKeys.INVESTIGATION_POSITION: Vector3(),
-		GoapKeys.IS_INVESTIGATING: false,
+		GoapKeys.Fact.POSITION: _actor.position,
+		GoapKeys.Fact.ENEMY_ALIVE: false,
+		GoapKeys.Fact.ENEMY_NEARBY: false,
+		GoapKeys.Fact.ENEMY_IN_MELEE_RANGE: false,
+		GoapKeys.Fact.ENEMY_IN_RANGED_RANGE: false,
+		GoapKeys.Fact.ENEMY_POSITION: Vector3(),
+		GoapKeys.Fact.IN_COMBAT: false,
+		GoapKeys.Fact.LOW_HEALTH: false,
+		GoapKeys.Fact.NEEDS_TO_FLEE: false,
+		GoapKeys.Fact.FLEE_THREAT_POSITIONS: PackedVector3Array(),
+		GoapKeys.Fact.IS_WANDERING: false,
+		GoapKeys.Fact.ENEMY_REACHABLE: true,
+		GoapKeys.Fact.HAS_INVESTIGATION_POINT: false,
+		GoapKeys.Fact.INVESTIGATION_POSITION: Vector3(),
+		GoapKeys.Fact.IS_INVESTIGATING: false,
 	}
 
 
@@ -82,20 +82,20 @@ func _refresh_blackboard() -> void:
 	if best_target_data and current_time - best_target_data.last_detection_time >= PerceptionSystem.VISUAL_TRACK_DURATION:
 		_report_search_target(perception, best_target_data)
 		if low_health:
-			_blackboard[GoapKeys.ENEMY_POSITION] = best_target_data.last_known_position
+			_blackboard[GoapKeys.Fact.ENEMY_POSITION] = best_target_data.last_known_position
 			remembered_threat_nearby = actor_pos.distance_squared_to(best_target_data.last_known_position) < nearby_range * nearby_range
 		best_target_data = null
 
 	if not best_target_data:
-		_blackboard[GoapKeys.POSITION] = actor_pos
-		_blackboard[GoapKeys.ENEMY_IN_MELEE_RANGE] = false
-		_blackboard[GoapKeys.ENEMY_IN_RANGED_RANGE] = false
-		_blackboard[GoapKeys.ENEMY_NEARBY] = remembered_threat_nearby
-		_blackboard[GoapKeys.ENEMY_ALIVE] = false
-		_blackboard[GoapKeys.ENEMY_REACHABLE] = true
-		_blackboard[GoapKeys.IN_COMBAT] = false
-		_blackboard[GoapKeys.LOW_HEALTH] = low_health
-		_blackboard[GoapKeys.IS_WANDERING] = false
+		_blackboard[GoapKeys.Fact.POSITION] = actor_pos
+		_blackboard[GoapKeys.Fact.ENEMY_IN_MELEE_RANGE] = false
+		_blackboard[GoapKeys.Fact.ENEMY_IN_RANGED_RANGE] = false
+		_blackboard[GoapKeys.Fact.ENEMY_NEARBY] = remembered_threat_nearby
+		_blackboard[GoapKeys.Fact.ENEMY_ALIVE] = false
+		_blackboard[GoapKeys.Fact.ENEMY_REACHABLE] = true
+		_blackboard[GoapKeys.Fact.IN_COMBAT] = false
+		_blackboard[GoapKeys.Fact.LOW_HEALTH] = low_health
+		_blackboard[GoapKeys.Fact.IS_WANDERING] = false
 		_write_investigation(perception)
 		return
 
@@ -123,22 +123,22 @@ func _refresh_blackboard() -> void:
 	else:
 		_report_search_target(perception, best_target_data)
 
-	_blackboard[GoapKeys.ENEMY_POSITION] = enemy_pos
-	_blackboard[GoapKeys.POSITION] = actor_pos
-	_blackboard[GoapKeys.ENEMY_IN_MELEE_RANGE] = in_melee_range
-	_blackboard[GoapKeys.ENEMY_NEARBY] = enemy_nearby
-	_blackboard[GoapKeys.ENEMY_ALIVE] = enemy_alive
-	_blackboard[GoapKeys.ENEMY_REACHABLE] = enemy_reachable
-	_blackboard[GoapKeys.ENEMY_IN_RANGED_RANGE] = in_ranged_range
-	_blackboard[GoapKeys.IN_COMBAT] = in_combat
-	_blackboard[GoapKeys.LOW_HEALTH] = low_health
-	_blackboard[GoapKeys.IS_WANDERING] = false
+	_blackboard[GoapKeys.Fact.ENEMY_POSITION] = enemy_pos
+	_blackboard[GoapKeys.Fact.POSITION] = actor_pos
+	_blackboard[GoapKeys.Fact.ENEMY_IN_MELEE_RANGE] = in_melee_range
+	_blackboard[GoapKeys.Fact.ENEMY_NEARBY] = enemy_nearby
+	_blackboard[GoapKeys.Fact.ENEMY_ALIVE] = enemy_alive
+	_blackboard[GoapKeys.Fact.ENEMY_REACHABLE] = enemy_reachable
+	_blackboard[GoapKeys.Fact.ENEMY_IN_RANGED_RANGE] = in_ranged_range
+	_blackboard[GoapKeys.Fact.IN_COMBAT] = in_combat
+	_blackboard[GoapKeys.Fact.LOW_HEALTH] = low_health
+	_blackboard[GoapKeys.Fact.IS_WANDERING] = false
 	_write_investigation(perception)
 
 
 #region Retreat
 func _write_flee_state(perception: PerceptionSystem, actor_position: Vector3, nearby_range: float, low_health: bool) -> void:
-	var was_fleeing: bool = _blackboard[GoapKeys.NEEDS_TO_FLEE]
+	var was_fleeing: bool = _blackboard[GoapKeys.Fact.NEEDS_TO_FLEE]
 	if not was_fleeing and not low_health:
 		return
 
@@ -148,16 +148,16 @@ func _write_flee_state(perception: PerceptionSystem, actor_position: Vector3, ne
 	var positions: PackedVector3Array = PackedVector3Array(_flee_threats.values())
 	for position: Vector3 in positions:
 		if actor_position.distance_squared_to(position) < flee_range * flee_range:
-			_blackboard[GoapKeys.NEEDS_TO_FLEE] = true
-			_blackboard[GoapKeys.FLEE_THREAT_POSITIONS] = positions
+			_blackboard[GoapKeys.Fact.NEEDS_TO_FLEE] = true
+			_blackboard[GoapKeys.Fact.FLEE_THREAT_POSITIONS] = positions
 			return
 	_clear_flee_state()
 
 
 func _clear_flee_state() -> void:
 	_flee_threats.clear()
-	_blackboard[GoapKeys.NEEDS_TO_FLEE] = false
-	_blackboard[GoapKeys.FLEE_THREAT_POSITIONS] = PackedVector3Array()
+	_blackboard[GoapKeys.Fact.NEEDS_TO_FLEE] = false
+	_blackboard[GoapKeys.Fact.FLEE_THREAT_POSITIONS] = PackedVector3Array()
 #endregion
 
 
@@ -172,7 +172,7 @@ func _report_search_target(perception: PerceptionSystem, target: KnownEntityData
 
 
 func _write_investigation(perception: PerceptionSystem) -> void:
-	_blackboard[GoapKeys.HAS_INVESTIGATION_POINT] = perception.has_investigation_point()
-	_blackboard[GoapKeys.INVESTIGATION_POSITION] = perception.investigation_position
-	_blackboard[GoapKeys.IS_INVESTIGATING] = false
+	_blackboard[GoapKeys.Fact.HAS_INVESTIGATION_POINT] = perception.has_investigation_point()
+	_blackboard[GoapKeys.Fact.INVESTIGATION_POSITION] = perception.investigation_position
+	_blackboard[GoapKeys.Fact.IS_INVESTIGATING] = false
 #endregion

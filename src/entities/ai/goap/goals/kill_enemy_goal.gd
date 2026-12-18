@@ -4,7 +4,7 @@ extends GoapGoal
 
 # Not valid if not in combat
 func is_valid(_blackboard: Dictionary) -> bool:
-	return _blackboard[GoapKeys.IN_COMBAT] == true
+	return _blackboard[GoapKeys.Fact.IN_COMBAT] == true
 
 
 func priority() -> int:
@@ -12,4 +12,4 @@ func priority() -> int:
 
 
 func get_desired_state() -> Dictionary:
-	return { GoapKeys.ENEMY_ALIVE: false }
+	return { GoapKeys.Fact.ENEMY_ALIVE: false }

@@ -187,7 +187,7 @@ func _test_mage_hit_reaction(mage: HumanoidEnemy, hit: Attack) -> void:
 	var animation: AnimationController = mage.get_node(^"%AnimationController")
 	var tree: AnimationTree = mage.get_node(^"%AnimationTree")
 	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-	var blackboard: Dictionary = { GoapKeys.ENEMY_POSITION: mage.global_position + Vector3.FORWARD * 5.0 }
+	var blackboard: Dictionary = { GoapKeys.Fact.ENEMY_POSITION: mage.global_position + Vector3.FORWARD * 5.0 }
 	var projectiles: Array[Projectile] = []
 	var on_projectile_spawned: Callable = func(child: Node) -> void:
 		if child is Projectile:

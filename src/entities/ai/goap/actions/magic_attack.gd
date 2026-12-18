@@ -19,7 +19,7 @@ func get_custom_class_name() -> String:
 
 
 func is_valid(_blackboard: Dictionary) -> bool:
-	return _blackboard[GoapKeys.IN_COMBAT] == true
+	return _blackboard[GoapKeys.Fact.IN_COMBAT] == true
 
 
 func get_cost(_blackboard: Dictionary) -> int:
@@ -27,11 +27,11 @@ func get_cost(_blackboard: Dictionary) -> int:
 
 
 func get_preconditions() -> Dictionary:
-	return { GoapKeys.ENEMY_IN_RANGED_RANGE: true, GoapKeys.ENEMY_ALIVE: true }
+	return { GoapKeys.Fact.ENEMY_IN_RANGED_RANGE: true, GoapKeys.Fact.ENEMY_ALIVE: true }
 
 
 func get_effects() -> Dictionary:
-	return { GoapKeys.ENEMY_ALIVE: false }
+	return { GoapKeys.Fact.ENEMY_ALIVE: false }
 
 
 func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
@@ -41,7 +41,7 @@ func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
 	entity.npc_movement_controller.stop()
 	entity.goap_controller.force_refresh_blackboard()
 
-	var enemy_position: Vector3 = _blackboard[GoapKeys.ENEMY_POSITION]
+	var enemy_position: Vector3 = _blackboard[GoapKeys.Fact.ENEMY_POSITION]
 	entity.npc_movement_controller.face_toward(enemy_position)
 
 	if _cooldown_timer != null and _cooldown_timer.time_left > 0.0:

@@ -2,23 +2,29 @@ class_name GoapKeys
 
 ## Blackboard keys shared by GOAP memories, goals and actions
 
-# Agent state
-const POSITION: String = "position"
-const LOW_HEALTH: String = "low_health"
-const IN_COMBAT: String = "in_combat"
-const IS_WANDERING: String = "is_wandering"
-const NEEDS_TO_FLEE: String = "needs_to_flee"
-const FLEE_THREAT_POSITIONS: String = "flee_threat_positions"
+enum Fact {
+	# Agent state
+	POSITION = 0,
+	LOW_HEALTH = 1,
+	IN_COMBAT = 2,
+	IS_WANDERING = 3,
+	NEEDS_TO_FLEE = 4,
+	FLEE_THREAT_POSITIONS = 5,
+	# Enemy state
+	ENEMY_POSITION = 6,
+	ENEMY_ALIVE = 7,
+	ENEMY_NEARBY = 8,
+	ENEMY_REACHABLE = 9,
+	ENEMY_IN_MELEE_RANGE = 10,
+	ENEMY_IN_RANGED_RANGE = 11,
+	# Investigation state
+	HAS_INVESTIGATION_POINT = 12,
+	INVESTIGATION_POSITION = 13,
+	IS_INVESTIGATING = 14,
+}
 
-# Enemy state
-const ENEMY_POSITION: String = "enemy_position"
-const ENEMY_ALIVE: String = "enemy_alive"
-const ENEMY_NEARBY: String = "enemy_nearby"
-const ENEMY_REACHABLE: String = "enemy_reachable"
-const ENEMY_IN_MELEE_RANGE: String = "enemy_in_melee_range"
-const ENEMY_IN_RANGED_RANGE: String = "enemy_in_ranged_range"
 
-# Investigation state
-const HAS_INVESTIGATION_POINT: String = "has_investigation_point"
-const INVESTIGATION_POSITION: String = "investigation_position"
-const IS_INVESTIGATING: String = "is_investigating"
+## Fact name for debug messages, raw value when outside enum
+static func describe(fact: Fact) -> String:
+	var fact_name: Variant = Fact.find_key(fact)
+	return str(fact) if fact_name == null else str(fact_name)

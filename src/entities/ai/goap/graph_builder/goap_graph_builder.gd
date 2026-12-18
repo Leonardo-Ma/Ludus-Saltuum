@@ -161,9 +161,10 @@ func _create_goal_node(goal: GoapGoal, index: int) -> GraphNode:
 	state_label.text = "Desired State:"
 	vbox.add_child(state_label)
 
-	for key: String in goal.get_desired_state().keys():
+	var desired_state: Dictionary = goal.get_desired_state()
+	for key: GoapKeys.Fact in desired_state:
 		var key_label: Label = Label.new()
-		key_label.text = "  %s: %s" % [key, goal.get_desired_state()[key]]
+		key_label.text = "  %s: %s" % [GoapKeys.describe(key), desired_state[key]]
 		vbox.add_child(key_label)
 
 	node.add_child(vbox)
@@ -181,24 +182,26 @@ func _create_action_node(action: GoapAction, index: int) -> GraphNode:
 
 	var vbox: VBoxContainer = VBoxContainer.new()
 
-	if not action.get_preconditions().is_empty():
+	var preconditions: Dictionary = action.get_preconditions()
+	if not preconditions.is_empty():
 		var precond_label: Label = Label.new()
 		precond_label.text = "Preconditions:"
 		vbox.add_child(precond_label)
 
-		for key: Variant in action.get_preconditions().keys():
+		for key: GoapKeys.Fact in preconditions:
 			var key_label: Label = Label.new()
-			key_label.text = "  %s: %s" % [key, action.get_preconditions()[key]]
+			key_label.text = "  %s: %s" % [GoapKeys.describe(key), preconditions[key]]
 			vbox.add_child(key_label)
 
-	if not action.get_effects().is_empty():
+	var effects: Dictionary = action.get_effects()
+	if not effects.is_empty():
 		var effect_label: Label = Label.new()
 		effect_label.text = "Effects:"
 		vbox.add_child(effect_label)
 
-		for key: Variant in action.get_effects().keys():
+		for key: GoapKeys.Fact in effects:
 			var key_label: Label = Label.new()
-			key_label.text = "  %s: %s" % [key, action.get_effects()[key]]
+			key_label.text = "  %s: %s" % [GoapKeys.describe(key), effects[key]]
 			vbox.add_child(key_label)
 
 	node.add_child(vbox)

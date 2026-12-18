@@ -14,7 +14,7 @@ func get_custom_class_name() -> String:
 
 
 func is_valid(_blackboard: Dictionary) -> bool:
-	return _blackboard[GoapKeys.NEEDS_TO_FLEE] == true
+	return _blackboard[GoapKeys.Fact.NEEDS_TO_FLEE] == true
 
 
 func get_cost(_blackboard: Dictionary) -> int:
@@ -22,20 +22,19 @@ func get_cost(_blackboard: Dictionary) -> int:
 
 
 func get_preconditions() -> Dictionary:
-	return { GoapKeys.NEEDS_TO_FLEE: true }
+	return { GoapKeys.Fact.NEEDS_TO_FLEE: true }
 
 
 func get_effects() -> Dictionary:
-	return { GoapKeys.NEEDS_TO_FLEE: false }
+	return { GoapKeys.Fact.NEEDS_TO_FLEE: false }
 
 
 # TODO Define actor to use run speed
 # This needs to be changed with navigation agent 3d: _on_navigation_agent_3d_velocity_computed
 func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
 	var entity: NPCEntity = _actor
-	assert(entity, "FleeFromEnemy: actor is not NPCEntity: " + str(_actor))
 	var controller: NPCMovementController = entity.npc_movement_controller
-	var threat_positions: PackedVector3Array = _blackboard[GoapKeys.FLEE_THREAT_POSITIONS]
+	var threat_positions: PackedVector3Array = _blackboard[GoapKeys.Fact.FLEE_THREAT_POSITIONS]
 	assert(not threat_positions.is_empty(), "FleeFromEnemy: missing threat positions in " + name)
 
 	# Recalculate flee direction when threats move or current route ends

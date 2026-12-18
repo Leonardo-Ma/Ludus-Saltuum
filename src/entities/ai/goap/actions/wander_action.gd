@@ -26,16 +26,15 @@ func get_preconditions() -> Dictionary:
 
 
 func get_effects() -> Dictionary:
-	return { GoapKeys.IS_WANDERING: true }
+	return { GoapKeys.Fact.IS_WANDERING: true }
 
 
 # TODO Define actor to use walk speed
 # This needs to be changed with navigation agent 3d: _on_navigation_agent_3d_velocity_computed
 func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
-	var entity: NPCEntity = _actor as NPCEntity
-	assert(entity != null, "WanderAction: actor is not NPCEntity: " + str(_actor))
+	var entity: NPCEntity = _actor
 	var controller: NPCMovementController = entity.npc_movement_controller
-	var actor_position: Vector3 = _blackboard[GoapKeys.POSITION]
+	var actor_position: Vector3 = _blackboard[GoapKeys.Fact.POSITION]
 	var current_time: float = GameplayClock.now()
 
 	if current_time - _last_wander_end_time < WANDER_COOLDOWN:

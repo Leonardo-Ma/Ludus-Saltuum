@@ -20,7 +20,7 @@ func get_cost(_blackboard: Dictionary) -> int:
 ## Action requirements.
 ## Example:
 ## {
-##   "has_wood": true
+##   GoapKeys.Fact.ENEMY_ALIVE: true
 ## }
 func get_preconditions() -> Dictionary:
 	return { }
@@ -29,7 +29,7 @@ func get_preconditions() -> Dictionary:
 ## What conditions this action satisfies
 ## Example:
 ## {
-##   "has_wood": true
+##   GoapKeys.Fact.ENEMY_ALIVE: false
 ## }
 func get_effects() -> Dictionary:
 	return { }
@@ -42,7 +42,7 @@ func can_start(blackboard: Dictionary) -> bool:
 
 ## Checks whether state contains every required key and value
 static func matches_state(state: Dictionary, required_state: Dictionary) -> bool:
-	for key: String in required_state:
+	for key: GoapKeys.Fact in required_state:
 		if not state.has(key) or state[key] != required_state[key]:
 			return false
 	return true
