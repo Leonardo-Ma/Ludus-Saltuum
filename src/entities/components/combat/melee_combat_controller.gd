@@ -5,7 +5,7 @@ extends Node
 
 ## Emitted after a swing is accepted and consumes its cooldown
 signal attack_started
-## Emitted when defender parries or perfect blocks current swing, after attack parried status reached swinger
+## Emitted when defender perfect blocks current swing, parrying it, after attack parried status reached swinger
 signal swing_parried(defender: Node3D, attack: Attack)
 
 const BLOCK_ATTACK_DAMAGE_MULTIPLIER: float = 0.5
@@ -109,7 +109,7 @@ func _register_swing_contact(defender: Node3D) -> bool:
 
 ## Health may reject accepted contact, which reports null result
 func _on_swing_contact_resolved(defender: Node3D, result: HitResult) -> void:
-	if result == null or not result.is_parry():
+	if result == null or result.outcome != HitResult.Outcome.PERFECT_BLOCK:
 		return
 	_apply_parried_status(defender, result.attack)
 	swing_parried.emit(defender, result.attack)

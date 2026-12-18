@@ -6,8 +6,9 @@ extends RefCounted
 enum Outcome {
 	HIT = 0,
 	BLOCK = 1,
+	## Timed guard negating whole strike of any delivery and parrying melee swings
 	PERFECT_BLOCK = 2,
-	PARRY = 3,
+	## Sends projectile back without parrying anyone
 	PROJECTILE_DEFLECT = 4,
 }
 
@@ -36,8 +37,3 @@ func _init(
 	knockback_velocity = push_velocity
 	impact_position = contact_point
 	impact_direction = contact_heading
-
-
-## Parry or perfect block, deflected projectiles excluded
-func is_parry() -> bool:
-	return outcome == Outcome.PERFECT_BLOCK or outcome == Outcome.PARRY

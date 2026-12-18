@@ -42,7 +42,6 @@ func _test_hit_outcome_noise(enemy: HumanoidEnemy, emitter: CombatNoiseEmitter) 
 		HitResult.Outcome.HIT: emitter.hit_loudness,
 		HitResult.Outcome.BLOCK: emitter.block_loudness,
 		HitResult.Outcome.PERFECT_BLOCK: emitter.deflect_loudness,
-		HitResult.Outcome.PARRY: emitter.deflect_loudness,
 		HitResult.Outcome.PROJECTILE_DEFLECT: emitter.deflect_loudness,
 	}
 	assert(expected_loudness.size() == HitResult.Outcome.size(), "Hit outcome without loudness tier in " + name)

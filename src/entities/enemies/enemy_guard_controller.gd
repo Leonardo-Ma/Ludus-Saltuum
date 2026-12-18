@@ -53,7 +53,7 @@ func resolve_contact(context: HitContext) -> void:
 	var special: HitResult.Outcome
 	if context.attack.delivery.approach == HitDelivery.Approach.FROM_SOURCE:
 		special_chance = _parry_chance
-		special = HitResult.Outcome.PARRY
+		special = HitResult.Outcome.PERFECT_BLOCK
 	elif context.attack.delivery.can_deflect:
 		special_chance = _deflect_chance
 		special = HitResult.Outcome.PROJECTILE_DEFLECT
@@ -79,7 +79,7 @@ func _can_guard() -> bool:
 #region Defense Feedback
 func _on_hit_resolved(result: HitResult) -> void:
 	match result.outcome:
-		HitResult.Outcome.BLOCK, HitResult.Outcome.PARRY, HitResult.Outcome.PROJECTILE_DEFLECT:
+		HitResult.Outcome.BLOCK, HitResult.Outcome.PERFECT_BLOCK, HitResult.Outcome.PROJECTILE_DEFLECT:
 			guard_cue.show()
 			cue_timer.start()
 

@@ -35,7 +35,7 @@ func _on_hit_resolved(result: HitResult) -> void:
 			sound = DAMAGED_SOUNDS.pick_random()
 		HitResult.Outcome.BLOCK:
 			sound = block_sound
-		HitResult.Outcome.PERFECT_BLOCK, HitResult.Outcome.PARRY, HitResult.Outcome.PROJECTILE_DEFLECT:
+		HitResult.Outcome.PERFECT_BLOCK, HitResult.Outcome.PROJECTILE_DEFLECT:
 			sound = PERFECT_BLOCK_SOUND
 	AudioManager.play_sound(sound, AudioManager.SoundBus.SFX, _entity.global_position)
 

@@ -212,7 +212,7 @@ func _test_non_stun_parried_status() -> void:
 	slow_attack.knockback_speed = 8.0
 	slow_attack.parried_status = slow
 	_start_swing()
-	_resolve_swing(HitResult.Outcome.PARRY, slow_attack)
+	_resolve_swing(HitResult.Outcome.PERFECT_BLOCK, slow_attack)
 	assert(_get_active(slow) != null, "Non-stun parried status missed swinger in " + name)
 	assert(not _is_stunned() and not _attacker.npc_movement_controller.has_knockback(), "Non-stun parried status stunned or pushed in " + name)
 	assert(_animation.is_action_running(AnimKeys.MELEE), "Non-stun parried status interrupted swing in " + name)
@@ -259,7 +259,7 @@ func _test_perfect_block_stun() -> void:
 		if _animation.can_start_exclusive_action():
 			break
 		await get_tree().physics_frame
-	assert(_probe_attacker().outcome == HitResult.Outcome.PARRY, "Guard stayed disabled after stun in " + name)
+	assert(_probe_attacker().outcome == HitResult.Outcome.PERFECT_BLOCK, "Guard stayed disabled after stun in " + name)
 	_attacker_guard.configure_odds(0.0, 0.0, 0.0)
 	_attacker.health.reset()
 
@@ -323,7 +323,7 @@ func _test_npc_parry_and_overlap() -> void:
 	var result_count: int = _defender_results.size()
 	_defender.hurtbox.area_entered.emit(_attacker.hitbox)
 	assert(_defender_results.size() == result_count + 1, "Swing missed defender in " + name)
-	assert(_defender_results[-1].outcome == HitResult.Outcome.PARRY and _is_stunned(), "NPC parry did not stun attacker in " + name)
+	assert(_defender_results[-1].outcome == HitResult.Outcome.PERFECT_BLOCK and _is_stunned(), "NPC parry did not stun attacker in " + name)
 	secondary.hurtbox.area_entered.emit(_attacker.hitbox)
 	assert(secondary.health.current_health == secondary.health.max_health, "Parried swing hit second target in " + name)
 

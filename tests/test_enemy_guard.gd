@@ -177,13 +177,13 @@ func _test_melee_response() -> void:
 			assert(bus == AudioManager.SoundBus.SFX, "Defense audio skipped SFX bus in " + name)
 			sounds.append(sound)
 	AudioManager.sound_played.connect(record_sound)
-	var expected_outcomes: Array[HitResult.Outcome] = [HitResult.Outcome.BLOCK, HitResult.Outcome.PARRY, HitResult.Outcome.HIT]
+	var expected_outcomes: Array[HitResult.Outcome] = [HitResult.Outcome.BLOCK, HitResult.Outcome.PERFECT_BLOCK, HitResult.Outcome.HIT]
 	for expected: HitResult.Outcome in expected_outcomes:
 		_defender.health.reset()
 		attacks.reset_cooldown()
 		sounds.clear()
 		var defended: bool = expected != HitResult.Outcome.HIT
-		_guard.configure_odds(100.0 if defended else 0.0, 100.0 if expected == HitResult.Outcome.PARRY else 0.0, 0.0)
+		_guard.configure_odds(100.0 if defended else 0.0, 100.0 if expected == HitResult.Outcome.PERFECT_BLOCK else 0.0, 0.0)
 		var result_count: int = _defense_results.size()
 		assert(melee.try_attack(), "Could not commit close fixture swing in " + name)
 		assert(not _guard.guard_cue.visible and sounds.is_empty(), "Guard feedback fired before contact in " + name)
@@ -317,7 +317,7 @@ func _test_swing_contacts() -> void:
 	melee.open_attack_window()
 	_defender.hurtbox.area_entered.emit(_shooter.hitbox)
 	assert(
-		_defense_results[-1].outcome == HitResult.Outcome.PARRY and _defender.health.current_health == _defender.health.max_health,
+		_defense_results[-1].outcome == HitResult.Outcome.PERFECT_BLOCK and _defender.health.current_health == _defender.health.max_health,
 		"Parry lost block priority in " + name,
 	)
 	assert(_shooter.hitbox.attack and animation.is_action_running(AnimKeys.MELEE), "Parry closed the attack window in " + name)
@@ -328,7 +328,7 @@ func _test_swing_contacts() -> void:
 	assert(secondary.health.current_health < secondary.health.max_health, "One target's parry stopped damage to another in " + name)
 	secondary.queue_free()
 	melee.interrupt_attack()
-	assert(_contact_probe().outcome == HitResult.Outcome.PARRY, "Cue timer prevented a second defense in " + name)
+	assert(_contact_probe().outcome == HitResult.Outcome.PERFECT_BLOCK, "Cue timer prevented a second defense in " + name)
 	var defender_melee: MeleeCombatController = _defender.melee_combat_controller
 	assert(defender_melee.try_attack(), "Defense feedback prevented the defender from attacking in " + name)
 	defender_melee.interrupt_attack()

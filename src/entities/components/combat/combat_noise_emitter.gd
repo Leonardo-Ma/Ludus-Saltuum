@@ -11,7 +11,7 @@ extends Node
 @export_range(0.0, 1.0, 0.05, "or_greater") var hit_loudness: float = 1.0
 ## Regular block absorbing hit
 @export_range(0.0, 1.0, 0.05, "or_greater") var block_loudness: float = 0.75
-## Perfect block, parry, or projectile deflect
+## Perfect block or projectile deflect
 @export_range(0.0, 1.0, 0.05, "or_greater") var deflect_loudness: float = 0.5
 
 @onready var _entity: Node3D = owner
@@ -36,6 +36,6 @@ func _get_hit_loudness(outcome: HitResult.Outcome) -> float:
 	match outcome:
 		HitResult.Outcome.BLOCK:
 			return block_loudness
-		HitResult.Outcome.PERFECT_BLOCK, HitResult.Outcome.PARRY, HitResult.Outcome.PROJECTILE_DEFLECT:
+		HitResult.Outcome.PERFECT_BLOCK, HitResult.Outcome.PROJECTILE_DEFLECT:
 			return deflect_loudness
 	return hit_loudness
