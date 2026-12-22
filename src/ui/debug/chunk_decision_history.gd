@@ -45,7 +45,7 @@ func record_loaded_chunks(data: ChunkSaveData) -> void:
 
 ## Orders saved history, restored chunks, then new picks by when they entered history
 func get_recent_scenes() -> Dictionary[int, String]:
-	var scene_uids: Array[String] = _selector.get_save_state()["recent_chunk_scene_uids"]
+	var scene_uids: Array[String] = _selector.get_recent_chunk_scene_uids()
 	scene_uids = scene_uids.slice(-ChunkSelector.RECENT_CHUNK_HISTORY_SIZE)
 	var next_chunk_key: int = _get_next_chunk_key.call()
 	var scenes: Dictionary[int, String] = { }
@@ -81,12 +81,11 @@ func _record(
 	unseen_count: int,
 	final_count: int,
 ) -> void:
-	var state: Dictionary = _selector.get_save_state()
 	var decision: ChunkSelectionDetails = ChunkSelectionDetails.new()
 	decision.chunk_seed = chunk_seed
 	decision.score = score
-	decision.chunks_since_turn = state["chunks_since_turn"]
-	decision.last_skill_score_threshold = state["last_skill_score_threshold"]
+	decision.chunks_since_turn = _selector.get_chunks_since_turn()
+	decision.last_skill_score_threshold = _selector.get_last_skill_score_threshold()
 	decision.force_skill_unlock = force_skill_unlock
 	decision.catalog_count = catalog_count
 	decision.eligible_count = eligible_count

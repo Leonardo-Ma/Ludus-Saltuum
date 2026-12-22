@@ -200,6 +200,20 @@ func _record_scene_recency(scene_uid: String) -> void:
 	_chunk_scene_recency.append(scene_uid)
 
 
+#region Selection History
+func get_recent_chunk_scene_uids() -> Array[String]:
+	return _recent_chunk_scene_uids.duplicate()
+
+
+func get_chunks_since_turn() -> int:
+	return _chunks_since_turn
+
+
+func get_last_skill_score_threshold() -> int:
+	return _last_skill_score_threshold
+#endregion
+
+
 #region Save and Load
 # TODO Replace String-keyed state dict with typed @export fields on ChunkSaveData
 # Compile-checked keys and codec type validation replace is_valid_save_state, needs save version bump and SaveMigration step
