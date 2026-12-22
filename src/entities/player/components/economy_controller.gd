@@ -46,5 +46,6 @@ func remove_gold(amount: int) -> bool:
 	return true
 
 
-func _on_enemy_killed(_entity_id: StringName) -> void:
-	add_gold(5)
+func _on_enemy_killed(_entity_id: StringName, killer: Node3D, gold_reward: int) -> void:
+	if killer == owner and gold_reward > 0:
+		add_gold(gold_reward)

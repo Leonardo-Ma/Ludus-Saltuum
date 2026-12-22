@@ -21,6 +21,10 @@ const MELEE_RANGE_SQUARED: float = 1.44 # 1.2 * 1.2
 ## Optional simulation level of detail, entity always runs FULL without it
 @export var ai_lod: AILODComponent
 
+@export_category("Reward")
+## Gold paid to killer, EnemyDefinition replaces it on humanoid enemies
+@export_range(0, 1000, 1, "or_greater") var gold_reward: int = 5
+
 var goap_agent: GoapAgent
 
 var _brain: NPCBrainController
@@ -142,7 +146,7 @@ func _on_dying() -> void:
 	print("Disabling GOAP agent ", goap_agent.name)
 	_stop_ai()
 	persistent_state.set_value(&"killed", true)
-	CombatEvents.enemy_killed.emit(persistent_state.entity_id)
+	CombatEvents.enemy_killed.emit(persistent_state.entity_id, health.get_killer(), gold_reward)
 
 
 func _on_revived() -> void:

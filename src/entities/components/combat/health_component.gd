@@ -37,6 +37,7 @@ var current_health: int:
 var invulnerable: bool = false
 
 var _regen_buffer: float = 0.0
+var _killer: Node3D
 var _invulnerability_timer: Timer
 var _regen_delay_timer: Timer
 var _regen_tick_timer: Timer
@@ -67,8 +68,9 @@ func take_damage(attack: Attack) -> void:
 	direct_damage_applied.emit(attack.get_definition(), health_lost)
 
 
-## Applies resolved damage after eligibility is checked and returns actual health lost
-func apply_damage(attack: Attack, damage: int) -> int:
+## Applies resolved damage after eligibility is checked and returns actual health lost [br]
+## [param instigator] is credited as killer when damage is lethal, null for world sources (hazards, falls...)
+func apply_damage(attack: Attack, damage: int, instigator: Node3D = null) -> int:
 	stop_regeneration()
 	var remaining_health: int = 0 if attack.hitkill else clampi(current_health - damage, 0, max_health)
 	var health_lost: int = maxi(0, current_health - remaining_health)
@@ -80,8 +82,14 @@ func apply_damage(attack: Attack, damage: int) -> int:
 		schedule_regeneration()
 	elif remaining_health <= 0:
 		disable_invulnerability()
+		_killer = instigator
 		died.emit()
 	return health_lost
+
+
+## Entity credited for last death, null for world sources or once it is freed
+func get_killer() -> Node3D:
+	return _killer if is_instance_valid(_killer) else null
 #endregion
 
 
@@ -89,6 +97,7 @@ func reset() -> void:
 	var was_dead: bool = current_health <= 0
 	stop_regeneration()
 	disable_invulnerability()
+	_killer = null
 	current_health = max_health
 	if was_dead:
 		revived.emit()

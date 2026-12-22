@@ -34,6 +34,10 @@ extends Resource
 		projectile_deflect_chance_percent = value
 		emit_changed()
 
+@export_category("Reward")
+## Gold paid to killer
+@export_range(0, 1000, 1, "or_greater") var gold_reward: int = 5
+
 @export_category("Loadout")
 @export var weapons: Array[WeaponAsset] = []:
 	set(value):

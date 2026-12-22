@@ -61,6 +61,7 @@ func _apply_definition() -> void:
 		projectile_attack_component = projectile
 	weapon_controller.weapons = definition.weapons.duplicate()
 	weapon_controller.randomize_weapon = definition.randomize_weapon
+	gold_reward = definition.gold_reward
 
 	var guard: EnemyGuardController = %GuardController
 	var contact_hurtbox: Hurtbox = %Hurtbox
