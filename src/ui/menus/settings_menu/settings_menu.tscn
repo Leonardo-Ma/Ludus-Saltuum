@@ -16,7 +16,6 @@
 [ext_resource type="Texture2D" uid="uid://e32brruy5p0w" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/document.png" id="12_6geaa"]
 [ext_resource type="Script" uid="uid://dxpn7sqmdu0w5" path="res://src/ui/menus/settings_menu/video/full_screen_option.gd" id="12_dt2xc"]
 [ext_resource type="Texture2D" uid="uid://gfd0uy3kkxkn" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/1_game/controller.png" id="13_6geaa"]
-[ext_resource type="Texture2D" uid="uid://b7eyvxyhsw0wf" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/menu_07.png" id="14_6geaa"]
 [ext_resource type="Texture2D" uid="uid://7p2j8n842i0a" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/cross.png" id="15_6geaa"]
 [ext_resource type="Texture2D" uid="uid://c2khjby7me4bp" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/exclamation_02.png" id="18_8l3q0"]
 [ext_resource type="Texture2D" uid="uid://dkfyut8fnqg33" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/2_items/hammer02.png" id="19_sto7j"]
@@ -46,7 +45,6 @@
 [ext_resource type="Script" uid="uid://bcmpf6o5c4dss" path="res://src/ui/menus/settings_menu/video/fps_limit_option.gd" id="41_txwea"]
 [ext_resource type="Texture2D" uid="uid://da5cj8yvrisle" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/mobile_data.png" id="41_un64q"]
 [ext_resource type="Script" uid="uid://c0x7j8wi6hylp" path="res://src/ui/menus/settings_menu/reset_settings_button.gd" id="42_u56sa"]
-[ext_resource type="PackedScene" uid="uid://c7t0doucinrlm" path="res://src/ui/menus/settings_menu/credits/credits_screen.tscn" id="46_1lg27"]
 
 [sub_resource type="Theme" id="Theme_4yx6g"]
 PopupMenu/constants/icon_max_width = 80
@@ -205,19 +203,6 @@ icon_alignment = 1
 expand_icon = true
 script = ExtResource("6_jopjw")
 panel = NodePath("../../../VBoxContainer/Tabs/Statistics")
-
-[node name="CreditsTab" type="Button" parent="RootContainer/SettingsContainer/TabMarginContainer/TabContainer" unique_id=1821142584 node_paths=PackedStringArray("panel")]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 0
-theme = ExtResource("4_bx78x")
-toggle_mode = true
-icon = ExtResource("14_6geaa")
-icon_alignment = 1
-expand_icon = true
-script = ExtResource("6_jopjw")
-panel = NodePath("../../../VBoxContainer/Tabs/Credits")
 
 [node name="CloseSettingsButton" type="Button" parent="RootContainer/SettingsContainer/TabMarginContainer/TabContainer" unique_id=2139607164]
 custom_minimum_size = Vector2(96, 64)
@@ -760,17 +745,6 @@ layout_mode = 2
 texture = ExtResource("20_txwea")
 expand_mode = 3
 stretch_mode = 5
-
-[node name="Credits" type="VBoxContainer" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs" unique_id=48341008]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 40
-metadata/_tab_index = 0
-metadata/_tab_name = ""
-
-[node name="CreditsScreen" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs/Credits" unique_id=319564374 instance=ExtResource("46_1lg27")]
-layout_mode = 2
 
 [node name="ResetSettingsButton" type="Button" parent="RootContainer/SettingsContainer/VBoxContainer" unique_id=390727817 node_paths=PackedStringArray("tabs_controller")]
 custom_minimum_size = Vector2(64, 64)

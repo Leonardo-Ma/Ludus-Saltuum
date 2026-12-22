@@ -25,6 +25,8 @@
 [ext_resource type="Texture2D" uid="uid://r8ac5it4c01m" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/tick.png" id="22_rq6ct"]
 [ext_resource type="Texture2D" uid="uid://b33inr4y306ek" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/1_game/trophy.png" id="23_ewdsk"]
 [ext_resource type="Script" uid="uid://dib4grxkxaany" path="res://src/ui/menus/main_menu/open_achievements.gd" id="23_mt6gl"]
+[ext_resource type="Texture2D" uid="uid://b7eyvxyhsw0wf" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/menu_07.png" id="24_credits_icon"]
+[ext_resource type="Script" uid="uid://cjrgjxa5mfukc" path="res://src/ui/menus/main_menu/open_credits.gd" id="24_open_credits"]
 [ext_resource type="PackedScene" uid="uid://c530qg2t7m8ht" path="res://src/ui/menus/shared/steam_wishlist_button.tscn" id="25_cd13d"]
 
 [sub_resource type="CompressedTexture2D" id="CompressedTexture2D_mt6gl"]
@@ -119,15 +121,15 @@ icon_alignment = 1
 expand_icon = true
 script = ExtResource("4_gdklf")
 
-[node name="AchievementsMargin" type="MarginContainer" parent="Navigation" unique_id=330617178]
+[node name="CornerButtonsMargin" type="MarginContainer" parent="Navigation" unique_id=330617178]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -64.0
-offset_top = -64.0
+offset_left = -308.0
+offset_top = -164.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_constants/margin_left = 20
@@ -135,7 +137,22 @@ theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="OpenAchievements" type="Button" parent="Navigation/AchievementsMargin" unique_id=1782733057]
+[node name="CornerButtonsContainer" type="HBoxContainer" parent="Navigation/CornerButtonsMargin" unique_id=1573920846]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="OpenCredits" type="Button" parent="Navigation/CornerButtonsMargin/CornerButtonsContainer" unique_id=842617309]
+custom_minimum_size = Vector2(124, 124)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_type_variation = &"SecondaryIconButton"
+icon = ExtResource("24_credits_icon")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("24_open_credits")
+
+[node name="OpenAchievements" type="Button" parent="Navigation/CornerButtonsMargin/CornerButtonsContainer" unique_id=1782733057]
 custom_minimum_size = Vector2(124, 124)
 layout_mode = 2
 size_flags_horizontal = 4

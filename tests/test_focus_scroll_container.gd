@@ -82,14 +82,15 @@ func _test_analog_scroll() -> void:
 	menus.scroll_vertical_by(0.5)
 	assert(is_equal_approx(bar.value, 0.5), "Reversing at the top lost the first update in " + name)
 
-	var credits_tab: TabButton = settings.get_node(^"RootContainer/SettingsContainer/TabMarginContainer/TabContainer/CreditsTab")
-	credits_tab.grab_focus()
-	credits_tab.tab_activated.emit(credits_tab)
+	menus.show_screen(ApplicationStateManager.GameState.CREDITS_MENU)
 	await get_tree().process_frame
-	var credits_scroll: ScrollContainer = settings.get_vertical_scroll_target(credits_tab)
-	assert(credits_scroll != null and credits_tab.panel.is_ancestor_of(credits_scroll), "Tab focus did not route to Credits in " + name)
+	var credits: MenuScreen = menus.get_node(^"%CreditsMenu")
+	var credits_scroll: ScrollContainer = credits.get_vertical_scroll_target(null)
+	assert(credits_scroll != null and credits.is_ancestor_of(credits_scroll), "Screen switch did not route to Credits in " + name)
 	menus.scroll_vertical_by(20.0)
-	assert(credits_scroll.scroll_vertical > 0 and is_equal_approx(bar.value, 0.5), "Tab switch scrolled the hidden pane in " + name)
+	assert(credits_scroll.scroll_vertical > 0 and is_equal_approx(bar.value, 0.5), "Screen switch scrolled the hidden pane in " + name)
+	menus.show_screen(ApplicationStateManager.GameState.SETTINGS)
+	await get_tree().process_frame
 	await _test_nested_analog_scroll(menus, settings)
 	viewport.queue_free()
 

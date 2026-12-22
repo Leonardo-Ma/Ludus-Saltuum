@@ -24,6 +24,7 @@ enum GameState {
 	SAVE_MENU = 4,
 	ACHIEVEMENTS_MENU = 5,
 	COSMETICS_MENU = 6,
+	CREDITS_MENU = 7,
 }
 
 ## Overlay menu to states it can be opened from
@@ -33,6 +34,7 @@ const _MENU_ORIGINS: Dictionary[GameState, Array] = {
 	GameState.SAVE_MENU: [GameState.MAIN_MENU, GameState.PAUSED],
 	GameState.ACHIEVEMENTS_MENU: [GameState.MAIN_MENU, GameState.PAUSED],
 	GameState.COSMETICS_MENU: [GameState.PAUSED],
+	GameState.CREDITS_MENU: [GameState.MAIN_MENU],
 }
 
 var _current_state: GameState = GameState.MAIN_MENU
