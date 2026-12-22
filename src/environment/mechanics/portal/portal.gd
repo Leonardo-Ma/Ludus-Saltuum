@@ -33,8 +33,9 @@ var is_disabled: bool = false
 ## Tracks players inside the portal and their last side of the portal plane (positive/negative) [br]
 ## Filtered on enter only, body may leave Groups.CONTROLLED while inside (entering vehicle)
 var _tracked_players: Dictionary[Node3D, float] = { }
-## Prevents rapid back-and-forth teleportation, keyed by body instance ID so freed bodies stay safe
-var _cooldown_timers: Dictionary[int, SceneTreeTimer] = { }
+## Prevents rapid back-and-forth teleportation, keyed by body instance ID so freed bodies stay safe [br]
+## Values are GameplayClock times when body may teleport again
+var _cooldown_ends: Dictionary[int, float] = { }
 var _vfx_open: bool = true
 
 
@@ -67,6 +68,7 @@ func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 
+	_expire_cooldowns()
 	if _tracked_players.is_empty() or is_disabled:
 		return
 
@@ -130,28 +132,29 @@ func set_disabled(value: bool) -> void:
 #region Cooldown
 ## Blocks body from using this portal for cooldown_duration_seconds, restarts if already cooling down
 func start_cooldown(body: Node3D) -> void:
-	var body_id: int = body.get_instance_id()
-	var timer: SceneTreeTimer = get_tree().create_timer(cooldown_duration_seconds, false, true)
-	timer.timeout.connect(_on_cooldown_timeout.bind(body_id, timer))
-	_cooldown_timers[body_id] = timer
+	_cooldown_ends[body.get_instance_id()] = GameplayClock.now() + cooldown_duration_seconds
 	_refresh_vfx()
 
 
 func is_on_cooldown(body: Node3D) -> bool:
-	return _cooldown_timers.has(body.get_instance_id())
+	var cooldown_end: float = _cooldown_ends.get(body.get_instance_id(), -INF)
+	return GameplayClock.now() < cooldown_end
 
 
-func _on_cooldown_timeout(body_id: int, timer: SceneTreeTimer) -> void:
-	# Restarted cooldown replaced this timer
-	if _cooldown_timers.get(body_id) != timer:
+## Drops finished cooldowns so VFX reopens once no body cools down
+func _expire_cooldowns() -> void:
+	if _cooldown_ends.is_empty():
 		return
-	_cooldown_timers.erase(body_id)
+	var now: float = GameplayClock.now()
+	for body_id: int in _cooldown_ends.keys():
+		if _cooldown_ends[body_id] <= now:
+			_cooldown_ends.erase(body_id)
 	_refresh_vfx()
 
 
 ## Closed while manually disabled or any body cools down
 func _refresh_vfx() -> void:
-	var should_open: bool = not is_disabled and _cooldown_timers.is_empty()
+	var should_open: bool = not is_disabled and _cooldown_ends.is_empty()
 	if should_open == _vfx_open:
 		return
 	_vfx_open = should_open
