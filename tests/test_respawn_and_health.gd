@@ -44,6 +44,7 @@ func run_tests() -> void:
 	ApplicationStateManager.request_play_from_save()
 	await _test_first_death(player, boundary)
 	await _test_overlapping_respawns(player, transition)
+	await _test_respawn_grace(player)
 	await _test_shrunk_player_falls(player, boundary)
 	await _test_vehicle_falls(player, car, boundary)
 	ui.queue_free()
@@ -232,14 +233,7 @@ func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransiti
 	var transition_material: ShaderMaterial = transition.material
 	var first: Transform3D = player.starting_transform.translated(Vector3(5.0, 0.0, 0.0))
 	var latest: Transform3D = player.starting_transform.translated(Vector3(11.0, 0.0, 0.0))
-	var landing_floor: StaticBody3D = StaticBody3D.new()
-	landing_floor.position = latest.origin - Vector3.UP * 0.75
-	var floor_collision: CollisionShape3D = CollisionShape3D.new()
-	var floor_shape: BoxShape3D = BoxShape3D.new()
-	floor_shape.size = Vector3(4.0, 0.5, 4.0)
-	floor_collision.shape = floor_shape
-	landing_floor.add_child(floor_collision)
-	add_child(landing_floor)
+	var landing_floor: StaticBody3D = _add_landing_floor(latest.origin)
 
 	movement.apply_knockback(Vector3.RIGHT * 8.0)
 	player.respawn(0.1, first)
@@ -271,6 +265,38 @@ func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransiti
 	movement.apply_knockback(Vector3.RIGHT * 8.0)
 	player.finish_load()
 	assert(not movement.has_knockback(), "Load retained knockback in " + name)
+	landing_floor.queue_free()
+
+
+func _test_respawn_grace(player: PlayerEntity) -> void:
+	var hit: Attack = Attack.new()
+	hit.damage = 1
+	var fall: Attack = Attack.new()
+	fall.damage = 1
+	fall.pierces_invulnerability = true
+	var spawn: Transform3D = player.global_transform
+	# Falling into boundary would apply fall damage and recovery respawn, both renewing invulnerability
+	var landing_floor: StaticBody3D = _add_landing_floor(spawn.origin)
+
+	player.respawn(0.0, spawn)
+	await PossessionManager.player_finished_respawning
+	assert(player.health.invulnerable, "Respawn finished without grace in " + name)
+	var health_before: int = player.health.current_health
+	player.health.take_damage(hit)
+	assert(player.health.current_health == health_before, "Grace let a regular hit through in " + name)
+	await _wait(PlayerRespawnController.RESPAWN_GRACE_DURATION + 0.1)
+	assert(not player.health.invulnerable, "Grace outlasted its duration in " + name)
+
+	player.respawn(0.0, spawn)
+	await PossessionManager.player_finished_respawning
+	health_before = player.health.current_health
+	player.health.take_damage(fall)
+	assert(player.health.current_health == health_before - fall.damage, "Grace blocked piercing fall damage in " + name)
+
+	player.respawn(0.0, spawn)
+	await PossessionManager.player_finished_respawning
+	player.finish_load()
+	assert(not player.health.invulnerable, "Load carried over respawn grace in " + name)
 	landing_floor.queue_free()
 
 
@@ -452,6 +478,19 @@ func _drop_car(car: PlayerCar, boundary: Area3D) -> void:
 
 func _on_died() -> void:
 	_death_count += 1
+
+
+## Floor just below [param destination], keeps player grounded through timed checks
+func _add_landing_floor(destination: Vector3) -> StaticBody3D:
+	var landing_floor: StaticBody3D = StaticBody3D.new()
+	landing_floor.position = destination - Vector3.UP * 0.75
+	var floor_collision: CollisionShape3D = CollisionShape3D.new()
+	var floor_shape: BoxShape3D = BoxShape3D.new()
+	floor_shape.size = Vector3(4.0, 0.5, 4.0)
+	floor_collision.shape = floor_shape
+	landing_floor.add_child(floor_collision)
+	add_child(landing_floor)
+	return landing_floor
 
 
 func _wait(seconds: float) -> void:

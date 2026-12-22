@@ -58,7 +58,7 @@ func _ready() -> void:
 
 #region Damage resolution
 func can_take_damage(attack: Attack) -> bool:
-	return current_health > 0 and (not invulnerable or attack.hitkill)
+	return current_health > 0 and (not invulnerable or attack.hitkill or attack.pierces_invulnerability)
 
 
 func take_damage(attack: Attack) -> void:

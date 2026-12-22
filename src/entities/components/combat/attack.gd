@@ -17,6 +17,8 @@ extends Resource
 @export_range(0.0, 5.0, 0.05, "or_greater", "suffix:s") var max_random_delay: float = 0.0
 #@export var attack_position: Vector2
 @export var hitkill: bool
+## Ignores invulnerability windows (hit recovery, respawn grace...), meant for world penalties like falling
+@export var pierces_invulnerability: bool = false
 ## Bypasses guard even with a directional delivery
 @export var unblockable: bool = false
 ## Hits whoever casted this
