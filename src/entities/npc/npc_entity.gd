@@ -1,30 +1,32 @@
-class_name NPCEntity
+@abstract class_name NPCEntity
 extends AggressiveEntity
 
-## Abstract base for GOAP, perception and persistent enemy identity
+## Abstract base for GOAP, perception and persistent enemy identity [br]
+## Stats come only from subclass EnemyDefinition, applied before components are ready
 
 const TURN_SPEED: float = 10.0
 const MIN_TURN_LENGTH_SQUARED: float = 0.001
 const MELEE_RANGE_SQUARED: float = 1.44 # 1.2 * 1.2
 
 @export_category("Perception System")
-@export var perception_config: PerceptionConfig
+## Optional placement override of EnemyDefinition perception
+@export var perception_config_override: PerceptionConfig
 # TODO Replace with Array[Faction] enum export, group strings typed in inspector fail silently
 @export var target_groups: Array[String] = [Groups.PLAYERS]
 @export var debug_perception: bool = false
 
 @export_category("AI System")
-## Optional placement override when an EnemyDefinition supplies default AI
-@export var ai_config: AIConfig
+## Optional placement override of EnemyDefinition AI
+@export var ai_config_override: AIConfig
 ## Required when an AI configuration includes MeleeAttack
 @export var melee_combat_controller: MeleeCombatController
 ## Optional simulation level of detail, entity always runs FULL without it
 @export var ai_lod: AILODComponent
 
-@export_category("Reward")
-## Gold paid to killer, EnemyDefinition replaces it on humanoid enemies
-@export_range(0, 1000, 1, "or_greater") var gold_reward: int = 5
-
+## Resolved from placement override or EnemyDefinition when entering tree
+var ai_config: AIConfig
+## Resolved from placement override or EnemyDefinition when entering tree
+var perception_config: PerceptionConfig
 var goap_agent: GoapAgent
 
 var _brain: NPCBrainController
@@ -45,6 +47,59 @@ var projectile_attack_component: ProjectileAttackComponent
 ## Editor-assigned placement ID saved with scene for runtime use
 ## Storage keeps it out of Inspector
 @export_storage var placement_id: StringName
+
+
+#region Definition
+func _enter_tree() -> void:
+	if Engine.is_editor_hint():
+		_editor_enter_tree()
+	# Re-entering tree keeps stats already applied
+	elif goap_agent == null:
+		_apply_definition()
+
+
+## Subclass returns its typed definition export
+@abstract func _get_definition() -> EnemyDefinition
+
+
+## Virtual, applies subclass-only definition data after shared stats
+func _child_apply_definition() -> void:
+	pass
+
+
+## Virtual, editor-only setup on entering tree for @tool subclasses
+func _editor_enter_tree() -> void:
+	pass
+
+
+## Called by subclass definition setters
+func _assert_definition_assignable() -> void:
+	assert(Engine.is_editor_hint() or (not is_inside_tree() and goap_agent == null), "Assign EnemyDefinition before adding " + name + " to tree")
+
+
+func _apply_definition() -> void:
+	var enemy_definition: EnemyDefinition = _get_definition()
+	assert(enemy_definition, "EnemyDefinition missing in " + name)
+	assert(enemy_definition.ai_config, "AIConfig missing in " + name)
+	assert(enemy_definition.health and enemy_definition.movement and enemy_definition.attack, "Enemy stats missing in " + name)
+
+	var health_component: HealthComponent = %HealthComponent
+	var movement: NPCMovementController = %NPCMovementController
+	var melee: AttackComponent = %AttackComponent
+	# Inspector values on these exports would be silently replaced below
+	assert(
+		health_component.health == null and movement.movement == null and melee.attack == null,
+		"Component stats must come from EnemyDefinition, clear them in " + name,
+	)
+
+	ai_config = ai_config_override if ai_config_override else enemy_definition.ai_config
+	perception_config = perception_config_override if perception_config_override else enemy_definition.perception_config
+	assert(perception_config, "PerceptionConfig missing in " + name)
+	health_component.health = enemy_definition.health.duplicate()
+	movement.movement = enemy_definition.movement.duplicate()
+	melee.attack = enemy_definition.attack.duplicate()
+	_child_apply_definition()
+#endregion
 
 
 #region Movement
@@ -146,7 +201,7 @@ func _on_dying() -> void:
 	print("Disabling GOAP agent ", goap_agent.name)
 	_stop_ai()
 	persistent_state.set_value(&"killed", true)
-	CombatEvents.enemy_killed.emit(persistent_state.entity_id, health.get_killer(), gold_reward)
+	CombatEvents.enemy_killed.emit(persistent_state.entity_id, health.get_killer(), _get_definition().gold_reward)
 
 
 func _on_revived() -> void:

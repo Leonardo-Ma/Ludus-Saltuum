@@ -4,10 +4,8 @@
 [ext_resource type="AnimationNodeBlendTree" uid="uid://basam7g1dbev2" path="res://src/entities/animation/libraries/base_medium_animation_blend_tree.tres" id="2_animation_graph"]
 [ext_resource type="AnimationLibrary" uid="uid://d0b53v2ggy8ma" path="res://src/entities/animation/libraries/magic.res" id="4_lmes7"]
 [ext_resource type="AnimationLibrary" uid="uid://dsv4x78ecrm6t" path="res://src/entities/animation/libraries/combat.res" id="5_0ifyg"]
-[ext_resource type="Script" uid="uid://bqys3jbut4h6" path="res://src/entities/ai/perception/perception_config.gd" id="6_iieoc"]
 [ext_resource type="AnimationLibrary" uid="uid://qw3lmf4rabqb" path="res://src/entities/animation/libraries/general.res" id="6_q7dfg"]
 [ext_resource type="AnimationLibrary" uid="uid://dfypubq6ngr7a" path="res://src/entities/animation/libraries/movement.res" id="7_0ektb"]
-[ext_resource type="Script" uid="uid://cuwnfmbuuro3s" path="res://src/entities/ai/perception/visual_config.gd" id="7_djwp5"]
 [ext_resource type="PackedScene" uid="uid://vimkn28kx0tr" path="res://src/entities/base_humanoid_character_rig.tscn" id="14_qurdx"]
 [ext_resource type="Script" uid="uid://brwdwpotcaxaj" path="res://src/entities/components/weapon_visual.gd" id="15_to0xg"]
 [ext_resource type="PackedScene" uid="uid://bgpxh8fchowfr" path="res://src/entities/meshes/shields/stone_curved_shield.fbx" id="16_guard_shield"]
@@ -44,15 +42,6 @@
 [ext_resource type="Script" uid="uid://0qabyveq1ul1" path="res://src/entities/components/weapon_controller.gd" id="weapon_controller"]
 [ext_resource type="Script" uid="uid://btb03md4oot7n" path="res://src/ui/world/world_healthbar.gd" id="world_healthbar"]
 
-[sub_resource type="Resource" id="Resource_kcsny"]
-script = ExtResource("7_djwp5")
-metadata/_custom_type_script = "uid://cuwnfmbuuro3s"
-
-[sub_resource type="Resource" id="Resource_k6n52"]
-script = ExtResource("6_iieoc")
-visual = SubResource("Resource_kcsny")
-metadata/_custom_type_script = "uid://bqys3jbut4h6"
-
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_qurdx"]
 height = 1.0117772
 radius = 0.24023438
@@ -77,7 +66,6 @@ radius = 0.24023438
 collision_layer = 4
 collision_mask = 15
 script = ExtResource("1_cqc8c")
-perception_config = SubResource("Resource_k6n52")
 melee_combat_controller = NodePath("Controllers/MeleeCombatController")
 ai_lod = NodePath("AILODComponent")
 

@@ -8,8 +8,8 @@ const BOUNDARY_SCENE: PackedScene = preload("uid://cf5ku6le2d84s") # floor_level
 const SHRINK: StatusEffect = preload("uid://b86rvjt6lasya") # shrink.tres
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const ENEMY_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
-const BARBARIAN_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
-const MAGE_DEFINITION: EnemyDefinition = preload("uid://bs2nf1swis8cm") # skeleton_mage_definition.tres
+const BARBARIAN_DEFINITION: HumanoidEnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const MAGE_DEFINITION: HumanoidEnemyDefinition = preload("uid://bs2nf1swis8cm") # skeleton_mage_definition.tres
 const FALL_DAMAGE: int = 10
 
 var _death_count: int = 0

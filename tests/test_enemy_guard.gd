@@ -3,7 +3,7 @@ extends ProjectTest
 ## Exercises enemy defense on contact, feedback and reflected projectile overlaps
 
 const ENEMY: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
-const BASE_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const BASE_DEFINITION: HumanoidEnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 const FIREBALL: PackedScene = preload("uid://c4jq7s82wru52") # fire_projectile.tscn
 const GUARD_SOUND: AudioStream = preload("uid://doay56c5x3rwr") # sword_clash_2.wav
 const SERIALIZED_ODDS: String = "user://enemy_guard_odds.tres"
@@ -22,7 +22,7 @@ func run_tests() -> void:
 	get_tree().paused = false
 	_test_serialized_odds()
 	_add_solid(Vector3(0.0, TEST_HEIGHT - 0.5, 0.0), Vector3(24.0, 1.0, 24.0))
-	var defender_definition: EnemyDefinition = _without_parry_stun(BASE_DEFINITION)
+	var defender_definition: HumanoidEnemyDefinition = _without_parry_stun(BASE_DEFINITION)
 	defender_definition.guard_arc_degrees = 90.0
 	_defender = _spawn_enemy(Vector3(0.0, TEST_HEIGHT + 0.2, 0.0), defender_definition)
 	_shooter = _spawn_enemy(Vector3(0.0, TEST_HEIGHT + 0.2, 4.0), _without_parry_stun(BASE_DEFINITION))
@@ -56,7 +56,7 @@ func run_tests() -> void:
 
 #region Fixture
 func _test_serialized_odds() -> void:
-	var definition: EnemyDefinition = EnemyDefinition.new()
+	var definition: HumanoidEnemyDefinition = HumanoidEnemyDefinition.new()
 	assert(definition.guard_arc_degrees == 120.0, "Default guard arc changed in " + name)
 	assert(definition.block_chance_percent == 0.0, "Enemy block requires opt-in in " + name)
 	assert(definition.parry_chance_percent == 0.0 and definition.projectile_deflect_chance_percent == 0.0, "Default special odds changed in " + name)
@@ -65,7 +65,7 @@ func _test_serialized_odds() -> void:
 	definition.parry_chance_percent = 80.25
 	definition.projectile_deflect_chance_percent = 72.75
 	assert(ResourceSaver.save(definition, SERIALIZED_ODDS) == OK, "Could not save test odds in " + name)
-	var loaded: EnemyDefinition = ResourceLoader.load(SERIALIZED_ODDS, "", ResourceLoader.CACHE_MODE_IGNORE)
+	var loaded: HumanoidEnemyDefinition = ResourceLoader.load(SERIALIZED_ODDS, "", ResourceLoader.CACHE_MODE_IGNORE)
 	assert(loaded and loaded.block_chance_percent == 44.5, "Saved block chance changed in " + name)
 	assert(loaded.parry_chance_percent == 80.25 and loaded.projectile_deflect_chance_percent == 72.75, "Saved special odds changed in " + name)
 	assert(loaded.guard_arc_degrees == 180.0, "Saved guard arc changed in " + name)
@@ -76,14 +76,14 @@ func _test_serialized_odds() -> void:
 
 
 ## Guard checks expect parried attackers to keep swinging, parry stun is covered by test_parry_stun
-func _without_parry_stun(definition: EnemyDefinition) -> EnemyDefinition:
-	var isolated: EnemyDefinition = definition.duplicate()
+func _without_parry_stun(definition: HumanoidEnemyDefinition) -> HumanoidEnemyDefinition:
+	var isolated: HumanoidEnemyDefinition = definition.duplicate()
 	isolated.attack = definition.attack.duplicate()
 	isolated.attack.parried_status = null
 	return isolated
 
 
-func _spawn_enemy(position: Vector3, definition: EnemyDefinition) -> HumanoidEnemy:
+func _spawn_enemy(position: Vector3, definition: HumanoidEnemyDefinition) -> HumanoidEnemy:
 	var enemy: HumanoidEnemy = ENEMY.instantiate()
 	enemy.definition = definition
 	enemy.position = position

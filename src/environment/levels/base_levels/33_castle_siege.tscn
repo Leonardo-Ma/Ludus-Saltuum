@@ -204,7 +204,7 @@ shape = SubResource("BoxShape3D_tower_deck")
 [node name="WestWatchtowerMage" parent="MageCourtyard" unique_id=1652607855 instance=ExtResource("14_humanoid")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 6.68, 22)
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_tower_mage")
+ai_config_override = SubResource("Resource_tower_mage")
 placement_id = &"3a7d17c8150d2c33cbd327e61c5b565e"
 
 [node name="EastWatchtower" parent="MageCourtyard" unique_id=524278677 instance=ExtResource("13_tower")]
@@ -223,7 +223,7 @@ shape = SubResource("BoxShape3D_tower_deck")
 [node name="EastWatchtowerMage" parent="MageCourtyard" unique_id=894709997 instance=ExtResource("14_humanoid")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 6.68, 27)
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_tower_mage")
+ai_config_override = SubResource("Resource_tower_mage")
 placement_id = &"14acb9e0b7039de6a5d835e8bd711313"
 
 [node name="WestKeepTower" parent="MageCourtyard" unique_id=749222769 instance=ExtResource("13_tower")]
@@ -242,7 +242,7 @@ shape = SubResource("BoxShape3D_tower_deck")
 [node name="WestKeepTowerMage" parent="MageCourtyard" unique_id=1549572699 instance=ExtResource("14_humanoid")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -10, 6.68, 34)
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_tower_mage")
+ai_config_override = SubResource("Resource_tower_mage")
 placement_id = &"dc3bcf745426a5e68a60e4ec6ffac2fc"
 
 [node name="EastKeepTower" parent="MageCourtyard" unique_id=401455129 instance=ExtResource("13_tower")]
@@ -261,7 +261,7 @@ shape = SubResource("BoxShape3D_tower_deck")
 [node name="EastKeepTowerMage" parent="MageCourtyard" unique_id=1349181949 instance=ExtResource("14_humanoid")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 6.68, 39)
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_tower_mage")
+ai_config_override = SubResource("Resource_tower_mage")
 placement_id = &"40516bc6f924e7c78495283b84ac7199"
 
 [node name="WestCannon" parent="MageCourtyard" unique_id=2060046103 instance=ExtResource("16_cannon")]

@@ -1,15 +1,10 @@
 [gd_scene format=3 uid="uid://pw00l1dbonu4"]
 
-[ext_resource type="Script" uid="uid://dkh5m525rjidn" path="res://src/entities/npc/npc_entity.gd" id="1_npc_entity"]
-[ext_resource type="Resource" uid="uid://bpnc3ivm5a86w" path="res://src/entities/ai/resources/base_ai.tres" id="2_ai"]
-[ext_resource type="Script" uid="uid://bqys3jbut4h6" path="res://src/entities/ai/perception/perception_config.gd" id="3_perception_config"]
-[ext_resource type="Script" uid="uid://cuwnfmbuuro3s" path="res://src/entities/ai/perception/visual_config.gd" id="4_visual_config"]
+[ext_resource type="Script" uid="uid://bpcdciuqq2ii3" path="res://src/entities/enemies/monsters/monster_enemy.gd" id="1_monster_enemy"]
+[ext_resource type="Resource" uid="uid://yp5j7fxtl6q6" path="res://src/entities/enemies/resources/enemy_definitions/ground_monster_definition.tres" id="2_definition"]
 [ext_resource type="Script" uid="uid://p7nksncfrnax" path="res://src/entities/components/combat/health_component.gd" id="5_health"]
-[ext_resource type="Resource" uid="uid://blu7iavd60pbx" path="res://src/entities/enemies/resources/base_enemy_health.tres" id="6_health_stats"]
 [ext_resource type="Script" uid="uid://cym217h6pegvg" path="res://src/entities/components/combat/attack_component.gd" id="7_attack"]
-[ext_resource type="Resource" uid="uid://cue70vb5xfvur" path="res://src/entities/enemies/resources/base_enemy_attack.tres" id="8_attack_stats"]
 [ext_resource type="Script" uid="uid://bccasf1g707qk" path="res://src/entities/npc/npc_movement_controller.gd" id="9_movement"]
-[ext_resource type="Script" uid="uid://dlbf4w8moqj2j" path="res://src/entities/components/movement.gd" id="10_movement_stats"]
 [ext_resource type="Script" uid="uid://cjc0pv560qqv1" path="res://src/entities/ai/goap/memories/base_memory.gd" id="11_memory"]
 [ext_resource type="Script" uid="uid://r2b3ysikxov0" path="res://src/entities/ai/perception/perception_system.gd" id="12_perception"]
 [ext_resource type="Script" uid="uid://btuyxkleak0qc" path="res://src/entities/components/entity_lifecycle_controller.gd" id="13_lifecycle"]
@@ -35,22 +30,9 @@
 [ext_resource type="Script" uid="uid://dknc1t06nuwuu" path="res://src/entities/components/combat/stun_controller.gd" id="stun_controller"]
 [ext_resource type="Script" uid="uid://cpusxg43clwxv" path="res://src/entities/components/vfx_controller.gd" id="vfx_controller"]
 
-[sub_resource type="Resource" id="VisualConfig"]
-script = ExtResource("4_visual_config")
-collision_mask = 9
-
-[sub_resource type="Resource" id="PerceptionConfig"]
-script = ExtResource("3_perception_config")
-visual = SubResource("VisualConfig")
-
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
 radius = 0.32
 height = 1.08
-
-[sub_resource type="Resource" id="Movement"]
-resource_local_to_scene = true
-script = ExtResource("10_movement_stats")
-speed = 3.5
 
 [sub_resource type="BoxShape3D" id="StrikeShape"]
 size = Vector3(1.05, 1, 1.18)
@@ -65,9 +47,8 @@ viewport_path = NodePath("HealthbarBillboard/HealthbarViewport")
 [node name="Monster" type="CharacterBody3D" unique_id=199462111 node_paths=PackedStringArray("melee_combat_controller", "ai_lod")]
 collision_layer = 4
 collision_mask = 11
-script = ExtResource("1_npc_entity")
-perception_config = SubResource("PerceptionConfig")
-ai_config = ExtResource("2_ai")
+script = ExtResource("1_monster_enemy")
+definition = ExtResource("2_definition")
 melee_combat_controller = NodePath("Controllers/MeleeCombatController")
 ai_lod = NodePath("AILODComponent")
 
@@ -115,17 +96,14 @@ parameters/full_body/observer = null
 [node name="HealthComponent" type="Node" parent="Components" unique_id=199462115]
 unique_name_in_owner = true
 script = ExtResource("5_health")
-health = ExtResource("6_health_stats")
 
 [node name="AttackComponent" type="Node" parent="Components" unique_id=199462116]
 unique_name_in_owner = true
 script = ExtResource("7_attack")
-attack = ExtResource("8_attack_stats")
 
 [node name="NPCMovementController" type="Node3D" parent="Components" unique_id=199462117 node_paths=PackedStringArray("stats")]
 unique_name_in_owner = true
 script = ExtResource("9_movement")
-movement = SubResource("Movement")
 stats = NodePath("../StatsComponent")
 
 [node name="StatusManager" type="Node" parent="Components" unique_id=199462118 node_paths=PackedStringArray("stats")]

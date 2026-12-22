@@ -10,20 +10,20 @@
 
 [node name="Armabee" parent="." unique_id=1757068712 instance=ExtResource("armabee")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 2, 11)
-perception_config = ExtResource("perception")
+perception_config_override = ExtResource("perception")
 placement_id = &"5e7b2de41e24806cc9bf42dbe15f7971"
 
 [node name="Dragon" parent="." unique_id=666810643 instance=ExtResource("dragon")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2, 11)
-perception_config = ExtResource("perception")
+perception_config_override = ExtResource("perception")
 placement_id = &"f2d60dda7a7564a39525b068505f0a79"
 
 [node name="Goleling" parent="." unique_id=1604035787 instance=ExtResource("goleling")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2, 11)
-perception_config = ExtResource("perception")
+perception_config_override = ExtResource("perception")
 placement_id = &"680ca598cab5ee46fe9506540d6dad22"
 
 [node name="Squidle" parent="." unique_id=1464368194 instance=ExtResource("squidle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2, 11)
-perception_config = ExtResource("perception")
+perception_config_override = ExtResource("perception")
 placement_id = &"2191996764feeb386fe0edc04ea75ab0"

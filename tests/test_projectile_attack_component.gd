@@ -3,7 +3,7 @@ extends ProjectTest
 ## Verifies projectile firing consumes cooldown once per accepted shot, including requests reentering during tree entry and launch
 
 const ENEMY: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
-const BASE_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const BASE_DEFINITION: HumanoidEnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 const FIREBALL: PackedScene = preload("uid://c4jq7s82wru52") # fire_projectile.tscn
 const TEST_HEIGHT: float = 20.0
 const COOLDOWN_SECONDS: float = 0.2

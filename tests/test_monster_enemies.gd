@@ -26,6 +26,7 @@ func run_tests() -> void:
 
 	for scene: PackedScene in [FROG, ARMABEE, SKELETON, SLIME]:
 		_test_instance_stats(scene)
+	_test_placement_overrides(FROG)
 	_test_slime_facing()
 	for scene: PackedScene in [BUNNY, CACTORO, DINO, FROG, NINJA, ORC, ARMABEE, DRAGON, GOLELING, SQUIDLE]:
 		await _test_animations(scene)
@@ -51,21 +52,50 @@ func run_tests() -> void:
 
 #region Instance Stats
 func _test_instance_stats(scene: PackedScene) -> void:
-	var first: NPCEntity = scene.instantiate()
-	var second: NPCEntity = scene.instantiate()
+	var first: MonsterEnemy = scene.instantiate()
+	var second: MonsterEnemy = scene.instantiate()
 	add_child(first)
 	add_child(second)
 	var first_attack: AttackComponent = first.get_node(^"%AttackComponent")
 	var second_attack: AttackComponent = second.get_node(^"%AttackComponent")
 
-	var speed: float = second.npc_movement_controller.get_speed()
+	# Resources, not cached stat values, so sharing cannot hide behind StatsComponent
+	var second_movement: Movement = second.npc_movement_controller.movement
+	var speed: float = second_movement.speed
 	first.health.take_damage(first_attack.get_effective_attack())
 	first_attack.attack.damage = 15
 	first.npc_movement_controller.movement.speed = 5.0
 	assert(second.health.current_health == 21 and second_attack.get_effective_attack().damage == 20, "Monster combat state was shared in " + name)
-	assert(second.npc_movement_controller.get_speed() == speed, "Monster movement settings were shared in " + name)
+	assert(second_movement.speed == speed and first.definition.movement.speed == speed, "Monster movement settings were shared in " + name)
+	assert(
+		first.health.health != second.health.health and first.health.health != first.definition.health,
+		"Monster health resource was shared in " + name,
+	)
 	first.free()
 	second.free()
+
+
+## Placement overrides win over definition, empty overrides fall back to it
+func _test_placement_overrides(scene: PackedScene) -> void:
+	var defaults: MonsterEnemy = scene.instantiate()
+	var overridden: MonsterEnemy = scene.instantiate()
+	var ai_override: AIConfig = defaults.definition.ai_config.duplicate()
+	var perception_override: PerceptionConfig = PerceptionConfig.new()
+	overridden.ai_config_override = ai_override
+	overridden.perception_config_override = perception_override
+	add_child(defaults)
+	add_child(overridden)
+
+	assert(
+		defaults.ai_config == defaults.definition.ai_config and defaults.perception_system.config == defaults.definition.perception_config,
+		"Monster ignored its definition AI or perception in " + name,
+	)
+	assert(
+		overridden.ai_config == ai_override and overridden.perception_system.config == perception_override,
+		"Placement override lost to definition in " + name,
+	)
+	defaults.free()
+	overridden.free()
 #endregion
 
 

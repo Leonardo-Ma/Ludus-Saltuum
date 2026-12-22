@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyDefinition" format=3 uid="uid://bs2nf1swis8cm"]
+[gd_resource type="Resource" script_class="HumanoidEnemyDefinition" format=3 uid="uid://bs2nf1swis8cm"]
 
 [ext_resource type="Resource" uid="uid://o6k2vm4f0uxp" path="res://src/entities/ai/resources/skeleton_mage_ai.tres" id="1_2fof4"]
 [ext_resource type="Resource" uid="uid://ca3kih6mtbbxg" path="res://src/entities/animation/resources/profiles/enemy_ranged_animation_profile.tres" id="2_e1ch1"]
@@ -8,10 +8,12 @@
 [ext_resource type="Script" uid="uid://dlbf4w8moqj2j" path="res://src/entities/components/movement.gd" id="6_3xs5n"]
 [ext_resource type="PackedScene" uid="uid://c4jq7s82wru52" path="res://src/entities/vfx/elemental_magic_fx/projectile/fire_projectile.tscn" id="7_k1dhd"]
 [ext_resource type="Script" uid="uid://b14wamm35ys53" path="res://src/entities/components/combat/projectile_attack.gd" id="8_b45vw"]
-[ext_resource type="Script" uid="uid://7vnaubt3c128" path="res://src/entities/enemies/enemy_definition.gd" id="9_ii4fv"]
+[ext_resource type="Script" uid="uid://bdm0a4foa71hc" path="res://src/entities/enemies/humanoid_enemy_definition.gd" id="9_ii4fv"]
 [ext_resource type="Script" uid="uid://cx0jguneos6kp" path="res://src/entities/equipment/weapon_asset.gd" id="10_c1w3l"]
 [ext_resource type="Resource" uid="uid://faeio5xc2xun" path="res://src/entities/equipment/weapons/skeleton_staff.tres" id="11_oran0"]
 [ext_resource type="PackedScene" uid="uid://rkshjkf2lfjq" path="res://src/entities/vfx/impact/impact_fire.tscn" id="12_impact_fire"]
+[ext_resource type="Script" uid="uid://bqys3jbut4h6" path="res://src/entities/ai/perception/perception_config.gd" id="13_perception_config"]
+[ext_resource type="Script" uid="uid://cuwnfmbuuro3s" path="res://src/entities/ai/perception/visual_config.gd" id="14_visual_config"]
 
 [sub_resource type="Resource" id="Resource_1itw8"]
 script = ExtResource("5_exvjn")
@@ -22,6 +24,15 @@ metadata/_custom_type_script = "uid://njkofl5g11k7"
 script = ExtResource("6_3xs5n")
 speed = 2.5
 metadata/_custom_type_script = "uid://dlbf4w8moqj2j"
+
+[sub_resource type="Resource" id="VisualConfig"]
+script = ExtResource("14_visual_config")
+metadata/_custom_type_script = "uid://cuwnfmbuuro3s"
+
+[sub_resource type="Resource" id="PerceptionConfig"]
+script = ExtResource("13_perception_config")
+visual = SubResource("VisualConfig")
+metadata/_custom_type_script = "uid://bqys3jbut4h6"
 
 [sub_resource type="Resource" id="Resource_htfkf"]
 script = ExtResource("8_b45vw")
@@ -36,12 +47,13 @@ metadata/_custom_type_script = "uid://b14wamm35ys53"
 [resource]
 script = ExtResource("9_ii4fv")
 character = ExtResource("4_rxqs5")
-ai_config = ExtResource("1_2fof4")
 animation_profile = ExtResource("2_e1ch1")
-health = SubResource("Resource_1itw8")
-movement = SubResource("Resource_n1si8")
-attack = ExtResource("3_fit1p")
 projectile_attack = SubResource("Resource_htfkf")
 guard_arc_degrees = 0.0
 projectile_deflect_chance_percent = 10.0
 weapons = Array[ExtResource("10_c1w3l")]([ExtResource("11_oran0")])
+ai_config = ExtResource("1_2fof4")
+perception_config = SubResource("PerceptionConfig")
+health = SubResource("Resource_1itw8")
+movement = SubResource("Resource_n1si8")
+attack = ExtResource("3_fit1p")

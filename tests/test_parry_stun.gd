@@ -4,7 +4,7 @@ extends ProjectTest
 ## Effects are built in code to mirror stun.tres, so mechanism stays tested independently of tuned data
 
 const ENEMY: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
-const BASE_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const BASE_DEFINITION: HumanoidEnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 const STUN: StatusEffect = preload("uid://e273081e2swa") # stun.tres
 const BASE_ENEMY_ATTACK: Attack = preload("uid://cue70vb5xfvur") # base_enemy_attack.tres
 const TEST_HEIGHT: float = 40.0
@@ -31,7 +31,7 @@ func run_tests() -> void:
 	_stun_cue = _create_overhead_cue()
 	_stun = _create_stun_effect(&"test_stun", _stun_cue)
 
-	var definition: EnemyDefinition = BASE_DEFINITION.duplicate()
+	var definition: HumanoidEnemyDefinition = BASE_DEFINITION.duplicate()
 	definition.attack = BASE_DEFINITION.attack.duplicate()
 	definition.attack.parried_status = _stun
 	_attacker = _spawn_enemy(Vector3(0.0, TEST_HEIGHT + 0.2, 1.25), definition)
@@ -89,7 +89,7 @@ func _create_stun_effect(id: StringName, cue: StatusCue) -> StatusEffect:
 	return effect
 
 
-func _spawn_enemy(position: Vector3, definition: EnemyDefinition) -> HumanoidEnemy:
+func _spawn_enemy(position: Vector3, definition: HumanoidEnemyDefinition) -> HumanoidEnemy:
 	var enemy: HumanoidEnemy = ENEMY.instantiate()
 	enemy.definition = definition
 	enemy.position = position

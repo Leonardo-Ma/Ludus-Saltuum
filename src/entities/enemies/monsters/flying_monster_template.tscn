@@ -2,17 +2,12 @@
 
 [ext_resource type="PackedScene" uid="uid://pw00l1dbonu4" path="res://src/entities/enemies/monsters/monster_template.tscn" id="1_monster"]
 [ext_resource type="Script" uid="uid://tdsl0jkrx4rm" path="res://src/entities/enemies/monsters/hover_movement_controller.gd" id="2_hover"]
-[ext_resource type="Script" uid="uid://dlbf4w8moqj2j" path="res://src/entities/components/movement.gd" id="3_movement"]
+[ext_resource type="Resource" uid="uid://dirdgn5cg223c" path="res://src/entities/enemies/resources/enemy_definitions/flying_monster_definition.tres" id="3_definition"]
 [ext_resource type="AnimationNodeBlendTree" uid="uid://pjnk730pkkx8" path="res://src/entities/enemies/monsters/flying_animation_tree.tres" id="4_animation_tree"]
 
 [sub_resource type="CapsuleShape3D" id="BodyShape"]
 radius = 0.33
 height = 0.76
-
-[sub_resource type="Resource" id="Movement"]
-resource_local_to_scene = true
-script = ExtResource("3_movement")
-speed = 4.0
 
 [sub_resource type="BoxShape3D" id="StrikeShape"]
 size = Vector3(1, 0.8, 1.18)
@@ -24,6 +19,7 @@ height = 0.88
 [node name="FlyingMonster" unique_id=199462111 instance=ExtResource("1_monster")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
 motion_mode = 1
+definition = ExtResource("3_definition")
 
 [node name="CollisionShape3D" parent="." index="1" unique_id=199462112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
@@ -38,7 +34,6 @@ ground_probe = NodePath("../../GroundProbe")
 hover_height = 0.8
 climb_speed = 3.0
 path_check_height = 0.8
-movement = SubResource("Movement")
 
 [node name="NavigationAgent3D" parent="." index="5" unique_id=199462127]
 max_speed = 4.0
@@ -58,5 +53,5 @@ target_position = Vector3(0, -8, 0)
 [node name="HealthbarBillboard" parent="." index="9" unique_id=199462132]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
 
-[node name="OverheadAnchor" parent="." unique_id=1843127502]
+[node name="OverheadAnchor" parent="." index="10" unique_id=1843127502]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.93, 0)

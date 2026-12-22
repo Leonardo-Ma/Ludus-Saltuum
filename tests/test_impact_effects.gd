@@ -4,7 +4,7 @@ extends ProjectTest
 ## Effects are built in code, so mechanism stays tested independently of authored effect scenes, which are only checked for pooling contract
 
 const ENEMY: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
-const BASE_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const BASE_DEFINITION: HumanoidEnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 const BASE_ENEMY_ATTACK: Attack = preload("uid://cue70vb5xfvur") # base_enemy_attack.tres
 const IMPACT_FIRE: PackedScene = preload("uid://rkshjkf2lfjq") # impact_fire.tscn
 const FLESH_IMPACT_PROFILE: ImpactEffectProfile = preload("uid://ehw4urrr1taf") # flesh_impact_profile.tres

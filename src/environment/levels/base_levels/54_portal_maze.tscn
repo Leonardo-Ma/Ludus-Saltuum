@@ -1023,52 +1023,52 @@ navigation_mesh = SubResource("NavigationMesh_trap_room")
 
 [node name="Skeleton" parent="TrapRoom/Ambushers" unique_id=5420123 instance=ExtResource("12_skeleton")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8, 1, 62)
-ai_config = ExtResource("21_fearless")
+ai_config_override = ExtResource("21_fearless")
 placement_id = &"a252c20dccb66a732a5bdbe090903886"
 
 [node name="Orc" parent="TrapRoom/Ambushers" unique_id=5420124 instance=ExtResource("13_orc")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3, 1, 63)
-ai_config = ExtResource("21_fearless")
+ai_config_override = ExtResource("21_fearless")
 placement_id = &"b58c42a3f4c470fa245c311ee27353f5"
 
 [node name="Ninja" parent="TrapRoom/Ambushers" unique_id=5420125 instance=ExtResource("14_ninja")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 1, 63)
-ai_config = ExtResource("21_fearless")
+ai_config_override = ExtResource("21_fearless")
 placement_id = &"810f2835c93b12bbb0589e6fc5ea2fff"
 
 [node name="Skeleton2" parent="TrapRoom/Ambushers" unique_id=5420126 instance=ExtResource("12_skeleton")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8, 1, 62)
-ai_config = ExtResource("21_fearless")
+ai_config_override = ExtResource("21_fearless")
 placement_id = &"f1739c7328403ed3558a875815ce473d"
 
 [node name="Orc2" parent="TrapRoom/Ambushers" unique_id=5420127 instance=ExtResource("13_orc")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -9, 1, 68)
-ai_config = ExtResource("21_fearless")
+ai_config_override = ExtResource("21_fearless")
 placement_id = &"e58dbbfe37d6302df9d7981618165926"
 
 [node name="Dino" parent="TrapRoom/Ambushers" unique_id=5420128 instance=ExtResource("15_dino")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 1, 69)
-ai_config = ExtResource("21_fearless")
+ai_config_override = ExtResource("21_fearless")
 placement_id = &"a32fb58ce2dfd1959a2308e6452d939b"
 
 [node name="Cactoro" parent="TrapRoom/Ambushers" unique_id=5420129 instance=ExtResource("16_cactoro")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 4, 1, 69)
-ai_config = ExtResource("21_fearless")
+ai_config_override = ExtResource("21_fearless")
 placement_id = &"52c4da9e19d8a49449b24021822d11e0"
 
 [node name="Orc3" parent="TrapRoom/Ambushers" unique_id=5420130 instance=ExtResource("13_orc")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 9, 1, 68)
-ai_config = ExtResource("21_fearless")
+ai_config_override = ExtResource("21_fearless")
 placement_id = &"f9cc83657a806edba9e08024a7df0d6c"
 
 [node name="Ninja2" parent="TrapRoom/Ambushers" unique_id=5420131 instance=ExtResource("14_ninja")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 1, 72)
-ai_config = ExtResource("21_fearless")
+ai_config_override = ExtResource("21_fearless")
 placement_id = &"0f8d7980ca4e6561d35567b41be0f9b0"
 
 [node name="Skeleton3" parent="TrapRoom/Ambushers" unique_id=5420132 instance=ExtResource("12_skeleton")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 1, 72)
-ai_config = ExtResource("21_fearless")
+ai_config_override = ExtResource("21_fearless")
 placement_id = &"1b567183d1ce53d18d91ec23d0030635"
 
 [node name="AmbushEncounter" type="Node" parent="TrapRoom" unique_id=5420133 node_paths=PackedStringArray("trigger_area", "sealed_portals", "reward_portals", "enemies", "unlock_timer")]

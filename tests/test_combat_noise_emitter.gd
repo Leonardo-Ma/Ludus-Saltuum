@@ -3,7 +3,7 @@ extends ProjectTest
 ## Verifies CombatNoiseEmitter publishes swing and hit outcome noise at its entity with matching loudness tier
 
 const ENEMY: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
-const ENEMY_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const ENEMY_DEFINITION: HumanoidEnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 
 var _positions: Array[Vector3] = []
 var _loudness_values: Array[float] = []

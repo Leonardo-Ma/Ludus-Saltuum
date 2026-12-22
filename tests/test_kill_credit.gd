@@ -4,13 +4,14 @@ extends ProjectTest
 
 const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const ENEMY_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
-const BARBARIAN_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const BARBARIAN_DEFINITION: HumanoidEnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 const BREAKABLE_BARREL: PackedScene = preload("uid://52vfalpro4du") # breakable_barrel.tscn
-## Differs from NPCEntity default, so payouts prove definition reward reached entity
+const SLIME: PackedScene = preload("uid://51ce6tr85aff") # slime.tscn
+## Differs from EnemyDefinition default, so payouts prove definition reward reached entity
 const DEFINITION_GOLD_REWARD: int = 7
 
 var _credited_killers: Array[Node3D] = []
-var _definition: EnemyDefinition
+var _definition: HumanoidEnemyDefinition
 
 
 func run_tests() -> void:
@@ -29,6 +30,7 @@ func run_tests() -> void:
 	CombatEvents.enemy_killed.connect(_record_kill)
 	_test_enemy_kill_credit(player, rival, rival_economy)
 	_test_freed_killer()
+	_test_monster_kill_reward(player)
 	_test_barrel_kill_credit(player, rival)
 	CombatEvents.enemy_killed.disconnect(_record_kill)
 
@@ -78,6 +80,22 @@ func _test_freed_killer() -> void:
 	killer.free()
 	assert(enemy.health.get_killer() == null, "Freed killer was still reported in " + name)
 	enemy.free()
+
+
+## Monster scenes pay from their EnemyDefinition like humanoids
+func _test_monster_kill_reward(player: PlayerEntity) -> void:
+	var economy: EconomyController = player.get_node(^"%EconomyController")
+	var player_gold: int = economy.gold
+	var monster: MonsterEnemy = SLIME.instantiate()
+	var monster_definition: EnemyDefinition = monster.definition.duplicate()
+	monster_definition.gold_reward = DEFINITION_GOLD_REWARD
+	monster.definition = monster_definition
+	add_child(monster)
+	monster.set_physics_process(false)
+
+	_strike(monster.hurtbox, player)
+	assert(economy.gold == player_gold + DEFINITION_GOLD_REWARD, "Monster kill missed its definition gold in " + name)
+	monster.free()
 #endregion
 
 

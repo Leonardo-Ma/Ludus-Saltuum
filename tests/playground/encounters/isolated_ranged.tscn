@@ -9,5 +9,5 @@
 [node name="SkeletonMage" parent="." unique_id=1878161637 instance=ExtResource("enemy")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1, 3)
 definition = ExtResource("mage")
-perception_config = ExtResource("perception")
+perception_config_override = ExtResource("perception")
 placement_id = &"8faac6f2fa1c4228a9be11989f964999"

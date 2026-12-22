@@ -8,7 +8,7 @@ extends ProjectTest
 const ENEMY: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
 ## Monster template has no Visual, concrete monster inherits its AI LOD wiring
 const SLIME: PackedScene = preload("uid://51ce6tr85aff") # slime.tscn
-const BASE_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const BASE_DEFINITION: HumanoidEnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 const DEFAULT_CONFIG: AILODConfig = preload("uid://c54ji023nyxhk") # default_ai_lod_config.tres
 ## Keeps sampled distances clear of band edges
 const EDGE_MARGIN: float = 1.0

@@ -3,7 +3,7 @@ extends ProjectTest
 ## Verifies PerceptionSystem purges dead targets from known_entities
 
 const ENEMY: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
-const ENEMY_DEFINITION: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const ENEMY_DEFINITION: HumanoidEnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 
 
 class FakeHealthTarget:
@@ -214,7 +214,7 @@ func _test_alive_target_not_purged() -> void:
 
 
 func _test_investigation_after_arrival() -> void:
-	var npc: NPCEntity = NPCEntity.new()
+	var npc: NPCEntity = MonsterEnemy.new()
 	var movement: FinishedRoute = FinishedRoute.new()
 	var perception: InvestigationPerception = InvestigationPerception.new()
 	var action: InvestigateAction = InvestigateAction.new()

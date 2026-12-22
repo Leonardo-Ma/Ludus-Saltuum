@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3 uid="uid://dirdgn5cg223c"]
+
+[ext_resource type="Resource" uid="uid://bpnc3ivm5a86w" path="res://src/entities/ai/resources/base_ai.tres" id="1_ai"]
+[ext_resource type="Script" uid="uid://bqys3jbut4h6" path="res://src/entities/ai/perception/perception_config.gd" id="2_perception_config"]
+[ext_resource type="Script" uid="uid://cuwnfmbuuro3s" path="res://src/entities/ai/perception/visual_config.gd" id="3_visual_config"]
+[ext_resource type="Script" uid="uid://njkofl5g11k7" path="res://src/entities/components/combat/health.gd" id="4_health"]
+[ext_resource type="Script" uid="uid://dlbf4w8moqj2j" path="res://src/entities/components/movement.gd" id="5_movement"]
+[ext_resource type="Script" uid="uid://cxqsapbic2imr" path="res://src/entities/components/combat/attack.gd" id="6_attack"]
+[ext_resource type="Script" uid="uid://7vnaubt3c128" path="res://src/entities/enemies/enemy_definition.gd" id="7_definition"]
+[ext_resource type="Resource" uid="uid://e273081e2swa" path="res://src/entities/components/stat_modifier/statuses/stun/stun.tres" id="8_stun"]
+
+[sub_resource type="Resource" id="Attack"]
+script = ExtResource("6_attack")
+type = 1
+damage = 20
+knockback_speed = 8.0
+max_random_delay = 0.5
+parried_status = ExtResource("8_stun")
+
+[sub_resource type="Resource" id="Health"]
+script = ExtResource("4_health")
+max_health = 21
+health_regen = 2.0
+
+[sub_resource type="Resource" id="Movement"]
+script = ExtResource("5_movement")
+speed = 4.0
+
+[sub_resource type="Resource" id="VisualConfig"]
+script = ExtResource("3_visual_config")
+collision_mask = 9
+
+[sub_resource type="Resource" id="PerceptionConfig"]
+script = ExtResource("2_perception_config")
+visual = SubResource("VisualConfig")
+
+[resource]
+script = ExtResource("7_definition")
+ai_config = ExtResource("1_ai")
+perception_config = SubResource("PerceptionConfig")
+health = SubResource("Health")
+movement = SubResource("Movement")
+attack = SubResource("Attack")

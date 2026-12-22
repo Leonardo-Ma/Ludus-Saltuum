@@ -49,13 +49,9 @@ func _ready() -> void:
 	var entity: NPCEntity = _owner_node
 	if entity:
 		entity.magic_casted.connect(report_attack)
-		if entity.perception_config:
-			config = entity.perception_config
+		config = entity.perception_config
 		if entity.debug_perception:
 			debug_mode = true
-
-	if config == null:
-		config = PerceptionConfig.new()
 
 	_visual_processor = VisualProcessor.new(config.visual)
 	_scan_timer = Timer.new()

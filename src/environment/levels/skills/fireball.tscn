@@ -93,7 +93,7 @@ transform = Transform3D(0.0274231, 0, -0.9996239, 0, 1, 0, 0.9996239, 0, 0.02742
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"2121c410a3daf1d5f8fdb6e616368c8a"
 
 [node name="SkeletonMage2" parent="Enemies" unique_id=1062805800 instance=ExtResource("8_humanoid")]
@@ -101,7 +101,7 @@ transform = Transform3D(0.0274231, 0, -0.9996239, 0, 1, 0, 0.9996239, 0, 0.02742
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"c1307833b00d9edc5f34d17d6f3cd81c"
 
 [node name="SkeletonMage3" parent="Enemies" unique_id=1461613197 instance=ExtResource("8_humanoid")]
@@ -109,7 +109,7 @@ transform = Transform3D(0.0274231, 0, -0.9996239, 0, 1, 0, 0.9996239, 0, 0.02742
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"da85d0a34bb4ae19b7f63c93d60cebdf"
 
 [node name="SkeletonMage4" parent="Enemies" unique_id=69921404 instance=ExtResource("8_humanoid")]
@@ -117,7 +117,7 @@ transform = Transform3D(0.0274231, 0, -0.9996239, 0, 1, 0, 0.9996239, 0, 0.02742
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"4fc2b8ae285ec6be962aae6d101f70db"
 
 [node name="SkeletonMage5" parent="Enemies" unique_id=888371605 instance=ExtResource("8_humanoid")]
@@ -125,7 +125,7 @@ transform = Transform3D(0.0274231, 0, -0.9996239, 0, 1, 0, 0.9996239, 0, 0.02742
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"113f6461d39bc2e9fecd30316e3e74d2"
 
 [node name="SkeletonMage6" parent="Enemies" unique_id=1439446807 instance=ExtResource("8_humanoid")]
@@ -133,7 +133,7 @@ transform = Transform3D(0.0274231, 0, -0.9996239, 0, 1, 0, 0.9996239, 0, 0.02742
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"88083d308b7cfa7a006b4bb36c61bdfb"
 
 [node name="SkeletonMage7" parent="Enemies" unique_id=1024967108 instance=ExtResource("8_humanoid")]
@@ -141,7 +141,7 @@ transform = Transform3D(-0.0274231, 0, 0.9996239, 0, 1, 0, -0.9996239, 0, -0.027
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"0a48d27a6077bbb4e2430d76141215ef"
 
 [node name="SkeletonMage8" parent="Enemies" unique_id=433004801 instance=ExtResource("8_humanoid")]
@@ -149,7 +149,7 @@ transform = Transform3D(-0.0274231, 0, 0.9996239, 0, 1, 0, -0.9996239, 0, -0.027
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"edca75a92e634386405d50a9badc3501"
 
 [node name="SkeletonMage9" parent="Enemies" unique_id=7604380 instance=ExtResource("8_humanoid")]
@@ -157,7 +157,7 @@ transform = Transform3D(-0.0274231, 0, 0.9996239, 0, 1, 0, -0.9996239, 0, -0.027
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"247125032df8ce585031cf59f6544238"
 
 [node name="SkeletonMage10" parent="Enemies" unique_id=1908138671 instance=ExtResource("8_humanoid")]
@@ -165,7 +165,7 @@ transform = Transform3D(-0.0274231, 0, 0.9996239, 0, 1, 0, -0.9996239, 0, -0.027
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"91f407b6f58fee830019dabc41c205a5"
 
 [node name="SkeletonMage11" parent="Enemies" unique_id=769901878 instance=ExtResource("8_humanoid")]
@@ -173,7 +173,7 @@ transform = Transform3D(-0.0274231, 0, 0.9996239, 0, 1, 0, -0.9996239, 0, -0.027
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"44d5df595a07c1ec61b7dc5363d54f6f"
 
 [node name="SkeletonMage12" parent="Enemies" unique_id=1057162096 instance=ExtResource("8_humanoid")]
@@ -181,7 +181,7 @@ transform = Transform3D(-0.0274231, 0, 0.9996239, 0, 1, 0, -0.9996239, 0, -0.027
 collision_layer = 2
 collision_mask = 11
 definition = ExtResource("mage_definition")
-ai_config = SubResource("Resource_jkhx3")
+ai_config_override = SubResource("Resource_jkhx3")
 placement_id = &"e694e62740a63547b52d4b3ca7708c0b"
 
 [node name="Collectibles" type="Node3D" parent="." unique_id=677769146]

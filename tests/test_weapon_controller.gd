@@ -3,7 +3,7 @@ extends ProjectTest
 ## Exercises shared enemy definitions, loadout selection and repeated equipment changes
 
 const HUMANOID: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
-const BARBARIAN: EnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
+const BARBARIAN: HumanoidEnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 const AXE: WeaponAsset = preload("uid://bddhvg1ytve8r") # stone_axe.tres
 const CLUB: WeaponAsset = preload("uid://6m8vbwphmr1c") # stone_spiked_club.tres
 const KATANA: WeaponAsset = preload("uid://cr636gvdsdnu3") # stone_katana.tres
@@ -15,7 +15,7 @@ func run_tests() -> void:
 
 	for randomize_weapon: bool in [false, true]:
 		var npc: HumanoidEnemy = HUMANOID.instantiate()
-		var definition: EnemyDefinition = BARBARIAN.duplicate()
+		var definition: HumanoidEnemyDefinition = BARBARIAN.duplicate()
 		definition.weapons = [SWORD, CLUB]
 		definition.randomize_weapon = randomize_weapon
 		npc.definition = definition
