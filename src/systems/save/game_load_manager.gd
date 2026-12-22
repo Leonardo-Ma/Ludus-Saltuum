@@ -50,7 +50,7 @@ func apply_save_data(data: SaveData) -> bool:
 	ChunkManager.clear_level()
 	WorldSaveController.apply_save_data(data.world)
 	ChunkManager.restore_level(data.chunks, chunks, player)
-	CheckpointSaveController.apply_save_data(data.checkpoint, data.chunks.active_chunk_keys)
+	CheckpointSaveController.apply_save_data(data.checkpoint)
 
 	player_save.exit_vehicle_for_load()
 	player.revive()

@@ -19,14 +19,12 @@ func initialize_new_save_data() -> void:
 
 func build_save_data(data: ChunkSaveData) -> void:
 	data.world_seed = ChunkManager.get_procedural_seed()
-	data.generation_version = ChunkManager.GENERATION_VERSION
 
 	var keys: Array[int] = []
 	var scored: Dictionary[int, bool] = { }
 	var uid_map: Dictionary[int, String] = { }
 	var active_chunks: Array[LevelChunk] = ChunkManager.get_active_chunks()
-	data.has_first_chunk_transform = not active_chunks.is_empty()
-	if data.has_first_chunk_transform:
+	if not active_chunks.is_empty():
 		data.first_chunk_transform = active_chunks[0].global_transform
 	for chunk: LevelChunk in active_chunks:
 		keys.push_back(chunk.chunk_key)
@@ -37,4 +35,4 @@ func build_save_data(data: ChunkSaveData) -> void:
 	data.next_chunk_key = ChunkManager.get_next_chunk_key()
 	data.scored_chunk_keys = scored
 	data.chunk_key_to_scene_uid = uid_map
-	data.chunk_selector_state = ChunkManager.get_chunk_selector().get_save_state()
+	ChunkManager.get_chunk_selector().build_save_data(data.selector)

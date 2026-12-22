@@ -32,10 +32,17 @@ func run_tests() -> void:
 	_test_empty_pool_keeps_state()
 	_test_deterministic_picks()
 	_test_large_pool_repeat_spacing()
-	_test_legacy_recency_with_changing_pool()
+	_test_recency_with_changing_pool()
+	_test_save_data_isolation()
 	_test_decision_recording()
 	_test_loaded_chunk_history()
 	print("ChunkSelector test completed.")
+
+
+func _capture_save_data(selector: ChunkSelector) -> SaveData:
+	var data: SaveData = SaveData.new()
+	selector.build_save_data(data.chunks.selector)
+	return data
 
 
 func _test_filters_by_required_skills() -> void:
@@ -101,7 +108,7 @@ func _test_fallback_preserves_requirements() -> void:
 	for i: int in 3:
 		var chosen: ChunkData = selector.select_deterministic_chunk_data(i, [], 50, features)
 		assert(chosen == turn, "Fallback selected a chunk missing mandatory requirements in " + name)
-	assert(selector.get_save_state()["last_skill_score_threshold"] == 0, "Unavailable unlock consumed a score threshold in " + name)
+	assert(selector.get_last_skill_score_threshold() == 0, "Unavailable unlock consumed a score threshold in " + name)
 
 
 func _test_relaxes_unlock_scheduling_last() -> void:
@@ -110,7 +117,11 @@ func _test_relaxes_unlock_scheduling_last() -> void:
 	var unlock: ChunkData = _make_chunk("res://unlock.tscn", [], DASH, true)
 	unlock.features = [ChunkFeature.Feature.CAR]
 	var selector: ChunkSelector = ChunkSelector.new([straight, turn, unlock])
-	selector.load_save_state({ "recent_chunk_scene_uids": [straight.scene_uid], "chunks_since_turn": 0 })
+	var data: ChunkSelectorSaveData = _capture_save_data(selector).chunks.selector
+	data.recent_chunk_scene_uids = [straight.scene_uid]
+	data.chunk_scene_recency = [straight.scene_uid]
+	data.chunks_since_turn = 0
+	selector.apply_save_data(data)
 	var chosen: ChunkData = selector.select_deterministic_chunk_data(0, [], 0)
 	assert(chosen == straight, "Recency took priority over turn spacing in " + name)
 	chosen = selector.select_deterministic_chunk_data(0, [], ChunkSelector.SKILL_UNLOCK_SCORE_STEP)
@@ -119,23 +130,23 @@ func _test_relaxes_unlock_scheduling_last() -> void:
 	selector.reset()
 	chosen = selector.select_deterministic_chunk_data(0, [], 0, unlock.features)
 	assert(chosen == unlock, "Unlock scheduling blocked the only eligible route in " + name)
-	assert(selector.get_save_state()["last_skill_score_threshold"] == 0, "Early unlock consumed an unreached score threshold in " + name)
+	assert(selector.get_last_skill_score_threshold() == 0, "Early unlock consumed an unreached score threshold in " + name)
 
 	chosen = selector.select_deterministic_chunk_data(0, [DASH], 0, unlock.features)
 	assert(chosen == unlock, "Previously unlocked route could not satisfy requested features in " + name)
-	assert(selector.get_save_state()["chunks_since_skill_unlock"] == 1, "Owned skill counted as a new unlock in " + name)
+	assert(_capture_save_data(selector).chunks.selector.chunks_since_skill_unlock == 1, "Owned skill counted as a new unlock in " + name)
 
 
 func _test_empty_pool_keeps_state() -> void:
 	var gated: ChunkData = _make_chunk("res://gated.tscn", [DASH], null, false, 50)
 	var selector: ChunkSelector = ChunkSelector.new([gated])
-	var initial_state: Dictionary = selector.get_save_state()
+	var initial_state: SaveData = _capture_save_data(selector)
 	assert(selector.select_deterministic_chunk_data(0, [], 0) == null, "Empty eligible pool produced a route in " + name)
 	assert(
 		selector.select_deterministic_chunk_data(0, [DASH], 50, [ChunkFeature.Feature.CAR]) == null,
 		"Missing requested feature produced a route in " + name,
 	)
-	assert(selector.get_save_state() == initial_state, "An unsuccessful selection changed state in " + name)
+	assert(SaveSnapshotCodec.has_same_state(_capture_save_data(selector), initial_state), "An unsuccessful selection changed state in " + name)
 	var empty_selector: ChunkSelector = ChunkSelector.new([])
 	assert(empty_selector.select_deterministic_chunk_data(0, [], 0) == null, "Empty catalog produced a route in " + name)
 
@@ -160,7 +171,10 @@ func _test_deterministic_picks() -> void:
 		var second_pick: ChunkData = second.select_deterministic_chunk_data(seed_value, [], 0)
 		next_key[0] += 1
 		assert(first_pick == second_pick and first_pick != null, "Identical seeds and state selected different routes in " + name)
-	assert(first.get_save_state() == second.get_save_state(), "Identical picks produced different selector state in " + name)
+	assert(
+		SaveSnapshotCodec.has_same_state(_capture_save_data(first), _capture_save_data(second)),
+		"Identical picks produced different selector state in " + name,
+	)
 
 
 func _test_large_pool_repeat_spacing() -> void:
@@ -173,7 +187,7 @@ func _test_large_pool_repeat_spacing() -> void:
 	var last_pick_keys: Dictionary[String, int] = { }
 	for chunk_key: int in chunk_count * 3:
 		if chunk_key == chunk_count:
-			resumed.load_save_state(selector.get_save_state())
+			resumed.apply_save_data(_capture_save_data(selector).chunks.selector)
 		var chosen: ChunkData = selector.select_deterministic_chunk_data(chunk_key, [], 0)
 		if chunk_key < chunk_count:
 			assert(not last_pick_keys.has(chosen.scene_uid), "Repeated a scene before exhausting eligible scenes in " + name)
@@ -182,30 +196,58 @@ func _test_large_pool_repeat_spacing() -> void:
 			assert(repeat_gap >= chunk_count - 1, "Repeated a scene too soon in " + name)
 			assert(resumed.select_deterministic_chunk_data(chunk_key, [], 0) == chosen, "Save changed future picks in " + name)
 		last_pick_keys[chosen.scene_uid] = chunk_key
-	assert(selector.get_save_state() == resumed.get_save_state(), "Resumed recency diverged in " + name)
-	assert(selector.get_save_state()["chunk_scene_recency"].size() == chunk_count, "Recency gained duplicate scenes in " + name)
+	assert(SaveSnapshotCodec.has_same_state(_capture_save_data(selector), _capture_save_data(resumed)), "Resumed recency diverged in " + name)
+	assert(_capture_save_data(selector).chunks.selector.chunk_scene_recency.size() == chunk_count, "Recency gained duplicate scenes in " + name)
 
 
-func _test_legacy_recency_with_changing_pool() -> void:
+func _test_recency_with_changing_pool() -> void:
 	var first: ChunkData = _make_chunk("res://first.tscn")
 	var second: ChunkData = _make_chunk("res://second.tscn")
 	var gated: ChunkData = _make_chunk("res://gated.tscn", [], null, false, 50)
 	var unseen: ChunkData = _make_chunk("res://unseen.tscn", [], null, false, 50)
 	var selector: ChunkSelector = ChunkSelector.new([first, second, gated, unseen])
-	var legacy_state: Dictionary = {
-		"recent_chunk_scene_uids": [first.scene_uid, second.scene_uid, gated.scene_uid, first.scene_uid, "res://removed.tscn"],
-	}
-	assert(ChunkSelector.is_valid_save_state(legacy_state), "Legacy selector state was rejected in " + name)
-	selector.load_save_state(legacy_state)
+	var data: ChunkSelectorSaveData = _capture_save_data(selector).chunks.selector
+	data.chunk_scene_recency = [first.scene_uid, second.scene_uid, gated.scene_uid, first.scene_uid, "res://removed.tscn"]
+	assert(ChunkSelector.can_apply_save_data(data), "Selector state was rejected in " + name)
+	var invalid_data: ChunkSelectorSaveData = ChunkSelectorSaveData.new()
+	invalid_data.chunks_since_turn = -1
+	assert(not ChunkSelector.can_apply_save_data(invalid_data), "Negative turn counter was accepted in " + name)
+	invalid_data.chunks_since_turn = 0
+	invalid_data.chunks_since_skill_unlock = -1
+	assert(not ChunkSelector.can_apply_save_data(invalid_data), "Negative skill unlock counter was accepted in " + name)
+	invalid_data.chunks_since_skill_unlock = 0
+	invalid_data.last_skill_score_threshold = -1
+	assert(not ChunkSelector.can_apply_save_data(invalid_data), "Negative skill score threshold was accepted in " + name)
+	selector.apply_save_data(data)
 	assert(
-		selector.get_save_state()["chunk_scene_recency"] == [second.scene_uid, gated.scene_uid, first.scene_uid],
-		"Legacy state did not preserve last occurrences of catalog scenes in " + name,
+		_capture_save_data(selector).chunks.selector.chunk_scene_recency == [second.scene_uid, gated.scene_uid, first.scene_uid],
+		"Saved recency did not keep last occurrences of catalog scenes in " + name,
 	)
 	assert(selector.select_deterministic_chunk_data(0, [], 0) == second, "Tight pool repeated its newest scene in " + name)
 	assert(selector.select_deterministic_chunk_data(1, [], 0) == first, "Tight pool did not alternate in " + name)
 	assert(selector.select_deterministic_chunk_data(2, [], 50) == unseen, "Newly eligible unseen scene did not take priority in " + name)
 	selector.reset()
-	assert(selector.get_save_state()["chunk_scene_recency"].is_empty(), "Reset retained scene recency in " + name)
+	assert(_capture_save_data(selector).chunks.selector.chunk_scene_recency.is_empty(), "Reset retained scene recency in " + name)
+
+
+func _test_save_data_isolation() -> void:
+	var chunk: ChunkData = _make_chunk("res://chunk.tscn")
+	var selector: ChunkSelector = ChunkSelector.new([chunk])
+	selector.select_deterministic_chunk_data(0, [], 0)
+	var data: ChunkSelectorSaveData = _capture_save_data(selector).chunks.selector
+	selector.reset()
+	assert(data.recent_chunk_scene_uids == [chunk.scene_uid], "Reset changed saved picks in " + name)
+	assert(data.chunk_scene_recency == [chunk.scene_uid], "Reset changed saved recency in " + name)
+	selector.apply_save_data(data)
+	data.recent_chunk_scene_uids.clear()
+	data.chunk_scene_recency.clear()
+	var recent_picks: Array[String] = selector.get_recent_chunk_scene_uids()
+	recent_picks.clear()
+	assert(selector.get_recent_chunk_scene_uids() == [chunk.scene_uid], "External history mutation changed live picks in " + name)
+	assert(
+		_capture_save_data(selector).chunks.selector.chunk_scene_recency == [chunk.scene_uid],
+		"External save mutation changed live recency in " + name,
+	)
 
 
 func _test_decision_recording() -> void:
@@ -244,16 +286,16 @@ func _test_decision_recording() -> void:
 	for chunk_key: int in range(3, history_size + 5):
 		selector.select_deterministic_chunk_data(chunk_key, [], 9)
 		next_key[0] += 1
-	var saved_history: Array[String] = selector.get_save_state()["recent_chunk_scene_uids"]
+	var saved_history: Array[String] = selector.get_recent_chunk_scene_uids()
 	assert(saved_history.size() == history_size, "Recent picks exceeded history limit in " + name)
 	assert(history.get_decision(5).chunk_seed == 5, "Wrong oldest recorded pick in " + name)
 	assert(history.get_decision(4) == null, "Recorded details exceeded history limit in " + name)
 
-	selector.load_save_state(selector.get_save_state())
-	assert(selector.get_save_state()["recent_chunk_scene_uids"] == saved_history, "Restore lost recent picks in " + name)
+	selector.apply_save_data(_capture_save_data(selector).chunks.selector)
+	assert(selector.get_recent_chunk_scene_uids() == saved_history, "Restore lost recent picks in " + name)
 	assert(history.get_decision(next_key[0] - 1) == null, "Restore retained stale decisions in " + name)
 	selector.reset()
-	assert(selector.get_save_state()["recent_chunk_scene_uids"].is_empty(), "Reset retained picks in " + name)
+	assert(selector.get_recent_chunk_scene_uids().is_empty(), "Reset retained picks in " + name)
 
 
 func _test_loaded_chunk_history() -> void:
@@ -264,20 +306,22 @@ func _test_loaded_chunk_history() -> void:
 	data.next_chunk_key = 12
 	data.active_chunk_keys = [5, 11]
 	data.chunk_key_to_scene_uid = { 5: turn.scene_uid, 11: turn.scene_uid }
+	selector.build_save_data(data.selector)
 	var history: ChunkDecisionHistory = ChunkDecisionHistory.new(
 		selector,
 		func() -> int:
 			return data.next_chunk_key,
 	)
 
-	selector.load_save_state(data.chunk_selector_state)
+	selector.apply_save_data(data.selector)
 	history.record_loaded_chunks(data)
 	assert(history.get_recent_scenes() == data.chunk_key_to_scene_uid, "Loaded chunks disappeared without recorded picks in " + name)
 	var restored: ChunkSelectionDetails = history.get_decision(11)
 	assert(restored != null and restored.restored_scene_uid == turn.scene_uid, "Loaded chunk lost its identity in " + name)
 	assert(restored.chunk_seed == ProceduralId.chunk_seed(data.world_seed, 11), "Loaded chunk has wrong seed in " + name)
 
-	selector.load_save_state({ "recent_chunk_scene_uids": [turn.scene_uid] })
+	data.selector.recent_chunk_scene_uids = [turn.scene_uid]
+	selector.apply_save_data(data.selector)
 	history.record_loaded_chunks(data)
 	assert(history.get_recent_scenes() == data.chunk_key_to_scene_uid, "Loaded chunk was duplicated in saved history in " + name)
 	history.set_recording(true)
@@ -290,7 +334,8 @@ func _test_loaded_chunk_history() -> void:
 	var saved_picks: Array[String] = []
 	saved_picks.resize(ChunkSelector.RECENT_CHUNK_HISTORY_SIZE)
 	saved_picks.fill(turn.scene_uid)
-	selector.load_save_state({ "recent_chunk_scene_uids": saved_picks })
+	data.selector.recent_chunk_scene_uids = saved_picks
+	selector.apply_save_data(data.selector)
 	history.record_loaded_chunks(data)
 	assert(history.get_recent_scenes().keys().slice(-2) == [5, 11], "Sparse restored chunks were hidden behind old picks in " + name)
 	selector.reset()

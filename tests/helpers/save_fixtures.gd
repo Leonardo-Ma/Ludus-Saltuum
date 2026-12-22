@@ -5,14 +5,14 @@ extends RefCounted
 
 ## Persist keeps revisions ahead of wall clock, so revision_base() + step orders snapshots deterministically
 const REVISION_LEAD_USEC: int = 3_600_000_000
+const V5_SNAPSHOT_PATH: String = "res://tests/saves/v5.sav"
+const V5_SLOT_INDEX: int = 321
+const V5_COLLECTED_COIN_ID: StringName = &"9223372036854775807:3:d9103ed0dabbb49ecb10c6fe06faf186"
 
 
 static func autosave(playthrough_id: int, auto_number: int, gold: int = 0, revision_usec: int = 0) -> SaveData:
 	var data: SaveData = SaveData.new()
-	data.save_version = SaveData.CURRENT_VERSION
-	data.slot_index = SaveCatalog.auto_slot_id(playthrough_id, auto_number)
 	data.playthrough_id = playthrough_id
-	data.is_auto_save = true
 	data.auto_save_number = auto_number
 	data.player.gold = gold
 	data.save_modified_at_usec = revision_usec

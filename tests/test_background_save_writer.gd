@@ -43,7 +43,7 @@ func _test_joined_write() -> void:
 	assert(busy_during_completion == [false], "Writer stayed busy during its completion in " + name)
 	assert(completed_data[0] == data, "Completion received another snapshot in " + name)
 	assert(encode_threads.size() == 1 and encode_threads[0] != OS.get_main_thread_id(), "Thumbnail was not encoded on worker in " + name)
-	assert(store.read_slot(data.slot_index).data.thumbnail_webp == preview, "Encoded thumbnail was not persisted in " + name)
+	assert(store.read_slot(data.get_slot_index()).data.thumbnail_webp == preview, "Encoded thumbnail was not persisted in " + name)
 
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -66,7 +66,7 @@ func _test_deferred_write() -> void:
 	await _write_completed
 	assert(completion_threads == [OS.get_main_thread_id()], "Deferred completion did not run once on main thread in " + name)
 	assert(not writer.is_busy(), "Writer stayed busy after deferred completion in " + name)
-	assert(store.read_slot(data.slot_index).data.player.gold == 9, "Deferred write did not persist snapshot in " + name)
+	assert(store.read_slot(data.get_slot_index()).data.player.gold == 9, "Deferred write did not persist snapshot in " + name)
 
 
 func _test_failed_write() -> void:
@@ -75,7 +75,7 @@ func _test_failed_write() -> void:
 	var store: LocalSaveStore = LocalSaveStore.new(directory.get_current_dir())
 	var writer: BackgroundSaveWriter = BackgroundSaveWriter.new()
 	var data: SaveData = SaveFixtures.autosave(40, 3)
-	data.save_version = SaveData.CURRENT_VERSION + 1
+	data.auto_save_number = 0
 	var completions: Array[bool] = []
 	var completed: Callable = func(_written: SaveData, persisted: bool) -> void:
 		completions.append(persisted)
@@ -83,7 +83,7 @@ func _test_failed_write() -> void:
 	writer.start(store, data, Callable(), completed)
 	writer.wait()
 	assert(completions == [false], "Rejected write was reported as persisted in " + name)
-	assert(store.read_slot(data.slot_index) == null, "Rejected write reached disk in " + name)
+	assert(store.read_slot(data.get_slot_index()) == null, "Rejected write reached disk in " + name)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert(completions.size() == 1, "Rejected write completed twice in " + name)
@@ -102,7 +102,7 @@ func _test_shutdown_skips_completion() -> void:
 	writer.start(store, data, Callable(), completed)
 	writer.shutdown()
 	assert(not writer.is_busy(), "Shutdown left writer busy in " + name)
-	assert(store.read_slot(data.slot_index).data.player.gold == 11, "Shutdown did not let in-flight write finish in " + name)
+	assert(store.read_slot(data.get_slot_index()).data.player.gold == 11, "Shutdown did not let in-flight write finish in " + name)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert(completions.is_empty(), "Shutdown still published the write in " + name)

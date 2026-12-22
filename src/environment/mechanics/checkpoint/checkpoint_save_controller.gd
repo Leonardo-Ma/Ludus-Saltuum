@@ -24,9 +24,6 @@ func build_save_data(data: CheckpointSaveData) -> void:
 		return
 
 	data.checkpoint_chunk_key = CheckpointManager.get_checkpoint_chunk_key()
-	# Keep index available for older readers
-	if data.checkpoint_chunk_key != CheckpointSaveData.WORLD_CHECKPOINT_KEY:
-		data.checkpoint_chunk_index = ChunkManager.get_active_chunks().find(ChunkManager.get_chunk_by_key(data.checkpoint_chunk_key))
 	data.checkpoint_local_transform = CheckpointManager.get_checkpoint_local_transform()
 
 
@@ -35,13 +32,13 @@ static func can_apply_save_data(data: CheckpointSaveData, chunk_keys: Array[int]
 		return true
 	var transform: Transform3D = data.checkpoint_local_transform
 	var determinant: float = transform.basis.determinant()
-	var chunk_key: int = data.resolve_chunk_key(chunk_keys)
+	var chunk_key: int = data.checkpoint_chunk_key
 	return (
 		(chunk_key == CheckpointSaveData.WORLD_CHECKPOINT_KEY or chunk_keys.has(chunk_key))
 		and transform.is_finite() and is_finite(determinant) and not is_zero_approx(determinant)
 	)
 
 
-static func apply_save_data(data: CheckpointSaveData, chunk_keys: Array[int]) -> void:
+static func apply_save_data(data: CheckpointSaveData) -> void:
 	if data.has_checkpoint_position:
-		CheckpointManager.restore_checkpoint(data.resolve_chunk_key(chunk_keys), data.checkpoint_local_transform)
+		CheckpointManager.restore_checkpoint(data.checkpoint_chunk_key, data.checkpoint_local_transform)

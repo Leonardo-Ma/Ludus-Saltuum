@@ -47,7 +47,7 @@ func shutdown() -> void:
 static func _run(store: LocalSaveStore, data: SaveData, encode: Callable, finished: Callable) -> bool:
 	if encode.is_valid():
 		data.thumbnail_webp = encode.call()
-	var persisted: bool = store.persist(data.slot_index, data)
+	var persisted: bool = store.persist(data.get_slot_index(), data)
 	if finished.is_valid():
 		finished.call_deferred(data)
 	return persisted

@@ -4,21 +4,16 @@ extends RefCounted
 ## Stages and validates snapshots before replacing primary, keep previous good save
 
 const SAVE_DIR: String = "user://saves/"
+## Namespace for current save format, including local and cloud retirement index
+const SAVE_NAMESPACE: String = "autosave_"
 const SLOT_EXTENSION: String = ".sav"
-const RETIREMENT_INDEX: String = "playthroughs.retired"
+const RETIREMENT_INDEX: String = SAVE_NAMESPACE + "playthroughs.retired"
 const RETIREMENT_HEADER: String = "retirements-v1"
 const CORRUPT_SUFFIX: String = ".corrupt_"
 
-const LEGACY_SLOT_EXTENSION: String = ".tres"
-
-
-class SlotSnapshot:
-	var path: String
-	var data: SaveData
-
 
 class StagedUpload:
-	var snapshot: SlotSnapshot
+	var snapshot: SaveReadResult
 	var from_backup: bool = false
 	var error: Error = OK
 
@@ -49,16 +44,15 @@ func persist(slot_index: int, data: SaveData, reuse_unchanged_primary: bool = fa
 
 
 func _persist_snapshot(slot_index: int, data: SaveData, reuse_unchanged_primary: bool, update_gameplay_revision: bool = true) -> bool:
-	if data.save_version > SaveData.CURRENT_VERSION or _is_retired(SaveCatalog.playthrough_id_for(data)) or not _recover_slot(slot_index):
+	if (
+		data.get_slot_index() != slot_index or not SaveCatalog.has_valid_slot_identity(data)
+		or _is_retired(data.playthrough_id) or not _recover_slot(slot_index)
+	):
 		return false
-	var previous: SlotSnapshot = _read_candidates(slot_index, true)
-	if update_gameplay_revision and previous != null:
-		if (
-			SaveCatalog.playthrough_id_for(previous.data) == SaveCatalog.playthrough_id_for(data)
-			and previous.data.display_name_modified_at_usec > data.display_name_modified_at_usec
-		):
-			data.display_name = previous.data.display_name
-			data.display_name_modified_at_usec = previous.data.display_name_modified_at_usec
+	var previous: SaveReadResult = _read_candidates(slot_index, true)
+	if update_gameplay_revision and previous != null and previous.data.display_name_modified_at_usec > data.display_name_modified_at_usec:
+		data.display_name = previous.data.display_name
+		data.display_name_modified_at_usec = previous.data.display_name_modified_at_usec
 	if (
 		reuse_unchanged_primary and previous != null and previous.path == slot_path(slot_index)
 		and SaveSnapshotCodec.has_same_state(previous.data, data)
@@ -66,10 +60,9 @@ func _persist_snapshot(slot_index: int, data: SaveData, reuse_unchanged_primary:
 		data.save_timestamp = previous.data.save_timestamp
 		data.save_modified_at_usec = previous.data.save_modified_at_usec
 		data.thumbnail_webp = previous.data.thumbnail_webp
-		_remove_legacy_snapshots(slot_index)
 		return true
 	if update_gameplay_revision:
-		var revision: int = SaveCatalog.revision_usec(previous.data) if previous != null else 0
+		var revision: int = previous.data.save_modified_at_usec if previous != null else 0
 		data.save_modified_at_usec = _next_revision_usec(maxi(revision, data.save_modified_at_usec))
 	var tmp: String = tmp_path(slot_index)
 	var err: Error = SaveSnapshotCodec.write(tmp, data)
@@ -77,13 +70,12 @@ func _persist_snapshot(slot_index: int, data: SaveData, reuse_unchanged_primary:
 		push_error("LocalSaveStore: failed writing tmp for slot %d (error %d)" % [slot_index, err])
 		return false
 
-	var verified: SlotSnapshot = read_snapshot(tmp, slot_index)
+	var verified: SaveReadResult = read_snapshot(tmp, slot_index)
 	if verified == null:
 		push_error("LocalSaveStore: tmp verification failed for slot %d, aborting commit" % [slot_index])
 		return false
 	if _replace_primary(slot_index, tmp):
 		data.thumbnail_webp = verified.data.thumbnail_webp
-		_remove_legacy_snapshots(slot_index)
 		return true
 	if read_snapshot(slot_path(slot_index), slot_index) != null:
 		_safe_remove(tmp)
@@ -99,8 +91,8 @@ func rename_playthrough_snapshot(slot_index: int, playthrough_id: int, display_n
 
 
 func _rename_playthrough_snapshot(slot_index: int, playthrough_id: int, display_name: String, name_revision: int) -> SaveData:
-	var snapshot: SlotSnapshot = _read_candidates(slot_index, true)
-	if snapshot == null or SaveCatalog.playthrough_id_for(snapshot.data) != playthrough_id or _is_retired(playthrough_id):
+	var snapshot: SaveReadResult = _read_candidates(slot_index, true)
+	if snapshot == null or snapshot.data.playthrough_id != playthrough_id or _is_retired(playthrough_id):
 		return null
 	var data: SaveData = snapshot.data
 	data.display_name = display_name
@@ -126,7 +118,7 @@ func stage_committed(slot_index: int, destination: String) -> StagedUpload:
 
 
 ## Installs download only while local state still matches reconciliation input
-func commit_download(slot_index: int, staged: SlotSnapshot, expected_hash: String, source_playthrough_id: int = -1) -> Error:
+func commit_download(slot_index: int, staged: SaveReadResult, expected_hash: String, source_playthrough_id: int = -1) -> Error:
 	_commit_lock.lock()
 	var error: Error = ERR_BUSY
 	if not _load_retirements():
@@ -137,14 +129,14 @@ func commit_download(slot_index: int, staged: SlotSnapshot, expected_hash: Strin
 	return error
 
 
-func _commit_download(slot_index: int, staged: SlotSnapshot, expected_hash: String) -> Error:
-	if staged == null or staged.data == null or staged.data.save_version > SaveData.CURRENT_VERSION:
+func _commit_download(slot_index: int, staged: SaveReadResult, expected_hash: String) -> Error:
+	if staged == null or staged.data == null:
 		return ERR_INVALID_DATA
-	if _is_retired(SaveCatalog.playthrough_id_for(staged.data)):
+	if _is_retired(staged.data.playthrough_id):
 		return ERR_BUSY
 	if not _recover_slot(slot_index):
 		return ERR_CANT_CREATE
-	var local: SlotSnapshot = _read_candidates(slot_index, false)
+	var local: SaveReadResult = _read_candidates(slot_index, false)
 	var current_hash: String = FileAccess.get_sha256(local.path) if local != null else ""
 	if current_hash != expected_hash:
 		return ERR_BUSY
@@ -153,7 +145,6 @@ func _commit_download(slot_index: int, staged: SlotSnapshot, expected_hash: Stri
 		remove_if_present(pending)
 		return ERR_CANT_CREATE
 	if _replace_primary(slot_index, pending):
-		_remove_legacy_snapshots(slot_index)
 		return OK
 	if read_snapshot(slot_path(slot_index), slot_index) != null:
 		remove_if_present(pending)
@@ -196,118 +187,99 @@ func slot_path(slot_index: int) -> String:
 	return directory.path_join(slot_filename(slot_index))
 
 
-func read_slot(slot_index: int, include_pending: bool = true) -> SlotSnapshot:
+## Selects readable snapshot with diagnostics from rejected candidates and selected snapshot
+func read_slot_report(slot_index: int, include_pending: bool = true) -> SaveReadResult:
 	_commit_lock.lock()
-	var snapshot: SlotSnapshot = _read_candidates(slot_index, include_pending) if _load_retirements() else null
+	var result: SaveReadResult = SaveReadResult.new()
+	if _load_retirements():
+		result = _read_candidates_report(slot_index, include_pending)
+	else:
+		result.issues.append("%s - Could not load playthrough retirements" % directory)
 	_commit_lock.unlock()
-	return snapshot
+	return result
 
 
-func has_backup_hash(slot_index: int, expected_hash: String) -> bool:
-	_commit_lock.lock()
-	var found: bool = false
-	for path: String in backup_paths(slot_index):
-		if FileAccess.file_exists(path) and FileAccess.get_sha256(path) == expected_hash:
-			found = true
-			break
-	_commit_lock.unlock()
-	return found
+func read_slot(slot_index: int, include_pending: bool = true) -> SaveReadResult:
+	var result: SaveReadResult = read_slot_report(slot_index, include_pending)
+	return result if result.data != null else null
 
 
-func _read_candidates(slot_index: int, include_pending: bool) -> SlotSnapshot:
+func _read_candidates(slot_index: int, include_pending: bool) -> SaveReadResult:
+	var result: SaveReadResult = _read_candidates_report(slot_index, include_pending)
+	return result if result.data != null else null
+
+
+func _read_candidates_report(slot_index: int, include_pending: bool) -> SaveReadResult:
+	var rejections: Array[String] = []
 	var base: String = slot_path(slot_index)
 	if include_pending or not FileAccess.file_exists(base):
-		var download: SlotSnapshot = _read_pending_download(slot_index)
-		if download != null:
+		var download: SaveReadResult = read_snapshot_report(_install_path(slot_index), slot_index)
+		if download.data != null and not _is_retired(download.data.playthrough_id):
 			return download
-	var best: SlotSnapshot = read_snapshot(base, slot_index)
+		if download.data == null:
+			rejections.append_array(download.issues)
+	var best: SaveReadResult = read_snapshot_report(base, slot_index)
+	if best.data == null:
+		rejections.append_array(best.issues)
 	var candidates: Array[String] = []
 	if include_pending:
-		var legacy_base: String = legacy_slot_path(slot_index)
-		candidates.append_array(
-			[
-				tmp_path(slot_index),
-				base + ".tmp",
-				legacy_base.get_basename() + "_tmp" + LEGACY_SLOT_EXTENSION,
-				legacy_base + ".tmp",
-				_recovery_path(slot_index),
-			]
-		)
-	if best == null:
+		candidates.append(tmp_path(slot_index))
+	if best.data == null:
 		candidates.append_array(backup_paths(slot_index))
 	for path: String in candidates:
-		var candidate: SlotSnapshot = read_snapshot(path, slot_index)
-		if candidate != null and (best == null or SaveCatalog.compare_snapshot_revisions(candidate.data, best.data) > 0):
+		var candidate: SaveReadResult = read_snapshot_report(path, slot_index)
+		if candidate.data == null:
+			rejections.append_array(candidate.issues)
+		elif best.data == null or SaveCatalog.compare_snapshot_revisions(candidate.data, best.data) > 0:
 			best = candidate
+	if best.data != null:
+		rejections.append_array(best.issues)
+	best.issues = rejections
 	return best
 
 
-func _read_pending_download(slot_index: int) -> SlotSnapshot:
-	var pending: SlotSnapshot = read_snapshot(_install_path(slot_index), slot_index)
-	# Earlier builds used the same incoming path for transfer and installation
-	if pending == null and not FileAccess.file_exists(slot_path(slot_index)):
-		pending = read_snapshot(_legacy_incoming_path(slot_index), slot_index)
-	return pending if pending != null and not _is_retired(SaveCatalog.playthrough_id_for(pending.data)) else null
-
-
-static func read_snapshot(path: String, slot_index: int) -> SlotSnapshot:
-	var data: SaveData = SaveSnapshotCodec.read(path)
-	if data == null or data.slot_index != slot_index or data.save_version < 1 or data.display_name_modified_at_usec < 0:
-		return null
+## Returns valid snapshot with decoding diagnostics, or rejection details
+static func read_snapshot_report(path: String, slot_index: int) -> SaveReadResult:
+	var result: SaveReadResult = SaveSnapshotCodec.read_report(path)
+	var data: SaveData = result.data
+	if data == null:
+		return result
 	if (
-		data.save_version <= SaveData.CURRENT_VERSION
-		and (
-			data.save_timestamp < 0 or data.save_modified_at_usec < 0 or not is_finite(data.play_time_seconds)
-			or data.play_time_seconds < 0.0 or data.player == null or data.world == null or data.chunks == null
-			or data.checkpoint == null or (slot_index >= SaveCatalog.LEGACY_TOTAL_SLOTS and not SaveCatalog.matches_slot_identity(data))
-		)
+		data.get_slot_index() != slot_index or data.display_name_modified_at_usec < 0 or data.save_timestamp < 0 or data.save_modified_at_usec < 0
+		or not is_finite(data.play_time_seconds) or data.play_time_seconds < 0.0 or not SaveCatalog.has_valid_slot_identity(data)
 	):
-		return null
-	var snapshot: SlotSnapshot = SlotSnapshot.new()
-	snapshot.path = path
-	snapshot.data = data
-	return snapshot
+		result.issues.append("%s - Invalid snapshot metadata or slot identity, snapshot rejected" % path)
+		result.data = null
+	return result
+
+
+static func read_snapshot(path: String, slot_index: int) -> SaveReadResult:
+	var result: SaveReadResult = read_snapshot_report(path, slot_index)
+	return result if result.data != null else null
 
 
 ## Recover before cleaning interrupted writes; archive unreadable primaries only when replacing them
 func recover(slot_index: int) -> bool:
 	_commit_lock.lock()
-	var recovered: bool = _load_retirements() and _recover_slot(slot_index)
+	var recovered: bool = _load_retirements() and _recover_slot(slot_index, true)
 	_commit_lock.unlock()
 	return recovered
 
 
-func _recover_slot(slot_index: int) -> bool:
+func _recover_slot(slot_index: int, report_issues: bool = false) -> bool:
 	if _has_future_snapshot(slot_index):
 		return false
-	var best: SlotSnapshot = _read_candidates(slot_index, true)
+	var best: SaveReadResult = _read_candidates_report(slot_index, true)
+	if report_issues:
+		for issue: String in best.issues:
+			push_warning("LocalSaveStore: %s" % issue)
 	var base: String = slot_path(slot_index)
 	var tmp: String = tmp_path(slot_index)
 	# Preserve backup provenance across offline restarts until a write or download restores primary
-	if best != null and best.path != base and not backup_paths(slot_index).has(best.path):
-		var staged: String = best.path
-		if (
-			staged != tmp and staged != _recovery_path(slot_index)
-			and staged != _install_path(slot_index) and staged != _legacy_incoming_path(slot_index)
-		):
-			staged = _recovery_path(slot_index)
-			var error: Error = DirAccess.copy_absolute(best.path, staged)
-			if error != OK:
-				push_error("LocalSaveStore: failed staging recovery for slot %d (%d)" % [slot_index, error])
-				return false
-		if not _replace_primary(slot_index, staged):
+	if best.data != null and best.path != base and not backup_paths(slot_index).has(best.path):
+		if not _replace_primary(slot_index, best.path):
 			return false
-	var legacy_base: String = legacy_slot_path(slot_index)
-	var temp_paths: Array[String] = [
-		tmp,
-		base + ".tmp",
-		legacy_base.get_basename() + "_tmp" + LEGACY_SLOT_EXTENSION,
-		legacy_base + ".tmp",
-		_recovery_path(slot_index),
-		_install_path(slot_index),
-		_legacy_incoming_path(slot_index),
-	]
-	for path: String in temp_paths:
+	for path: String in [tmp, _install_path(slot_index)]:
 		if FileAccess.file_exists(path) and not _safe_remove(path):
 			return false
 	return true
@@ -343,7 +315,7 @@ func _has_future_snapshot(slot_index: int) -> bool:
 	return false
 
 
-## Checks schema before ResourceLoader resolves dependencies that may only exist in a newer build
+## Checks schema before decoding fields that may only exist in a newer build
 static func has_future_version(path: String) -> bool:
 	return SaveSnapshotCodec.has_future_version(path)
 
@@ -359,99 +331,44 @@ func tmp_path(slot_index: int) -> String:
 func _install_path(slot_index: int) -> String:
 	return slot_path(slot_index).get_basename() + "_install" + SLOT_EXTENSION
 
-
-func _recovery_path(slot_index: int) -> String:
-	return slot_path(slot_index).get_basename() + "_recover.tres"
-
-
-func _legacy_incoming_path(slot_index: int) -> String:
-	return slot_path(slot_index).get_basename() + "_incoming.tres"
 #endregion
 
 
 #region Paths and discovery
 static func slot_filename(slot_index: int) -> String:
-	return "slot_%d%s" % [slot_index, SLOT_EXTENSION]
-
-
-static func legacy_slot_filename(slot_index: int) -> String:
-	return "slot_%d%s" % [slot_index, LEGACY_SLOT_EXTENSION]
-
-
-func legacy_slot_path(slot_index: int) -> String:
-	return directory.path_join(legacy_slot_filename(slot_index))
+	return "%s%d%s" % [SAVE_NAMESPACE, slot_index, SLOT_EXTENSION]
 
 
 func backup_paths(slot_index: int) -> Array[String]:
-	var base: String = slot_path(slot_index)
 	var backup: String = backup_path(slot_index)
-	var legacy_base: String = legacy_slot_path(slot_index)
-	var legacy_backup: String = legacy_base.get_basename() + "_bak" + LEGACY_SLOT_EXTENSION
-	return [
-		backup,
-		backup + ".old",
-		base + ".bak",
-		base + ".bak.old",
-		legacy_base,
-		legacy_backup,
-		legacy_backup + ".old",
-		legacy_base + ".bak",
-		legacy_base + ".bak.old",
-	]
+	return [backup, backup + ".old"]
 
 
 func snapshot_paths(slot_index: int) -> Array[String]:
-	var base: String = slot_path(slot_index)
 	var paths: Array[String] = backup_paths(slot_index)
-	paths.append_array([tmp_path(slot_index), base + ".tmp", _install_path(slot_index), base])
-	for path: String in _legacy_snapshot_paths(slot_index):
-		if not paths.has(path):
-			paths.append(path)
+	paths.append_array([tmp_path(slot_index), _install_path(slot_index), slot_path(slot_index)])
 	return paths
-
-
-func _legacy_snapshot_paths(slot_index: int) -> Array[String]:
-	var legacy_base: String = legacy_slot_path(slot_index)
-	var legacy_backup: String = legacy_base.get_basename() + "_bak" + LEGACY_SLOT_EXTENSION
-	return [
-		legacy_base,
-		legacy_backup,
-		legacy_backup + ".old",
-		legacy_base + ".bak",
-		legacy_base + ".bak.old",
-		legacy_base.get_basename() + "_tmp" + LEGACY_SLOT_EXTENSION,
-		legacy_base + ".tmp",
-		_recovery_path(slot_index),
-		_legacy_incoming_path(slot_index),
-	]
-
-
-func _remove_legacy_snapshots(slot_index: int) -> void:
-	for path: String in _legacy_snapshot_paths(slot_index):
-		remove_if_present(path)
 
 
 func discover_slots() -> Array[int]:
 	var slots: Dictionary[int, bool] = { }
-	for slot_index: int in range(SaveCatalog.LEGACY_TOTAL_SLOTS):
-		slots[slot_index] = true
 	for filename: String in DirAccess.get_files_at(directory):
 		var slot_index: int = parse_slot_id(filename)
-		if SaveCatalog.is_slot_id(slot_index):
+		if SaveCatalog.is_slot_id(slot_index) and snapshot_paths(slot_index).has(directory.path_join(filename)):
 			slots[slot_index] = true
 	return slots.keys()
 
 
 static func parse_slot_id(filename: String) -> int:
-	if not filename.begins_with("slot_"):
+	if not filename.begins_with(SAVE_NAMESPACE):
 		return -1
-	var number: String = filename.trim_prefix("slot_").get_slice(".", 0).get_slice("_", 0)
+	var number: String = filename.trim_prefix(SAVE_NAMESPACE).get_slice(".", 0).get_slice("_", 0)
 	return number.to_int() if number.is_valid_int() else -1
 
 
 func has_playthrough_files(playthrough_id: int) -> bool:
-	for offset: int in range(SaveCatalog.RECOVERY_NUMBER + 1):
-		if snapshot_paths(playthrough_id + offset).any(FileAccess.file_exists):
+	for number: int in range(1, SaveCatalog.RECOVERY_NUMBER + 1):
+		if snapshot_paths(SaveCatalog.auto_slot_id(playthrough_id, number)).any(FileAccess.file_exists):
 			return true
 	return false
 
@@ -560,36 +477,14 @@ static func format_retirement_index(ids: Dictionary[int, bool]) -> String:
 	return "\n".join(lines) + "\n"
 
 
-func remove_retired_snapshots(playthrough_ids: Array[int]) -> Array[int]:
-	var retired: Dictionary[int, bool] = { }
-	for playthrough_id: int in playthrough_ids:
-		retired[playthrough_id] = true
+## Each slot belongs to one playthrough, so its owner is known without reading snapshots
+func remove_retired_snapshots(playthrough_ids: Array[int]) -> void:
 	_commit_lock.lock()
-	var changed: Array[int] = []
 	for slot_index: int in discover_slots():
-		if _remove_owned_snapshot_paths(slot_index, retired):
-			changed.append(slot_index)
+		if playthrough_ids.has(SaveCatalog.auto_playthrough_id(slot_index)):
+			for path: String in snapshot_paths(slot_index):
+				remove_if_present(path)
 	_commit_lock.unlock()
-	return changed
-
-
-## Legacy autosave filenames can hold snapshots from different playthroughs
-func _remove_owned_snapshot_paths(slot_index: int, retired: Dictionary[int, bool]) -> bool:
-	var dedicated: bool = retired.has(SaveCatalog.auto_playthrough_id(slot_index))
-	var changed: bool = false
-	for path: String in snapshot_paths(slot_index):
-		if not FileAccess.file_exists(path):
-			continue
-		if dedicated:
-			changed = remove_if_present(path) or changed
-			continue
-		if not SaveCatalog.is_playthrough_id(slot_index):
-			continue
-		var snapshot: SlotSnapshot = read_snapshot(path, slot_index)
-		if snapshot != null and retired.has(SaveCatalog.playthrough_id_for(snapshot.data)):
-			if remove_if_present(path):
-				changed = true
-	return changed
 
 #endregion
 

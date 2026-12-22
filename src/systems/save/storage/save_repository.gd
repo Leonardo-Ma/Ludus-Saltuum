@@ -15,7 +15,7 @@ func _init(save_directory: String) -> void:
 
 #region Indexing
 func index_slot(slot_index: int, include_pending: bool) -> void:
-	var snapshot: LocalSaveStore.SlotSnapshot = store.read_slot(slot_index, include_pending)
+	var snapshot: SaveReadResult = store.read_slot(slot_index, include_pending)
 	if snapshot != null:
 		index_snapshot(snapshot.data)
 	else:
@@ -23,18 +23,17 @@ func index_slot(slot_index: int, include_pending: bool) -> void:
 
 
 func index_snapshot(data: SaveData) -> void:
-	if data.save_version <= SaveData.CURRENT_VERSION and not store.is_retired(SaveCatalog.playthrough_id_for(data)):
+	if SaveCatalog.has_valid_slot_identity(data) and not store.is_retired(data.playthrough_id):
 		_catalog.index_snapshot(data)
 	else:
-		_catalog.erase_slot(data.slot_index)
+		_catalog.erase_slot(data.get_slot_index())
 
 
-## Removes retired playthroughs from catalog and disk, then reindexes slots they shared
-func retire(playthrough_ids: Array[int], include_pending: bool) -> void:
+## Removes retired playthroughs from catalog and disk
+func retire(playthrough_ids: Array[int]) -> void:
 	for playthrough_id: int in playthrough_ids:
 		_catalog.retire_playthrough(playthrough_id)
-	for slot_index: int in store.remove_retired_snapshots(playthrough_ids):
-		index_slot(slot_index, include_pending)
+	store.remove_retired_snapshots(playthrough_ids)
 
 
 ## Hides playthrough from browser without touching its files
@@ -59,11 +58,18 @@ func recover_slots(extra_slots: Array[int], include_pending: bool) -> Array[int]
 
 
 #region Queries
-func get_slot_data(slot_index: int, include_pending: bool) -> SaveData:
+## Returns diagnostics from rejected candidates and selected snapshot
+func get_slot_report(slot_index: int, include_pending: bool) -> SaveReadResult:
 	if not SaveCatalog.is_slot_id(slot_index):
-		return null
-	var snapshot: LocalSaveStore.SlotSnapshot = store.read_slot(slot_index, include_pending)
-	return snapshot.data if snapshot != null and not store.is_retired(SaveCatalog.playthrough_id_for(snapshot.data)) else null
+		return SaveReadResult.new()
+	var result: SaveReadResult = store.read_slot_report(slot_index, include_pending)
+	if result.data != null and store.is_retired(result.data.playthrough_id):
+		result.data = null
+	return result
+
+
+func get_slot_data(slot_index: int, include_pending: bool) -> SaveData:
+	return get_slot_report(slot_index, include_pending).data
 
 
 func has_any_save() -> bool:
@@ -98,7 +104,7 @@ func get_name_entry(playthrough_id: int) -> SaveCatalog.SaveEntry:
 	return _catalog.get_name_entry(playthrough_id)
 
 
-## Returns name shown in save browser, including legacy names
+## Returns name shown in save browser
 func get_playthrough_display_name(playthrough_id: int) -> String:
 	var entry: SaveCatalog.SaveEntry = _catalog.get_name_entry(playthrough_id)
 	return entry.display_name if entry != null else ""
@@ -109,16 +115,33 @@ func next_auto_number(playthrough_id: int, can_write: Callable) -> int:
 
 
 ## Offers primary snapshot, then each backup belonging to [param playthrough_id], to [param apply] until one is applied
-func try_recovery_candidates(slot_index: int, playthrough_id: int, apply: Callable) -> bool:
-	var primary: LocalSaveStore.SlotSnapshot = store.read_slot(slot_index)
-	if primary != null and SaveCatalog.playthrough_id_for(primary.data) == playthrough_id and apply.call(primary.data):
-		return true
+## Returns selected snapshot with diagnostics from every attempted rejection
+func try_recovery_candidates(slot_index: int, playthrough_id: int, apply: Callable) -> SaveReadResult:
+	var result: SaveReadResult = store.read_slot_report(slot_index, true)
+	if _try_apply(result, playthrough_id, apply):
+		return result
 	for path: String in store.backup_paths(slot_index):
-		if primary != null and path == primary.path:
+		if path == result.path:
 			continue
-		var snapshot: LocalSaveStore.SlotSnapshot = LocalSaveStore.read_snapshot(path, slot_index)
-		if snapshot != null and SaveCatalog.playthrough_id_for(snapshot.data) == playthrough_id and apply.call(snapshot.data):
-			return true
+		var candidate: SaveReadResult = LocalSaveStore.read_snapshot_report(path, slot_index)
+		var applied: bool = _try_apply(candidate, playthrough_id, apply)
+		result.issues.append_array(candidate.issues)
+		if applied:
+			candidate.issues = result.issues
+			return candidate
+	return result
+
+
+func _try_apply(result: SaveReadResult, playthrough_id: int, apply: Callable) -> bool:
+	if result.data == null:
+		return false
+	if result.data.playthrough_id != playthrough_id:
+		result.data = null
+		return false
+	if apply.call(result.data):
+		return true
+	result.issues.append("%s - Gameplay validation rejected snapshot" % result.path)
+	result.data = null
 	return false
 
 #endregion
@@ -130,7 +153,7 @@ func allocate_playthrough_id(is_remote_taken: Callable) -> int:
 	for _attempt: int in range(1024):
 		var bytes: PackedByteArray = _crypto.generate_random_bytes(8)
 		var raw: int = bytes.decode_u64(0) if bytes.size() == 8 else ResourceUID.create_id()
-		var playthrough_id: int = SaveCatalog.FIRST_NEW_SLOT + (raw & 0x0000ffffffffffff) * SaveCatalog.SLOT_STRIDE
+		var playthrough_id: int = SaveCatalog.FIRST_PLAYTHROUGH_ID + (raw & 0x0000ffffffffffff) * SaveCatalog.SLOT_STRIDE
 		if (
 			SaveCatalog.is_playthrough_id(playthrough_id) and _catalog.get_latest_entry(playthrough_id) == null
 			and not store.is_retired(playthrough_id) and not store.has_playthrough_files(playthrough_id) and not is_remote_taken.call(playthrough_id)

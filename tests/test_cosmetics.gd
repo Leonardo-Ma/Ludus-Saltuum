@@ -5,8 +5,7 @@ extends ProjectTest
 const COSMETIC_CATALOGS: CosmeticCatalog = preload("uid://fcuvxgh84u61") # cosmetic_catalogs.tres
 const KNIGHT_CHARACTER: CharacterEntityAsset = preload("uid://c6f3xuf0j77dc") # knight.tres
 const MAGE_CHARACTER: CharacterEntityAsset = preload("uid://cq06jgmjen48") # mage.tres
-const LEGACY_SAVE_PATH: String = "res://tests/saves/slot_0.tres"
-const TEST_SLOT: int = 2
+const TEST_PLAYTHROUGH_ID: int = 120
 
 const KNIGHT: StringName = &"character.knight"
 const MAGE: StringName = &"character.mage"
@@ -14,6 +13,7 @@ const IRON_SWORD: StringName = &"weapon.iron_sword"
 const STEEL_SWORD: StringName = &"weapon.steel_sword"
 
 var _slot_backup: Dictionary[String, PackedByteArray] = { }
+var _test_slot: int = SaveCatalog.auto_slot_id(TEST_PLAYTHROUGH_ID, 1)
 var _owned_changed_count: int = 0
 var _equipped_changed_count: int = 0
 
@@ -31,7 +31,6 @@ func run_tests() -> void:
 	_test_set_acquired_ids_skips_unknown_and_resets_equipped()
 	_test_reset()
 	_test_ids_survive_save_slot()
-	_test_legacy_save_without_cosmetics()
 	_test_cheapest_unowned_price()
 	_test_assets_sorted_by_price()
 
@@ -150,15 +149,22 @@ func _test_equip_rules() -> void:
 func _test_set_equipped_ids_falls_back() -> void:
 	var controller: CosmeticsController = _make_controller()
 
-	var ids: Dictionary[int, StringName] = { CosmeticAsset.Slot.CHARACTER: STEEL_SWORD, CosmeticAsset.Slot.WEAPON: &"weapon.unknown_test" }
+	var ids: Array[StringName] = [&"weapon.unknown_test", STEEL_SWORD]
 	controller.set_equipped_ids(ids)
 
-	assert(controller.get_equipped_id(CosmeticAsset.Slot.CHARACTER) == KNIGHT, "CosmeticsController: wrong slot id not rejected")
+	assert(controller.get_equipped_id(CosmeticAsset.Slot.CHARACTER) == KNIGHT, "CosmeticsController: missing character did not default")
 	assert(controller.get_equipped_id(CosmeticAsset.Slot.WEAPON) == IRON_SWORD, "CosmeticsController: unknown id not rejected")
 
-	ids = { CosmeticAsset.Slot.WEAPON: STEEL_SWORD }
+	ids = [STEEL_SWORD]
 	controller.set_equipped_ids(ids)
 	assert(controller.get_equipped_id(CosmeticAsset.Slot.WEAPON) == IRON_SWORD, "CosmeticsController: unowned id not rejected")
+
+	controller.acquire(STEEL_SWORD)
+	controller.acquire(MAGE)
+	controller.set_equipped_ids([STEEL_SWORD, MAGE, IRON_SWORD])
+	assert(controller.get_equipped_ids() == [MAGE, STEEL_SWORD], "CosmeticsController: equipment did not resolve by asset slot")
+	controller.set_equipped_ids([MAGE])
+	assert(controller.get_equipped_ids() == [MAGE, IRON_SWORD], "CosmeticsController: missing weapon did not default")
 
 	controller.free()
 
@@ -204,15 +210,14 @@ func _test_ids_survive_save_slot() -> void:
 	controller.equip(STEEL_SWORD)
 	controller.equip(MAGE)
 
-	var data: SaveData = SaveData.new()
-	data.slot_index = TEST_SLOT
+	var data: SaveData = SaveFixtures.autosave(TEST_PLAYTHROUGH_ID, 1)
 	data.player.acquired_cosmetic_ids = controller.get_acquired_ids()
 	data.player.equipped_ids = controller.get_equipped_ids()
 
-	var err: Error = SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(TEST_SLOT), data)
+	var err: Error = SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(_test_slot), data)
 	assert(err == OK, "Cosmetics test: failed writing slot fixture")
 
-	var loaded: SaveData = SaveManager.get_slot_data(TEST_SLOT)
+	var loaded: SaveData = SaveManager.get_slot_data(_test_slot)
 	assert(loaded != null, "Cosmetics test: slot fixture not loadable")
 	assert(
 		loaded.player.acquired_cosmetic_ids == data.player.acquired_cosmetic_ids,
@@ -228,20 +233,6 @@ func _test_ids_survive_save_slot() -> void:
 
 	controller.free()
 	restored.free()
-
-
-func _test_legacy_save_without_cosmetics() -> void:
-	var legacy: SaveData = load(LEGACY_SAVE_PATH) as SaveData
-	assert(legacy != null, "Cosmetics test: legacy save failed to load")
-
-	var controller: CosmeticsController = _make_controller()
-	controller.set_acquired_ids(legacy.player.acquired_cosmetic_ids)
-	controller.set_equipped_ids(legacy.player.equipped_ids)
-
-	assert(controller.get_equipped_id(CosmeticAsset.Slot.CHARACTER) == KNIGHT, "Save regression: legacy save equipped character not default")
-	assert(controller.get_equipped_id(CosmeticAsset.Slot.WEAPON) == IRON_SWORD, "Save regression: legacy save equipped weapon not default")
-
-	controller.free()
 
 
 func _test_cheapest_unowned_price() -> void:
@@ -267,19 +258,20 @@ func _test_assets_sorted_by_price() -> void:
 
 
 func _backup_slot() -> void:
-	var base: String = SaveManager._repository.store.slot_path(TEST_SLOT)
+	var base: String = SaveManager._repository.store.slot_path(_test_slot)
+	var backup: String = SaveManager._repository.store.backup_path(_test_slot)
 	_slot_backup = { }
 	if FileAccess.file_exists(base):
 		_slot_backup["base"] = FileAccess.get_file_as_bytes(base)
-	if FileAccess.file_exists(base + ".bak"):
-		_slot_backup["bak"] = FileAccess.get_file_as_bytes(base + ".bak")
+	if FileAccess.file_exists(backup):
+		_slot_backup["bak"] = FileAccess.get_file_as_bytes(backup)
 
 
 func _restore_slot() -> void:
-	var base: String = SaveManager._repository.store.slot_path(TEST_SLOT)
+	var base: String = SaveManager._repository.store.slot_path(_test_slot)
+	var backup: String = SaveManager._repository.store.backup_path(_test_slot)
 
-	for suffix: String in ["", ".bak"]:
-		var path: String = base + suffix
+	for path: String in [base, backup]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)
 
@@ -288,8 +280,8 @@ func _restore_slot() -> void:
 		assert(f != null, "Failed to restore base save in " + self.name + ": " + base)
 		f.store_buffer(_slot_backup["base"])
 	if _slot_backup.has("bak"):
-		var f: FileAccess = FileAccess.open(base + ".bak", FileAccess.WRITE)
-		assert(f != null, "Failed to restore backup save in " + self.name + ": " + base + ".bak")
+		var f: FileAccess = FileAccess.open(backup, FileAccess.WRITE)
+		assert(f != null, "Failed to restore backup save in " + self.name + ": " + backup)
 		f.store_buffer(_slot_backup["bak"])
 
-	SaveManager.save_changed.emit(TEST_SLOT)
+	SaveManager.save_changed.emit(_test_slot)

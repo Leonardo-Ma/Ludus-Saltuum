@@ -3,13 +3,11 @@ extends RefCounted
 
 ## Indexes committed snapshot metadata and owns playthrough and slot identity rules
 
-const LEGACY_MANUAL_SLOTS: int = 2
-const LEGACY_TOTAL_SLOTS: int = 4
 const AUTO_SLOTS: int = 5
 const RECOVERY_NUMBER: int = 6
-## Reserve eight IDs per playthrough. Legacy playthroughs use the first four reserved ranges
+## Reserve eight IDs per playthrough: playthrough ID itself, then its autosave slots
 const SLOT_STRIDE: int = 8
-const FIRST_NEW_SLOT: int = 40
+const FIRST_PLAYTHROUGH_ID: int = SLOT_STRIDE
 
 
 class SaveEntry:
@@ -32,59 +30,30 @@ var _entries: Dictionary[int, SaveEntry] = { }
 
 #region Identity
 static func auto_slot_id(playthrough_id: int, number: int) -> int:
-	var first_slot: int = (playthrough_id + 1) * SLOT_STRIDE if playthrough_id < LEGACY_TOTAL_SLOTS else playthrough_id
-	return first_slot + number
+	return playthrough_id + number
 
 
 static func auto_playthrough_id(slot_index: int) -> int:
 	var number: int = slot_index % SLOT_STRIDE
-	if slot_index <= SLOT_STRIDE or number not in range(1, RECOVERY_NUMBER + 1):
+	if slot_index < FIRST_PLAYTHROUGH_ID or number not in range(1, RECOVERY_NUMBER + 1):
 		return -1
-	var first_slot: int = slot_index - number
-	@warning_ignore("integer_division")
-	return (first_slot - SLOT_STRIDE) / SLOT_STRIDE if first_slot < FIRST_NEW_SLOT else first_slot
+	return slot_index - number
 
 
 static func is_slot_id(slot_index: int) -> bool:
-	return is_playthrough_id(slot_index) or auto_playthrough_id(slot_index) >= 0
+	return auto_playthrough_id(slot_index) >= 0
 
 
 static func is_playthrough_id(playthrough_id: int) -> bool:
-	return playthrough_id in range(LEGACY_TOTAL_SLOTS) or is_manual_slot(playthrough_id)
+	return playthrough_id >= FIRST_PLAYTHROUGH_ID and playthrough_id % SLOT_STRIDE == 0
 
 
-static func is_manual_slot(slot_index: int) -> bool:
-	return slot_index in range(LEGACY_MANUAL_SLOTS) or (slot_index >= FIRST_NEW_SLOT and slot_index % SLOT_STRIDE == 0)
-
-
-static func matches_slot_identity(data: SaveData) -> bool:
-	if not is_playthrough_id(data.playthrough_id):
-		return false
-	if is_manual_slot(data.slot_index):
-		return not data.is_auto_save and data.auto_save_number == 0
-	return (
-		data.is_auto_save and data.auto_save_number in range(1, RECOVERY_NUMBER + 1)
-		and data.slot_index == auto_slot_id(data.playthrough_id, data.auto_save_number)
-	)
-
-
-static func playthrough_id_for(data: SaveData) -> int:
-	if data.playthrough_id >= 0:
-		return data.playthrough_id
-	if is_manual_slot(data.slot_index):
-		return data.slot_index
-	if data.manual_slot_index in range(LEGACY_MANUAL_SLOTS):
-		return data.manual_slot_index
-	# Keep ownerless legacy autosaves independently recoverable
-	return data.slot_index
-
-
-static func revision_usec(data: SaveData) -> int:
-	return maxi(data.save_modified_at_usec, data.save_timestamp * 1_000_000)
+static func has_valid_slot_identity(data: SaveData) -> bool:
+	return is_playthrough_id(data.playthrough_id) and data.auto_save_number in range(1, RECOVERY_NUMBER + 1)
 
 
 static func compare_snapshot_revisions(left: SaveData, right: SaveData) -> int:
-	var gameplay_revision: int = signi(revision_usec(left) - revision_usec(right))
+	var gameplay_revision: int = signi(left.save_modified_at_usec - right.save_modified_at_usec)
 	if gameplay_revision != 0:
 		return gameplay_revision
 	if left.save_timestamp != right.save_timestamp:
@@ -97,13 +66,11 @@ static func compare_snapshot_revisions(left: SaveData, right: SaveData) -> int:
 #region Catalog
 func index_snapshot(data: SaveData) -> void:
 	var entry: SaveEntry = SaveEntry.new()
-	entry.slot_index = data.slot_index
-	entry.playthrough_id = playthrough_id_for(data)
+	entry.slot_index = data.get_slot_index()
+	entry.playthrough_id = data.playthrough_id
 	entry.auto_number = data.auto_save_number
-	if data.slot_index in range(LEGACY_MANUAL_SLOTS, LEGACY_TOTAL_SLOTS):
-		entry.auto_number = data.slot_index - LEGACY_MANUAL_SLOTS + 1
 	entry.timestamp = data.save_timestamp
-	entry.modified_at_usec = revision_usec(data)
+	entry.modified_at_usec = data.save_modified_at_usec
 	entry.play_time_seconds = data.play_time_seconds
 	entry.score = data.player.score
 	entry.gold = data.player.gold
@@ -154,7 +121,7 @@ func get_browse_entries() -> Array[SaveEntry]:
 func get_autosaves(playthrough_id: int) -> Array[SaveEntry]:
 	var history: Array[SaveEntry] = []
 	for number: int in range(1, RECOVERY_NUMBER + 1):
-		var entry: SaveEntry = _get_auto_entry(playthrough_id, number)
+		var entry: SaveEntry = _entries.get(auto_slot_id(playthrough_id, number))
 		if entry != null:
 			history.append(entry)
 	history.sort_custom(_newest_first)
@@ -171,11 +138,11 @@ func get_latest_entry(playthrough_id: int = -1) -> SaveEntry:
 	return latest
 
 
-## Finds latest explicit rename or an earlier name retained on a legacy snapshot
+## Finds latest explicit rename, clears included
 func get_name_entry(playthrough_id: int) -> SaveEntry:
 	var latest: SaveEntry = null
 	for entry: SaveEntry in _entries.values():
-		if entry.playthrough_id != playthrough_id or (entry.display_name_modified_at_usec == 0 and entry.display_name.is_empty()):
+		if entry.playthrough_id != playthrough_id or entry.display_name_modified_at_usec == 0:
 			continue
 		if latest == null or entry.display_name_modified_at_usec > latest.display_name_modified_at_usec:
 			latest = entry
@@ -184,22 +151,13 @@ func get_name_entry(playthrough_id: int) -> SaveEntry:
 	return latest
 
 
-func _get_auto_entry(playthrough_id: int, number: int) -> SaveEntry:
-	var entry: SaveEntry = _entries.get(auto_slot_id(playthrough_id, number))
-	if entry == null and playthrough_id < LEGACY_TOTAL_SLOTS and number <= LEGACY_TOTAL_SLOTS - LEGACY_MANUAL_SLOTS:
-		var legacy: SaveEntry = _entries.get(LEGACY_MANUAL_SLOTS + number - 1)
-		if legacy != null and legacy.playthrough_id == playthrough_id:
-			return legacy
-	return entry
-
-
 ## If timed slot is empty, it wins
 func next_auto_number(playthrough_id: int, can_write: Callable) -> int:
 	var oldest: SaveEntry = null
 	for number: int in range(1, AUTO_SLOTS + 1):
 		if not can_write.call(auto_slot_id(playthrough_id, number)):
 			continue
-		var entry: SaveEntry = _get_auto_entry(playthrough_id, number)
+		var entry: SaveEntry = _entries.get(auto_slot_id(playthrough_id, number))
 		if entry == null:
 			return number
 		if oldest == null or _newest_first(oldest, entry):

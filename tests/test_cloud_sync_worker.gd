@@ -50,7 +50,7 @@ func _create_worker(directory: DirAccess, backend: CloudSaveBackend) -> CloudSyn
 
 
 func _seed(worker: CloudSyncWorker, data: SaveData) -> void:
-	assert(worker._sync._store.persist(data.slot_index, data), "Could not seed cloud worker fixture in " + name)
+	assert(worker._sync._store.persist(data.get_slot_index(), data), "Could not seed cloud worker fixture in " + name)
 
 
 func _test_batched_upload() -> void:
@@ -65,16 +65,16 @@ func _test_batched_upload() -> void:
 	_seed(worker, first)
 	_seed(worker, second)
 
-	worker.queue_slot(first.slot_index)
-	worker.queue_slot(second.slot_index)
+	worker.queue_slot(first.get_slot_index())
+	worker.queue_slot(second.get_slot_index())
 	assert(worker._thread == null, "Queueing started cloud work before flush in " + name)
 	worker.flush()
 	assert(worker._thread != null, "Flush did not start cloud work in " + name)
 	await worker.wait_for_writes()
 	assert(probe.results.size() == 3, "Two queued slots were not reconciled in one batch in " + name)
 	assert(probe.writes_finished == 1 and probe.failures.is_empty(), "Batch did not finish cleanly once in " + name)
-	assert(backend.has_remote_save(LocalSaveStore.slot_filename(first.slot_index)), "Batch missed first upload in " + name)
-	assert(backend.has_remote_save(LocalSaveStore.slot_filename(second.slot_index)), "Batch missed second upload in " + name)
+	assert(backend.has_remote_save(LocalSaveStore.slot_filename(first.get_slot_index())), "Batch missed first upload in " + name)
+	assert(backend.has_remote_save(LocalSaveStore.slot_filename(second.get_slot_index())), "Batch missed second upload in " + name)
 	worker.queue_free()
 
 
@@ -90,16 +90,16 @@ func _test_queue_while_running() -> void:
 	_seed(worker, first)
 	_seed(worker, queued)
 
-	worker.queue_slot(first.slot_index)
+	worker.queue_slot(first.get_slot_index())
 	worker.flush()
 	var running: Thread = worker._thread
-	worker.queue_slot(queued.slot_index)
+	worker.queue_slot(queued.get_slot_index())
 	worker.flush()
 	assert(worker._thread == running, "Flush replaced running cloud work in " + name)
 	await worker.wait_for_writes()
 	assert(probe.results.size() == 4, "Work queued while running did not run as follow-up batch in " + name)
 	assert(probe.writes_finished == 1, "Writes finished before follow-up batch in " + name)
-	assert(backend.has_remote_save(LocalSaveStore.slot_filename(queued.slot_index)), "Follow-up batch missed upload in " + name)
+	assert(backend.has_remote_save(LocalSaveStore.slot_filename(queued.get_slot_index())), "Follow-up batch missed upload in " + name)
 	worker.queue_free()
 
 
@@ -113,9 +113,9 @@ func _test_sync_slot_now() -> void:
 	var data: SaveData = SaveFixtures.autosave(56, 1)
 	_seed(worker, data)
 
-	worker.sync_slot_now(data.slot_index)
+	worker.sync_slot_now(data.get_slot_index())
 	assert(probe.results.size() == 1 and worker._thread == null, "Immediate sync did not publish on calling thread in " + name)
-	assert(backend.has_remote_save(LocalSaveStore.slot_filename(data.slot_index)), "Immediate sync missed upload in " + name)
+	assert(backend.has_remote_save(LocalSaveStore.slot_filename(data.get_slot_index())), "Immediate sync missed upload in " + name)
 	worker.queue_free()
 
 
@@ -130,7 +130,7 @@ func _test_upload_failure() -> void:
 	var data: SaveData = SaveFixtures.autosave(64, 1)
 	_seed(worker, data)
 
-	worker.queue_slot(data.slot_index)
+	worker.queue_slot(data.get_slot_index())
 	worker.flush()
 	await worker.wait_for_writes()
 	assert(probe.failures == [CloudSaveSync.Operation.UPLOAD], "Upload failure was not reported once in " + name)
@@ -167,22 +167,22 @@ func _test_shutdown_deadline() -> void:
 	var queued: SaveData = SaveFixtures.autosave(80, 2)
 	_seed(worker, blocked)
 	_seed(worker, queued)
-	var blocked_filename: String = LocalSaveStore.slot_filename(blocked.slot_index)
-	backend.remote_saves[blocked_filename] = FileAccess.get_file_as_bytes(worker._sync._store.slot_path(blocked.slot_index))
+	var blocked_filename: String = LocalSaveStore.slot_filename(blocked.get_slot_index())
+	backend.remote_saves[blocked_filename] = FileAccess.get_file_as_bytes(worker._sync._store.slot_path(blocked.get_slot_index()))
 	backend.download_gate = Semaphore.new()
 	backend.download_started = _download_started.emit
 
-	worker.queue_slot(blocked.slot_index)
+	worker.queue_slot(blocked.get_slot_index())
 	worker.flush()
 	await _download_started
-	worker.queue_slot(queued.slot_index)
+	worker.queue_slot(queued.get_slot_index())
 	await worker.finish_shutdown(TEST_GRACE_PERIOD)
 	assert(backend.download_cancelled, "Shutdown deadline did not cancel blocked transfer in " + name)
 	assert(worker._pending_slots.is_empty(), "Shutdown deadline kept queued work in " + name)
 	await worker.wait_for_writes()
 	assert(worker._thread == null and probe.writes_finished == 1, "Cancelled batch did not finish in " + name)
-	assert(not backend.has_remote_save(LocalSaveStore.slot_filename(queued.slot_index)), "Queued work ran after deadline in " + name)
-	worker.queue_slot(queued.slot_index)
+	assert(not backend.has_remote_save(LocalSaveStore.slot_filename(queued.get_slot_index())), "Queued work ran after deadline in " + name)
+	worker.queue_slot(queued.get_slot_index())
 	assert(worker._pending_slots.is_empty(), "Cancelled worker accepted new work in " + name)
 	worker.queue_free()
 
@@ -196,12 +196,12 @@ func _test_exit_joins_worker() -> void:
 	probe.watch(worker)
 	var data: SaveData = SaveFixtures.autosave(88, 1)
 	_seed(worker, data)
-	var filename: String = LocalSaveStore.slot_filename(data.slot_index)
-	backend.remote_saves[filename] = FileAccess.get_file_as_bytes(worker._sync._store.slot_path(data.slot_index))
+	var filename: String = LocalSaveStore.slot_filename(data.get_slot_index())
+	backend.remote_saves[filename] = FileAccess.get_file_as_bytes(worker._sync._store.slot_path(data.get_slot_index()))
 	backend.download_gate = Semaphore.new()
 	backend.download_started = _download_started.emit
 
-	worker.queue_slot(data.slot_index)
+	worker.queue_slot(data.get_slot_index())
 	worker.flush()
 	await _download_started
 	remove_child(worker)

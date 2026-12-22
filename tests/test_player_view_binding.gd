@@ -215,7 +215,7 @@ func _test_character_shop(menu: CosmeticsMenuView, player: PlayerEntity) -> void
 
 	var saved: PlayerSaveData = PlayerSaveData.new()
 	save_controller.build_save_data(saved)
-	assert(saved.equipped_ids[CosmeticAsset.Slot.CHARACTER] == MAGE_COSMETIC_ID, "Save missed equipped Mage in " + name)
+	assert(saved.equipped_ids.has(MAGE_COSMETIC_ID), "Save missed equipped Mage in " + name)
 	assert(save_controller.cosmetics_controller.equip(&"character.knight"), "Could not re-equip Knight in " + name)
 	assert(_get_body_meshes(skeleton) == knight_meshes, "Re-equipping Knight did not restore its meshes in " + name)
 	save_controller.apply_save_data(saved)

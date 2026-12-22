@@ -1,0 +1,160 @@
+{
+	"ludus_save_version": 5,
+	"snapshot": {
+		"slot_index": 321,
+		"save_timestamp": 1797811200,
+		"play_time_seconds": 187.25,
+		"display_name": "São / 日本語",
+		"display_name_modified_at_usec": 1797811200000001,
+		"save_modified_at_usec": 1797811200000000,
+		"playthrough_id": 320,
+		"auto_save_number": 1,
+		"cloud_conflict_source": ""
+	},
+	"player": {
+		"score": 37,
+		"gold": 120,
+		"found_easter_egg_ids": {
+			"type": "Array",
+			"elem_type": "StringName",
+			"args": [
+				"sn:forty_two"
+			]
+		},
+		"health": 73,
+		"unlocked_skill_ids": {
+			"type": "Array",
+			"elem_type": "StringName",
+			"args": [
+				"sn:dash"
+			]
+		},
+		"acquired_cosmetic_ids": {
+			"type": "Array",
+			"elem_type": "StringName",
+			"args": [
+				"sn:character.mage",
+				"sn:weapon.wood_sword",
+				"sn:off_hand.wooden_shield"
+			]
+		},
+		"equipped_ids": {
+			"type": "Array",
+			"elem_type": "StringName",
+			"args": [
+				"sn:character.mage",
+				"sn:weapon.wood_sword",
+				"sn:off_hand.wooden_shield"
+			]
+		}
+	},
+	"world": {
+		"entity_states": {
+			"type": "Dictionary",
+			"key_type": "StringName",
+			"value_type": "Dictionary",
+			"args": [
+				"sn:9223372036854775807:3:d9103ed0dabbb49ecb10c6fe06faf186",
+				{
+					"type": "Dictionary",
+					"args": [
+						"sn:collected",
+						true
+					]
+				}
+			]
+		}
+	},
+	"chunks": {
+		"world_seed": "9223372036854775807",
+		"active_chunk_keys": {
+			"type": "Array",
+			"elem_type": "int",
+			"args": [
+				"i:3",
+				"i:4"
+			]
+		},
+		"next_chunk_key": 5,
+		"scored_chunk_keys": {
+			"type": "Dictionary",
+			"key_type": "int",
+			"value_type": "bool",
+			"args": [
+				"i:3",
+				true
+			]
+		},
+		"chunk_key_to_scene_uid": {
+			"type": "Dictionary",
+			"key_type": "int",
+			"value_type": "String",
+			"args": [
+				"i:3",
+				"s:uid://dj2polxcruojl",
+				"i:4",
+				"s:uid://1lj71dcn61kr"
+			]
+		},
+		"selector": {
+			"recent_chunk_scene_uids": {
+				"type": "Array",
+				"elem_type": "String",
+				"args": [
+					"s:uid://dj2polxcruojl",
+					"s:uid://1lj71dcn61kr"
+				]
+			},
+			"chunk_scene_recency": {
+				"type": "Array",
+				"elem_type": "String",
+				"args": [
+					"s:uid://dj2polxcruojl",
+					"s:uid://1lj71dcn61kr"
+				]
+			},
+			"chunks_since_turn": 2,
+			"chunks_since_skill_unlock": 3,
+			"last_skill_score_threshold": 25
+		},
+		"first_chunk_transform": {
+			"type": "Transform3D",
+			"args": [
+				1.0,
+				0.0,
+				0.0,
+				0.0,
+				1.0,
+				0.0,
+				0.0,
+				0.0,
+				1.0,
+				12.0,
+				4.0,
+				21.0
+			]
+		}
+	},
+	"checkpoint": {
+		"checkpoint_chunk_key": 3,
+		"checkpoint_local_transform": {
+			"type": "Transform3D",
+			"args": [
+				1.0,
+				0.0,
+				0.0,
+				0.0,
+				1.0,
+				0.0,
+				0.0,
+				0.0,
+				1.0,
+				12.0,
+				5.0,
+				127.0
+			]
+		},
+		"has_checkpoint_position": true
+	},
+	"thumbnail_webp": "UklGRh4AAABXRUJQVlA4TBEAAAAvB8ABAAfQypK1vf+BiOh/AAA="
+}

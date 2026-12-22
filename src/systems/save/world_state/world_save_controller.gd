@@ -28,7 +28,25 @@ func apply_save_data(data: WorldSaveData) -> void:
 func _restore_registered_entities() -> void:
 	for entity: PersistentState in _registered_entities.values():
 		if not entity.owner.is_queued_for_deletion():
-			entity.restore_state(get_entity_state(entity.entity_id))
+			prune_and_restore_entity_state(entity)
+
+
+## Restores registered placement, pruning default-valued fields before gameplay callbacks run and preserving unknown fields
+func prune_and_restore_entity_state(entity: PersistentState, restore_defaults: bool = true) -> void:
+	var id: StringName = entity.entity_id
+	var state: Dictionary = get_entity_state(id)
+	if state.is_empty() and not restore_defaults:
+		_entity_states.erase(id)
+		return
+	var current: Dictionary = { }
+	for field: Variant in state:
+		if not entity.defaults.has(field) or state[field] != entity.defaults[field]:
+			current[field] = state[field]
+	if current.is_empty():
+		_entity_states.erase(id)
+	else:
+		_entity_states[id] = current.duplicate(true)
+	entity.restore_state(state)
 
 #endregion
 

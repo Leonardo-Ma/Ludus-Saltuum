@@ -51,9 +51,7 @@ func bind(restore: Callable) -> void:
 		entity_id = _resolve_id()
 		assert(owner.owner == null or not entity_id.is_empty(), "Placement ID or enclosing scope missing in " + owner.name)
 	if not entity_id.is_empty() and WorldSaveController.register_entity(self):
-		var state: Dictionary = WorldSaveController.get_entity_state(entity_id)
-		if not state.is_empty():
-			restore_state(state)
+		WorldSaveController.prune_and_restore_entity_state(self, false)
 
 
 func _enter_tree() -> void:
@@ -68,16 +66,21 @@ func _exit_tree() -> void:
 
 #region State
 func accepts_state(state: Dictionary) -> bool:
-	for field: Variant in state:
-		if not defaults.has(field) or typeof(state[field]) != typeof(defaults[field]):
+	for field: StringName in defaults:
+		if state.has(field) and typeof(state[field]) != typeof(defaults[field]):
+			push_warning("PersistentState %s: invalid field '%s', expected %s, rejected" % [entity_id, field, type_string(typeof(defaults[field]))])
 			return false
 	return true
 
 
-## Applies state silently, including defaults for missing fields
+## Applies state, including defaults for missing fields, and warns about unrecognized fields
 func restore_state(state: Dictionary) -> void:
 	var restored: Dictionary[StringName, Variant] = defaults.duplicate(true)
-	restored.merge(state, true)
+	for field: Variant in state:
+		if defaults.has(field):
+			restored[StringName(field)] = state[field]
+		else:
+			push_warning("PersistentState %s: unknown saved field '%s', preserved" % [entity_id, field])
 	_restore.call(restored)
 
 

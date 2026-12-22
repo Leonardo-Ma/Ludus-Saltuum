@@ -35,7 +35,7 @@ class SyncResult:
 
 class RemoteSnapshot:
 	var filename: String = ""
-	var snapshot: LocalSaveStore.SlotSnapshot
+	var snapshot: SaveReadResult
 
 
 var backend: CloudSaveBackend
@@ -88,12 +88,8 @@ func is_protected(slot_index: int) -> bool:
 func has_playthrough_files(playthrough_id: int) -> bool:
 	if not backend.is_available():
 		return false
-	for offset: int in range(SaveCatalog.RECOVERY_NUMBER + 1):
-		var slot_index: int = playthrough_id + offset
-		if (
-			backend.has_remote_save(LocalSaveStore.slot_filename(slot_index))
-			or backend.has_remote_save(LocalSaveStore.legacy_slot_filename(slot_index))
-		):
+	for number: int in range(1, SaveCatalog.RECOVERY_NUMBER + 1):
+		if backend.has_remote_save(LocalSaveStore.slot_filename(SaveCatalog.auto_slot_id(playthrough_id, number))):
 			return true
 	return false
 
@@ -102,11 +98,7 @@ func discover_slots(filenames: PackedStringArray) -> Array[int]:
 	var slots: Array[int] = []
 	for filename: String in filenames:
 		var slot_index: int = LocalSaveStore.parse_slot_id(filename)
-		if (
-			SaveCatalog.is_slot_id(slot_index)
-			and (filename == LocalSaveStore.slot_filename(slot_index) or filename == LocalSaveStore.legacy_slot_filename(slot_index))
-			and not slots.has(slot_index)
-		):
+		if SaveCatalog.is_slot_id(slot_index) and filename == LocalSaveStore.slot_filename(slot_index) and not slots.has(slot_index):
 			slots.append(slot_index)
 	return slots
 
@@ -148,8 +140,8 @@ func sync_slot(slot_index: int) -> SyncResult:
 		if not _download_retirement_index(root.path_join(RETIREMENT_INDEX), retirements):
 			_remove_temp_directory(directory)
 			return _retirement_read_failed(result)
-	var local: LocalSaveStore.SlotSnapshot = outgoing.snapshot
-	if local != null and _observe_retirement(SaveCatalog.playthrough_id_for(local.data), retirements, result):
+	var local: SaveReadResult = outgoing.snapshot
+	if local != null and _observe_retirement(local.data.playthrough_id, retirements, result):
 		_remove_temp_directory(directory)
 		return result
 
@@ -159,10 +151,10 @@ func sync_slot(slot_index: int) -> SyncResult:
 	result.protection_released = was_protected and not is_protected(slot_index)
 	if remote.filename.is_empty():
 		if local != null:
-			_write_cloud_snapshot(slot_index, local.path, result, SaveCatalog.playthrough_id_for(local.data))
+			_write_cloud_snapshot(slot_index, local.path, result, local.data.playthrough_id)
 	elif remote.snapshot == null:
 		result.failures.append(Failure.new(slot_index, Operation.DOWNLOAD))
-	elif not _observe_retirement(SaveCatalog.playthrough_id_for(remote.snapshot.data), retirements, result):
+	elif not _observe_retirement(remote.snapshot.data.playthrough_id, retirements, result):
 		_reconcile_cloud_copy(slot_index, outgoing, remote, retirements, result)
 	_remove_temp_directory(directory)
 	return result
@@ -171,11 +163,8 @@ func sync_slot(slot_index: int) -> SyncResult:
 func _read_remote(slot_index: int, staged: String) -> RemoteSnapshot:
 	var remote: RemoteSnapshot = RemoteSnapshot.new()
 	var filename: String = LocalSaveStore.slot_filename(slot_index)
-	var legacy_filename: String = LocalSaveStore.legacy_slot_filename(slot_index)
 	if backend.has_remote_save(filename):
 		remote.filename = filename
-	elif backend.has_remote_save(legacy_filename):
-		remote.filename = legacy_filename
 	if remote.filename.is_empty():
 		_set_protection(slot_index, false)
 	elif backend.download(remote.filename, staged):
@@ -184,10 +173,7 @@ func _read_remote(slot_index: int, staged: String) -> RemoteSnapshot:
 			if LocalSaveStore.has_future_version(staged):
 				_set_protection(slot_index, true)
 		else:
-			var future: bool = remote.snapshot.data.save_version > SaveData.CURRENT_VERSION
-			_set_protection(slot_index, future)
-			if future:
-				remote.snapshot = null
+			_set_protection(slot_index, false)
 	return remote
 
 
@@ -208,8 +194,8 @@ func _reconcile_cloud_copy(
 	retirements: Dictionary[int, bool],
 	result: SyncResult,
 ) -> void:
-	var local: LocalSaveStore.SlotSnapshot = outgoing.snapshot
-	var remote: LocalSaveStore.SlotSnapshot = remote_copy.snapshot
+	var local: SaveReadResult = outgoing.snapshot
+	var remote: SaveReadResult = remote_copy.snapshot
 	var local_hash: String = FileAccess.get_sha256(local.path) if local != null else ""
 	var remote_hash: String = FileAccess.get_sha256(remote.path)
 	var agreed_hash: String = _read_cloud_revision(slot_index)
@@ -220,23 +206,18 @@ func _reconcile_cloud_copy(
 			_install_download(slot_index, remote, local_hash, remote_hash, result)
 		else:
 			_record_revision(slot_index, remote_hash, result)
-	elif local == null or outgoing.from_backup or local_hash == agreed_hash or _is_older_backup(slot_index, local, remote, local_hash):
+	elif local == null or outgoing.from_backup or local_hash == agreed_hash:
 		_install_download(slot_index, remote, local_hash, remote_hash, result)
 	elif remote_hash == agreed_hash:
-		_write_cloud_snapshot(slot_index, local.path, result, SaveCatalog.playthrough_id_for(local.data), remote_copy.filename)
+		_write_cloud_snapshot(slot_index, local.path, result, local.data.playthrough_id)
 	else:
 		if _preserve_cloud_conflict(remote.data, remote_hash, retirements, result) and _record_revision(slot_index, remote_hash, result):
-			_write_cloud_snapshot(slot_index, local.path, result, SaveCatalog.playthrough_id_for(local.data), remote_copy.filename)
+			_write_cloud_snapshot(slot_index, local.path, result, local.data.playthrough_id)
 		else:
 			result.failures.append(Failure.new(slot_index, Operation.CONFLICT))
 
 
-## Older builds could promote backup bytes while offline, leaving their source on disk
-func _is_older_backup(slot_index: int, local: LocalSaveStore.SlotSnapshot, remote: LocalSaveStore.SlotSnapshot, local_hash: String) -> bool:
-	return SaveCatalog.compare_snapshot_revisions(remote.data, local.data) > 0 and _store.has_backup_hash(slot_index, local_hash)
-
-
-func _install_download(slot_index: int, remote: LocalSaveStore.SlotSnapshot, local_hash: String, remote_hash: String, result: SyncResult) -> void:
+func _install_download(slot_index: int, remote: SaveReadResult, local_hash: String, remote_hash: String, result: SyncResult) -> void:
 	match _store.commit_download(slot_index, remote, local_hash):
 		OK:
 			_record_revision(slot_index, remote_hash, result)
@@ -250,12 +231,12 @@ func _install_download(slot_index: int, remote: LocalSaveStore.SlotSnapshot, loc
 func _preserve_cloud_conflict(source: SaveData, source_hash: String, retirements: Dictionary[int, bool], result: SyncResult) -> bool:
 	var fork: SaveData = source.duplicate_deep()
 	fork.cloud_conflict_source = source_hash
-	var source_playthrough_id: int = SaveCatalog.playthrough_id_for(source)
+	var source_playthrough_id: int = source.playthrough_id
 	var key: String = source_hash
 	for _candidate: int in range(MAX_CONFLICT_CANDIDATES):
 		if is_cancelled():
 			return false
-		var playthrough_id: int = SaveCatalog.FIRST_NEW_SLOT + key.left(12).hex_to_int() * SaveCatalog.SLOT_STRIDE
+		var playthrough_id: int = SaveCatalog.FIRST_PLAYTHROUGH_ID + key.left(12).hex_to_int() * SaveCatalog.SLOT_STRIDE
 		var slot_index: int = SaveCatalog.auto_slot_id(playthrough_id, SaveCatalog.RECOVERY_NUMBER)
 		if not _observe_retirement(playthrough_id, retirements, result) and not _store.has_future_snapshot(slot_index):
 			var stored: Error = _store_conflict_copy(slot_index, playthrough_id, fork, source_playthrough_id, result)
@@ -266,7 +247,7 @@ func _preserve_cloud_conflict(source: SaveData, source_hash: String, retirements
 
 
 func _store_conflict_copy(slot_index: int, playthrough_id: int, fork: SaveData, source_playthrough_id: int, result: SyncResult) -> Error:
-	var local: LocalSaveStore.SlotSnapshot = _store.read_slot(slot_index, false)
+	var local: SaveReadResult = _store.read_slot(slot_index, false)
 	if local != null and local.data.cloud_conflict_source != fork.cloud_conflict_source:
 		return ERR_ALREADY_EXISTS
 	if backend.has_remote_save(LocalSaveStore.slot_filename(slot_index)):
@@ -288,9 +269,7 @@ func _store_conflict_copy(slot_index: int, playthrough_id: int, fork: SaveData, 
 	if local == null:
 		if _store.has_playthrough_files(playthrough_id) or has_playthrough_files(playthrough_id):
 			return ERR_ALREADY_EXISTS
-		fork.slot_index = slot_index
 		fork.playthrough_id = playthrough_id
-		fork.is_auto_save = true
 		fork.auto_save_number = SaveCatalog.RECOVERY_NUMBER
 		if not _store.persist(slot_index, fork, false, source_playthrough_id):
 			return ERR_CANT_CREATE
@@ -316,7 +295,7 @@ func _restore_cloud_conflict(
 	source_playthrough_id: int,
 	result: SyncResult,
 ) -> Error:
-	var remote: LocalSaveStore.SlotSnapshot = _download_snapshot(slot_index, staged)
+	var remote: SaveReadResult = _download_snapshot(slot_index, staged)
 	if remote == null:
 		return ERR_ALREADY_EXISTS if LocalSaveStore.has_future_version(staged) else ERR_CANT_OPEN
 	if remote.data.cloud_conflict_source != source_hash:
@@ -333,24 +312,20 @@ func _restore_cloud_conflict(
 	return error
 
 
-func _download_snapshot(slot_index: int, staged: String) -> LocalSaveStore.SlotSnapshot:
+func _download_snapshot(slot_index: int, staged: String) -> SaveReadResult:
 	if not backend.download(LocalSaveStore.slot_filename(slot_index), staged):
 		return null
 	return LocalSaveStore.read_snapshot(staged, slot_index)
 
 
-func _write_cloud_snapshot(slot_index: int, path: String, result: SyncResult, playthrough_id: int = -1, replaced_filename: String = "") -> bool:
+func _write_cloud_snapshot(slot_index: int, path: String, result: SyncResult, playthrough_id: int = -1) -> bool:
 	if is_cancelled() or (playthrough_id >= 0 and _store.is_retired(playthrough_id)):
 		return false
 	var local_hash: String = FileAccess.get_sha256(path)
 	if local_hash.is_empty() or not backend.upload(LocalSaveStore.slot_filename(slot_index), path):
 		result.failures.append(Failure.new(slot_index, Operation.UPLOAD))
 		return false
-	if not _record_revision(slot_index, local_hash, result):
-		return false
-	if replaced_filename == LocalSaveStore.legacy_slot_filename(slot_index) and not backend.delete(replaced_filename):
-		result.failures.append(Failure.new(slot_index, Operation.DELETE))
-	return true
+	return _record_revision(slot_index, local_hash, result)
 
 
 func _read_cloud_revision(slot_index: int) -> String:
@@ -391,7 +366,7 @@ func reconcile_retirements(cleanup: bool) -> SyncResult:
 	for playthrough_id: int in _store.retired_playthrough_ids():
 		merged[playthrough_id] = true
 	if not merged.is_empty() and (cleanup or not result.retired.is_empty() or merged != remote):
-		_cleanup_remote_snapshots(files, merged, root.path_join("snapshot.sav"), result)
+		_cleanup_remote_snapshots(files, merged, result)
 	if merged != remote and not _publish_retirement_index(index, merged):
 		result.failures.append(Failure.new(-1, Operation.DELETE))
 	_remove_temp_directory(directory)
@@ -442,38 +417,13 @@ func _observe_retirement(playthrough_id: int, retirements: Dictionary[int, bool]
 	return true
 
 
-func _cleanup_remote_snapshots(files: PackedStringArray, retired: Dictionary[int, bool], staged: String, result: SyncResult) -> void:
+## Slot IDs name their playthrough, so retired snapshots are deleted unread
+func _cleanup_remote_snapshots(files: PackedStringArray, retired: Dictionary[int, bool], result: SyncResult) -> void:
 	for slot_index: int in discover_slots(files):
 		if is_cancelled():
 			return
-		var owner: int = SaveCatalog.auto_playthrough_id(slot_index)
-		for filename: String in [LocalSaveStore.slot_filename(slot_index), LocalSaveStore.legacy_slot_filename(slot_index)]:
-			if files.has(filename):
-				_cleanup_remote_snapshot(slot_index, filename, owner, retired, staged, result)
-
-
-func _cleanup_remote_snapshot(
-	slot_index: int,
-	filename: String,
-	owner: int,
-	retired: Dictionary[int, bool],
-	staged: String,
-	result: SyncResult,
-) -> void:
-	if is_cancelled():
-		return
-	if owner < 0:
-		if not backend.download(filename, staged):
-			result.failures.append(Failure.new(slot_index, Operation.DOWNLOAD))
-			return
-		var remote: LocalSaveStore.SlotSnapshot = LocalSaveStore.read_snapshot(staged, slot_index)
-		if remote == null:
-			if not LocalSaveStore.has_future_version(staged):
-				result.failures.append(Failure.new(slot_index, Operation.DOWNLOAD))
-			return
-		owner = SaveCatalog.playthrough_id_for(remote.data)
-	if retired.has(owner) and not is_cancelled() and not backend.delete(filename):
-		result.failures.append(Failure.new(slot_index, Operation.DELETE))
+		if retired.has(SaveCatalog.auto_playthrough_id(slot_index)) and not backend.delete(LocalSaveStore.slot_filename(slot_index)):
+			result.failures.append(Failure.new(slot_index, Operation.DELETE))
 
 # TODO Study cloud cleanup if too many files
 

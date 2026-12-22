@@ -9,7 +9,7 @@
 - `tests/playground/`: gameplay playground, its fixtures, encounters and smoke test
 - `tests/helpers/`: fakes and fixtures shared by suites
 - `tests/config/`: isolated profile overrides
-- `tests/saves/`: frozen legacy saves for migration tests
+- `tests/saves/`: frozen snapshots for save compatibility and gameplay restoration tests
 
 ## Startup tests
 

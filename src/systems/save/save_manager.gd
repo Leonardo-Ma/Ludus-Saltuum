@@ -37,6 +37,7 @@ var _game_loader: GameLoadManager = GameLoadManager.new()
 var _finishing_local_shutdown: bool = false
 var _capture_thumbnail: Callable
 var _active_playthrough: int = -1
+var _active_unknown_fields: Dictionary[String, Variant] = { }
 
 
 func _ready() -> void:
@@ -116,6 +117,7 @@ func _reset_playthrough(playthrough_id: int) -> bool:
 	reset_requested.emit()
 	reset_finished.emit()
 	_active_playthrough = playthrough_id
+	_active_unknown_fields.clear()
 	_autosave.clear()
 	release_save_block(BlockSource.NEW_GAME)
 	return true
@@ -124,6 +126,7 @@ func _reset_playthrough(playthrough_id: int) -> bool:
 func _clear_active_run() -> void:
 	_finish_pending_write()
 	_active_playthrough = -1
+	_active_unknown_fields.clear()
 	_autosave.clear()
 	_autosave.stop_timer()
 
@@ -137,10 +140,14 @@ func load_playthrough(playthrough_id: int) -> bool:
 
 	request_save_block(BlockSource.LOADING)
 	var applied: bool = false
+	var issues: Array[String] = []
 	for entry: SaveCatalog.SaveEntry in candidates:
-		if _repository.try_recovery_candidates(entry.slot_index, playthrough_id, _apply_snapshot):
+		var result: SaveReadResult = _repository.try_recovery_candidates(entry.slot_index, playthrough_id, _apply_snapshot)
+		issues.append_array(result.issues)
+		if result.data != null:
 			applied = true
 			break
+	_report_load_issues(issues)
 	release_save_block(BlockSource.LOADING)
 	return applied
 
@@ -157,25 +164,38 @@ func load_from_slot(slot_index: int) -> bool:
 	_finish_pending_write()
 	if is_save_blocked() or not SaveCatalog.is_slot_id(slot_index):
 		return false
-	var data: SaveData = get_slot_data(slot_index)
+	var result: SaveReadResult = _repository.get_slot_report(slot_index, _reads_pending_files())
+	_report_load_issues(result.issues)
+	var data: SaveData = result.data
 	if data == null:
 		return false
 	request_save_block(BlockSource.LOADING)
 	var applied: bool = _apply_snapshot(data)
+	if not applied:
+		_report_load_issues(["%s - Gameplay validation rejected snapshot" % result.path])
 	release_save_block(BlockSource.LOADING)
 	return applied
 
 
 func _apply_snapshot(data: SaveData) -> bool:
-	var playthrough_id: int = SaveCatalog.playthrough_id_for(data)
-	if _repository.store.is_retired(playthrough_id) or not SaveMigration.upgrade(data):
+	var playthrough_id: int = data.playthrough_id
+	if _repository.store.is_retired(playthrough_id):
 		return false
 	var applied: bool = _game_loader.apply_save_data(data)
 	if applied:
 		_active_playthrough = playthrough_id
+		_active_unknown_fields = data.unknown_fields.duplicate(true)
 		_autosave.clear()
 		save_loaded.emit(data)
 	return applied
+
+
+func _report_load_issues(issues: Array[String]) -> void:
+	var reported: Dictionary[String, bool] = { }
+	for issue: String in issues:
+		if not reported.has(issue):
+			reported[issue] = true
+			push_warning("SaveManager: %s" % issue)
 
 #endregion
 
@@ -205,7 +225,7 @@ func rename_playthrough(playthrough_id: int, display_name: String) -> bool:
 	return data != null
 
 
-## Returns name shown in save browser, including legacy names
+## Returns name shown in save browser
 func get_playthrough_display_name(playthrough_id: int) -> String:
 	return _repository.get_playthrough_display_name(playthrough_id)
 
@@ -231,7 +251,7 @@ func delete_playthrough(playthrough_id: int) -> bool:
 
 
 func _retire_locally(playthrough_ids: Array[int]) -> void:
-	_repository.retire(playthrough_ids, _reads_pending_files())
+	_repository.retire(playthrough_ids)
 	if is_active_playthrough(_active_playthrough) and playthrough_ids.has(_active_playthrough):
 		_autosave.clear()
 		_autosave.stop_timer()
@@ -246,6 +266,7 @@ func has_save(slot_index: int) -> bool:
 	return get_slot_data(slot_index) != null
 
 
+## Reads slot data
 func get_slot_data(slot_index: int) -> SaveData:
 	return _repository.get_slot_data(slot_index, _reads_pending_files())
 
@@ -310,14 +331,14 @@ func save_for_quit() -> void:
 		if auto_number > 0:
 			_autosave.set_timed_pending(false)
 			var auto_data: SaveData = _capture_autosave(auto_number)
-			_persist_and_publish_slot(auto_data.slot_index, auto_data)
+			_persist_and_publish_slot(auto_data.get_slot_index(), auto_data)
 	_autosave.clear()
 	if _can_save():
 		var recovery_number: int = _get_recovery_number()
 		if recovery_number > 0:
 			request_save_block(BlockSource.WRITING)
 			var recovery_data: SaveData = _capture_autosave(recovery_number)
-			if _repository.store.persist(recovery_data.slot_index, recovery_data, true):
+			if _repository.store.persist(recovery_data.get_slot_index(), recovery_data, true):
 				_publish_write(recovery_data)
 			release_save_block(BlockSource.WRITING)
 	_finishing_local_shutdown = false
@@ -338,7 +359,7 @@ func _try_save_automatic() -> void:
 
 
 func _capture_autosave(number: int) -> SaveData:
-	var data: SaveData = _build_save_data(SaveCatalog.auto_slot_id(_active_playthrough, number), number)
+	var data: SaveData = _build_save_data(number)
 	var latest: SaveCatalog.SaveEntry = _repository.get_latest_entry(_active_playthrough)
 	if latest != null:
 		data.save_modified_at_usec = latest.modified_at_usec
@@ -387,9 +408,9 @@ func _write_recovery() -> int:
 		return -1
 	request_save_block(BlockSource.WRITING)
 	var data: SaveData = _capture_autosave(number)
-	var persisted: bool = _persist_and_publish_slot(data.slot_index, data, true)
+	var persisted: bool = _persist_and_publish_slot(data.get_slot_index(), data, true)
 	release_save_block(BlockSource.WRITING)
-	return data.slot_index if persisted else -1
+	return data.get_slot_index() if persisted else -1
 
 
 func _can_save(starting_playthrough: bool = false) -> bool:
@@ -426,18 +447,16 @@ func _persist_and_publish_slot(slot_index: int, data: SaveData, reuse_unchanged_
 
 func _publish_write(data: SaveData) -> void:
 	_repository.index_snapshot(data)
-	_cloud_worker.queue_slot(data.slot_index)
+	_cloud_worker.queue_slot(data.get_slot_index())
 	_cloud_worker.flush()
-	save_changed.emit(data.slot_index)
+	save_changed.emit(data.get_slot_index())
 
 
-func _build_save_data(slot_index: int, auto_number: int) -> SaveData:
+func _build_save_data(auto_number: int) -> SaveData:
 	var data: SaveData = SaveData.new()
-	data.save_version = SaveData.CURRENT_VERSION
-	data.slot_index = slot_index
-	data.is_auto_save = auto_number > 0
 	data.auto_save_number = auto_number
 	data.playthrough_id = _active_playthrough
+	data.unknown_fields = _active_unknown_fields.duplicate(true)
 	data.save_timestamp = int(Time.get_unix_time_from_system())
 	data.play_time_seconds = ApplicationStateManager.get_play_time()
 

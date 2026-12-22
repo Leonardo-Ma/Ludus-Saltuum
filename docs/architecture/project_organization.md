@@ -93,7 +93,8 @@
   - `tests/test_*.gd`: suites, discovered non-recursively
   - `tests/runner/`: `TestRunner`, `unit_tests.tscn`, `ProjectTest`, `startup_test_profile.gd`
   - `tests/playground/`: playground scene, fixtures, encounters, smoke test, `grapple/`
-  - `tests/helpers/`, `tests/config/`, `tests/saves/`: suite fakes, isolated profile, frozen legacy saves
+  - `tests/helpers/`, `tests/config/`: suite fakes, isolated profile
+  - `tests/saves/`: frozen supported save snapshots
 
 ## File naming
 
@@ -117,13 +118,22 @@ Not moved:
 
 - `src/entities/base_humanoid_{bone_map,character_rig}`, `base_skeleton_profile_humanoid.tres`: animation `.glb.import` files embed their paths, so moving them forces reimport of every animation library
 
-## Frozen legacy-save paths
+## Frozen save IDs
 
-Never move or rename these:
+Saves are JSON and store no `res://` paths, so save scripts move freely. Easter egg enums are saved through `EasterEgg.NAME_PERSISTENT_IDS`. Equipped cosmetics store their unique cosmetic IDs and resolve slots from their catalog assets:
 
-- `src/systems/save/save_data.gd`
-- `src/systems/save/save_data/*`
-- `src/entities/player/skills/skill_definition.gd`
-- `src/entities/player/skills/active_skills/*.tres`
-
-Reason: legacy text saves store these as `res://` paths in their `ext_resource` lines. `SaveLegacySnapshot` only accepts dependencies matching `SCRIPT_PATHS` or `SkillCatalogue` resource paths, so moving any of them makes existing legacy saves fail to import.
+- Enum members rename or reorder freely, shipped IDs never change or get reused
+- `tests/test_save_migration.gd` lists shipped and retired IDs and fails when one changes or disappears
+- `SaveSnapshotCodec` reads stored value properties from each save Resource for both encoding and decoding. Root Resources become separate sections and nested Resources become nested JSON objects, with save version and preview handled separately. Serialized field names match save Resource property names unless overridden by `FIELD_SERIALIZED_NAMES`. To preserve saved values after renaming a property, add a mapping from its new property name to its original serialized name in the corresponding section, using slash-separated section paths for nested Resources
+- Added properties and optional sections use current Resource defaults when missing. `REQUIRED_SECTIONS` identifies mandatory gameplay sections independently of discovered Resource properties. Save section Resources must be initialized. Unrecognized fields and sections retain their encoded values through reads, autosave captures, name edits and cloud conflict copies. Known properties take precedence when writing. `SaveSnapshotCodec.RETIRED_FIELDS` declares permanently retired serialized names by section path and excludes them from reads and writes. Existing values still undergo type validation, and gameplay invariants are validated separately
+- Snapshot decoding collects missing fields and their defaults, preserved unknown fields and invalid values as diagnostics. Codec, local store and repository return `SaveReadResult`. `SaveManager` reports rejection details even when an older snapshot successfully loads. Startup recovery reports decoding diagnostics before discarding interrupted writes. Catalog indexing, write verification and cloud inspection do not log decoding diagnostics
+- `PersistentState` follows the same policy for entity fields, using its declared defaults and applying only known fields. `WorldSaveController` prunes default-valued fields and empty records when restoring registered placements. Unknown fields and unloaded placements retain their saved data. Keep field names stable to preserve existing values across gameplay script renames
+- `tests/saves/` contains snapshots for each supported schema version, named `vN.sav`. Tests require a fixture for every supported version, including `SaveSchemaMigration.CURRENT_VERSION`, read them without regenerating them and verify restored gameplay. Freeze fixtures at release. Before release, update the current fixture for schema changes without increasing the version. Compatible property changes need no new fixture
+- `tests/test_save_migration.gd` independently checks that each stored Resource property appears in the serialized document and round-trips a nondefault value. Add one sample by stable serialized name for properties absent or default-valued in the frozen fixture. Keep sample names stable and declare intentional removals in `SaveSnapshotCodec.RETIRED_FIELDS`
+- Increase `SaveSchemaMigration.CURRENT_VERSION` for incompatible released schema changes that require data transformation, including changes to known field semantics or values that older builds would discard. Independently compatible new properties use defaults without a version bump or migration. Older builds reject newer versions and protect them from overwrites during local saves and cloud sync. Builds supporting unknown-field preservation retain unrecognized properties when saving, including nested properties
+- Register one `SaveSchemaMigration` step per source version for incompatible transformations, preserving existing saved values and keeping released steps independent of current Resource defaults. Present fields must pass type validation after migration
+- Freeze a complete `vN.sav` for each new schema version. Frozen fixtures must decode without unknown fields and preserve every previous serialized field after declared migrations, including nested sections. New fields are allowed automatically, and removed fields must be declared in `SaveSnapshotCodec.RETIRED_FIELDS`. Retired names cannot be reused. Independently test expected values for each migration, including preservation of unrelated data
+- Renaming a shipped persistent ID or changing persisted data semantics requires a version bump and migration when an incompatible transformation is needed to preserve existing values. Property names can evolve independently of their serialized names through the mapping above
+- Migrations operate only on parsed JSON in memory. Reads preserve original local and cloud bytes for reconciliation and recovery
+- Previously selected chunk scene UIDs, stable chunk keys and local checkpoint transforms govern route restoration. Changes to future chunk selection do not require a version bump. Incompatible changes to persisted chunk identity or route data use normal save schema migration
+- Incompatible save reset uses a new local and cloud file namespace, including retirement index

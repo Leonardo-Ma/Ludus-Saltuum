@@ -10,8 +10,9 @@ const HUMANOID_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_templ
 const MAGE_DEFINITION: EnemyDefinition = preload("uid://bs2nf1swis8cm") # skeleton_mage_definition.tres
 const CHECKPOINT_SCENE: PackedScene = preload("uid://bhbjsqv8pu1x8") # checkpoint_flag.tscn
 const FIREBALL_SCENE: PackedScene = preload("uid://c4jq7s82wru52") # fire_projectile.tscn
-const MANUAL_SLOT: int = SaveCatalog.LEGACY_MANUAL_SLOTS - 1
-const AUTOSAVE_SLOT: int = SaveCatalog.LEGACY_MANUAL_SLOTS
+const PLAYTHROUGH_ID: int = 200
+## Hand-written snapshots use last timed autosave so rotation exercised here keeps earlier numbers
+const FIXTURE_AUTO_NUMBER: int = SaveCatalog.AUTO_SLOTS
 
 
 class ThumbnailCaptureProbe:
@@ -22,6 +23,9 @@ class ThumbnailCaptureProbe:
 	func request() -> Callable:
 		requests += 1
 		return encode
+
+
+var _fixture_slot: int = SaveCatalog.auto_slot_id(PLAYTHROUGH_ID, FIXTURE_AUTO_NUMBER)
 
 
 func run_tests() -> void:
@@ -40,20 +44,19 @@ func run_tests() -> void:
 	get_tree().root.add_child(world)
 	await get_tree().process_frame
 	await _test_main_menu_play()
+	await _test_frozen_v5_snapshot(player)
 	_test_thumbnail_capture_registration()
 	_test_thumbnail_preserves_frame()
 
 	ChunkManager.stage_new_game_seed(4802)
 	ApplicationStateManager.set_play_time(99.0)
-	assert(SaveManager._reset_playthrough(MANUAL_SLOT), "New game failed in " + name)
+	assert(SaveManager._reset_playthrough(PLAYTHROUGH_ID), "New game failed in " + name)
 	assert(is_zero_approx(ApplicationStateManager.get_play_time()), "New game retained play time in " + name)
 	ApplicationStateManager.request_play_from_save()
 	_test_play_time_round_trip()
 	_test_repeated_chunk_exit(player)
 	_test_invalid_loads(player)
 	_test_quit_destinations(player)
-	_test_legacy_manual_save(player)
-	_test_previous_entity_keys_reset()
 	await _test_recycled_route(player, world)
 	_test_nested_placements(world)
 	_test_generic_world_state(world)
@@ -72,6 +75,53 @@ func run_tests() -> void:
 	world.queue_free()
 	await get_tree().process_frame
 	MusicController.set_direction_enabled(true)
+
+
+func _test_frozen_v5_snapshot(player: PlayerEntity) -> void:
+	var slot_index: int = SaveFixtures.V5_SLOT_INDEX
+	var path: String = SaveManager._repository.store.slot_path(slot_index)
+	assert(DirAccess.copy_absolute(SaveFixtures.V5_SNAPSHOT_PATH, path) == OK, "Could not install frozen v5 fixture in " + name)
+	SaveManager._index_slot(slot_index)
+	assert(SaveManager.load_playthrough(320), "Frozen v5 playthrough could not be loaded in " + name)
+	var player_save: PlayerSaveController = player.get_node(^"%PlayerSaveController")
+	assert(player.health.current_health == 73, "Frozen v5 health was not restored in " + name)
+	assert(player_save.economy_controller.gold == 120 and player_save.economy_controller.score == 37, "Frozen v5 economy was not restored in " + name)
+	var skills: Array[SkillDefinition] = player_save.skills_controller.get_unlocked_skills()
+	assert(skills.size() == 1 and skills[0].id == &"dash", "Frozen v5 skills were not restored in " + name)
+	assert(player_save.easter_egg_controller.found_easter_eggs.has(EasterEgg.Name.FORTY_TWO), "Frozen v5 easter egg was not restored in " + name)
+	var cosmetics: CosmeticsController = player_save.cosmetics_controller
+	assert(cosmetics.get_equipped_id(CosmeticAsset.Slot.CHARACTER) == &"character.mage", "Frozen v5 character was not restored in " + name)
+	assert(cosmetics.get_equipped_id(CosmeticAsset.Slot.WEAPON) == &"weapon.wood_sword", "Frozen v5 weapon was not restored in " + name)
+	assert(cosmetics.get_equipped_id(CosmeticAsset.Slot.OFF_HAND) == &"off_hand.wooden_shield", "Frozen v5 off hand was not restored in " + name)
+	assert(ChunkManager.get_procedural_seed() == 9_223_372_036_854_775_807, "Frozen v5 seed was not restored in " + name)
+	var chunks: Array[LevelChunk] = ChunkManager.get_active_chunks()
+	assert(chunks.size() == 2 and chunks[0].chunk_key == 3 and chunks[1].chunk_key == 4, "Frozen v5 route was not restored in " + name)
+	assert(chunks[0].is_scored and not chunks[1].is_scored, "Frozen v5 scored chunks were not restored in " + name)
+	assert(chunks[0].global_position == Vector3(12, 4, 21), "Frozen v5 chunk anchor was not restored in " + name)
+	var coin_state: PersistentState = WorldSaveController._registered_entities.get(SaveFixtures.V5_COLLECTED_COIN_ID)
+	assert(coin_state != null, "Frozen v5 collected coin placement was lost in " + name)
+	var coin: Collectible = coin_state.owner
+	assert(coin.collected and not coin.visible, "Frozen v5 collected coin was restored as available in " + name)
+	assert(CheckpointManager.get_checkpoint_chunk_key() == 3, "Frozen v5 checkpoint was not restored in " + name)
+	assert(player.global_position.is_equal_approx(Vector3(24, 9, 148)), "Frozen v5 player did not spawn at its checkpoint in " + name)
+	assert(ApplicationStateManager.get_play_time() == 187.25, "Frozen v5 play time was not restored in " + name)
+	# Unknown skills are skipped
+	var document: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var skill_ids: Array[StringName] = [&"dash", &"unknown_skill_test"]
+	document["player"]["unlocked_skill_ids"] = JSON.from_native(skill_ids, false)
+	document["player"]["obsolete_test"] = true
+	document["chunks"]["selector"].erase("chunk_scene_recency")
+	assert(FileAccess.open(path, FileAccess.WRITE).store_string(JSON.stringify(document)), "Could not edit isolated frozen v5 copy in " + name)
+	SaveManager._index_slot(slot_index)
+	assert(SaveManager.load_from_slot(slot_index), "Compatible fields or unknown skill blocked load in " + name)
+	skills = player_save.skills_controller.get_unlocked_skills()
+	assert(skills.size() == 1 and skills[0].id == &"dash", "Unknown skill affected valid skill restoration in " + name)
+	assert(player.global_position.is_equal_approx(Vector3(24, 9, 148)), "Unknown skill changed checkpoint restoration in " + name)
+	var captured: SaveData = SaveManager._capture_autosave(SaveCatalog.RECOVERY_NUMBER).duplicate_deep(Resource.DEEP_DUPLICATE_ALL)
+	var captured_document: Dictionary[String, Variant] = SaveSnapshotCodec.encode(captured)
+	assert(captured_document["player"]["obsolete_test"] == true, "Autosave capture discarded unknown field in " + name)
+	assert(SaveManager.delete_playthrough(320), "Could not retire isolated frozen v5 copy in " + name)
+	await get_tree().process_frame
 
 
 func _test_thumbnail_capture_registration() -> void:
@@ -103,7 +153,7 @@ func _test_main_menu_play() -> void:
 	play.pressed.emit()
 	var initial_slot: int = SaveManager.get_latest_slot()
 	var data: SaveData = SaveManager.get_slot_data(initial_slot)
-	assert(data != null and data.playthrough_id >= SaveCatalog.FIRST_NEW_SLOT, "Main menu did not create a stable first save in " + name)
+	assert(data != null and data.playthrough_id >= SaveCatalog.FIRST_PLAYTHROUGH_ID, "Main menu did not create a stable first save in " + name)
 	assert(data.auto_save_number == SaveCatalog.RECOVERY_NUMBER, "Initial save was outside recovery history in " + name)
 	assert(not SaveManager.has_save(data.playthrough_id), "New game created a detached save in " + name)
 	ApplicationStateManager.request_main_menu()
@@ -169,10 +219,10 @@ func _test_play_time_round_trip() -> void:
 	var elapsed: float = 187.25
 	ApplicationStateManager.set_play_time(elapsed)
 	SaveManager.save_for_quit()
-	var recovery_slot: int = SaveCatalog.auto_slot_id(MANUAL_SLOT, SaveCatalog.RECOVERY_NUMBER)
+	var recovery_slot: int = SaveCatalog.auto_slot_id(PLAYTHROUGH_ID, SaveCatalog.RECOVERY_NUMBER)
 	assert(SaveManager.get_slot_data(recovery_slot).play_time_seconds == elapsed, "Saved play time changed in " + name)
 	ApplicationStateManager.set_play_time(0.0)
-	assert(SaveManager.load_playthrough(MANUAL_SLOT), "Play time load failed in " + name)
+	assert(SaveManager.load_playthrough(PLAYTHROUGH_ID), "Play time load failed in " + name)
 	assert(ApplicationStateManager.get_play_time() == elapsed, "Load did not restore play time in " + name)
 
 
@@ -199,14 +249,15 @@ func _test_repeated_chunk_exit(player: PlayerEntity) -> void:
 
 func _test_invalid_loads(player: PlayerEntity) -> void:
 	var economy: EconomyController = player.get_node(^"%EconomyController")
-	var snapshot: SaveData = SaveManager._build_save_data(AUTOSAVE_SLOT, 1)
+	var snapshot: SaveData = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER)
 	var live_chunk: LevelChunk = ChunkManager.get_active_chunks()[0]
 	var live_transform: Transform3D = player.global_transform
 	snapshot.player.gold = 200
 	snapshot.world.entity_states[&"rejected_load"] = { &"collected": true }
-	snapshot.chunks.generation_version = -1
+	var original_turn_counter: int = snapshot.chunks.selector.chunks_since_turn
+	snapshot.chunks.selector.chunks_since_turn = -1
 	_assert_rejected(snapshot)
-	snapshot.chunks.generation_version = ChunkManager.GENERATION_VERSION
+	snapshot.chunks.selector.chunks_since_turn = original_turn_counter
 
 	var chunk_key: int = snapshot.chunks.active_chunk_keys[0]
 	var original_uid: String = snapshot.chunks.chunk_key_to_scene_uid[chunk_key]
@@ -220,11 +271,8 @@ func _test_invalid_loads(player: PlayerEntity) -> void:
 	snapshot.chunks.scored_chunk_keys.clear()
 
 	snapshot.checkpoint.has_checkpoint_position = true
-	snapshot.checkpoint.checkpoint_chunk_index = CheckpointSaveData.WORLD_CHECKPOINT_INDEX - 1
+	snapshot.checkpoint.checkpoint_chunk_key = CheckpointSaveData.WORLD_CHECKPOINT_KEY - 1
 	_assert_rejected(snapshot)
-	snapshot.checkpoint.checkpoint_chunk_index = snapshot.chunks.active_chunk_keys.size()
-	_assert_rejected(snapshot)
-	snapshot.checkpoint.checkpoint_chunk_index = 0
 	snapshot.checkpoint.checkpoint_chunk_key = snapshot.chunks.next_chunk_key
 	_assert_rejected(snapshot)
 	snapshot.checkpoint.checkpoint_chunk_key = CheckpointSaveData.WORLD_CHECKPOINT_KEY
@@ -237,17 +285,18 @@ func _test_invalid_loads(player: PlayerEntity) -> void:
 	assert(WorldSaveController.get_entity_state(&"rejected_load").is_empty(), "Failed load changed world in " + name)
 	economy.gold = 42
 	SaveManager.save_for_quit()
-	var recovery_slot: int = SaveCatalog.auto_slot_id(MANUAL_SLOT, SaveCatalog.RECOVERY_NUMBER)
+	var recovery_slot: int = SaveCatalog.auto_slot_id(PLAYTHROUGH_ID, SaveCatalog.RECOVERY_NUMBER)
 	assert(SaveManager.get_slot_data(recovery_slot).player.gold == 42, "Failed load changed the recovery destination in " + name)
 
-	snapshot.save_timestamp += 10
-	assert(SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(AUTOSAVE_SLOT), snapshot) == OK, "Could not write menu fixture in " + name)
 	var backup: SaveData = SaveManager.get_slot_data(recovery_slot)
-	backup.slot_index = AUTOSAVE_SLOT
+	snapshot.save_timestamp += 10
+	snapshot.save_modified_at_usec = backup.save_modified_at_usec + 1
+	assert(SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(_fixture_slot), snapshot) == OK, "Could not write menu fixture in " + name)
+	backup.auto_save_number = FIXTURE_AUTO_NUMBER
 	backup.player.gold = 41
-	var backup_path: String = SaveManager._repository.store.backup_path(AUTOSAVE_SLOT)
+	var backup_path: String = SaveManager._repository.store.backup_path(_fixture_slot)
 	assert(SaveSnapshotCodec.write(backup_path, backup) == OK, "Could not write backup fixture in " + name)
-	SaveManager._index_slot(AUTOSAVE_SLOT)
+	SaveManager._index_slot(_fixture_slot)
 	ApplicationStateManager.request_main_menu()
 	var button: UIButton = NEW_GAME_BUTTON.new()
 	button._button_pressed()
@@ -261,34 +310,34 @@ func _test_invalid_loads(player: PlayerEntity) -> void:
 	assert(ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING), "Continue rejected playthrough history in " + name)
 	assert(economy.gold == 42, "Continue missed a recovery point from the same playthrough in " + name)
 	ApplicationStateManager.request_main_menu()
-	SaveManager._repository._catalog.erase_slot(AUTOSAVE_SLOT)
+	SaveManager._repository._catalog.erase_slot(_fixture_slot)
 
 
 func _assert_rejected(snapshot: SaveData) -> void:
 	assert(
-		SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(AUTOSAVE_SLOT), snapshot) == OK,
+		SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(_fixture_slot), snapshot) == OK,
 		"Could not write invalid snapshot in " + name,
 	)
-	assert(not SaveManager.load_from_slot(AUTOSAVE_SLOT), "Invalid snapshot loaded in " + name)
+	assert(not SaveManager.load_from_slot(_fixture_slot), "Invalid snapshot loaded in " + name)
 	assert(not SaveManager.is_save_blocked(), "Failed load left saving blocked in " + name)
 
 
 func _test_quit_destinations(player: PlayerEntity) -> void:
 	var economy: EconomyController = player.get_node(^"%EconomyController")
-	assert(SaveManager._reset_playthrough(MANUAL_SLOT), "Could not restart gameplay in " + name)
+	assert(SaveManager._reset_playthrough(PLAYTHROUGH_ID), "Could not restart gameplay in " + name)
 	ApplicationStateManager.request_play_from_save()
 	economy.gold = 10
-	var timed_slot: int = SaveCatalog.auto_slot_id(MANUAL_SLOT, SaveManager._get_next_auto_number())
-	var recovery_slot: int = SaveCatalog.auto_slot_id(MANUAL_SLOT, SaveCatalog.RECOVERY_NUMBER)
+	var timed_slot: int = SaveCatalog.auto_slot_id(PLAYTHROUGH_ID, SaveManager._get_next_auto_number())
+	var recovery_slot: int = SaveCatalog.auto_slot_id(PLAYTHROUGH_ID, SaveCatalog.RECOVERY_NUMBER)
 	SaveManager._autosave._on_timeout()
 	var write: Thread = SaveManager._writer._thread
 	SaveManager.get_slot_data(timed_slot)
 	assert(write != null and SaveManager._writer._thread == write, "Slot inspection drained pending autosave in " + name)
 	SaveManager._finish_pending_write()
 	var snapshot: SaveData = SaveManager.get_slot_data(timed_slot)
-	assert(snapshot.playthrough_id == MANUAL_SLOT and snapshot.player.gold == 10, "Autosave lost playthrough in " + name)
+	assert(snapshot.playthrough_id == PLAYTHROUGH_ID and snapshot.player.gold == 10, "Autosave lost playthrough in " + name)
 	snapshot.checkpoint.has_checkpoint_position = true
-	snapshot.checkpoint.checkpoint_chunk_index = 0
+	snapshot.checkpoint.checkpoint_chunk_key = snapshot.chunks.active_chunk_keys[0]
 	snapshot.checkpoint.checkpoint_local_transform.origin = Vector3(0, 5, 0)
 	assert(
 		SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(timed_slot), snapshot) == OK,
@@ -345,7 +394,7 @@ func _test_quit_destinations(player: PlayerEntity) -> void:
 	SaveManager.save_for_quit()
 	assert(SaveManager.get_slot_data(recovery_slot).player.gold == 30, "Quit from Settings missed recovery slot in " + name)
 	assert(SaveManager.get_slot_data(timed_slot).player.gold == 10, "Quit overwrote rotating autosave in " + name)
-	assert(not SaveManager.has_save(MANUAL_SLOT), "Quit created a detached save in " + name)
+	assert(not SaveManager.has_save(PLAYTHROUGH_ID), "Quit created a detached save in " + name)
 
 	economy.gold = 40
 	SaveManager.request_save_block(SaveManager.BlockSource.RESPAWNING)
@@ -353,27 +402,14 @@ func _test_quit_destinations(player: PlayerEntity) -> void:
 	SaveManager.release_save_block(SaveManager.BlockSource.RESPAWNING)
 	assert(SaveManager.get_slot_data(recovery_slot).player.gold == 30, "Quit saved an incomplete respawn in " + name)
 
-	var legacy_slot: int = SaveCatalog.LEGACY_TOTAL_SLOTS - 1
-	snapshot.slot_index = legacy_slot
-	snapshot.save_version = 3
-	snapshot.playthrough_id = -1
-	snapshot.auto_save_number = 0
-	snapshot.manual_slot_index = -1
-	snapshot.checkpoint.checkpoint_chunk_index = CheckpointSaveData.WORLD_CHECKPOINT_INDEX
+	snapshot.auto_save_number = FIXTURE_AUTO_NUMBER
+	snapshot.checkpoint.checkpoint_chunk_key = CheckpointSaveData.WORLD_CHECKPOINT_KEY
 	var world_position: Vector3 = Vector3(18, 5, -12)
 	snapshot.checkpoint.checkpoint_local_transform.origin = world_position
-	var auto_path: String = SaveManager._repository.store.legacy_slot_path(legacy_slot)
-	assert(ResourceSaver.save(snapshot, auto_path) == OK, "Could not write legacy autosave in " + name)
-	assert(not FileAccess.get_file_as_string(auto_path).contains("manual_slot_index"), "Legacy fixture contains manual slot field in " + name)
-	assert(SaveManager.get_slot_data(legacy_slot).manual_slot_index == -1, "Missing manual slot field did not default to -1 in " + name)
-	assert(SaveManager.load_from_slot(legacy_slot), "Legacy autosave could not resume in " + name)
+	var world_checkpoint_path: String = SaveManager._repository.store.slot_path(_fixture_slot)
+	assert(SaveSnapshotCodec.write(world_checkpoint_path, snapshot) == OK, "Could not write world checkpoint fixture in " + name)
+	assert(SaveManager.load_from_slot(_fixture_slot), "World checkpoint snapshot could not resume in " + name)
 	assert(CheckpointManager.has_active_checkpoint() and player.global_position == world_position, "World checkpoint was not restored in " + name)
-	SaveManager._index_slot(legacy_slot)
-	SaveManager.save_for_quit()
-	assert(
-		SaveManager.get_latest_slot(legacy_slot) == SaveCatalog.auto_slot_id(legacy_slot, SaveCatalog.RECOVERY_NUMBER),
-		"Legacy autosave was assigned to another run in " + name,
-	)
 
 
 func _on_checkpoint_loaded(_position: Vector3) -> void:
@@ -767,26 +803,9 @@ func _on_main_menu_requested() -> void:
 	assert(not SaveManager._can_save(), "Saving was enabled during main menu reset in " + name)
 
 
-func _test_legacy_manual_save(player: PlayerEntity) -> void:
-	var economy: EconomyController = player.get_node(^"%EconomyController")
-	var slot_index: int = 0
-	var error: Error = DirAccess.copy_absolute("res://tests/saves/slot_0.tres", SaveManager._repository.store.slot_path(slot_index))
-	assert(error == OK, "Could not stage version 1 save in " + name)
-	SaveManager._index_slot(slot_index)
-	assert(SaveManager.load_playthrough(slot_index), "Could not restore version 1 save from its playthrough in " + name)
-	assert(
-		ApplicationStateManager.get_play_time() == SaveManager.get_slot_data(slot_index).play_time_seconds,
-		"Version 1 play time was not restored in " + name,
-	)
-	assert(economy.gold == 70, "Version 1 player data was not restored in " + name)
-	assert(economy.score == 495, "Version 1 score was not restored in " + name)
-	assert(player.global_transform.is_equal_approx(CheckpointManager.get_respawn_transform()), "Version 1 checkpoint was not restored in " + name)
-
-
 func _test_recycled_route(player: PlayerEntity, world: Node) -> void:
-	var fixture: SaveData = SaveManager._build_save_data(MANUAL_SLOT, 0)
+	var fixture: SaveData = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER)
 	fixture.checkpoint.has_checkpoint_position = false
-	fixture.chunks.has_first_chunk_transform = false
 	fixture.chunks.active_chunk_keys = [0, 1, 2]
 	fixture.chunks.next_chunk_key = 3
 	fixture.chunks.scored_chunk_keys = { }
@@ -825,7 +844,7 @@ func _test_recycled_route(player: PlayerEntity, world: Node) -> void:
 	enemy._lifecycle._finish_death()
 	await get_tree().process_frame
 	assert(not is_instance_valid(enemy), "Defeated procedural enemy was not freed in " + name)
-	var static_snapshot: SaveData = SaveManager._build_save_data(MANUAL_SLOT, 0)
+	var static_snapshot: SaveData = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER)
 	static_snapshot.world.entity_states[coin_id] = { &"collected": true }
 	assert(static_snapshot.world.entity_states[enemy_id][&"killed"], "Freed enemy lost its saved state in " + name)
 	var world_projectile: Projectile = FIREBALL_SCENE.instantiate()
@@ -848,17 +867,17 @@ func _test_recycled_route(player: PlayerEntity, world: Node) -> void:
 	chunk_checkpoint = first_survivor.get_node("GrassPlatform19/Checkpoint")
 	CheckpointManager.on_checkpoint_activated(chunk_checkpoint)
 	chunk_checkpoint.save_checkpoint_to_disk = false
-	var chunk_snapshot: SaveData = SaveManager._build_save_data(MANUAL_SLOT, 0)
+	var chunk_snapshot: SaveData = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER)
 	assert(CheckpointManager.has_active_checkpoint(), "Runtime-only checkpoint was deactivated in " + name)
 	assert(not chunk_snapshot.checkpoint.has_checkpoint_position, "Runtime-only checkpoint was serialized in " + name)
 	chunk_checkpoint.save_checkpoint_to_disk = true
-	chunk_snapshot = SaveManager._build_save_data(MANUAL_SLOT, 0)
+	chunk_snapshot = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER)
 	assert(chunk_snapshot.checkpoint.checkpoint_chunk_key == 1, "Snapshot missed stable checkpoint key in " + name)
 	assert(
-		SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(MANUAL_SLOT), chunk_snapshot) == OK,
+		SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(_fixture_slot), chunk_snapshot) == OK,
 		"Could not save recycled route in " + name,
 	)
-	assert(SaveManager.load_from_slot(MANUAL_SLOT), "Could not reload recycled route in " + name)
+	assert(SaveManager.load_from_slot(_fixture_slot), "Could not reload recycled route in " + name)
 	assert(ChunkManager.get_chunk_by_key(1).global_transform.is_equal_approx(survivor_transform), "Reload moved first survivor in " + name)
 	assert(ChunkManager.get_chunk_by_key(2).global_transform.is_equal_approx(next_transform), "Reload moved following chunk in " + name)
 	assert(player.global_transform.is_equal_approx(checkpoint_transform), "Reload moved chunk checkpoint in " + name)
@@ -939,7 +958,7 @@ func _test_generic_world_state(world: Node) -> void:
 	state.set_value(&"opened", true)
 	var entity_id: StringName = state.entity_id
 	instance.free()
-	var snapshot: SaveData = SaveManager._build_save_data(MANUAL_SLOT, 0)
+	var snapshot: SaveData = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER)
 	assert(snapshot.world.entity_states[entity_id] == { &"opened": true }, "Unloaded record lost its change or stored defaults in " + name)
 
 	instance = WorldInstance.instantiate(packed, instance_id)
@@ -952,6 +971,50 @@ func _test_generic_world_state(world: Node) -> void:
 	assert(applied.size() == 1 and applied[0][&"opened"] and applied[0][&"target"] == &"", "Generic record did not restore in " + name)
 	state.set_value(&"opened", false)
 	assert(WorldSaveController.get_entity_state(entity_id).is_empty(), "Default record remained in " + name)
+	var compatible: WorldSaveData = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER).world
+	compatible.entity_states[entity_id] = { &"opened": true, &"obsolete": 42 }
+	var unloaded_id: StringName = &"unloaded_compatible_test"
+	compatible.entity_states[unloaded_id] = { &"obsolete": 12 }
+	assert(WorldSaveController.can_apply_save_data(compatible, [], []), "Obsolete field blocked world restore in " + name)
+	WorldSaveController.apply_save_data(compatible)
+	assert(applied.back() == { &"opened": true, &"target": &"" }, "World restore lost known or default fields in " + name)
+	assert(WorldSaveController.get_entity_state(entity_id) == { &"opened": true, &"obsolete": 42 }, "Unknown field was lost in " + name)
+	assert(WorldSaveController.get_entity_state(unloaded_id) == { &"obsolete": 12 }, "Unloaded entity state was pruned in " + name)
+	state.set_value(&"opened", false)
+	assert(WorldSaveController.get_entity_state(entity_id) == { &"obsolete": 42 }, "Default update lost unknown state in " + name)
+	compatible.entity_states[entity_id][&"opened"] = 1
+	assert(not WorldSaveController.can_apply_save_data(compatible, [], []), "Mistyped known field passed world validation in " + name)
+	instance.free()
+	compatible.entity_states[entity_id] = { &"obsolete": 42 }
+	WorldSaveController.apply_save_data(compatible)
+	assert(WorldSaveController.get_entity_state(entity_id) == { &"obsolete": 42 }, "Unloaded placement was pruned before binding in " + name)
+	instance = WorldInstance.instantiate(packed, instance_id)
+	world.add_child(instance)
+	state = instance.get_node(^"PersistentState")
+	state.bind(
+		func(record: Dictionary) -> void:
+			applied.append(record),
+	)
+	assert(applied.back() == state.defaults, "Obsolete-only record did not restore defaults in " + name)
+	assert(WorldSaveController.get_entity_state(entity_id) == { &"obsolete": 42 }, "Unknown-only record was lost after binding in " + name)
+	assert(
+		SaveManager._build_save_data(FIXTURE_AUTO_NUMBER).world.entity_states[entity_id] == { &"obsolete": 42 },
+		"Unknown-only record was lost during capture in " + name,
+	)
+	instance.free()
+	compatible.entity_states[entity_id] = { }
+	WorldSaveController.apply_save_data(compatible)
+	instance = WorldInstance.instantiate(packed, instance_id)
+	world.add_child(instance)
+	state = instance.get_node(^"PersistentState")
+	state.bind(
+		func(record: Dictionary) -> void:
+			applied.append(record),
+	)
+	assert(not SaveManager._build_save_data(FIXTURE_AUTO_NUMBER).world.entity_states.has(entity_id), "Empty record survived binding in " + name)
+	compatible.entity_states.erase(entity_id)
+	compatible.entity_states.erase(unloaded_id)
+	WorldSaveController.apply_save_data(compatible)
 	instance.free()
 
 
@@ -973,8 +1036,8 @@ func _test_world_states(world: Node) -> void:
 	var enemy_id: StringName = mage.persistent_state.entity_id
 	assert(coin_id != second_coin.persistent_state.entity_id, "Two placements of one collectible shared an ID in " + name)
 
-	var alive: SaveData = SaveManager._build_save_data(MANUAL_SLOT, 0)
-	var consumed: SaveData = SaveManager._build_save_data(MANUAL_SLOT, 0)
+	var alive: SaveData = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER)
+	var consumed: SaveData = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER)
 	consumed.world.entity_states[coin_id] = { &"collected": true }
 	consumed.world.entity_states[enemy_id] = { &"killed": true }
 	var edited_parent: Node3D = Node3D.new()
@@ -1018,22 +1081,13 @@ func _test_world_states(world: Node) -> void:
 	await get_tree().process_frame
 
 
-func _test_previous_entity_keys_reset() -> void:
-	var legacy: SaveData = SaveData.new()
-	legacy.world.collected_collectible_ids[&"tutorial_gold_0"] = true
-	legacy.world.killed_enemy_ids[&"tutorial_enemy_0"] = true
-	assert(SaveMigration.upgrade(legacy), "Legacy entity keys prevented save migration in " + name)
-	assert(legacy.world.entity_states.is_empty(), "Previous entity keys survived upgrade in " + name)
-
-
 func _test_breakable_prop_states(player: PlayerEntity) -> void:
 	if ApplicationStateManager.is_in_overlay_menu():
 		ApplicationStateManager.request_close_menu()
 	if ApplicationStateManager.is_paused():
 		ApplicationStateManager.request_resume()
-	var intact: SaveData = SaveManager._build_save_data(MANUAL_SLOT, 0)
+	var intact: SaveData = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER)
 	intact.checkpoint.has_checkpoint_position = false
-	intact.chunks.has_first_chunk_transform = false
 	intact.chunks.active_chunk_keys = [0, 1]
 	intact.chunks.next_chunk_key = 2
 	intact.chunks.scored_chunk_keys = { }
@@ -1054,7 +1108,7 @@ func _test_breakable_prop_states(player: PlayerEntity) -> void:
 	var second: BreakableProp = ChunkManager.get_chunk_by_key(1).get_node(^"Props/Barrels/Barrel_02")
 	var prop_id: StringName = first.persistent_state.entity_id
 	assert(prop_id != &"" and prop_id != second.persistent_state.entity_id, "Repeated dungeons shared barrel identity in " + name)
-	var malformed: SaveData = SaveManager._build_save_data(MANUAL_SLOT, 0)
+	var malformed: SaveData = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER)
 	malformed.world.entity_states[prop_id] = { &"broken": 1 }
 	assert(not SaveManager._game_loader.apply_save_data(malformed), "Invalid barrel state loaded in " + name)
 	assert(ChunkManager.get_chunk_by_key(0) == first_dungeon and not first.is_broken(), "Rejected load changed live barrel in " + name)
@@ -1085,10 +1139,10 @@ func _test_breakable_prop_states(player: PlayerEntity) -> void:
 	assert(noises.size() == 1 and noises[0] == first.global_position, "Barrel did not emit one hearing stimulus in " + name)
 	assert(first.has_node(^"Fragments"), "Live break did not scatter fragments in " + name)
 	assert(not second.is_broken(), "Breaking one barrel affected another dungeon in " + name)
-	var broken: SaveData = SaveManager._build_save_data(MANUAL_SLOT, 0)
+	var broken: SaveData = SaveManager._build_save_data(FIXTURE_AUTO_NUMBER)
 	assert(broken.world.entity_states[prop_id][&"broken"] and broken.player.gold == gold_before + 5, "Snapshot lost broken barrel or gold in " + name)
-	assert(SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(MANUAL_SLOT), broken) == OK, "Could not save barrel and gold in " + name)
-	assert(SaveManager.load_from_slot(MANUAL_SLOT), "Broken barrel snapshot did not load in " + name)
+	assert(SaveSnapshotCodec.write(SaveManager._repository.store.slot_path(_fixture_slot), broken) == OK, "Could not save barrel and gold in " + name)
+	assert(SaveManager.load_from_slot(_fixture_slot), "Broken barrel snapshot did not load in " + name)
 	assert(economy.gold == broken.player.gold, "Load granted barrel gold again in " + name)
 	first = ChunkManager.get_chunk_by_key(0).get_node(^"Props/Barrels/Barrel_02")
 	second = ChunkManager.get_chunk_by_key(1).get_node(^"Props/Barrels/Barrel_02")

@@ -216,7 +216,7 @@ func _test_save_row_actions() -> void:
 	var slot: SaveFileItem = SAVE_ITEM_SCENE.instantiate()
 	add_child(slot)
 	var entry: SaveCatalog.SaveEntry = SaveCatalog.SaveEntry.new()
-	entry.playthrough_id = SaveCatalog.FIRST_NEW_SLOT
+	entry.playthrough_id = SaveCatalog.FIRST_PLAYTHROUGH_ID
 	entry.slot_index = SaveCatalog.auto_slot_id(entry.playthrough_id, SaveCatalog.RECOVERY_NUMBER)
 	slot.setup(entry, "", "")
 	var loaded: Array[int] = []

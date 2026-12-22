@@ -215,45 +215,29 @@ func get_last_skill_score_threshold() -> int:
 
 
 #region Save and Load
-# TODO Replace String-keyed state dict with typed @export fields on ChunkSaveData
-# Compile-checked keys and codec type validation replace is_valid_save_state, needs save version bump and SaveMigration step
-func get_save_state() -> Dictionary:
-	return {
-		"recent_chunk_scene_uids": _recent_chunk_scene_uids.duplicate(),
-		"chunk_scene_recency": _chunk_scene_recency.duplicate(),
-		"chunks_since_turn": _chunks_since_turn,
-		"chunks_since_skill_unlock": _chunks_since_skill_unlock,
-		"last_skill_score_threshold": _last_skill_score_threshold,
-	}
+func build_save_data(data: ChunkSelectorSaveData) -> void:
+	data.recent_chunk_scene_uids = _recent_chunk_scene_uids.duplicate()
+	data.chunk_scene_recency = _chunk_scene_recency.duplicate()
+	data.chunks_since_turn = _chunks_since_turn
+	data.chunks_since_skill_unlock = _chunks_since_skill_unlock
+	data.last_skill_score_threshold = _last_skill_score_threshold
 
 
-func load_save_state(state: Dictionary) -> void:
-	_recent_chunk_scene_uids.assign(state.get("recent_chunk_scene_uids", []))
-	var saved_recency: Array = state.get("chunk_scene_recency", _recent_chunk_scene_uids)
+func apply_save_data(data: ChunkSelectorSaveData) -> void:
+	_recent_chunk_scene_uids.assign(data.recent_chunk_scene_uids)
 	var catalog_uids: Array[String] = []
-	for data: ChunkData in _all_chunks:
-		catalog_uids.append(data.scene_uid)
+	for chunk: ChunkData in _all_chunks:
+		catalog_uids.append(chunk.scene_uid)
 	_chunk_scene_recency.clear()
-	for scene_uid: String in saved_recency:
+	for scene_uid: String in data.chunk_scene_recency:
 		if catalog_uids.has(scene_uid):
 			_record_scene_recency(scene_uid)
-	_chunks_since_turn = state.get("chunks_since_turn", TURN_COOLDOWN_CHUNKS)
-	_chunks_since_skill_unlock = state.get("chunks_since_skill_unlock", MIN_CHUNKS_BETWEEN_SKILLS)
-	_last_skill_score_threshold = state.get("last_skill_score_threshold", 0)
+	_chunks_since_turn = data.chunks_since_turn
+	_chunks_since_skill_unlock = data.chunks_since_skill_unlock
+	_last_skill_score_threshold = data.last_skill_score_threshold
 	selection_history_reset.emit()
 
 
-static func is_valid_save_state(state: Dictionary) -> bool:
-	for key: String in ["recent_chunk_scene_uids", "chunk_scene_recency"]:
-		var scene_uids: Variant = state.get(key, [])
-		if not (scene_uids is Array):
-			return false
-		for uid: Variant in scene_uids:
-			if not (uid is String):
-				return false
-	for key: String in ["chunks_since_turn", "chunks_since_skill_unlock", "last_skill_score_threshold"]:
-		var value: Variant = state.get(key, 0)
-		if not (value is int) or value < 0:
-			return false
-	return true
+static func can_apply_save_data(data: ChunkSelectorSaveData) -> bool:
+	return data.chunks_since_turn >= 0 and data.chunks_since_skill_unlock >= 0 and data.last_skill_score_threshold >= 0
 #endregion

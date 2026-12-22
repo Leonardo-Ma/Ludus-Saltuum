@@ -39,11 +39,8 @@ func build_save_data(data: PlayerSaveData) -> void:
 	data.acquired_cosmetic_ids = cosmetics_controller.get_acquired_ids()
 	data.equipped_ids = cosmetics_controller.get_equipped_ids()
 
-	data.found_easter_egg_names = []
-
 	# TODO Is this build or apply?
-	for egg: EasterEgg.Name in easter_egg_controller.found_easter_eggs.keys():
-		data.found_easter_egg_names.append(egg)
+	data.found_easter_egg_ids = EasterEgg.encode_easter_eggs(easter_egg_controller.found_easter_eggs)
 
 
 func apply_save_data(data: PlayerSaveData) -> void:
@@ -68,7 +65,7 @@ func apply_save_data(data: PlayerSaveData) -> void:
 	cosmetics_controller.set_equipped_ids(data.equipped_ids)
 
 	easter_egg_controller.found_easter_eggs.clear()
-	for egg: EasterEgg.Name in data.found_easter_egg_names:
+	for egg: EasterEgg.Name in EasterEgg.decode_easter_eggs(data.found_easter_egg_ids):
 		easter_egg_controller.discover(egg)
 
 

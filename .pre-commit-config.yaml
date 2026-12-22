@@ -72,15 +72,13 @@ repos:
         language: python
         entry: python tools/ci/check_resource_references.py
         files: \.(tscn|tres|gd|gdshader|gdshaderinc)$
-        # Legacy save fixtures keep their original runtime serialization
-        exclude: ^tests/saves/
 
       - id: check-resource-uid-repository
         name: "check uid uniqueness and orphan .uid/.import sidecars | duplicated uids load wrong file | duplicate files inside editor and delete sidecar with its file"
         language: python
         entry: python tools/ci/check_resource_references.py --repository
-        # Mirrors global addons exclude and check-resource-references fixtures exclude, filenames are not passed
-        args: [--exclude, ^(addons|tests/saves)/]
+        # Mirrors global addons exclude, filenames are not passed
+        args: [--exclude, ^addons/]
         pass_filenames: false
         # Staged deletions pass no filenames but can orphan sidecars
         always_run: true
@@ -139,7 +137,7 @@ repos:
         language: pygrep
         entry: 'ResourceLoader\.load\('
         files: \.gd$
-        exclude: ^(src/globals/settings/settings_manager\.gd|tests/|tools/|src/systems/save/serialization/save_legacy_snapshot\.gd$) # Legacy save imports create the temporary resource at runtime
+        exclude: ^(src/globals/settings/settings_manager\.gd|tests/|tools/)
 
       - id: no-change-scene
         name: "ban change_scene_to_file/change_scene_to_packed | bypasses StateManager"

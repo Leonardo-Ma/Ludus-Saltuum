@@ -16,8 +16,8 @@ const REMINDER_COOLDOWN: float = 120.0
 
 ## Excludes slot defaults
 var _acquired_ids: Array[StringName] = []
-## Key is CosmeticAsset.Slot, missing key means slot default
-var _equipped_ids: Dictionary[int, StringName] = { }
+## Missing key means slot default
+var _equipped_ids: Dictionary[CosmeticAsset.Slot, StringName] = { }
 
 var _reminder_pending: bool = false
 var _cooldown_timer: SceneTreeTimer = null
@@ -71,7 +71,7 @@ func set_acquired_ids(cosmetic_ids: Array[StringName]) -> void:
 
 func reset() -> void:
 	_acquired_ids = []
-	set_equipped_ids({ })
+	set_equipped_ids([])
 	owned_changed.emit()
 
 
@@ -102,24 +102,28 @@ func get_equipped_asset(slot: CosmeticAsset.Slot) -> CosmeticAsset:
 
 
 ## Every slot in use, for saving
-func get_equipped_ids() -> Dictionary[int, StringName]:
-	var ids: Dictionary[int, StringName] = { }
+func get_equipped_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
 	for slot: CosmeticAsset.Slot in CosmeticAsset.Slot.values():
 		if catalog.has_slot(slot):
-			ids[slot] = get_equipped_id(slot)
+			ids.append(get_equipped_id(slot))
 	return ids
 
 
-## Missing, unowned or wrong slot ids fall back to slot default
-func set_equipped_ids(ids: Dictionary[int, StringName]) -> void:
+## First owned cosmetic per slot wins, missing or unowned IDs fall back to slot default
+func set_equipped_ids(ids: Array[StringName]) -> void:
+	var assets_by_slot: Dictionary[CosmeticAsset.Slot, CosmeticAsset] = { }
+	for cosmetic_id: StringName in ids:
+		var asset: CosmeticAsset = catalog.find_asset(cosmetic_id)
+		if asset == null or not owns(cosmetic_id):
+			continue
+		var slot: CosmeticAsset.Slot = asset.get_slot()
+		if not assets_by_slot.has(slot):
+			assets_by_slot[slot] = asset
 	for slot: CosmeticAsset.Slot in CosmeticAsset.Slot.values():
 		if not catalog.has_slot(slot):
 			continue
-
-		var saved_id: StringName = ids.get(slot, &"")
-		var asset: CosmeticAsset = catalog.find_asset(saved_id)
-		if asset == null or asset.get_slot() != slot or not owns(saved_id):
-			asset = catalog.get_default(slot)
+		var asset: CosmeticAsset = assets_by_slot.get(slot, catalog.get_default(slot))
 		_set_equipped(asset)
 
 

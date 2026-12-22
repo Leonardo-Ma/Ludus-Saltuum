@@ -10,9 +10,6 @@ signal chunk_recycled(recycled_chunk: LevelChunk)
 
 const CHUNK_CATALOG: ChunkCatalog = preload("uid://dwe2glcvgdfgs") # chunk_catalog.tres
 
-## Version of current implementation, MUST be incremented if new version no longer compatible
-const GENERATION_VERSION: int = 1
-
 const CHUNK_SPAWN_AMOUNT: int = 10
 const CHUNK_INDEX_THAT_TRIGGERS_RECYCLING: int = 4
 
@@ -169,14 +166,13 @@ func reset_level_state() -> void:
 ## Validates saved route and stages persisted picks outside scene tree without filtering or RNG
 func prepare_saved_chunks(data: ChunkSaveData) -> Array[LevelChunk]:
 	if (
-		not is_instance_valid(_chunk_container) or not _chunk_container.is_inside_tree() or data.generation_version != GENERATION_VERSION
-		or data.active_chunk_keys.is_empty() or not ChunkSelector.is_valid_save_state(data.chunk_selector_state)
+		not is_instance_valid(_chunk_container) or not _chunk_container.is_inside_tree()
+		or data.active_chunk_keys.is_empty() or not ChunkSelector.can_apply_save_data(data.selector)
 	):
 		return []
-	if data.has_first_chunk_transform:
-		var determinant: float = data.first_chunk_transform.basis.determinant()
-		if not data.first_chunk_transform.is_finite() or not is_finite(determinant) or is_zero_approx(determinant):
-			return []
+	var determinant: float = data.first_chunk_transform.basis.determinant()
+	if not data.first_chunk_transform.is_finite() or not is_finite(determinant) or is_zero_approx(determinant):
+		return []
 
 	var catalog_entries: Dictionary[int, ChunkData] = { }
 	var previous_key: int = -1
@@ -213,14 +209,14 @@ func restore_level(data: ChunkSaveData, chunks: Array[LevelChunk], player: Playe
 	procedural_seed = data.world_seed
 	_chunk_key_to_scene_uid = data.chunk_key_to_scene_uid.duplicate()
 	_player = player
-	_chunk_selector.load_save_state(data.chunk_selector_state)
+	_chunk_selector.apply_save_data(data.selector)
 	_next_chunk_key = data.next_chunk_key
 
 	var next_spawn_transform: Transform3D = Transform3D()
 
 	for chunk: LevelChunk in chunks:
 		_chunk_container.add_child(chunk)
-		if _active_chunks.is_empty() and data.has_first_chunk_transform:
+		if _active_chunks.is_empty():
 			chunk.global_transform = data.first_chunk_transform
 		else:
 			_align_chunk_to_transform(chunk, next_spawn_transform)
