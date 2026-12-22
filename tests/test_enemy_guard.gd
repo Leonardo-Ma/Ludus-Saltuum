@@ -296,6 +296,7 @@ func _test_swing_contacts() -> void:
 	var animation: AnimationController = _shooter.get_node(^"%AnimationController")
 	_guard.configure_odds(100.0, 0.0, 0.0)
 	_defender.health.reset()
+	attacks.reset_cooldown()
 	assert(melee.try_attack(), "Fixture could not start melee in " + name)
 	melee.open_attack_window()
 	var result_count: int = _defense_results.size()

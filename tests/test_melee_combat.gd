@@ -120,7 +120,7 @@ func _test_rejection_and_interruption(player: PlayerEntity, animation: Animation
 	animation.set_airborne(false)
 	input.attack_pressed.emit()
 	assert(_accepted == 1, "Interruption bypassed cooldown in " + name)
-	# SceneTree timers update after process_frame
+	# GameplayClock advances in physics steps, so allow one frame past rate
 	while not _attack_component.can_attack() and elapsed <= rate + get_process_delta_time():
 		await get_tree().process_frame
 		elapsed += get_process_delta_time()
@@ -309,7 +309,7 @@ func _test_fireball(player: PlayerEntity, movement: PlayerMovementComponent, ani
 		if child is Projectile:
 			projectiles.append(child)
 	get_tree().current_scene.child_entered_tree.connect(on_projectile_spawned)
-	fireball.cooldown_started.connect(
+	fireball.get_cooldown().started.connect(
 		func(duration: float) -> void:
 			cooldowns.append(duration),
 	)
@@ -386,7 +386,9 @@ func _test_fireball(player: PlayerEntity, movement: PlayerMovementComponent, ani
 	assert(not animation.is_action_running(AnimKeys.MAGIC), "Fireball cast again during cooldown in " + name)
 	assert(projectiles.size() == 1 and cooldowns.size() == 1, "Fireball released more than once in " + name)
 	assert(slot.skill_icon.self_modulate == HUDSkillSlot.UNAVAILABLE_TINT, "Fireball cooldown left its icon bright in " + name)
-	await fireball.cooldown_finished
+	slot.setup(fireball)
+	assert(slot.cooldown_progress.value > 0.0 and slot.modulate == HUDSkillSlot.COOLDOWN_TINT, "HUD bind missed running fireball cooldown in " + name)
+	await fireball.get_cooldown().finished
 	assert(slot.skill_icon.self_modulate == Color.WHITE, "Finished cooldown left fireball dimmed in " + name)
 
 	player.health.reset()

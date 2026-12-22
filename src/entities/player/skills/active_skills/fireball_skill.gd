@@ -3,7 +3,6 @@ extends BaseSkill
 
 ## Cooldown projectile skill that releases fireball at cast animation cue
 
-var _cooldown_timer: SceneTreeTimer = null
 var _attack_component: ProjectileAttackComponent
 var _cast_pending: bool = false
 
@@ -14,9 +13,16 @@ func get_hud_mode() -> HUDMode:
 	return HUDMode.COOLDOWN
 
 
+func get_cooldown() -> Cooldown:
+	return _attack_component.get_cooldown()
+
+
 func _ready() -> void:
 	_attack_component = skills_controller.projectile_attack
 	assert(_attack_component != null and _attack_component.projectile_attack != null, "ProjectileAttack missing in " + name)
+	# Component cooldown outlives skill instances, unlocked or reloaded skill starts ready
+	_attack_component.reset_cooldown()
+	_attack_component.get_cooldown().finished.connect(_on_cooldown_finished)
 	_animation.action_cue_reached.connect(_on_action_cue_reached)
 	_animation.action_finished.connect(_on_action_ended)
 	_animation.action_interrupted.connect(_on_action_ended)
@@ -34,7 +40,7 @@ func process_input() -> void:
 
 
 func _can_activate() -> bool:
-	return not _cast_pending and not _is_on_cooldown() and _can_cast_while_controlled() and _animation.can_start_exclusive_action()
+	return not _cast_pending and _attack_component.can_fire() and _can_cast_while_controlled() and _animation.can_start_exclusive_action()
 
 
 func _can_cast_while_controlled() -> bool:
@@ -45,10 +51,6 @@ func _can_cast_while_controlled() -> bool:
 	)
 
 
-func _is_on_cooldown() -> bool:
-	return _cooldown_timer != null and _cooldown_timer.time_left > 0.0
-
-
 func _on_action_cue_reached(action_id: StringName) -> void:
 	if action_id != AnimKeys.MAGIC or not _cast_pending:
 		return
@@ -57,11 +59,8 @@ func _on_action_cue_reached(action_id: StringName) -> void:
 		return
 
 	var entity: PlayerEntity = skills_controller.entity
-	var cooldown: float = _attack_component.projectile_attack.rate
-	_cooldown_timer = get_tree().create_timer(cooldown, false)
-	_cooldown_timer.timeout.connect(_on_cooldown_finished)
-	_attack_component.fire_direction(-skills_controller.camera.global_basis.z.normalized(), entity)
-	cooldown_started.emit(cooldown)
+	if _attack_component.try_fire_direction(-skills_controller.camera.global_basis.z.normalized(), entity) == null:
+		return
 	entity.magic_casted.emit()
 
 
@@ -72,7 +71,6 @@ func _on_action_ended(action_id: StringName) -> void:
 
 func _on_cooldown_finished() -> void:
 	is_available = _can_activate()
-	cooldown_finished.emit()
 
 
 func _on_input_enabled_changed(enabled: bool) -> void:

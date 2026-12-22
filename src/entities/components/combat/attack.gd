@@ -13,6 +13,8 @@ extends Resource
 ## Initial horizontal speed applied to a surviving target on an unblocked damaging hit
 @export_range(0.0, 32.0, 0.1, "or_greater", "suffix:m/s") var knockback_speed: float = 0.0
 @export_range(0.1, 10, 0.1, "suffix:Seconds/attack") var rate: float = 1.5
+## Extra cooldown rolled per attack in [0, value], keeps groups sharing this attack from striking in sync
+@export_range(0.0, 5.0, 0.05, "or_greater", "suffix:s") var max_random_delay: float = 0.0
 #@export var attack_position: Vector2
 @export var hitkill: bool
 ## Bypasses guard even with a directional delivery
@@ -47,3 +49,8 @@ func with_delivery(approach: HitDelivery.Approach, source: Node3D, travel_direct
 
 func get_definition() -> Attack:
 	return delivery.definition if delivery else self
+
+
+## Seconds until next attack, new random delay each call
+func roll_cooldown_duration() -> float:
+	return rate + randf_range(0.0, max_random_delay)

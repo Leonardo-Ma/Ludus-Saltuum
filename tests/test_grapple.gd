@@ -287,7 +287,7 @@ func _test_knockback_interruptions() -> void:
 	var dash: PlayerDashSkill = _skills.get_skill(DASH)
 	var cooldowns: Array[float] = []
 	var record_cooldown: Callable = cooldowns.append
-	dash.cooldown_started.connect(record_cooldown)
+	dash.get_cooldown().started.connect(record_cooldown)
 	Input.action_press(InputActions.DASH)
 	await _wait_ticks(2)
 	Input.action_release(InputActions.DASH)
@@ -302,8 +302,8 @@ func _test_knockback_interruptions() -> void:
 	await _wait_ticks(2)
 	Input.action_release(InputActions.DASH)
 	assert(not _skills.is_sliding and cooldowns.size() == 1, "Knockback reset dash cooldown in " + name)
-	await dash.cooldown_finished
-	dash.cooldown_started.disconnect(record_cooldown)
+	await dash.get_cooldown().finished
+	dash.get_cooldown().started.disconnect(record_cooldown)
 
 
 func _test_interruptions(bar: GrappleBar) -> void:

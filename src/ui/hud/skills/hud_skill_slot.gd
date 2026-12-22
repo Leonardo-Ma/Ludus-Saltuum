@@ -4,11 +4,14 @@ extends VBoxContainer
 ## View model for each skill UI, managed by skills view
 
 const UNAVAILABLE_TINT: Color = Color(0.6, 0.6, 0.6, 0.8)
+const COOLDOWN_TINT: Color = Color(0.4, 0.4, 0.4, 0.8)
 
 var _tracked_skill: BaseSkill
 var _connections: Array[SignalLink] = []
-var _tweens: Array[Tween] = []
+## Only tween allowed to drive slot modulate, replaced on every presentation change
+var _modulate_tween: Tween
 var _charge_tween: Tween
+var _cooldown_tween: Tween
 var _pulse_tween: Tween
 
 @onready var skill_icon: TextureRect = %Skill
@@ -48,8 +51,15 @@ func setup(skill: BaseSkill) -> void:
 func _connect_skill_signals(skill: BaseSkill, mode: BaseSkill.HUDMode) -> void:
 	match mode:
 		BaseSkill.HUDMode.COOLDOWN:
-			_connect_and_track(skill.cooldown_started, _start_cooldown)
-			_connect_and_track(skill.cooldown_finished, _finish_cooldown)
+			var cooldown: Cooldown = skill.get_cooldown()
+			if cooldown == null:
+				return
+			_connect_and_track(cooldown.started, _start_cooldown)
+			_connect_and_track(cooldown.finished, _finish_cooldown)
+			# Binding mid-cooldown resumes its progress
+			if not cooldown.is_ready():
+				_drain_cooldown(cooldown.get_remaining(), cooldown.get_duration())
+				_set_modulate(COOLDOWN_TINT)
 
 		BaseSkill.HUDMode.COOLDOWN_SOFT:
 			_connect_and_track(skill.cooldown_soft_started, _start_cooldown_unblocked)
@@ -84,15 +94,11 @@ func cleanup() -> void:
 
 	_tracked_skill = null
 
-	for t: Tween in _tweens:
-		if is_instance_valid(t):
-			t.kill()
-	_tweens.clear()
-
 	_kill_pulse_tween()
 
-	modulate = Color.WHITE
+	_set_modulate(Color.WHITE)
 	scale = Vector2.ONE
+	_stop_cooldown_tween()
 	cooldown_progress.value = 0.0
 	_stop_charge_tween()
 	_charge_meter.hide()
@@ -135,39 +141,62 @@ func _update_availability_display(available: bool) -> void:
 	skill_button_icon.modulate = tint
 
 
+#region Modulation
+## Static tint, cancels running feedback so it cannot overwrite current state
+func _set_modulate(tint: Color) -> void:
+	_kill_modulate_tween()
+	modulate = tint
+
+
+## Replaces running feedback, latest presentation state wins
+func _restart_modulate_tween() -> Tween:
+	_kill_modulate_tween()
+	_modulate_tween = create_tween()
+	return _modulate_tween
+
+
+func _kill_modulate_tween() -> void:
+	if _modulate_tween:
+		_modulate_tween.kill()
+		_modulate_tween = null
+#endregion
+
+
 #region Cooldowns
-func _create_tracked_tween() -> Tween:
-	var t: Tween = create_tween()
-	_tweens.append(t)
-	t.finished.connect(
-		func() -> void:
-			_tweens.erase(t),
-	)
-	return t
-
-
 func _start_cooldown(duration: float) -> void:
-	var tween: Tween = _create_tracked_tween()
-	cooldown_progress.value = 100.0
-	tween.tween_property(cooldown_progress, "value", 0.0, duration)
-	modulate = Color(0.4, 0.4, 0.4, 0.8)
+	_drain_cooldown(duration, duration)
+	_set_modulate(COOLDOWN_TINT)
 	_show_input_blocked_feedback()
 
 
 func _start_cooldown_unblocked(duration: float) -> void:
-	var tween: Tween = _create_tracked_tween()
-	cooldown_progress.value = 100.0
-	tween.tween_property(cooldown_progress, "value", 0.0, duration)
+	_drain_cooldown(duration, duration)
+
+
+## Starts from remaining share of [param duration], restarting replaces running drain
+func _drain_cooldown(remaining: float, duration: float) -> void:
+	_stop_cooldown_tween()
+	cooldown_progress.value = 100.0 * remaining / duration if duration > 0.0 else 0.0
+	# Pauses and steps with physics like GameplayClock, which cooldowns read
+	_cooldown_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP).set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_cooldown_tween.tween_property(cooldown_progress, "value", 0.0, remaining)
+
+
+func _stop_cooldown_tween() -> void:
+	if _cooldown_tween:
+		_cooldown_tween.kill()
+		_cooldown_tween = null
 
 
 func _finish_cooldown() -> void:
+	_stop_cooldown_tween()
 	cooldown_progress.value = 0.0
 	if is_instance_valid(_tracked_skill) and not _tracked_skill.is_available:
-		modulate = Color.WHITE
+		_set_modulate(Color.WHITE)
 		return
 
-	modulate = Color(2.0, 2.0, 2.0, 1.0)
-	var mod_tween: Tween = _create_tracked_tween()
+	_set_modulate(Color(2.0, 2.0, 2.0, 1.0))
+	var mod_tween: Tween = _restart_modulate_tween()
 	mod_tween.tween_property(self, "modulate", Color.WHITE, 0.4).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_play_pulse_animation()
 
@@ -178,14 +207,14 @@ func _update_charge_display(charges: int) -> void:
 	charge_label.text = str(charges)
 	charge_label.visible = charges > 0
 	if charges == 0:
-		modulate = Color(0.3, 0.3, 0.3, 0.6)
+		_set_modulate(Color(0.3, 0.3, 0.3, 0.6))
 	else:
-		modulate = Color(1.0, 1.0, 1.0, 1.0)
+		_set_modulate(Color(1.0, 1.0, 1.0, 1.0))
 
 
 func _play_pulse_animation() -> void:
 	_kill_pulse_tween()
-	# Own handle instead of tracked list, killed pulses never emit finished so list would keep them
+	# Own handle, killed pulses never emit finished so only handle can release them
 	_pulse_tween = create_tween()
 	_pulse_tween.tween_property(self, "scale", Vector2(1.15, 1.15), 0.08)
 	_pulse_tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.08)
@@ -199,7 +228,7 @@ func _kill_pulse_tween() -> void:
 
 func _show_input_blocked_feedback() -> void:
 	var original_modulate: Color = modulate
-	var tween: Tween = _create_tracked_tween()
+	var tween: Tween = _restart_modulate_tween()
 	modulate = Color(1.0, 0.3, 0.3, 1.0)
 	tween.tween_interval(0.1)
 	tween.tween_callback(

@@ -5,10 +5,6 @@ extends Node
 
 signal availability_changed(available: bool)
 @warning_ignore("unused_signal")
-signal cooldown_started(duration: float)
-@warning_ignore("unused_signal")
-signal cooldown_finished
-@warning_ignore("unused_signal")
 signal cooldown_soft_started(duration: float)
 @warning_ignore("unused_signal")
 signal charges_updated(charges: int)
@@ -40,6 +36,11 @@ var is_available: bool = true:
 
 func get_hud_mode() -> HUDMode:
 	return HUDMode.NONE
+
+
+## Activation gate for HUDMode.COOLDOWN, null for skills without one
+func get_cooldown() -> Cooldown:
+	return null
 
 
 ## Current state for HUD bindings that attach after activation

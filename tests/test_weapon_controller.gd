@@ -78,7 +78,7 @@ func _test_shared_definition() -> void:
 	assert(first.projectile_attack_component == null and second.projectile_attack_component == null, "Melee variant has ranged capability in " + name)
 	var effective: Attack = first_attack.get_effective_attack()
 	first.health.take_damage(effective)
-	first_attack.start_cooldown(effective.rate)
+	first_attack.start_cooldown()
 	assert(first.health.current_health < second.health.current_health, "Enemy damage was shared in " + name)
 	assert(not first_attack.can_attack() and second_attack.can_attack(), "Enemy cooldown was shared in " + name)
 	assert(first_attack.attack != second_attack.attack, "Enemy attack stats were shared in " + name)

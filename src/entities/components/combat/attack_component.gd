@@ -9,12 +9,13 @@ extends Node
 @export var attack: Attack
 
 var _effective_attack: Attack = null
-var _cooldown_timer: SceneTreeTimer = null
+@onready var _cooldown: Cooldown = Cooldown.new(&"AttackCooldown")
 
 
 func _ready() -> void:
 	assert(attack and attack.damage > 0 and attack.rate > 0.0, "Attack not properly configured for " + name)
 	_effective_attack = attack
+	add_child(_cooldown, false, Node.INTERNAL_MODE_BACK)
 
 
 ## Attack with modifiers applied, what hurtboxes receive
@@ -28,15 +29,21 @@ func set_multipliers(damage_multiplier: float, attack_speed_multiplier: float) -
 	_effective_attack = attack.duplicate() as Attack
 	_effective_attack.damage = maxi(1, roundi(attack.damage * damage_multiplier))
 	_effective_attack.rate = attack.rate / attack_speed_multiplier
+	_effective_attack.max_random_delay = attack.max_random_delay / attack_speed_multiplier
 
 
 func can_attack() -> bool:
-	return _cooldown_timer == null or _cooldown_timer.time_left <= 0.0
+	return _cooldown.is_ready()
 
 
-func start_cooldown(duration: float) -> void:
-	_cooldown_timer = get_tree().create_timer(duration, false)
+## Uses effective attack rate plus its random delay
+func start_cooldown() -> void:
+	_cooldown.start(_effective_attack.roll_cooldown_duration())
 
 
 func reset_cooldown() -> void:
-	_cooldown_timer = null
+	_cooldown.reset()
+
+
+func get_cooldown() -> Cooldown:
+	return _cooldown

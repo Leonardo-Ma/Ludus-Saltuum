@@ -28,6 +28,7 @@ script = ExtResource("8_b45vw")
 projectile_scene = ExtResource("7_k1dhd")
 type = 2
 damage = 25
+max_random_delay = 0.5
 hits_caster = true
 impact_effect = ExtResource("12_impact_fire")
 metadata/_custom_type_script = "uid://b14wamm35ys53"

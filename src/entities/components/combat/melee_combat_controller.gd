@@ -54,7 +54,7 @@ func try_attack(shield_bash: bool = false) -> bool:
 
 	_active_attack = attack
 	_active_action = action_id
-	_attack_component.start_cooldown(attack.rate)
+	_attack_component.start_cooldown()
 	attack_started.emit()
 	return true
 

@@ -12,15 +12,22 @@ var dash_duration: float = 0.4
 var dash_cooldown: float = 2.0
 
 var _dash_timer: float = 0.0
-var _dash_cooldown: float = 0.0
 var _dash_direction: Vector3 = Vector3.ZERO
+
+## Created on ready, instances freed outside tree would orphan it
+@onready var _cooldown: Cooldown = Cooldown.new(&"DashCooldown")
 
 
 func get_hud_mode() -> HUDMode:
 	return HUDMode.COOLDOWN
 
 
+func get_cooldown() -> Cooldown:
+	return _cooldown
+
+
 func _ready() -> void:
+	add_child(_cooldown, false, Node.INTERNAL_MODE_BACK)
 	skills_controller.movement_controller.knockback_started.connect(_on_knockback_started)
 
 
@@ -37,11 +44,6 @@ func _physics_process(delta: float) -> void:
 		if _dash_timer <= 0.0:
 			skills_controller.is_sliding = false
 
-	if _dash_cooldown > 0.0:
-		_dash_cooldown -= delta
-		if _dash_cooldown <= 0.0:
-			cooldown_finished.emit()
-
 	if skills_controller.is_sliding and _dash_timer > 0.0:
 		var body: CharacterBody3D = skills_controller.entity
 		body.velocity.x = _dash_direction.x
@@ -50,7 +52,7 @@ func _physics_process(delta: float) -> void:
 
 
 func process_input() -> void:
-	if skills_controller.is_sliding or not skills_controller.movement_controller.allows_movement_input() or _dash_cooldown > 0.0:
+	if skills_controller.is_sliding or not skills_controller.movement_controller.allows_movement_input() or not _cooldown.is_ready():
 		return
 
 	if Input.is_action_just_pressed(InputActions.DASH):
@@ -73,8 +75,7 @@ func _start_dash() -> void:
 	PerceptionEvents.emit_noise(skills_controller.entity.global_position, DASH_NOISE_LOUDNESS, skills_controller.entity)
 	skills_controller.spawn_ghost_trail(0.4)
 
-	_dash_cooldown = dash_cooldown
-	cooldown_started.emit(_dash_cooldown)
+	_cooldown.start(dash_cooldown)
 
 	var input_vec: Vector2 = Input.get_vector(InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT, InputActions.MOVE_FORWARD, InputActions.MOVE_BACKWARD)
 	if input_vec == Vector2.ZERO:

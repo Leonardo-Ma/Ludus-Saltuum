@@ -173,7 +173,9 @@ func _check_combat_sections(playground: GameplayPlayground) -> void:
 		var defeated: NPCEntity = enemies[0]
 		var shot: Projectile
 		if defeated.projectile_attack_component != null:
-			shot = defeated.projectile_attack_component.fire_direction(Vector3.UP, defeated)
+			# Encounter may already have spent its cooldown
+			defeated.projectile_attack_component.reset_cooldown()
+			shot = defeated.projectile_attack_component.try_fire_direction(Vector3.UP, defeated)
 			assert(shot.is_inside_tree() and shot.is_physics_processing(), "Could not launch a shot in " + section.name)
 			checked_projectile_reset = true
 		defeated.health.take_damage(lethal_attack)

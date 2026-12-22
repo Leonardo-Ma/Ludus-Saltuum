@@ -6,7 +6,6 @@ extends GoapAction
 const AIM_HEIGHT: float = 1.0
 
 var _animation: AnimationController
-var _cooldown_timer: SceneTreeTimer = null
 
 
 ## Binds actor's animation controller before GOAP starts
@@ -44,14 +43,14 @@ func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
 	var enemy_position: Vector3 = _blackboard[GoapKeys.Fact.ENEMY_POSITION]
 	entity.npc_movement_controller.face_toward(enemy_position)
 
-	if _cooldown_timer != null and _cooldown_timer.time_left > 0.0:
+	if not entity.projectile_attack_component.can_fire():
 		return false
 	if not _animation.request_action(AnimKeys.MAGIC):
 		return false
 
+	if not entity.projectile_attack_component.try_fire(enemy_position + Vector3.UP * AIM_HEIGHT, entity):
+		return false
 	entity.magic_casted.emit()
-	entity.projectile_attack_component.fire(enemy_position + Vector3.UP * AIM_HEIGHT, entity)
-	_cooldown_timer = entity.get_tree().create_timer(entity.projectile_attack_component.projectile_attack.rate, false)
 	return true
 
 
