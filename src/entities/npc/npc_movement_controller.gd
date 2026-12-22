@@ -46,6 +46,9 @@ func _child_ready() -> void:
 	_navigation_agent.velocity_computed.connect(_on_navigation_agent_3d_velocity_computed)
 	_navigation_agent.target_reached.connect(_on_navigation_agent_3d_target_reached)
 	_navigation_agent.navigation_finished.connect(_on_navigation_agent_3d_navigation_finished)
+	# Avoidance clamps to max_speed, so it follows effective speed including statuses
+	_navigation_agent.max_speed = get_speed()
+	stats.stat_changed.connect(_on_stat_changed)
 
 
 func _move(_delta: float) -> void:
@@ -357,6 +360,11 @@ func _on_navigation_agent_3d_target_reached() -> void:
 
 func _on_navigation_agent_3d_navigation_finished() -> void:
 	_stop_velocity()
+
+
+func _on_stat_changed(stat: StatModifier.Stat) -> void:
+	if stat == StatModifier.Stat.MOVE_SPEED:
+		_navigation_agent.max_speed = get_speed()
 
 
 func _is_on_navigation_mesh() -> bool:

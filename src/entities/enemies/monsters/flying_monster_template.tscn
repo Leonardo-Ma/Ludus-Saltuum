@@ -35,9 +35,6 @@ hover_height = 0.8
 climb_speed = 3.0
 path_check_height = 0.8
 
-[node name="NavigationAgent3D" parent="." index="5" unique_id=199462127]
-max_speed = 4.0
-
 [node name="CollisionShape3D" parent="Hitbox" parent_id_path=PackedInt32Array(199462128) index="0" unique_id=199462129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.68)
 shape = SubResource("StrikeShape")

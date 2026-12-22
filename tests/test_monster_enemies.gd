@@ -27,6 +27,8 @@ func run_tests() -> void:
 	for scene: PackedScene in [FROG, ARMABEE, SKELETON, SLIME]:
 		_test_instance_stats(scene)
 	_test_placement_overrides(FROG)
+	for scene: PackedScene in [FROG, ARMABEE]:
+		await _test_navigation_speed_follows_modifiers(scene)
 	_test_slime_facing()
 	for scene: PackedScene in [BUNNY, CACTORO, DINO, FROG, NINJA, ORC, ARMABEE, DRAGON, GOLELING, SQUIDLE]:
 		await _test_animations(scene)
@@ -96,6 +98,25 @@ func _test_placement_overrides(scene: PackedScene) -> void:
 	)
 	defaults.free()
 	overridden.free()
+
+
+## Avoidance max speed follows effective speed, statuses included
+func _test_navigation_speed_follows_modifiers(scene: PackedScene) -> void:
+	var monster: MonsterEnemy = scene.instantiate()
+	add_child(monster)
+	var stats: StatsComponent = monster.get_node(^"%StatsComponent")
+	var navigation: NavigationAgent3D = monster.get_node(^"%NavigationAgent3D")
+	var base_speed: float = monster.definition.movement.speed
+	var haste: Array[StatModifier] = [StatModifier.create(StatModifier.Stat.MOVE_SPEED, StatModifier.Operation.MULTIPLY, 2.0)]
+
+	var handle: int = stats.add_modifier_group(haste, 1)
+	# stat_changed flushes deferred
+	await get_tree().process_frame
+	assert(is_equal_approx(navigation.max_speed, base_speed * 2.0), "Avoidance speed ignored speed modifier in " + monster.name)
+	stats.remove_modifier_group(handle)
+	await get_tree().process_frame
+	assert(is_equal_approx(navigation.max_speed, base_speed), "Avoidance speed kept removed modifier in " + monster.name)
+	monster.free()
 #endregion
 
 

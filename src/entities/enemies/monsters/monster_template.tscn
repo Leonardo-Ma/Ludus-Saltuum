@@ -174,7 +174,6 @@ profile = ExtResource("flesh_impact_profile")
 unique_name_in_owner = true
 avoidance_enabled = true
 radius = 0.38
-max_speed = 3.5
 
 [node name="Hitbox" type="Area3D" parent="." unique_id=199462128]
 unique_name_in_owner = true
