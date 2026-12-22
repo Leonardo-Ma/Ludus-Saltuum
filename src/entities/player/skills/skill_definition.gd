@@ -3,6 +3,12 @@ extends Resource
 
 ## Base resource for all skills
 
+enum Tag {
+	MOVEMENT = 0,
+	AIR = 1,
+	GROUND = 2,
+}
+
 @export_category("Core")
 ## Persisted in saves. Must be unique. Never change after saves exist
 @export var id: StringName
@@ -13,9 +19,8 @@ extends Resource
 @export var icon: Texture2D
 
 @export var max_charges: int = 1
-# TODO Change to enum?
-## Tags for chunk selector filtering ("movement", "air", "ground", …)
-@export var tags: Array[StringName] = []
+## Tags for chunk selector filtering
+@export var tags: Array[Tag] = []
 
 @export_category("UI")
 ## Input action name in Project Settings
