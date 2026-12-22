@@ -3,14 +3,14 @@ extends TriggerArea3D
 
 enum Name {
 	UNDEFINED = 0,
-	FOURTY_TWO = 1,
+	FORTY_TWO = 1,
 }
 
-@export var easter_egg_name: Name = 0 as Name
+@export var easter_egg_name: Name = Name.UNDEFINED
 
 
 func _child_ready() -> void:
-	assert(easter_egg_name != 0, "Easter egg name not defined in " + owner.name)
+	assert(easter_egg_name != Name.UNDEFINED, "Easter egg name not defined in " + owner.name)
 
 
 func _on_trigger_entered(body: Node3D) -> void:
