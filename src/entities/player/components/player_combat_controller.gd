@@ -38,8 +38,8 @@ func initialize() -> void:
 
 
 func _on_damaged_vibration(_attack: Attack) -> void:
-	# TODO Change the gamepad index to the current player gamepad?
-	Input.start_joy_vibration(0, 0.5, 0.5, 0.7)
+	if InputDeviceManager.is_gamepad_active():
+		Input.start_joy_vibration(InputDeviceManager.get_active_gamepad_id(), 0.5, 0.5, 0.7)
 
 
 func _on_attack_pressed() -> void:
