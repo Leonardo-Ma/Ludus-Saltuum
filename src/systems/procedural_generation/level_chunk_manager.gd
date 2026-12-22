@@ -279,6 +279,8 @@ func recycle_oldest_chunk() -> void:
 	_pool_chunk(oldest)
 	_chunk_container.remove_child(oldest)
 	_chunk_key_to_scene_uid.erase(oldest.chunk_key)
+	# Chunk keys are never reused, its placements can never load again
+	WorldSaveController.discard_instance_states(ProceduralId.instance_id(procedural_seed, oldest.chunk_key))
 
 	var newest: LevelChunk = _active_chunks.back()
 	var target_transform: Transform3D = newest.exit_trigger.global_transform

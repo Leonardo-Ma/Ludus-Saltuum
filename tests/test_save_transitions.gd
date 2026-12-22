@@ -881,8 +881,10 @@ func _test_recycled_route(player: PlayerEntity, world: Node) -> void:
 	assert(ChunkManager.get_chunk_by_key(1).global_transform.is_equal_approx(survivor_transform), "Reload moved first survivor in " + name)
 	assert(ChunkManager.get_chunk_by_key(2).global_transform.is_equal_approx(next_transform), "Reload moved following chunk in " + name)
 	assert(player.global_transform.is_equal_approx(checkpoint_transform), "Reload moved chunk checkpoint in " + name)
+	assert(not WorldSaveController.get_entity_state(coin_id).is_empty(), "Reload lost collected coin state before recycling in " + name)
 	ChunkManager.recycle_oldest_chunk()
 	assert(not CheckpointManager.has_active_checkpoint(), "Recycled checkpoint remained active in " + name)
+	assert(WorldSaveController.get_entity_state(coin_id).is_empty(), "Recycled chunk kept its saved entity state in " + name)
 
 
 func _test_nested_placements(world: Node) -> void:

@@ -48,6 +48,14 @@ func prune_and_restore_entity_state(entity: PersistentState, restore_defaults: b
 		_entity_states[id] = current.duplicate(true)
 	entity.restore_state(state)
 
+
+## Drops saved states of every placement in a permanently discarded instance, so endless runs keep saves bounded
+func discard_instance_states(instance_id: StringName) -> void:
+	var prefix: String = String(instance_id) + PersistentState.INSTANCE_ID_SEPARATOR
+	for id: StringName in _entity_states.keys():
+		if String(id).begins_with(prefix):
+			_entity_states.erase(id)
+
 #endregion
 
 

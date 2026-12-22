@@ -3,6 +3,9 @@ extends Node
 
 ## Connects one authored placement's saved fields to its gameplay state
 
+## Splits instance ID from local placement ID in generated entity IDs
+const INSTANCE_ID_SEPARATOR: String = ":"
+
 ## Field names and types owned by this scene. Missing fields use these defaults
 @export var defaults: Dictionary[StringName, Variant] = { }
 
@@ -25,7 +28,7 @@ func assign_instance_id(instance_id: StringName, instance_root: Node) -> bool:
 	var local_id: StringName = _resolve_id(instance_root)
 	if local_id.is_empty():
 		return false
-	entity_id = StringName("%s:%s" % [instance_id, local_id])
+	entity_id = StringName(String(instance_id) + INSTANCE_ID_SEPARATOR + String(local_id))
 	_is_generated = true
 	return true
 
