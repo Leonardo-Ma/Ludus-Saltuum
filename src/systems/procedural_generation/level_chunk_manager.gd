@@ -81,37 +81,7 @@ func _load_chunk_metadata_from_catalog() -> void:
 	assert(CHUNK_CATALOG != null, "Chunk catalog missing in " + name)
 
 	for scene: PackedScene in CHUNK_CATALOG.chunks:
-		var chunk: LevelChunk = scene.instantiate() as LevelChunk
-		assert(chunk != null, "Catalog scene is not a LevelChunk in " + name)
-		assert(chunk.completion_score > 0, "Completion score must be positive for " + chunk.name + " in " + name)
-
-		var data: ChunkData = ChunkData.new()
-
-		var entrance_trigger: Node3D = chunk.get_node("%EntranceTrigger")
-		var exit_trigger: Node3D = chunk.get_node("%ExitTrigger")
-
-		data.height_shift = exit_trigger.position.y - entrance_trigger.position.y
-		data.entrance_transform = chunk.transform.affine_inverse() * entrance_trigger.transform
-
-		var in_z: Vector3 = entrance_trigger.transform.basis.z.normalized()
-		var out_z: Vector3 = exit_trigger.transform.basis.z.normalized()
-		data.is_turn = in_z.angle_to(out_z) > 0.1
-
-		data.scene = scene
-		data.scene_path = scene.resource_path
-
-		var resource_uid: int = ResourceLoader.get_resource_uid(data.scene_path)
-		assert(resource_uid != ResourceUID.INVALID_ID, "ChunkManager: chunk scene has no UID in " + data.scene_path)
-		data.scene_uid = ResourceUID.id_to_text(resource_uid)
-
-		data.features = chunk.features.duplicate()
-		data.required_skill = chunk.required_skill.duplicate()
-		data.unlocks_skill = chunk.unlocks_skill
-		data.min_score = chunk.min_score
-
-		_all_chunks.push_back(data)
-
-		chunk.free()
+		_all_chunks.push_back(ChunkData.from_scene(scene))
 
 	var has_baseline_route: bool = _all_chunks.any(
 		func(data: ChunkData) -> bool:

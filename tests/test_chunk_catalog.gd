@@ -12,6 +12,7 @@ const MAX_LIGHTS_PER_CHUNK: int = 32
 func run_tests() -> void:
 	_test_all_scenes_in_catalog()
 	_test_catalog_scenes_exist_on_disk()
+	_test_metadata_matches_scenes()
 	_test_chunk_light_budget()
 	print("Chunk catalog test completed.")
 
@@ -73,6 +74,31 @@ func _list_tscn_files(dir: DirAccess) -> PackedStringArray:
 		file_name = dir.get_next()
 	dir.list_dir_end()
 	return files
+#endregion
+
+
+#region Metadata
+## Metadata is read without instantiating, so real instances confirm it
+func _test_metadata_matches_scenes() -> void:
+	for scene: PackedScene in CHUNK_CATALOG.chunks:
+		var data: ChunkData = ChunkData.from_scene(scene)
+		var chunk: LevelChunk = scene.instantiate()
+		var entrance: Area3D = chunk.get_node(^"%EntranceTrigger")
+		var exit: Area3D = chunk.get_node(^"%ExitTrigger")
+		var path: String = scene.resource_path
+		assert(
+			data.min_score == chunk.min_score and data.features == chunk.features
+			and data.required_skill == chunk.required_skill and data.unlocks_skill == chunk.unlocks_skill,
+			"ChunkCatalogTest: availability metadata differs from '%s'" % path,
+		)
+		assert(is_equal_approx(data.height_shift, exit.position.y - entrance.position.y), "ChunkCatalogTest: height shift differs from '%s'" % path)
+		assert(
+			data.entrance_transform.is_equal_approx(chunk.transform.affine_inverse() * entrance.transform),
+			"ChunkCatalogTest: entrance differs from '%s'" % path,
+		)
+		var turn: float = entrance.basis.z.normalized().angle_to(exit.basis.z.normalized())
+		assert(data.is_turn == (turn > 0.1), "ChunkCatalogTest: turn differs from '%s'" % path)
+		chunk.free()
 #endregion
 
 
