@@ -36,6 +36,8 @@ func run_tests() -> void:
 	await _test_animations(SLIME, ^"Armature/Skeleton3D", &"Hand.L")
 
 	_add_arena()
+	for scene: PackedScene in [FROG, ARMABEE]:
+		await _test_gait_follows_body(scene)
 	await _test_knockback_route_recovery()
 	await _test_hover_knockback_on_slopes()
 	var target: CombatTarget = _add_target()
@@ -250,6 +252,39 @@ func _test_melee_cue_paths(tree: AnimationTree, player: AnimationPlayer, melee: 
 
 
 #region Pursuit and Damage
+## Held body blends to idle while its route stays active
+func _test_gait_follows_body(scene: PackedScene) -> void:
+	var monster: MonsterEnemy = scene.instantiate()
+	monster.position = Vector3(5.0, 0.8, -4.0)
+	add_child(monster)
+	monster.goap_agent.set_process(false)
+	monster.perception_system.set_scanning_enabled(false)
+	var movement: NPCMovementController = monster.npc_movement_controller
+	var tree: AnimationTree = monster.get_node(^"%AnimationTree")
+	var blend_path: StringName = AnimParams.blend_position(AnimKeys.STANDING)
+	for tick: int in 15:
+		await get_tree().physics_frame
+		if movement.request_target(Vector3(-5.0, 0.0, -4.0), false):
+			break
+	await _await_physics_ticks(20)
+	var gait: Vector2 = tree.get(blend_path)
+	assert(gait.is_equal_approx(Vector2(0.0, 1.0)), "Free body did not play full gait in " + monster.name)
+
+	monster.axis_lock_linear_x = true
+	monster.axis_lock_linear_z = true
+	await _await_physics_ticks(5)
+	var held_gait: Vector2 = tree.get(blend_path)
+	assert(movement.has_route() and not movement.get_desired_direction().is_zero_approx(), "Held fixture lost its route in " + monster.name)
+	assert(held_gait.is_zero_approx(), "Held body kept walking in place in " + monster.name)
+
+	monster.free()
+
+
+func _await_physics_ticks(ticks: int) -> void:
+	for _tick: int in ticks:
+		await get_tree().physics_frame
+
+
 func _test_knockback_route_recovery() -> void:
 	var monster: NPCEntity = ARMABEE.instantiate()
 	monster.position = Vector3(0.0, 0.8, -4.0)

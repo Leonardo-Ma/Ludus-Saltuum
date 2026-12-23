@@ -80,7 +80,16 @@ func _move(_delta: float) -> void:
 
 	if _navigation_agent.avoidance_enabled:
 		_navigation_agent.set_velocity(_desired_direction * get_speed())
-	movement_direction_changed.emit(Vector2(0, 1), 1.0)
+	var speed_factor: float = _get_speed_factor()
+	movement_direction_changed.emit(Vector2(0, 1) * speed_factor, speed_factor)
+
+
+## Share of get_speed() body really moved at in last step, lowered by avoidance and collisions
+func _get_speed_factor() -> float:
+	var speed: float = get_speed()
+	if is_zero_approx(speed):
+		return 0.0
+	return minf(Vector2(_character_owner.velocity.x, _character_owner.velocity.z).length() / speed, 1.0)
 
 
 ## Direction of current route segment, before avoidance
