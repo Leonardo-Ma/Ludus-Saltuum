@@ -45,7 +45,10 @@ func _test_run_and_pause(cooldown: Cooldown) -> void:
 	var elapsed: float = GameplayClock.now() - start_time
 	var max_elapsed: float = DURATION + get_physics_process_delta_time() * 2.0
 	assert(cooldown.is_ready() and _finished_count == 1, "Finish did not leave cooldown ready once in " + name)
-	assert(elapsed >= DURATION and elapsed <= max_elapsed, "Cooldown took %f, expected [%f, %f] in %s" % [elapsed, DURATION, max_elapsed, name])
+	assert(
+		(elapsed > DURATION or is_equal_approx(elapsed, DURATION)) and elapsed <= max_elapsed,
+		"Cooldown took %f, expected [%f, %f] in %s" % [elapsed, DURATION, max_elapsed, name],
+	)
 
 
 func _test_reset(cooldown: Cooldown) -> void:

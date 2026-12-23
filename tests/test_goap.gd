@@ -16,6 +16,8 @@ func run_tests() -> void:
 	assert(not goals.is_empty(), "No GOAP goals found in " + self.name)
 
 	test_goal_action_consistency(goals, actions)
+	for instance: Object in goals + actions:
+		instance.free()
 	print("GOAP consistency test completed.")
 
 

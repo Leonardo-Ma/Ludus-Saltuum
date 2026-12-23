@@ -145,8 +145,20 @@ func _run_suites() -> void:
 	elif suites_run == 0:
 		_fail("No test suites found in " + TEST_DIRECTORY, [progress])
 	else:
+		await _release_music()
 		print("%s (%d suites) in %.2f s" % [PASSED_PREFIX, suites_run, elapsed_seconds])
 		get_tree().quit()
+
+
+## Audio thread releases stopped playback later, quitting before that reports leaked music resources
+func _release_music() -> void:
+	MusicController.set_direction_enabled(false)
+	var playback: WeakRef = null
+	if MusicController._current_player.has_stream_playback():
+		playback = weakref(MusicController._current_player.get_stream_playback())
+	MusicController.stop(0.0)
+	while playback != null and playback.get_ref() != null:
+		await get_tree().process_frame
 
 
 #region Failure report

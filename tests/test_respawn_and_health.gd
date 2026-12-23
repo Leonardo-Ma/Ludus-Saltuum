@@ -44,6 +44,8 @@ func run_tests() -> void:
 
 	CheckpointManager.reset_checkpoint()
 	ApplicationStateManager.request_play_from_save()
+	# Scene loading time counts toward timers started in this frame, expiring them before physics runs
+	await get_tree().process_frame
 	await _test_first_death(player, boundary)
 	await _test_overlapping_respawns(player, transition)
 	await _test_respawn_grace(player)

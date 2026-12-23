@@ -70,6 +70,7 @@ func _test_dead_target_purged_from_known_entities() -> void:
 	assert(purged, "PerceptionSystem: dead target not reported as purged")
 	assert(not perception.known_entities.has(target), "PerceptionSystem: dead target still present after purge")
 
+	target.health.free()
 	target.free()
 	perception.free()
 
@@ -209,6 +210,7 @@ func _test_alive_target_not_purged() -> void:
 	assert(not purged, "PerceptionSystem: alive target incorrectly purged")
 	assert(perception.known_entities.has(target), "PerceptionSystem: alive target incorrectly erased")
 
+	target.health.free()
 	target.free()
 	perception.free()
 
