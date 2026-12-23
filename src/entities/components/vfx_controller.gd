@@ -95,20 +95,25 @@ func toggle_feather_fall(active: bool, target: Node3D = null) -> void:
 		_feather_particles.emitting = active
 
 
-func set_trail(id: StringName, active: bool, color: Color, rise_acceleration: float = 0.0) -> void:
+## Cue color and lifetime only apply when trail is created
+func set_trail(id: StringName, active: bool, cue: StatusCue, rise_acceleration: float = 0.0) -> void:
 	if active and not _trails.has(id):
-		var trail: GPUParticles3D = _create_trail(color, rise_acceleration)
+		var trail: GPUParticles3D = _create_trail(cue.trail_color, cue.trail_lifetime, rise_acceleration)
 		entity.add_child(trail)
 		_trails[id] = trail
 
 	if _trails.has(id):
-		_trails[id].emitting = active
+		var trail: GPUParticles3D = _trails[id]
+		if active and not trail.visible:
+			trail.restart()
+		trail.visible = active or not cue.trail_hide_on_end
+		trail.emitting = active
 
 
-func _create_trail(color: Color, rise_acceleration: float) -> GPUParticles3D:
+func _create_trail(color: Color, lifetime: float, rise_acceleration: float) -> GPUParticles3D:
 	var particles: GPUParticles3D = GPUParticles3D.new()
 	particles.amount = 32
-	particles.lifetime = 0.5
+	particles.lifetime = lifetime
 	particles.local_coords = false
 	particles.position = Vector3(0.0, 0.1, 0.0)
 	particles.visibility_aabb = AABB(Vector3(-8.0, -3.0, -8.0), Vector3(16.0, 6.0, 16.0))
@@ -161,7 +166,7 @@ func _on_status_added(active: ActiveStatusEffect) -> void:
 	if cue == null:
 		return
 	if cue.trail_color.a > 0.0:
-		set_trail(active.effect.id, true, cue.trail_color)
+		set_trail(active.effect.id, true, cue)
 	if cue.overhead_scene != null and overhead_anchor != null and not _overhead_cues.has(cue.overhead_scene):
 		var overhead: Node3D = cue.overhead_scene.instantiate()
 		overhead_anchor.add_child(overhead)
@@ -174,7 +179,7 @@ func _on_status_removed(active: ActiveStatusEffect, _reason: StatusEffect.Remova
 	if cue == null:
 		return
 	if cue.trail_color.a > 0.0:
-		set_trail(active.effect.id, status_manager.has_active_effect(active.effect.id), cue.trail_color)
+		set_trail(active.effect.id, status_manager.has_active_effect(active.effect.id), cue)
 	if cue.overhead_scene != null and _overhead_cues.has(cue.overhead_scene) and not _is_overhead_scene_in_use(cue.overhead_scene):
 		var overhead: Node3D = _overhead_cues[cue.overhead_scene]
 		_overhead_cues.erase(cue.overhead_scene)
