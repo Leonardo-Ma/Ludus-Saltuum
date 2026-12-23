@@ -267,16 +267,16 @@ func skip_current_chunk() -> void:
 	assert(_current_chunk_index >= 0 and _current_chunk_index < _active_chunks.size(), "ChunkManager: no valid current chunk to skip in " + name)
 	var current_chunk: LevelChunk = _active_chunks[_current_chunk_index]
 
-	# Mark as scored without giving score since skipped
-	current_chunk.is_scored = true
-
-	_on_chunk_exit_reached(_player, current_chunk)
-	var target_transform: Transform3D = Transform3D(_player.global_basis.orthonormalized(), current_chunk.exit_trigger.global_position)
-
 	# TODO Find better way than couple this
 	var rider: VehicleRider = _player.get_node(^"%VehicleRider")
 	assert(rider, "VehicleRider missing in " + _player.name)
-	rider.exit_vehicle(_player.position)
+	rider.exit_vehicle(_player.global_position)
+
+	# Mark as scored without giving score since skipped
+	current_chunk.is_scored = true
+
+	_complete_chunk(current_chunk, _player.global_position)
+	var target_transform: Transform3D = Transform3D(_player.global_basis.orthonormalized(), current_chunk.exit_trigger.global_position)
 
 	PossessionManager.request_respawn(SKIP_LEVEL_RESPAWN_DELAY, target_transform)
 
@@ -330,8 +330,14 @@ func _on_chunk_exit_reached(body: Node3D, passed_chunk: LevelChunk) -> void:
 		PossessionManager.request_respawn(SKIP_LEVEL_RESPAWN_DELAY, respawn_transform)
 		return
 
+	_complete_chunk(passed_chunk, body.global_position)
+
+
+## Advances progression past chunk, exit trigger validates controlled body beforehand
+func _complete_chunk(passed_chunk: LevelChunk, completion_position: Vector3) -> void:
 	_player.status_manager.clear_level_statuses()
 
+	var passed_index: int = _active_chunks.find(passed_chunk)
 	if passed_index < _current_chunk_index:
 		return
 
@@ -340,7 +346,7 @@ func _on_chunk_exit_reached(body: Node3D, passed_chunk: LevelChunk) -> void:
 	if not passed_chunk.is_scored:
 		passed_chunk.is_scored = true
 
-		AudioManager.play_sound(LEVEL_COMPLETE_SOUNDS.pick_random(), AudioManager.SoundBus.SFX, body.global_position)
+		AudioManager.play_sound(LEVEL_COMPLETE_SOUNDS.pick_random(), AudioManager.SoundBus.SFX, completion_position)
 
 		var economy: EconomyController = _player.get_node(^"%EconomyController")
 		economy.add_score(passed_chunk.completion_score)
