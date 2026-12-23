@@ -1,5 +1,8 @@
 extends ProjectTest
 
+const SHORT_SOUND: AudioStream = preload("uid://ssx21t0ynnox") # rollover3.wav
+const PAUSE_MARGIN: float = 0.1
+
 
 ## Run audio tests on demand through the test runner
 func run_tests() -> void:
@@ -9,6 +12,8 @@ func run_tests() -> void:
 	_test_volume_controls()
 	_test_volume_slider_curve()
 	_test_audio_settings_serialization()
+	await _test_positional_pause_and_reuse()
+	_test_positional_cap()
 
 	print("========== ✅ AUDIO ==========\n")
 
@@ -93,6 +98,55 @@ func _test_volume_slider_curve() -> void:
 	assert(is_zero_approx(limiter.pre_gain_db), "Master boost persisted at midpoint in " + name)
 	SettingsManager.apply_audio()
 	print("✅ Volume slider curve")
+
+
+func _test_positional_pause_and_reuse() -> void:
+	var was_paused: bool = get_tree().paused
+	get_tree().paused = false
+	AudioManager.clear_positional_sounds()
+	var players: Array[AudioStreamPlayer3D] = []
+	for play: int in 2:
+		AudioManager.play_sound(SHORT_SOUND, AudioManager.SoundBus.SFX, Vector3.ZERO)
+		var pool: AudioManager.PositionalPool = AudioManager._positional_pools[SHORT_SOUND]
+		assert(pool.active.size() == 1 and pool.idle.is_empty(), "Sound is not tracked as active in " + name)
+		players.append(pool.active[0])
+		# Playback starts on physics step, so pause hits sound that already started
+		await _wait_for_player_update()
+		get_tree().paused = true
+		await _wait_for_sound_length()
+		assert(pool.active.size() == 1, "Positional sound finished while paused in " + name)
+		get_tree().paused = false
+		await _wait_for_sound_length()
+		assert(pool.active.is_empty() and pool.idle.size() == 1, "Positional sound did not resume and finish in " + name)
+	assert(players[0] == players[1], "Idle player was not reused in " + name)
+	get_tree().paused = was_paused
+	print("✅ Positional pause and reuse")
+
+
+## Blocks main thread because audio mixes in wall time, while --fixed-fps runs SceneTreeTimer in simulated time
+func _wait_for_sound_length() -> void:
+	OS.delay_msec(ceili((SHORT_SOUND.get_length() + PAUSE_MARGIN) * 1000.0))
+	await _wait_for_player_update()
+
+
+## physics_frame fires before nodes process, so second one guarantees full step in between
+func _wait_for_player_update() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+
+func _test_positional_cap() -> void:
+	AudioManager.clear_positional_sounds()
+	var plays: Array[Vector3] = []
+	var record: Callable = func(_sound: AudioStream, _bus: AudioManager.SoundBus, position: Vector3) -> void:
+		plays.append(position)
+	AudioManager.sound_played.connect(record)
+	for play: int in AudioManager.MAX_ACTIVE_PER_SOUND + 2:
+		AudioManager.play_sound(SHORT_SOUND, AudioManager.SoundBus.SFX, Vector3.RIGHT * play)
+	AudioManager.sound_played.disconnect(record)
+	assert(plays.size() == AudioManager.MAX_ACTIVE_PER_SOUND, "Sound cap allowed %d plays in %s" % [plays.size(), name])
+	AudioManager.clear_positional_sounds()
+	print("✅ Positional cap")
 
 
 func _test_audio_settings_serialization() -> void:

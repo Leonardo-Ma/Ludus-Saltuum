@@ -17,27 +17,59 @@ const MIN_VOLUME_DB: float = -80.0
 const _MAX_VOLUME_BOOST_DB: float = 6.0
 const _MASTER_LIMITER_EFFECT_INDEX: int = 0
 
+## Simultaneous plays per positional sound, extra requests are dropped
+const MAX_ACTIVE_PER_SOUND: int = 16
+
 var _base_volume_db: Dictionary[SoundBus, float] = { }
+var _positional_pools: Dictionary[AudioStream, PositionalPool] = { }
+## Pausable parent of positional players, so they halt with gameplay while UI sounds keep playing
+var _positional_players: Node = Node.new()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_positional_players.name = "PositionalPlayers"
+	_positional_players.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(_positional_players)
+	# Halted sounds never cross run boundaries, loading save mid-run starts gameplay without passing main menu
+	ApplicationStateManager.main_menu_opened.connect(clear_positional_sounds)
+	ApplicationStateManager.gameplay_started.connect(clear_positional_sounds)
 
 
 #region Public API
 
+## Plays world sound that halts while game is paused
 func play_sound(sound: AudioStream, bus: SoundBus, position: Vector3) -> void:
 	assert(sound != null, "AudioManager received null sound in " + name)
+	if not _positional_pools.has(sound):
+		_positional_pools[sound] = PositionalPool.new()
+	var pool: PositionalPool = _positional_pools[sound]
 
-	var player: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
-	player.stream = sound
+	var player: AudioStreamPlayer3D
+	if not pool.idle.is_empty():
+		player = pool.idle.pop_back()
+	elif pool.active.size() >= MAX_ACTIVE_PER_SOUND:
+		return
+	else:
+		player = AudioStreamPlayer3D.new()
+		player.stream = sound
+		_positional_players.add_child(player)
+		player.finished.connect(_on_positional_finished.bind(pool, player))
+
+	pool.active.append(player)
 	player.bus = BUS_NAMES[bus]
-	player.finished.connect(player.queue_free)
-	add_child(player)
 	player.global_position = position
 	player.play()
 
 	sound_played.emit(sound, bus, position)
+
+
+## Frees every pooled positional player, active ones included
+func clear_positional_sounds() -> void:
+	for pool: PositionalPool in _positional_pools.values():
+		for player: AudioStreamPlayer3D in pool.active + pool.idle:
+			player.queue_free()
+	_positional_pools.clear()
 
 
 func play_ui_sound(sound: AudioStream) -> void:
@@ -105,16 +137,12 @@ func unmute_all() -> void:
 
 	AudioServer.set_bus_mute(bus_index, false)
 
-
-func pause_all_sfx(paused: bool) -> void:
-	var sfx_buses: Array[SoundBus] = [SoundBus.SFX]
-
-	for bus: SoundBus in sfx_buses:
-		var bus_index: int = AudioServer.get_bus_index(BUS_NAMES[bus])
-		assert(bus_index >= 0, "Audio bus missing in " + name + ": " + BUS_NAMES[bus])
-		AudioServer.set_bus_mute(bus_index, paused)
-
 #endregion
+
+
+func _on_positional_finished(pool: PositionalPool, player: AudioStreamPlayer3D) -> void:
+	pool.active.erase(player)
+	pool.idle.append(player)
 
 
 #region Slider Gain
@@ -128,3 +156,10 @@ func _get_slider_gain_db(slider_value: float) -> float:
 	return lerpf(0.0, _MAX_VOLUME_BOOST_DB, boost_ratio)
 
 #endregion
+
+
+class PositionalPool:
+	extends RefCounted
+
+	var active: Array[AudioStreamPlayer3D]
+	var idle: Array[AudioStreamPlayer3D]
