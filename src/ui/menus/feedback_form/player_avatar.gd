@@ -15,10 +15,7 @@ func _on_anonymous_feedback(toggled: bool) -> void:
 	visible = not toggled
 
 
-func _on_loaded_avatar(user_id: int, avatar_size: int, avatar_buffer: PackedByteArray) -> void:
-	print("Avatar for user: %s" % user_id)
-	print("Size: %s" % avatar_size)
-
+func _on_loaded_avatar(_user_id: int, avatar_size: int, avatar_buffer: PackedByteArray) -> void:
 	# Create the image and texture for loading
 	var avatar_image: Image = Image.create_from_data(avatar_size, avatar_size, false, Image.FORMAT_RGBA8, avatar_buffer)
 

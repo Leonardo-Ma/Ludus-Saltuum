@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://c1v7f77nx1e87" path="res://src/ui/menus/feedback_form/send_feedback_button.gd" id="10_k80lp"]
 [ext_resource type="Texture2D" uid="uid://c4mcvjsf2mg5j" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/11_symbols/emoji-19.png" id="11_22jhf"]
 [ext_resource type="Script" uid="uid://bvb3mqjuyfkp7" path="res://src/ui/text_keyboard/text_keyboard_trigger.gd" id="12_keyboard"]
+[ext_resource type="Texture2D" uid="uid://7p2j8n842i0a" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/cross.png" id="13_cross"]
 
 [node name="FeedbackForm" type="MarginContainer" unique_id=362427336]
 offset_right = 138.0
@@ -128,6 +129,22 @@ stretch_mode = 5
 [node name="SuccessOverlayTimer" type="Timer" parent="." unique_id=1060988608]
 unique_name_in_owner = true
 wait_time = 10.0
+one_shot = true
+
+[node name="FailureOverlay" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="Cross" type="TextureRect" parent="FailureOverlay"]
+layout_mode = 2
+texture = ExtResource("13_cross")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FailureOverlayTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+wait_time = 3.0
 one_shot = true
 
 [node name="TextKeyboardTrigger" type="Node" parent="." node_paths=PackedStringArray("field", "placement_anchor")]
