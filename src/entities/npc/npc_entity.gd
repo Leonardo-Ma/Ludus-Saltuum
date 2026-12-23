@@ -114,10 +114,10 @@ func _physics_process(delta: float) -> void:
 	velocity.z = horizontal_velocity.z
 	velocity.y = npc_movement_controller.get_vertical_velocity(delta)
 
-	var external_force: Vector3 = npc_movement_controller.consume_external_force()
-	velocity += external_force
-	npc_movement_controller.apply_knockback_to_motion(external_force)
-	move_and_slide()
+	var external_velocity: Vector3 = npc_movement_controller.consume_external_velocity()
+	velocity += external_velocity
+	npc_movement_controller.apply_knockback_to_motion(external_velocity)
+	npc_movement_controller.slide_body()
 	_handle_movement_collisions()
 	npc_movement_controller.finish_knockback_step(delta)
 
@@ -322,6 +322,8 @@ func _on_ai_lod_tier_changed(tier: AILODComponent.Tier) -> void:
 
 	if _dormant:
 		_dormant = false
+		# Wind keeps blowing on frozen body
+		npc_movement_controller.discard_external_motion()
 		process_mode = _awake_process_mode
 	var reduced: bool = tier == AILODComponent.Tier.REDUCED
 	_brain.set_tick_interval(ai_lod.config.reduced_tick_interval if reduced else 0.0)

@@ -6,7 +6,7 @@ signal motion_preparing(delta: float)
 ## Emitted after movement and external forces update velocity, before collision resolution
 signal velocity_prepared(delta: float)
 ## Emitted after velocity modifiers, immediately before collision resolution
-signal motion_resolving(delta: float, external_force: Vector3)
+signal motion_resolving(delta: float, external_velocity: Vector3)
 ## Emitted when this step's floor and slide collision results are available
 signal motion_resolved
 
@@ -60,27 +60,30 @@ func _child_ready() -> void:
 	PossessionManager.player_finished_spawning.emit(self)
 
 
+#region Movement
 func _physics_process(delta: float) -> void:
 	assert(_movement, "PlayerMovementComponent missing in " + name)
 
 	motion_preparing.emit(delta)
 	_movement.move(delta)
 
-	var external_force: Vector3 = _movement.consume_external_force()
-	velocity += external_force
+	var external_velocity: Vector3 = _movement.consume_external_velocity()
+	velocity += external_velocity
 	velocity_prepared.emit(delta)
-	motion_resolving.emit(delta, external_force)
+	motion_resolving.emit(delta, external_velocity)
 
-	_movement.apply_knockback_to_motion(external_force)
-	move_and_slide()
+	_movement.apply_knockback_to_motion(external_velocity)
+	_movement.slide_body()
 	_movement.finish_knockback_step(delta)
 	motion_resolved.emit()
 
 	var push_force: float = _movement.get_speed() * 0.1
 	for index: int in get_slide_collision_count():
 		_push_rigid_body(get_slide_collision(index), push_force)
+#endregion
 
 
+#region State and recovery
 func respawn(delay: float, target_transform: Transform3D, is_death: bool = false) -> void:
 	_player_respawn_controller.respawn(delay, target_transform, is_death)
 
@@ -110,8 +113,11 @@ func _on_death_complete() -> void:
 
 func _on_dying() -> void:
 	refresh_state()
+#endregion
 
 
+#region Combat
 func _on_hit_resolved(result: HitResult) -> void:
 	if state == PlayerState.ACTIVE and not is_respawning and _lifecycle.is_alive():
 		_movement.apply_knockback(result.knockback_velocity)
+#endregion

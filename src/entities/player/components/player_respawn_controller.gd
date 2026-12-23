@@ -56,7 +56,7 @@ func respawn(delay: float, target_transform: Transform3D, is_death: bool = false
 
 func _arrive(target_transform: Transform3D, is_death: bool) -> void:
 	_player.velocity = Vector3.ZERO
-	_movement.consume_external_force()
+	_movement.discard_external_motion()
 	_player.global_position = target_transform.origin
 	_player.global_rotation.y = atan2(target_transform.basis.z.x, target_transform.basis.z.z)
 	_player.status_manager.clear_temporary_statuses()
@@ -71,7 +71,7 @@ func _arrive(target_transform: Transform3D, is_death: bool) -> void:
 
 func _finish_respawn() -> void:
 	_respawn_tween = null
-	_movement.consume_external_force()
+	_movement.discard_external_motion()
 	_movement.enable_movement()
 	# Before refresh_state re-enables hurtbox, so overlapping hitboxes meet grace
 	_player.status_manager.apply_status(StatusSpec.new(respawn_grace_status))
@@ -99,7 +99,7 @@ func finish_load() -> void:
 	_player.health.clear_invulnerability()
 	_player.velocity = Vector3.ZERO
 	_movement.clear_knockback()
-	_movement.consume_external_force()
+	_movement.discard_external_motion()
 	_movement.reset_stance()
 	_movement.enable_movement()
 	_player.refresh_state()

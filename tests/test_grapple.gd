@@ -313,11 +313,11 @@ func _test_interruptions(bar: GrappleBar) -> void:
 	await _press_interact()
 	await _wait_for_pull()
 	var push: Vector3 = Vector3.LEFT * 3.0
-	_movement.add_external_force(push)
+	_movement.add_push_velocity(push)
 	await _wait_ticks(1)
 	assert(
-		not _movement.traversal_active and not _rope.visible and is_equal_approx(_player.velocity.x, push.x),
-		"External force did not interrupt and replace pull velocity in " + name,
+		not _movement.traversal_active and not _rope.visible and absf(_player.get_real_velocity().x - push.x) < 0.01,
+		"External push did not interrupt and replace pull velocity in " + name,
 	)
 
 	_reset_position(START_POSITION)

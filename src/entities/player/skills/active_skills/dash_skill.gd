@@ -22,6 +22,7 @@ var _evasion: ActiveStatusEffect
 @onready var _dash_timer: Timer = Timer.new()
 
 
+#region Setup and HUD
 func get_hud_mode() -> HUDMode:
 	return HUDMode.COOLDOWN
 
@@ -48,11 +49,13 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	cancel()
+#endregion
 
 
-func _on_motion_resolving(_delta: float, external_force: Vector3) -> void:
+#region Activation and movement
+func _on_motion_resolving(_delta: float, external_velocity: Vector3) -> void:
 	if not _dash_timer.is_stopped():
-		skills_controller.entity.velocity = _dash_direction + external_force # Ignore gravity during dash
+		skills_controller.entity.velocity = _dash_direction + external_velocity # Ignore gravity during dash
 
 
 func process_input() -> void:
@@ -94,6 +97,7 @@ func _start_dash() -> void:
 	PerceptionEvents.emit_noise(skills_controller.entity.global_position, DASH_NOISE_LOUDNESS, skills_controller.entity)
 	skills_controller.spawn_ghost_trail(0.4)
 	skills_controller.dash_started.emit(_dash_direction, dash_duration)
+#endregion
 
 
 #region Termination

@@ -45,7 +45,7 @@ transform = Transform3D(2.5, 0, 0, 0, 2.5, 0, 0, 0, 2.5, 0, 0.25, 9)
 
 [node name="Crosswind" parent="FirstCrossing" unique_id=1360757962 instance=ExtResource("7_wind")]
 transform = Transform3D(0, 0, 5, 0, 5, 0, -5, 0, 0, -3.7, 2, 22)
-wind_force = 38.0
+push_speed = 0.63
 
 [node name="Dock" parent="FirstCrossing" unique_id=632158602 instance=ExtResource("4_grass")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 44.2)
@@ -66,11 +66,11 @@ transform = Transform3D(0.9999972, 0, 0, 0, 1, 0, 0, 0, 0.9999986, 0, 0, 0)
 
 [node name="GustFromRight" parent="GustCrossing" unique_id=1504981089 instance=ExtResource("7_wind")]
 transform = Transform3D(0, 0, 5, 0, 5, 0, -5, 0, 0, -3.4, 2, 55)
-wind_force = 48.0
+push_speed = 0.8
 
 [node name="GustFromLeft" parent="GustCrossing" unique_id=1306575491 instance=ExtResource("7_wind")]
 transform = Transform3D(0, 0, -5, 0, 5, 0, 5, 0, 0, 3.4, 2, 65)
-wind_force = 54.0
+push_speed = 0.9
 
 [node name="Island" parent="GustCrossing" unique_id=65553277 instance=ExtResource("4_grass")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -3, 83.2)
@@ -80,13 +80,13 @@ transform = Transform3D(2.4863048, 0, -0.2613212, 0, 2.5, 0, 0.2613212, 0, 2.486
 
 [node name="GustFromLeft2" parent="GustCrossing" unique_id=434409745 instance=ExtResource("7_wind")]
 transform = Transform3D(0, 0, -4, 0, 4, 0, 4, 0, 0, 3.6, 2, 96)
-wind_force = 44.0
+push_speed = 0.73
 
 [node name="Updraft" type="Node3D" parent="." unique_id=496047117]
 
 [node name="LiftColumn" parent="Updraft" unique_id=2146802011 instance=ExtResource("7_wind")]
 transform = Transform3D(5, 0, 0, 0, 0, 5, 0, -5, 0, 2.5, 1, 110)
-wind_force = 47.0
+lift_acceleration = 47.0
 
 [node name="CoinLedge" parent="Updraft" unique_id=1804702662 instance=ExtResource("8_ledge")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 4, 114)

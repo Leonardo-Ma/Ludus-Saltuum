@@ -41,7 +41,7 @@ skill_reference = ExtResource("3_dash")
 
 [node name="Headwind" parent="FirstGust" unique_id=835288507 instance=ExtResource("8_wind")]
 transform = Transform3D(-6, 0, 0, 0, 6, 0, 0, 0, -6, 0, 1.5, 24)
-wind_force = 58.0
+push_speed = 0.97
 max_wind_speed = 30.0
 
 [node name="GustIsland" parent="FirstGust" unique_id=2022579425 instance=ExtResource("6_grass")]
@@ -51,7 +51,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 32.2)
 
 [node name="CurveHeadwind" parent="CurveGust" unique_id=619633347 instance=ExtResource("8_wind")]
 transform = Transform3D(-3.8890872, 0, 3.8890872, 0, 5.5, 0, -3.8890872, 0, -3.8890872, -9, 1.5, 39.7)
-wind_force = 70.0
+push_speed = 1.17
 max_wind_speed = 30.0
 
 [node name="CurveIsland" parent="CurveGust" unique_id=527454488 instance=ExtResource("6_grass")]
@@ -67,7 +67,7 @@ transform = Transform3D(-2, 0, 0, 0, 2, 0, 0, 0, -2, -14, 1, 47.5)
 
 [node name="StrongHeadwind" parent="FinalGust" unique_id=524256749 instance=ExtResource("8_wind")]
 transform = Transform3D(0, 0, 6, 0, 6, 0, -6, 0, 0, -24.5, 1.7, 43.75)
-wind_force = 88.0
+push_speed = 1.47
 max_wind_speed = 30.0
 
 [node name="EndLanding" parent="." unique_id=157599275 instance=ExtResource("6_grass")]

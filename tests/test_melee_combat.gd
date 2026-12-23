@@ -82,6 +82,7 @@ func run_tests() -> void:
 	print("Melee combat test completed")
 
 
+#region Melee attacks and reactions
 func _test_rejection_and_interruption(player: PlayerEntity, animation: AnimationController) -> void:
 	var input: InputController = player.get_node(^"%InputController")
 	var melee: MeleeCombatController = player.get_node(^"%MeleeCombatController")
@@ -297,8 +298,10 @@ func _test_hit_reaction(player: PlayerEntity, animation: AnimationController, tr
 	weapons.equip_weapon(previous_weapon)
 	player.health.reset()
 	tree.callback_mode_process = process_mode_before
+#endregion
 
 
+#region Fireball
 func _test_fireball(player: PlayerEntity, movement: PlayerMovementComponent, animation: AnimationController, tree: AnimationTree) -> void:
 	var skills: SkillsController = player.get_node(^"%SkillsController")
 	skills.unlock(FIREBALL)
@@ -405,8 +408,10 @@ func _press_fireball() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	Input.action_release(FIREBALL.input_action)
+#endregion
 
 
+#region Breakable objects and projectile fixtures
 func _test_breakable_barrel(player: PlayerEntity, animation: AnimationController) -> void:
 	var input: InputController = player.get_node(^"%InputController")
 	var melee: MeleeCombatController = player.get_node(^"%MeleeCombatController")
@@ -556,6 +561,7 @@ func _hitbox_contains(hitbox: Hitbox, local_point: Vector3) -> bool:
 
 func _on_attack_sound(_sound: AudioStream, _bus: AudioManager.SoundBus, _position: Vector3) -> void:
 	_attack_sounds += 1
+#endregion
 
 
 #region Knockback motion
@@ -605,10 +611,10 @@ func _test_knockback_motion(player: PlayerEntity, movement: PlayerMovementCompon
 	player.health.clear_invulnerability()
 	player.hurtbox.area_entered.emit(contact)
 	assert(results.size() == 2 and results[-1].knockback_velocity == Vector3.LEFT * 8.0, "Second hit did not resolve independently in " + name)
-	movement.add_external_force(Vector3.FORWARD * 2.0)
+	movement.add_push_velocity(Vector3.FORWARD * 2.0)
 	await player.motion_resolved
 	assert(
-		is_equal_approx(player.velocity.x, -8.0) and is_equal_approx(player.velocity.z, -2.0),
+		absf(player.get_real_velocity().x + 8.0) < 0.01 and absf(player.get_real_velocity().z + 2.0) < 0.01,
 		"Latest hit or environmental force was lost in " + name,
 	)
 	for tick: int in 18:
@@ -704,6 +710,7 @@ func _test_knockback_tuning_and_combat_input(player: PlayerEntity, movement: Pla
 #endregion
 
 
+#region Projectile sources
 func _test_projectile_source(player: PlayerEntity, animation: AnimationController) -> Projectile:
 	var projectile_attack: ProjectileAttackComponent = player.get_node(^"%ProjectileAttackComponent")
 	var attack: ProjectileAttack = projectile_attack.projectile_attack
@@ -739,8 +746,10 @@ func _test_projectile_source(player: PlayerEntity, animation: AnimationControlle
 	player.health.reset()
 	animation.abort_action(AnimKeys.HIT)
 	return projectile
+#endregion
 
 
+#region Lifecycle
 func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> void:
 	var input: InputController = player.get_node(^"%InputController")
 	input.attack_pressed.emit()
@@ -786,8 +795,10 @@ func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> vo
 	_attack_component.reset_cooldown()
 	input.attack_pressed.emit()
 	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Dead input spent cooldown in " + name)
+#endregion
 
 
+#region Strafe input
 func _test_shift_strafe(tree: AnimationTree, movement: PlayerMovementComponent) -> void:
 	var blend_path: StringName = AnimParams.blend_position(AnimKeys.STANDING)
 	for key: Key in [KEY_A, KEY_D]:
@@ -818,3 +829,4 @@ func _send_key(key: Key, pressed: bool, shift: bool) -> void:
 	event.shift_pressed = shift
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
+#endregion

@@ -34,51 +34,51 @@ transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 0, 3
 
 [node name="Tornado2" parent="." unique_id=2120871406 instance=ExtResource("6_3puk4")]
 transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 0, -4, 29)
-wind_force = 65.0
+lift_acceleration = 65.0
 max_wind_speed = 50.0
 
 [node name="Tornado3" parent="." unique_id=1634756507 instance=ExtResource("6_3puk4")]
 transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 0, 6, 41)
-wind_force = 50.0
+lift_acceleration = 50.0
 max_wind_speed = 50.0
 
 [node name="Tornado4" parent="." unique_id=1120962134 instance=ExtResource("6_3puk4")]
 transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 10, 4, 41)
-wind_force = 50.0
+lift_acceleration = 50.0
 max_wind_speed = 50.0
 
 [node name="Tornado5" parent="." unique_id=310309312 instance=ExtResource("6_3puk4")]
 transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 23, 10, 41)
-wind_force = 50.0
+lift_acceleration = 50.0
 max_wind_speed = 50.0
 
 [node name="Tornado6" parent="." unique_id=2089164129 instance=ExtResource("6_3puk4")]
 transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 35, 14.617622, 54)
-wind_force = 50.0
+lift_acceleration = 50.0
 
 [node name="Tornado7" parent="." unique_id=1630357214 instance=ExtResource("6_3puk4")]
 transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 35, 5.6176224, 78)
-wind_force = 50.0
+lift_acceleration = 50.0
 
 [node name="Tornado8" parent="." unique_id=389070153 instance=ExtResource("6_3puk4")]
 transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 35, 8.617622, 93)
-wind_force = 50.0
+lift_acceleration = 50.0
 
 [node name="Tornado9" parent="." unique_id=1169837526 instance=ExtResource("6_3puk4")]
 transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 35, 16.617622, 106)
-wind_force = 50.0
+lift_acceleration = 50.0
 
 [node name="Tornado12" parent="." unique_id=153194629 instance=ExtResource("6_3puk4")]
 transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 40, 14.617622, 115)
-wind_force = 50.0
+lift_acceleration = 50.0
 
 [node name="Tornado10" parent="." unique_id=152103724 instance=ExtResource("6_3puk4")]
 transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 27, 10.617622, 119)
-wind_force = 15.0
+lift_acceleration = 15.0
 
 [node name="Tornado11" parent="." unique_id=1117888319 instance=ExtResource("6_3puk4")]
 transform = Transform3D(7, 0, 0, 0, -3.059797e-07, 7, 0, -7, -3.059797e-07, 14, 7.6176224, 133)
-wind_force = 15.0
+lift_acceleration = 15.0
 
 [node name="GrassPlatform2" parent="." unique_id=1874517955 instance=ExtResource("4_shvy7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 6, 21)

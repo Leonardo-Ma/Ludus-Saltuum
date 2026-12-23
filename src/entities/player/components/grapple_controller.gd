@@ -334,12 +334,12 @@ func _landing_goal(bar: GrappleBar) -> Vector3:
 
 #region Pull and landing
 # Supplies grapple velocity immediately before the player's single collision movement step
-func _on_motion_resolving(delta: float, external_force: Vector3) -> void:
-	if _phase != Phase.IDLE and not external_force.is_zero_approx():
+func _on_motion_resolving(delta: float, external_velocity: Vector3) -> void:
+	if _phase != Phase.IDLE and not external_velocity.is_zero_approx():
 		var owned_movement: bool = _phase == Phase.PULLING or _phase == Phase.LANDING
 		cancel()
 		if owned_movement:
-			_player.velocity = external_force
+			_player.velocity = external_velocity
 		return
 	if _phase != Phase.PULLING and _phase != Phase.LANDING:
 		return

@@ -18,6 +18,8 @@ const DEADZONE: float = 0.3 # gamepad joystick deadzone to prevent drift
 const CROUCH_SPEED_MULTIPLIER: float = 0.5
 
 @export var camera: CameraController
+## Time to stop from full speed without input. Below one physics step stops at once
+@export_range(0.001, 1.0, 0.001, "or_greater", "suffix:s") var stop_time: float = 0.016
 
 var coyote_timer: float = 0.0
 
@@ -50,7 +52,7 @@ func _move(delta: float) -> void:
 	var can_move: bool = allows_movement_input() and not _player.is_respawning
 	if can_move:
 		_crouch_logic()
-		movement_logic()
+		movement_logic(delta)
 	jump_air_logic(delta, can_move)
 
 
@@ -92,8 +94,8 @@ func disable_movement(duration: float) -> void:
 #endregion
 
 
-# TODO Possibly multiply by delta? This breaks any size change (shrink/gigantify) though
-func movement_logic() -> void:
+#region Horizontal locomotion
+func movement_logic(delta: float) -> void:
 	# Get raw input vector (works for keyboard and gamepad left stick)
 	var input_direction: Vector2 = Input.get_vector(
 		InputActions.MOVE_LEFT,
@@ -135,10 +137,15 @@ func movement_logic() -> void:
 		owner.velocity.z = direction.z * current_speed
 	else:
 		movement_direction_changed.emit(Vector2.ZERO, 0.0)
-		owner.velocity.x = move_toward(owner.velocity.x, 0.0, get_speed())
-		owner.velocity.z = move_toward(owner.velocity.z, 0.0, get_speed())
+		# Higher of both speeds, so speed changes never lengthen stop
+		var speed_loss: float = maxf(get_speed(), movement.speed) / stop_time * delta
+		var horizontal_velocity: Vector2 = Vector2(_player.velocity.x, _player.velocity.z).move_toward(Vector2.ZERO, speed_loss)
+		_player.velocity.x = horizontal_velocity.x
+		_player.velocity.z = horizontal_velocity.y
+#endregion
 
 
+#region Jumping and gravity
 func jump_air_logic(delta: float, can_move: bool) -> void:
 	var is_on_floor_now: bool = owner.is_on_floor()
 
@@ -178,8 +185,10 @@ func jump_air_logic(delta: float, can_move: bool) -> void:
 func jump(velocity_y: float) -> void:
 	owner.velocity.y = velocity_y
 	coyote_timer = 0.0
+#endregion
 
 
+#region Crouching
 ## Stands up, so crouch and its speed multiplier do not survive respawn, load or new game
 func reset_stance() -> void:
 	_set_crouching(false)
@@ -200,3 +209,4 @@ func _set_crouching(active: bool) -> void:
 		stats.remove_modifier_group(_crouch_modifier_handle)
 		_crouch_modifier_handle = 0
 	crouch_toggled.emit(active)
+#endregion

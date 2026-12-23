@@ -21,7 +21,12 @@ var gravity_multiplier: float = 1.0
 var fall_gravity_multiplier: float = 1.0
 
 var _disable_timer: float = 0.0
-var _external_force: Vector3 = Vector3.ZERO
+var _push_velocity: Vector3 = Vector3.ZERO
+## Push already inside body velocity for current step
+var _step_push_velocity: Vector3 = Vector3.ZERO
+var _accelerated_velocity: Vector3 = Vector3.ZERO
+var _drag_damping: float = 0.0
+var _drag_speed_limit: float = INF
 var _knockback_velocity: Vector3 = Vector3.ZERO
 
 @onready var _body: CharacterBody3D = owner
@@ -43,6 +48,7 @@ func _ready() -> void:
 	_child_ready()
 
 
+#region Movement stats
 func get_speed() -> float:
 	return stats.get_value(StatModifier.Stat.MOVE_SPEED)
 
@@ -54,14 +60,17 @@ func get_speed_scale() -> float:
 
 func get_jump_velocity() -> float:
 	return stats.get_value(StatModifier.Stat.JUMP_VELOCITY)
+#endregion
 
 
 ## Executed by entity's _physics_process
 func move(delta: float) -> void:
 	_update_disable_timer(delta)
+	_apply_drag(delta)
 	_move(delta)
 
 
+#region Movement locks
 func disable_movement(duration: float) -> void:
 	movement_enabled = false
 	_disable_timer = maxf(_disable_timer, duration)
@@ -73,11 +82,6 @@ func enable_movement() -> void:
 	_disable_timer = 0.0
 
 
-## Called by external systems (wind, hazards...) to add continuous push force this frame
-func add_external_force(force: Vector3) -> void:
-	_external_force += force
-
-
 func _update_disable_timer(delta: float) -> void:
 	if _disable_timer <= 0.0:
 		return
@@ -86,13 +90,85 @@ func _update_disable_timer(delta: float) -> void:
 
 	if _disable_timer <= 0.0:
 		movement_enabled = true
+#endregion
 
 
-## Returns and clears accumulated external force for this physics step
-func consume_external_force() -> Vector3:
-	var force: Vector3 = _external_force
-	_external_force = Vector3.ZERO
-	return force
+#region External motion
+## Called by external systems (wind, hazards...) every physics step to push body sideways [br]
+## Moves body at given horizontal speed on top of steering for one step and never builds up
+func add_push_velocity(push_velocity: Vector3) -> void:
+	push_velocity.y = 0.0
+	_push_velocity += push_velocity
+
+
+## Called by external systems (wind, hazards...) every physics step to accelerate body [br]
+## Builds up over time on vertical axis, steering replaces horizontal velocity
+func add_acceleration(acceleration: Vector3, delta: float) -> void:
+	_accelerated_velocity += acceleration * delta
+
+
+## Called by external systems (wind, water...) every physics step to slow body [br]
+## [param damping] is exponential decay rate per second, overlapping sources add it and share lowest speed limit
+func add_drag(damping: float, speed_limit: float) -> void:
+	_drag_damping += damping
+	_drag_speed_limit = minf(_drag_speed_limit, speed_limit)
+
+
+func _apply_drag(delta: float) -> void:
+	_body.velocity = (_body.velocity * exp(-_drag_damping * delta)).limit_length(_drag_speed_limit)
+	_drag_damping = 0.0
+	_drag_speed_limit = INF
+
+
+## Returns and clears velocity added by external systems for this physics step
+func consume_external_velocity() -> Vector3:
+	var external_velocity: Vector3 = _push_velocity + _accelerated_velocity
+	_step_push_velocity = _push_velocity
+	_push_velocity = Vector3.ZERO
+	_accelerated_velocity = Vector3.ZERO
+	return external_velocity
+
+
+## Drops motion queued by external systems while body did not simulate (dormancy, respawn...)
+func discard_external_motion() -> void:
+	_push_velocity = Vector3.ZERO
+	_accelerated_velocity = Vector3.ZERO
+	_drag_damping = 0.0
+	_drag_speed_limit = INF
+#endregion
+
+
+#region Collision movement
+## Moves body with this step's push, then leaves only its own velocity [br]
+## Own velocity meets contacts by itself, so push neither builds up nor takes momentum away
+func slide_body() -> void:
+	var own_velocity: Vector3 = _body.velocity - _step_push_velocity
+	_body.move_and_slide()
+	if _step_push_velocity.is_zero_approx():
+		return
+	own_velocity = _slide_along_walls(own_velocity)
+	_body.velocity.x = own_velocity.x
+	_body.velocity.z = own_velocity.z
+
+
+## Removes horizontal velocity heading into walls touched in this step
+func _slide_along_walls(horizontal_velocity: Vector3) -> Vector3:
+	if not _body.is_on_wall():
+		return horizontal_velocity
+
+	var floor_alignment: float = cos(_body.floor_max_angle)
+	for slide_index: int in _body.get_slide_collision_count():
+		var collision: KinematicCollision3D = _body.get_slide_collision(slide_index)
+		for contact_index: int in collision.get_collision_count():
+			var normal: Vector3 = collision.get_normal(contact_index)
+			if absf(normal.dot(_body.up_direction)) >= floor_alignment:
+				continue
+			normal.y = 0.0
+			normal = normal.normalized()
+			if horizontal_velocity.dot(normal) < 0.0:
+				horizontal_velocity = horizontal_velocity.slide(normal)
+	return horizontal_velocity
+#endregion
 
 
 #region Knockback
@@ -121,10 +197,10 @@ func clear_knockback() -> void:
 
 
 ## Replaces horizontal steering immediately before collision movement
-func apply_knockback_to_motion(external_force: Vector3) -> void:
+func apply_knockback_to_motion(external_velocity: Vector3) -> void:
 	if has_knockback():
-		_body.velocity.x = _knockback_velocity.x + external_force.x
-		_body.velocity.z = _knockback_velocity.z + external_force.z
+		_body.velocity.x = _knockback_velocity.x + external_velocity.x
+		_body.velocity.z = _knockback_velocity.z + external_velocity.z
 
 
 ## Uses this step's contacts to discard inward push before decaying remaining velocity
@@ -132,20 +208,7 @@ func finish_knockback_step(delta: float) -> void:
 	if not has_knockback():
 		return
 
-	var remaining_velocity: Vector3 = _knockback_velocity
-	if _body.is_on_wall():
-		var floor_alignment: float = cos(_body.floor_max_angle)
-		for slide_index: int in _body.get_slide_collision_count():
-			var collision: KinematicCollision3D = _body.get_slide_collision(slide_index)
-			for contact_index: int in collision.get_collision_count():
-				var normal: Vector3 = collision.get_normal(contact_index)
-				if absf(normal.dot(_body.up_direction)) >= floor_alignment:
-					continue
-				normal.y = 0.0
-				normal = normal.normalized()
-				if remaining_velocity.dot(normal) < 0.0:
-					remaining_velocity = remaining_velocity.slide(normal)
-
+	var remaining_velocity: Vector3 = _slide_along_walls(_knockback_velocity)
 	remaining_velocity = remaining_velocity.move_toward(Vector3.ZERO, movement.knockback_deceleration * delta)
 	if remaining_velocity.is_zero_approx():
 		clear_knockback()

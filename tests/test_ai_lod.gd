@@ -2,7 +2,7 @@ extends ProjectTest
 
 ## Verifies AI LOD rating: band hysteresis, observer gaps and world isolation, nearest of several observers, velocity lookahead,
 ## per world FULL budget with rank hysteresis, awake priority and pinned subjects, dormant freeze across consecutive cycles,
-## stun and death while dormant, contact catch-up of evasion expired while dormant, damage wake grace against stale ratings,
+## stun, death and external motion while dormant, contact catch-up of evasion expired while dormant, damage wake grace against stale ratings,
 ## real tick deltas, both NPC templates [br]
 ## Subjects live in own World3D so controlled bodies left by other suites never rate them, rating is called directly
 
@@ -77,6 +77,7 @@ func run_tests() -> void:
 	await _test_dormant_freeze_cycles()
 	_test_stun_while_dormant()
 	_test_death_while_dormant()
+	_test_external_motion_while_dormant()
 	await _test_expired_evasion_while_dormant()
 	_test_damage_wake_grace()
 	_test_monster_template()
@@ -304,6 +305,20 @@ func _test_death_while_dormant() -> void:
 	assert(_is_frozen(_enemy) and _enemy.is_physics_processing(), "Revive skipped rating or lost physics flag in " + name)
 	_evaluate_at(_config.full_radius - EDGE_MARGIN)
 	assert(_enemy.can_process() and _enemy.goap_agent.is_processing(), "Revived enemy stayed idle after wake in " + name)
+
+
+## Wind keeps blowing on frozen body, its motion must not pile up and launch enemy on wake
+func _test_external_motion_while_dormant() -> void:
+	var movement: NPCMovementController = _enemy.npc_movement_controller
+	for cycle: int in CYCLES:
+		_evaluate_at(_config.dormant_radius + EDGE_MARGIN)
+		for step: int in TICK_STEPS:
+			movement.add_push_velocity(Vector3.RIGHT)
+			movement.add_acceleration(Vector3.UP, TICK_STEP)
+			movement.add_drag(1.0, 1.0)
+		_evaluate_at(_config.full_radius - EDGE_MARGIN)
+		assert(movement._drag_damping == 0.0 and movement._drag_speed_limit == INF, "Wake %d kept drag from dormancy in %s" % [cycle, name])
+		assert(movement.consume_external_velocity().is_zero_approx(), "Wake %d launched enemy with wind from dormancy in %s" % [cycle, name])
 
 
 ## Frozen StatusManager misses expiry, contact must wake and catch up before evasion is read

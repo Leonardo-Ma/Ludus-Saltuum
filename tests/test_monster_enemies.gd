@@ -369,7 +369,7 @@ func _test_hover_knockback_on_slopes() -> void:
 		monster.velocity = Vector3.DOWN * side * 30.0
 		movement.apply_knockback(Vector3.RIGHT * side * 8.0)
 		movement.apply_knockback_to_motion(Vector3.ZERO)
-		monster.move_and_slide()
+		movement.slide_body()
 		assert(monster.is_on_wall() and monster.get_wall_normal().dot(normal) > 0.99, "Hover did not contact the sloped surface in " + name)
 		movement.finish_knockback_step(delta)
 		movement.apply_knockback_to_motion(Vector3.ZERO)

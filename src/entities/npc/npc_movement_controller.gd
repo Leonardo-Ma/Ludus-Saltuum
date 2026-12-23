@@ -51,6 +51,7 @@ func _child_ready() -> void:
 	stats.stat_changed.connect(_on_stat_changed)
 
 
+#region Locomotion
 func _move(_delta: float) -> void:
 	if has_knockback():
 		_route_needs_refresh = _has_route
@@ -84,7 +85,7 @@ func _move(_delta: float) -> void:
 	movement_direction_changed.emit(Vector2(0, 1) * speed_factor, speed_factor)
 
 
-## Share of get_speed() body really moved at in last step, lowered by avoidance and collisions
+## Share of get_speed() body really moved at in last step, lowered by avoidance and collisions, external push excluded
 func _get_speed_factor() -> float:
 	var speed: float = get_speed()
 	if is_zero_approx(speed):
@@ -109,8 +110,10 @@ func get_vertical_velocity(delta: float) -> float:
 	if not _character_owner.is_on_floor():
 		vertical_velocity += _character_owner.get_gravity().y * gravity_multiplier * delta
 	return vertical_velocity
+#endregion
 
 
+#region Route requests and status
 ## Replans around an obstacle reported by the body after sliding
 func handle_route_obstruction() -> void:
 	if _has_route:
@@ -194,8 +197,10 @@ func can_reach(target: Vector3) -> bool:
 		return false
 
 	return _is_path_clear(origin, target) or _find_detour(target).is_finite()
+#endregion
 
 
+#region Facing
 ## Yaw target applied every physics frame while no route moves body, cleared by stop(), clear_facing() and new routes [br]
 ## Keeps turning smooth when GOAP ticks at reduced rate
 func face_toward(target: Vector3) -> void:
@@ -213,8 +218,10 @@ func get_facing_direction() -> Vector3:
 	if not _desired_direction.is_zero_approx() or not _facing_target.is_finite():
 		return _desired_direction
 	return _facing_target - _character_owner.global_position
+#endregion
 
 
+#region Route planning and clearance
 func stop() -> void:
 	_facing_target = Vector3.INF
 	_requires_body_clearance = false
@@ -339,8 +346,10 @@ func is_route_obstructed_by(normal: Vector3, character: bool = false) -> bool:
 		return false
 	var wall_normal: Vector3 = Vector3(normal.x, 0.0, normal.z)
 	return not wall_normal.is_zero_approx() and _desired_direction.dot(wall_normal.normalized()) <= HEAD_ON_DOT
+#endregion
 
 
+#region Navigation updates
 func _stop_velocity() -> void:
 	var had_movement: bool = not _desired_direction.is_zero_approx() or not _safe_horizontal_velocity.is_zero_approx()
 	_desired_direction = Vector3.ZERO
@@ -389,3 +398,4 @@ func _is_on_navigation_mesh() -> bool:
 	var vertical_distance: float = absf(_character_owner.global_position.y - closest_point.y)
 
 	return horizontal_distance < 10.0 and vertical_distance < 10.0
+#endregion

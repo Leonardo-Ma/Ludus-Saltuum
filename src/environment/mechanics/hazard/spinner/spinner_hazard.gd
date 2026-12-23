@@ -34,4 +34,4 @@ func _physics_process(_delta: float) -> void:
 			var across_arm: float = 1.0 if offset.dot(side_axis) >= 0.0 else -1.0
 			var direction: Vector3 = push_area.global_basis * (side_axis * across_arm + arm_axis * along_arm * 0.35)
 			direction.y = 0.0
-			movement.add_external_force(direction.normalized() * push_speed)
+			movement.add_push_velocity(direction.normalized() * push_speed)
