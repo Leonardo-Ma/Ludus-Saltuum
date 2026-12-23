@@ -41,8 +41,8 @@ func _on_joy_connection_changed(device_id: int, connected: bool) -> void:
 		_pending_device_id = _active_device_id if _active_device_id != device_id else _KEYBOARD_MOUSE_ID
 	if _active_device_id == device_id:
 		_set_active_device(_pending_device_id)
+		ApplicationStateManager.request_pause_if_playing()
 
-	ApplicationStateManager.request_pause_if_playing()
 	push_warning("Gamepad %d disconnected" % device_id)
 
 

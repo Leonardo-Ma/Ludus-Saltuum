@@ -15,6 +15,7 @@ func run_tests() -> void:
 	)
 	var keyboard_was_navigating: bool = InputDeviceManager._keyboard_navigating
 	await _test_detection()
+	await _test_disconnect_pause()
 	InputDeviceManager._keyboard_navigating = keyboard_was_navigating
 	_test_mouse_input_dispatch()
 	print("Input device detection test completed")
@@ -95,6 +96,23 @@ func _test_detection() -> void:
 	Input.joy_connection_changed.emit(OTHER_JOYPAD, false)
 	await get_tree().process_frame
 	assert(InputDeviceManager.active_device == InputDeviceManager.Device.KEYBOARD_MOUSE, "Queued detection restored disconnected device in " + name)
+
+
+func _test_disconnect_pause() -> void:
+	var was_paused: bool = get_tree().paused
+	ApplicationStateManager.request_play_from_save()
+	Input.joy_connection_changed.emit(TEST_JOYPAD, true)
+	Input.joy_connection_changed.emit(OTHER_JOYPAD, true)
+	Input.joy_connection_changed.emit(OTHER_JOYPAD, false)
+	assert(ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING), "Unused gamepad paused keyboard play in " + name)
+
+	_press_gamepad_button(TEST_JOYPAD)
+	await get_tree().process_frame
+	Input.joy_connection_changed.emit(TEST_JOYPAD, false)
+	assert(ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PAUSED), "Losing active gamepad did not pause in " + name)
+	ApplicationStateManager.request_main_menu()
+	if not was_paused:
+		release_main_menu_pause()
 
 
 func _send_key(pressed: bool, echo: bool = false) -> void:
