@@ -95,7 +95,6 @@ func _respawn_collectible() -> void:
 	float_tween.pause()
 	rot_tween.pause()
 	_respawn_tween = create_tween()
-	_respawn_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_respawn_tween.tween_interval(respawn_delay)
 	_respawn_tween.tween_callback(set_collected_state.bind(false))
 #endregion

@@ -56,7 +56,8 @@ func spawn_ghost_trail(duration: float = 0.5, color: Color = Color(0.8, 1.0, 1.5
 	for m: MeshInstance3D in all_meshes:
 		m.material_override = override_mat
 
-	var tween: Tween = create_tween()
+	# Bound to ghost, which outlives entity freed mid-fade
+	var tween: Tween = ghost.create_tween()
 	tween.tween_property(override_mat, "albedo_color:a", 0.0, duration).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(ghost.queue_free)
 
