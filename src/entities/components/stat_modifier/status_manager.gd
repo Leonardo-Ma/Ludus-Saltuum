@@ -190,6 +190,13 @@ func _has_any_tag(active: ActiveStatusEffect, tags: Array[StatusEffect.Tag]) -> 
 
 
 #region Timing
+## Disabled ancestor (AI LOD dormancy, inactive chunk...) stops physics step, catching up at once
+## keeps readers resuming in same frame (contact resolution...) from seeing statuses expired meanwhile
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_ENABLED:
+		update_timers(GameplayClock.now())
+
+
 func _physics_process(_delta: float) -> void:
 	update_timers(GameplayClock.now())
 

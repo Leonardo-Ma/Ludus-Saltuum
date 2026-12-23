@@ -9,6 +9,8 @@ extends Area3D
 signal hit_resolved(result: HitResult)
 ## Emitted after eligible contact resolution, with entity responsible for hit
 signal hit_received(hit_source: Node3D)
+## Emitted before resolving accepted contact, so frozen recipient can bring its state up to date (AI LOD wake...)
+signal contact_resolving
 
 enum DefensePhase {
 	AVOIDANCE = 0, ## Terminal contact avoidance before health eligibility
@@ -72,6 +74,7 @@ func _on_area_entered(area: Area3D) -> void:
 	if delivery and not delivery.accepts_target(defender):
 		return
 
+	contact_resolving.emit()
 	var result: HitResult = _resolve_contact(attack, hit_source, hitbox.get_contact_position(), defender.global_position)
 
 	if delivery:

@@ -292,6 +292,8 @@ func _setup_ai_lod() -> void:
 	for collision_object: CollisionObject3D in collision_objects:
 		collision_object.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 
+	# Contacts wake before resolution, so defense reads statuses caught up instead of expired ones frozen while dormant (evasion...)
+	hurtbox.contact_resolving.connect(ai_lod.wake)
 	# Any resolved hit wakes (blocked, parried, direct damage...), not only health loss
 	hurtbox.hit_resolved.connect(ai_lod.wake.unbind(1))
 	# Target in sight keeps combat ahead in FULL budget

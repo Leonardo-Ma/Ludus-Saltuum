@@ -2,7 +2,8 @@ extends ProjectTest
 
 ## Verifies AI LOD rating: band hysteresis, observer gaps and world isolation, nearest of several observers, velocity lookahead,
 ## per world FULL budget with rank hysteresis, awake priority and pinned subjects, dormant freeze across consecutive cycles,
-## stun and death while dormant, damage wake grace against stale ratings, real tick deltas, both NPC templates [br]
+## stun and death while dormant, contact catch-up of evasion expired while dormant, damage wake grace against stale ratings,
+## real tick deltas, both NPC templates [br]
 ## Subjects live in own World3D so controlled bodies left by other suites never rate them, rating is called directly
 
 const ENEMY: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
@@ -21,6 +22,9 @@ const BUDGET_SPACING: float = 0.1
 const TICK_INTERVAL: float = 0.2
 const TICK_STEP: float = 0.15
 const TICK_STEPS: int = 20
+const EVASION_WINDOW: float = 0.05
+## Physics frames allowed for GameplayClock to pass evasion window
+const EXPIRY_FRAMES: int = 30
 
 var _viewport: SubViewport
 var _observer: CharacterBody3D
@@ -73,6 +77,7 @@ func run_tests() -> void:
 	await _test_dormant_freeze_cycles()
 	_test_stun_while_dormant()
 	_test_death_while_dormant()
+	await _test_expired_evasion_while_dormant()
 	_test_damage_wake_grace()
 	_test_monster_template()
 	_test_tick_deltas_stay_real()
@@ -299,6 +304,42 @@ func _test_death_while_dormant() -> void:
 	assert(_is_frozen(_enemy) and _enemy.is_physics_processing(), "Revive skipped rating or lost physics flag in " + name)
 	_evaluate_at(_config.full_radius - EDGE_MARGIN)
 	assert(_enemy.can_process() and _enemy.goap_agent.is_processing(), "Revived enemy stayed idle after wake in " + name)
+
+
+## Frozen StatusManager misses expiry, contact must wake and catch up before evasion is read
+func _test_expired_evasion_while_dormant() -> void:
+	var evasion_effect: StatusEffect = StatusEffect.new()
+	var tags: Array[StatusEffect.Tag] = [StatusEffect.Tag.EVADING]
+	evasion_effect.id = &"test_lod_evasion"
+	evasion_effect.default_duration = EVASION_WINDOW
+	evasion_effect.tags = tags
+
+	_evaluate_at(_config.full_radius - EDGE_MARGIN)
+	var evasion: ActiveStatusEffect = _enemy.status_manager.apply_status(StatusSpec.new(evasion_effect))
+	_evaluate_at(_config.dormant_radius + EDGE_MARGIN)
+	assert(_is_frozen(_enemy), "Enemy did not freeze before evasion expiry in " + name)
+	for frame: int in range(EXPIRY_FRAMES):
+		if GameplayClock.now() >= evasion.end_time:
+			break
+		await get_tree().physics_frame
+	assert(GameplayClock.now() >= evasion.end_time and evasion.is_active, "Precondition: frozen enemy expired evasion by itself in " + name)
+
+	var attacker: Node3D = Node3D.new()
+	_viewport.add_child(attacker)
+	attacker.global_position = _lod.get_tracked_position() + Vector3.RIGHT
+	var contact: Hitbox = create_contact_probe(attacker)
+	var attack: Attack = Attack.new()
+	attack.damage = 1
+	contact.attack = attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
+	var results: Array[HitResult] = []
+	_enemy.hurtbox.hit_resolved.connect(results.append, CONNECT_ONE_SHOT)
+	_enemy.hurtbox.area_entered.emit(contact)
+	contact.owner.free()
+	attacker.free()
+
+	assert(not evasion.is_active and not _is_frozen(_enemy), "Contact did not wake and expire evasion first in " + name)
+	assert(results.size() == 1 and results[0].outcome != HitResult.Outcome.EVADE, "Expired evasion avoided contact on dormant enemy in " + name)
+	_enemy.health.reset()
 
 
 ## Repeated hits from beyond dormant radius must not refreeze enemy every pass
