@@ -100,7 +100,10 @@ func _set_source(source: Node3D) -> void:
 	source.tree_exiting.connect(_on_source_exiting, CONNECT_ONE_SHOT)
 
 
+## Evaded contact keeps flight and attack, overlap does not re-enter so projectile passes through
 func _on_contact_resolved(defender: Node3D, result: HitResult) -> void:
+	if result and result.outcome == HitResult.Outcome.EVADE:
+		return
 	var delivered_attack: Attack = _hitbox.attack
 	set_physics_process(false)
 	_hitbox.attack = null

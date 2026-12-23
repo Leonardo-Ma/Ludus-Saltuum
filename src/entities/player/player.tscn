@@ -48,6 +48,7 @@
 [ext_resource type="Resource" uid="uid://fcuvxgh84u61" path="res://src/entities/cosmetics/cosmetic_catalogs.tres" id="43_l2t0n"]
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
 [ext_resource type="Resource" uid="uid://bgdv4xkrfy3vg" path="res://src/entities/equipment/weapons/stone_sword.tres" id="default_weapon"]
+[ext_resource type="Script" uid="uid://hybe6jg03frl" path="res://src/entities/components/combat/evasion_controller.gd" id="evasion_controller"]
 [ext_resource type="Resource" uid="uid://ehw4urrr1taf" path="res://src/entities/vfx/impact/flesh_impact_profile.tres" id="flesh_impact_profile"]
 [ext_resource type="Script" uid="uid://btss26xd4y3mu" path="res://src/entities/player/components/grapple_controller.gd" id="grapple_controller"]
 [ext_resource type="PackedScene" uid="uid://dfkon8k7mqpyt" path="res://src/entities/player/visual/grapple_visual.tscn" id="grapple_visual"]
@@ -745,6 +746,10 @@ block_attack_shape = NodePath("../../Hitbox/BlockAttackShape")
 [node name="CombatNoiseEmitter" type="Node" parent="Combat" unique_id=531096998]
 unique_name_in_owner = true
 script = ExtResource("combat_noise_emitter")
+
+[node name="EvasionController" type="Node" parent="Combat" unique_id=1094101549]
+unique_name_in_owner = true
+script = ExtResource("evasion_controller")
 
 [node name="Presentation" type="Node" parent="." unique_id=1598503833]
 

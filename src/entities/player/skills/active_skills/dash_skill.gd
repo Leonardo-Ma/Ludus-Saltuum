@@ -2,9 +2,11 @@
 class_name PlayerDashSkill
 extends BaseSkill
 
-## Unified dash skill for both ground and air movement
+## Unified dash skill for both ground and air movement [br]
+## Grants evasion window from dash start, ended with dash on completion, knockback, control loss or replacement
 
 const DASH_SOUND: AudioStream = preload("uid://vo301kuo1mby") # whoosh_2.wav
+const EVASION_STATUS: StatusEffect = preload("uid://xxjtxnm1dcr8") # dash_evasion.tres
 const DASH_NOISE_LOUDNESS: float = 1.0
 
 var dash_velocity_multiplier: float = 5.0
@@ -12,6 +14,8 @@ var dash_duration: float = 0.4
 var dash_cooldown: float = 2.0
 
 var _dash_direction: Vector3 = Vector3.ZERO
+## Set only while dashing, may already be expired when window is shorter than dash
+var _evasion: ActiveStatusEffect
 
 ## Created on ready, instances freed outside tree would orphan it
 @onready var _cooldown: Cooldown = Cooldown.new(&"DashCooldown")
@@ -78,6 +82,14 @@ func _start_dash() -> void:
 	if _dash_timer.is_stopped():
 		return
 
+	var evasion_spec: StatusSpec = StatusSpec.new(EVASION_STATUS)
+	evasion_spec.source_id = get_instance_id()
+	var evasion: ActiveStatusEffect = skills_controller.entity.status_manager.apply_status(evasion_spec)
+	if _dash_timer.is_stopped():
+		skills_controller.entity.status_manager.remove_status(evasion)
+		return
+	_evasion = evasion
+
 	AudioManager.play_sound(DASH_SOUND, AudioManager.SoundBus.SFX, skills_controller.entity.global_position)
 	PerceptionEvents.emit_noise(skills_controller.entity.global_position, DASH_NOISE_LOUDNESS, skills_controller.entity)
 	skills_controller.spawn_ghost_trail(0.4)
@@ -85,7 +97,7 @@ func _start_dash() -> void:
 
 
 #region Termination
-## Ends active dash at once
+## Ends active dash and its evasion at once
 func cancel() -> void:
 	if _dash_timer.is_stopped():
 		skills_controller.movement_controller.release_traversal(self)
@@ -97,6 +109,10 @@ func cancel() -> void:
 ## Leaves movement lock to its owner, death keeps its own lock
 func _end_dash() -> void:
 	skills_controller.movement_controller.release_traversal(self)
+	var evasion: ActiveStatusEffect = _evasion
+	_evasion = null
+	if evasion:
+		skills_controller.entity.status_manager.remove_status(evasion)
 
 
 ## Death, respawn, vehicle and menus all disable skill input

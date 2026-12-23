@@ -37,6 +37,8 @@ func _on_hit_resolved(result: HitResult) -> void:
 			sound = block_sound
 		HitResult.Outcome.PERFECT_BLOCK, HitResult.Outcome.PROJECTILE_DEFLECT:
 			sound = PERFECT_BLOCK_SOUND
+		HitResult.Outcome.EVADE:
+			return
 	AudioManager.play_sound(sound, AudioManager.SoundBus.SFX, _entity.global_position)
 
 

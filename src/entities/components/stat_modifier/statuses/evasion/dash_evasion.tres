@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="StatusEffect" format=3 uid="uid://xxjtxnm1dcr8"]
+
+[ext_resource type="Script" uid="uid://4kg3gj68gqnt" path="res://src/entities/components/stat_modifier/status_effect.gd" id="1_status"]
+[ext_resource type="Script" uid="uid://j3xl7nf8ey5s" path="res://src/entities/components/stat_modifier/status_cue.gd" id="2_cue"]
+[ext_resource type="Script" uid="uid://bgte87j0mb2qf" path="res://src/entities/components/stats/stat_modifier.gd" id="2_qd7yx"]
+
+[sub_resource type="Resource" id="Resource_cue"]
+script = ExtResource("2_cue")
+trail_color = Color(1, 1, 1, 0.9)
+trail_lifetime = 0.1
+trail_hide_on_end = true
+
+[resource]
+script = ExtResource("1_status")
+id = &"dash_evasion"
+default_duration = 0.25
+stacking_scope = 1
+tags = Array[int]([2])
+cue = SubResource("Resource_cue")
+metadata/_custom_type_script = "uid://4kg3gj68gqnt"

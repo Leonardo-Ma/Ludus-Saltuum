@@ -1,7 +1,7 @@
 class_name HitContext
 extends RefCounted
 
-## Carries eligible contact through defense without modifying attack resource
+## Carries accepted contact through defense without modifying attack resource
 
 var attack: Attack
 var damage: int

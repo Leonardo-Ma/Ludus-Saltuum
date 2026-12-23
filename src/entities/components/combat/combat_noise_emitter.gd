@@ -28,7 +28,10 @@ func _on_attack_started() -> void:
 	PerceptionEvents.emit_noise(_entity.global_position, attack_loudness, _entity)
 
 
+## Evaded strikes make no impact, evading skill emits its own noise
 func _on_hit_resolved(result: HitResult) -> void:
+	if result.outcome == HitResult.Outcome.EVADE:
+		return
 	PerceptionEvents.emit_noise(_entity.global_position, _get_hit_loudness(result.outcome), _entity)
 
 

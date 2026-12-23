@@ -51,14 +51,16 @@ func _apply_startup_status(status: StatusEffect, innate: bool) -> void:
 
 
 #region Application
-## Starts status or reapplies it following stack mode of active instance
-func apply_status(spec: StatusSpec) -> void:
+## Starts status or reapplies it following stack mode of active instance, returns that instance [br]
+## Returned instance may already be inactive if an observer or hook removed it
+func apply_status(spec: StatusSpec) -> ActiveStatusEffect:
 	_begin_mutation()
-	_apply(spec, false)
+	var active: ActiveStatusEffect = _apply(spec, false)
 	_end_mutation()
+	return active
 
 
-func _apply(spec: StatusSpec, innate: bool) -> void:
+func _apply(spec: StatusSpec, innate: bool) -> ActiveStatusEffect:
 	_assert_valid_spec(spec)
 	var now: float = GameplayClock.now()
 	var existing: ActiveStatusEffect = _find_stackable(spec)
@@ -68,7 +70,7 @@ func _apply(spec: StatusSpec, innate: bool) -> void:
 		existing = _find_stackable(spec)
 	if existing != null:
 		_reapply(existing, spec, now)
-		return
+		return existing
 
 	var active: ActiveStatusEffect = ActiveStatusEffect.new(_next_handle, spec, now, innate)
 	_next_handle += 1
@@ -80,6 +82,7 @@ func _apply(spec: StatusSpec, innate: bool) -> void:
 	# Observer may have removed it, on_apply after on_remove would never be undone
 	if active.is_active:
 		active.effect.on_apply(active, self)
+	return active
 
 
 func _reapply(active: ActiveStatusEffect, spec: StatusSpec, now: float) -> void:

@@ -6,8 +6,8 @@ extends RefCounted
 var effect: StatusEffect
 var duration_policy: StatusEffect.DurationPolicy
 var duration: float
-## Instance ID of instigator, 0 for world sources (pickups, hazards...) [br]
-## Process-local, replace with network entity ID when multiplayer exists
+## Instance ID of instigator or owning action, 0 for world sources (pickups, hazards...) [br]
+## Process-local, replace with network source identity when multiplayer exists
 var source_id: int = 0
 
 

@@ -40,6 +40,7 @@ enum RemovalReason {
 enum Tag {
 	SIZE = 0, ## Changes body size (gigantify and shrink...)
 	STUN = 1, ## Entity cannot attack or defend or move by itself
+	EVADING = 2, ## Delivered attacks pass through without contact effects (dash i-frames...)
 }
 
 ## Smallest non-zero tick interval, prevents tick floods per physics step

@@ -44,11 +44,17 @@ func _test_hit_outcome_noise(enemy: HumanoidEnemy, emitter: CombatNoiseEmitter) 
 		HitResult.Outcome.PERFECT_BLOCK: emitter.deflect_loudness,
 		HitResult.Outcome.PROJECTILE_DEFLECT: emitter.deflect_loudness,
 	}
-	assert(expected_loudness.size() == HitResult.Outcome.size(), "Hit outcome without loudness tier in " + name)
+	# Evading skill emits its own noise, evaded strike made no impact
+	var silent_outcomes: Array[HitResult.Outcome] = [HitResult.Outcome.EVADE]
+	assert(expected_loudness.size() + silent_outcomes.size() == HitResult.Outcome.size(), "Hit outcome without loudness tier in " + name)
 	for outcome: HitResult.Outcome in expected_loudness:
 		_clear_noises()
 		enemy.hurtbox.hit_resolved.emit(HitResult.new(Attack.new(), outcome, 0))
 		_assert_single_noise(enemy, expected_loudness[outcome], str(HitResult.Outcome.find_key(outcome)))
+	for outcome: HitResult.Outcome in silent_outcomes:
+		_clear_noises()
+		enemy.hurtbox.hit_resolved.emit(HitResult.new(Attack.new(), outcome, 0))
+		assert(_loudness_values.is_empty(), str(HitResult.Outcome.find_key(outcome)) + " emitted hit noise in " + name)
 
 
 func _assert_single_noise(entity: Node3D, loudness: float, label: String) -> void:

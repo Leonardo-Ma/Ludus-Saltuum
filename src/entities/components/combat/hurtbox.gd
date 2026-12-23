@@ -4,14 +4,20 @@ extends Area3D
 ## Detects overlaps on attack contact layer
 ## Resolves incoming contacts and publishes combat results for this recipient
 
-## Reports applied health loss or a defensive outcome after resolution
+## Reports applied health loss, a defensive outcome or an evaded contact after resolution
 ## Emitted after any chip damage from the block has been applied
 signal hit_resolved(result: HitResult)
 ## Emitted after eligible contact resolution, with entity responsible for hit
 signal hit_received(hit_source: Node3D)
 
+enum DefensePhase {
+	AVOIDANCE = 0, ## Terminal contact avoidance before health eligibility
+	MITIGATION = 1, ## Defense of damage eligible contacts
+}
+
 @export var health: HealthComponent
 
+var _avoidance_resolvers: Array[Callable] = []
 var _defense_resolvers: Array[Callable] = []
 
 
@@ -24,15 +30,27 @@ func _ready() -> void:
 
 
 #region Defense Resolvers
-## Registers resolver for eligible contacts before damage. Runs in registration order until damage is avoided
-func add_defense_resolver(resolver: Callable) -> void:
-	if resolver.is_valid() and not _defense_resolvers.has(resolver):
-		_defense_resolvers.append(resolver)
+## Registers resolver before damage. Runs in phase and registration order until damage is avoided
+func add_defense_resolver(resolver: Callable, phase: DefensePhase = DefensePhase.MITIGATION) -> void:
+	var resolvers: Array[Callable] = _avoidance_resolvers if phase == DefensePhase.AVOIDANCE else _defense_resolvers
+	if resolver.is_valid() and not resolvers.has(resolver):
+		resolvers.append(resolver)
 
 
 ## Removes resolver from subsequent contacts
 func remove_defense_resolver(resolver: Callable) -> void:
+	_avoidance_resolvers.erase(resolver)
 	_defense_resolvers.erase(resolver)
+
+
+func _run_resolvers(resolvers: Array[Callable], context: HitContext) -> void:
+	for resolver: Callable in resolvers.duplicate():
+		if resolver.is_valid():
+			resolver.call(context)
+			if not context.applies_damage:
+				break
+		else:
+			resolvers.erase(resolver)
 #endregion
 
 
@@ -54,9 +72,7 @@ func _on_area_entered(area: Area3D) -> void:
 	if delivery and not delivery.accepts_target(defender):
 		return
 
-	var result: HitResult
-	if health.can_take_damage(attack):
-		result = _resolve_contact(attack, hit_source, hitbox.get_contact_position(), defender.global_position)
+	var result: HitResult = _resolve_contact(attack, hit_source, hitbox.get_contact_position(), defender.global_position)
 
 	if delivery:
 		delivery.contact_resolved.emit(defender, result)
@@ -66,14 +82,14 @@ func _on_area_entered(area: Area3D) -> void:
 
 
 func _resolve_contact(attack: Attack, hit_source: Node3D, contact_position: Vector3, target_position: Vector3) -> HitResult:
+	if health.current_health <= 0:
+		return null
 	var context: HitContext = HitContext.new(attack)
-	for resolver: Callable in _defense_resolvers.duplicate():
-		if resolver.is_valid():
-			resolver.call(context)
-			if not context.applies_damage:
-				break
-		else:
-			_defense_resolvers.erase(resolver)
+	_run_resolvers(_avoidance_resolvers, context)
+	if context.applies_damage:
+		if not health.can_take_damage(attack):
+			return null
+		_run_resolvers(_defense_resolvers, context)
 
 	var health_lost: int = 0
 	if context.applies_damage:

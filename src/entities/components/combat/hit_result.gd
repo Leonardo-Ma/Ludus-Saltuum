@@ -3,6 +3,7 @@ extends RefCounted
 
 ## Outcome and health lost after applying a strike
 
+## Stored as int in resources (ImpactEffectProfile...), never renumber or reuse retired values
 enum Outcome {
 	HIT = 0,
 	BLOCK = 1,
@@ -10,6 +11,8 @@ enum Outcome {
 	PERFECT_BLOCK = 2,
 	## Sends projectile back without parrying anyone
 	PROJECTILE_DEFLECT = 4,
+	## Contact passed through evading target, no damage or effects
+	EVADE = 5,
 }
 
 var attack: Attack

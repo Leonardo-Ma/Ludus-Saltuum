@@ -23,6 +23,7 @@
 [ext_resource type="Script" uid="uid://b5yuib73hsr08" path="res://src/entities/components/ai_lod_component.gd" id="ai_lod_component"]
 [ext_resource type="Resource" uid="uid://c54ji023nyxhk" path="res://src/systems/ai_lod/default_ai_lod_config.tres" id="ai_lod_config"]
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
+[ext_resource type="Script" uid="uid://hybe6jg03frl" path="res://src/entities/components/combat/evasion_controller.gd" id="evasion_controller"]
 [ext_resource type="Resource" uid="uid://ehw4urrr1taf" path="res://src/entities/vfx/impact/flesh_impact_profile.tres" id="flesh_impact_profile"]
 [ext_resource type="Script" uid="uid://t70y4lda3ox8" path="res://src/entities/components/impact_effect_emitter.gd" id="impact_effect_emitter"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
@@ -158,6 +159,10 @@ ground_shape = NodePath("../../Hitbox/CollisionShape3D")
 [node name="StunController" type="Node" parent="Controllers" unique_id=618647504]
 unique_name_in_owner = true
 script = ExtResource("stun_controller")
+
+[node name="EvasionController" type="Node" parent="Controllers" unique_id=231129800]
+unique_name_in_owner = true
+script = ExtResource("evasion_controller")
 
 [node name="VFXController" type="Node" parent="Controllers" unique_id=1843127501 node_paths=PackedStringArray("status_manager", "overhead_anchor")]
 unique_name_in_owner = true
