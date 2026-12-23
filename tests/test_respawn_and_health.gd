@@ -8,6 +8,7 @@ const BOUNDARY_SCENE: PackedScene = preload("uid://cf5ku6le2d84s") # floor_level
 const SHRINK: StatusEffect = preload("uid://b86rvjt6lasya") # shrink.tres
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const ENEMY_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
+const MONSTER_SCENE: PackedScene = preload("uid://pw00l1dbonu4") # monster_template.tscn
 const BARBARIAN_DEFINITION: HumanoidEnemyDefinition = preload("uid://kve6fdd5jbes") # barbarian_definition.tres
 const MAGE_DEFINITION: HumanoidEnemyDefinition = preload("uid://bs2nf1swis8cm") # skeleton_mage_definition.tres
 const FALL_DAMAGE: int = 10
@@ -17,6 +18,7 @@ var _death_count: int = 0
 
 func run_tests() -> void:
 	await _test_health()
+	_test_hit_recovery_wiring()
 	await _test_enemy_healthbars()
 
 	MusicController.set_direction_enabled(false)
@@ -65,25 +67,35 @@ func run_tests() -> void:
 
 
 func _test_health() -> void:
+	var status_manager: StatusManager = StatusManager.new()
+	add_child(status_manager)
 	var component: HealthComponent = HealthComponent.new()
 	component.health = Health.new()
 	component.health.max_health = 20
-	component.health.invulnerability_duration = 0.15
 	component.health.regen_delay = 0.2
 	component.health.regen_tick_rate = 0.15
 	component.health.health_regen = 20.0
+	component.status_manager = status_manager
+	component.hit_recovery_status = _create_invulnerability(&"test_hit_recovery", 0.15)
 	add_child(component)
 	component.died.connect(_on_died)
+	var grace: StatusEffect = _create_invulnerability(&"test_grace", 1.0)
 
-	component.enable_invulnerability(0.1)
-	component.enable_invulnerability(1.0)
+	status_manager.apply_status(StatusSpec.new(grace))
+	var piercing: Attack = Attack.new()
+	piercing.damage = 1
+	piercing.pierces_invulnerability = true
+	component.take_damage(piercing)
 	await _wait(0.18)
-	assert(component.invulnerable, "Shorter timer ended replacement invulnerability in " + name)
-	component.enable_invulnerability(0.1)
+	assert(component.is_invulnerable(), "Shorter hit recovery ended longer invulnerability in " + name)
+	var short_grace: StatusSpec = StatusSpec.new(grace)
+	short_grace.override_duration(0.1)
+	status_manager.apply_status(short_grace)
 	component.reset()
-	component.enable_invulnerability(1.0)
+	assert(not component.is_invulnerable(), "Reset kept previous life invulnerability in " + name)
+	status_manager.apply_status(StatusSpec.new(grace))
 	await _wait(0.18)
-	assert(component.invulnerable, "Previous life ended new invulnerability in " + name)
+	assert(component.is_invulnerable(), "Previous life ended new invulnerability in " + name)
 
 	var lethal: Attack = Attack.new()
 	lethal.hitkill = true
@@ -101,16 +113,43 @@ func _test_health() -> void:
 	await _wait(0.18)
 	assert(component.current_health == 15, "Old regeneration tick healed a new life in " + name)
 
-	component.enable_invulnerability(0.1)
+	status_manager.apply_status(short_grace)
 	PauseManager.request_pause(PauseManager.Source.DEBUG, self)
 	await _wait(0.4)
-	assert(component.current_health == 15 and component.invulnerable, "Health timers advanced while paused in " + name)
+	assert(component.current_health == 15 and component.is_invulnerable(), "Health timers advanced while paused in " + name)
 	PauseManager.release_pause(PauseManager.Source.DEBUG, self)
 	await _wait(0.3)
-	assert(component.current_health > 15 and not component.invulnerable, "Health timers did not resume in " + name)
+	assert(component.current_health > 15 and not component.is_invulnerable(), "Health timers did not resume in " + name)
 	component.take_damage(lethal)
 	assert(_death_count == 2, "New life did not emit its own death in " + name)
 	component.queue_free()
+	status_manager.queue_free()
+
+
+## Missing hit recovery status silently removes i-frames, HealthComponent only asserts StatusManager when one is set
+func _test_hit_recovery_wiring() -> void:
+	for scene: PackedScene in [PLAYER_SCENE, ENEMY_SCENE, MONSTER_SCENE]:
+		var entity: AggressiveEntity = scene.instantiate()
+		var health: HealthComponent = entity.get_node(^"%HealthComponent")
+		assert(
+			health.status_manager == entity.get_node(^"%StatusManager") and health.hit_recovery_status != null,
+			"Hit recovery wiring missing in " + scene.resource_path + " for " + name,
+		)
+		assert(
+			health.hit_recovery_status.tags.has(StatusEffect.Tag.INVULNERABLE),
+			"Hit recovery not INVULNERABLE in " + scene.resource_path + " for " + name,
+		)
+		entity.free()
+
+
+func _create_invulnerability(id: StringName, duration: float) -> StatusEffect:
+	var effect: StatusEffect = StatusEffect.new()
+	var tags: Array[StatusEffect.Tag] = [StatusEffect.Tag.INVULNERABLE]
+	effect.id = id
+	effect.type = StatusEffect.StatusType.BUFF
+	effect.default_duration = duration
+	effect.tags = tags
+	return effect
 
 
 func _test_enemy_healthbars() -> void:
@@ -200,7 +239,7 @@ func _test_mage_hit_reaction(mage: HumanoidEnemy, hit: Attack) -> void:
 	assert(animation.is_action_running(AnimKeys.HIT), "Damage did not start the mage hit reaction in " + name)
 	assert(magic.perform(mage, 0.01, blackboard) and projectiles.size() == 1, "Hit reaction blocked the mage cast in " + name)
 	assert(animation.is_action_running(AnimKeys.MAGIC), "Mage fired without accepted cast animation in " + name)
-	mage.health.disable_invulnerability()
+	mage.health.clear_invulnerability()
 	mage.health.take_damage(hit)
 	tree.advance(0.01)
 	assert(animation.is_action_running(AnimKeys.MAGIC), "Repeated hit interrupted the mage cast in " + name)
@@ -277,26 +316,37 @@ func _test_respawn_grace(player: PlayerEntity) -> void:
 	var spawn: Transform3D = player.global_transform
 	# Falling into boundary would apply fall damage and recovery respawn, both renewing invulnerability
 	var landing_floor: StaticBody3D = _add_landing_floor(spawn.origin)
+	var respawn_controller: PlayerRespawnController = player.get_node(^"%PlayerRespawnController")
+	var grace_duration: float = respawn_controller.respawn_grace_status.default_duration
+	var hit_recovery_duration: float = player.health.hit_recovery_status.default_duration
+	assert(
+		respawn_controller.respawn_grace_status.tags.has(StatusEffect.Tag.INVULNERABLE)
+		and player.health.hit_recovery_status.tags.has(StatusEffect.Tag.INVULNERABLE),
+		"Authored invulnerability statuses missing INVULNERABLE tag in " + name,
+	)
+	assert(hit_recovery_duration < grace_duration, "Hit recovery no longer shorter than grace, overlap check is moot in " + name)
 
 	player.respawn(0.0, spawn)
 	await PossessionManager.player_finished_respawning
-	assert(player.health.invulnerable, "Respawn finished without grace in " + name)
+	assert(player.health.is_invulnerable(), "Respawn finished without grace in " + name)
 	var health_before: int = player.health.current_health
 	player.health.take_damage(hit)
 	assert(player.health.current_health == health_before, "Grace let a regular hit through in " + name)
-	await _wait(PlayerRespawnController.RESPAWN_GRACE_DURATION + 0.1)
-	assert(not player.health.invulnerable, "Grace outlasted its duration in " + name)
+	await _wait(grace_duration + 0.1)
+	assert(not player.health.is_invulnerable(), "Grace outlasted its duration in " + name)
 
 	player.respawn(0.0, spawn)
 	await PossessionManager.player_finished_respawning
 	health_before = player.health.current_health
 	player.health.take_damage(fall)
 	assert(player.health.current_health == health_before - fall.damage, "Grace blocked piercing fall damage in " + name)
+	await _wait(hit_recovery_duration + 0.1)
+	assert(player.health.is_invulnerable(), "Shorter hit recovery ended respawn grace in " + name)
 
 	player.respawn(0.0, spawn)
 	await PossessionManager.player_finished_respawning
 	player.finish_load()
-	assert(not player.health.invulnerable, "Load carried over respawn grace in " + name)
+	assert(not player.health.is_invulnerable(), "Load carried over respawn grace in " + name)
 	landing_floor.queue_free()
 
 
@@ -339,7 +389,7 @@ func _test_shrunk_player_falls(player: PlayerEntity, boundary: Area3D) -> void:
 		await _wait(recovery_delay + maxf(recovery_delay / 2.0, PossessionManager.RESPAWN_FADE_DURATION))
 		assert(recovery_destinations.size() == attempt + 1, "Shrunk fall recovery did not arrive once in " + name)
 		assert(recovery_destinations[attempt].is_equal_approx(destination), "Shrunk player missed fall recovery destination in " + name)
-		assert(player.status_manager.get_active_statuses().is_empty(), "Fall recovery retained shrink in " + name)
+		assert(not player.status_manager.has_active_effect(SHRINK.id), "Fall recovery retained shrink in " + name)
 		assert(player.health.current_health == health_before_fall - FALL_DAMAGE, "Fall recovery changed health again in " + name)
 		assert(not player.is_respawning and recovery_delays.size() == attempt + 1, "Shrunk fall recovery did not finish once in " + name)
 	CheckpointManager.reset_checkpoint()

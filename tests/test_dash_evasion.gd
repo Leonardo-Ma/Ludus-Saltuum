@@ -190,13 +190,13 @@ func _test_defense_phases() -> void:
 		context.avoid_damage(HitResult.Outcome.EVADE)
 	_player.hurtbox.add_defense_resolver(mitigation)
 	_player.hurtbox.add_defense_resolver(avoidance, Hurtbox.DefensePhase.AVOIDANCE)
-	_player.health.enable_invulnerability()
+	CombatFixtures.grant_invulnerability(_player.health)
 	var result: HitResult = _strike(_create_attack())
 	assert(result and result.outcome == HitResult.Outcome.EVADE, "Health eligibility prevented contact avoidance in " + name)
 	assert(calls == [Hurtbox.DefensePhase.AVOIDANCE], "Mitigation ran after avoidance in " + name)
 	_player.hurtbox.remove_defense_resolver(avoidance)
 	assert(_strike(_create_attack()) == null and calls.size() == 1, "Mitigation ran during invulnerability in " + name)
-	_player.health.disable_invulnerability()
+	_player.health.clear_invulnerability()
 	var attack: Attack = _create_attack()
 	attack.knockback_speed = 0.0
 	result = _strike(attack)
@@ -217,7 +217,7 @@ func _test_delivered_attacks_evaded() -> void:
 		result != null and result.outcome == HitResult.Outcome.EVADE and result.health_lost == 0,
 		"Dash did not evade delivered melee attack in " + name,
 	)
-	assert(_player.health.current_health == health_before and not _player.health.invulnerable, "Evaded attack touched health in " + name)
+	assert(_player.health.current_health == health_before and not _player.health.is_invulnerable(), "Evaded attack touched health in " + name)
 	assert(not _movement.has_knockback() and dash.is_dashing(), "Evaded attack pushed player or ended dash in " + name)
 	assert(_sources == [_attacker], "Evaded attack hid its attacker in " + name)
 	_assert_projectile_passes("Dashing")
@@ -358,11 +358,11 @@ func _test_respawn() -> void:
 	_player.respawn(CheckpointManager.CHECKPOINT_RESPAWN_DELAY, _player.global_transform)
 	_assert_dash_ended(dash, "Respawn")
 	await PossessionManager.player_finished_respawning
-	assert(_player.health.invulnerable, "Respawn grace missing in " + name)
+	assert(_player.health.is_invulnerable(), "Respawn grace missing in " + name)
 	dash = await _dash()
 	_assert_projectile_passes("Respawn grace")
 	dash.cancel()
-	_player.health.disable_invulnerability()
+	_player.health.clear_invulnerability()
 
 
 func _test_death() -> void:

@@ -41,6 +41,7 @@ enum Tag {
 	SIZE = 0, ## Changes body size (gigantify and shrink...)
 	STUN = 1, ## Entity cannot attack or defend or move by itself
 	EVADING = 2, ## Delivered attacks pass through without contact effects (dash i-frames...)
+	INVULNERABLE = 3, ## Health rejects damage except hitkill and piercing attacks (hit recovery and respawn grace...)
 }
 
 ## Smallest non-zero tick interval, prevents tick floods per physics step

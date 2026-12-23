@@ -78,7 +78,7 @@ func _get_player_info_text() -> String:
 	output += "Move Speed: %.1f\n" % speed
 
 	output += "Health: %.2f / %.2f\n" % [player_entity.health.current_health, player_entity.health.max_health]
-	output += "Invulnerable: %s\n" % ("YES" if player_entity.health.invulnerable else "NO")
+	output += "Invulnerable: %s\n" % ("YES" if player_entity.health.is_invulnerable() else "NO")
 
 	var recently_damaged: String = "Yes" if _damage_indicator_timer > 0.0 else "No"
 	output += "Damaged: %s\n" % recently_damaged

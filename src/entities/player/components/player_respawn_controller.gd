@@ -5,8 +5,9 @@ extends Node
 
 const DEATH_RESPAWN_DELAY: float = 2.0
 const DEATH_SCORE_PENALTY: int = 10
+
 ## Spawn protection once control returns, avoids instant re-hits at checkpoint
-const RESPAWN_GRACE_DURATION: float = 2.0
+@export var respawn_grace_status: StatusEffect
 
 var _player: PlayerEntity
 var _respawn_tween: Tween
@@ -19,6 +20,8 @@ func initialize() -> void:
 	_player = owner
 	assert(_player, "PlayerEntity owner missing for " + name)
 	assert(_movement and _economy, "Respawn dependencies missing in " + name)
+	assert(respawn_grace_status, "Respawn grace status missing in " + name)
+	assert(respawn_grace_status.tags.has(StatusEffect.Tag.INVULNERABLE), "Respawn grace status missing INVULNERABLE tag in " + name)
 	ApplicationStateManager.main_menu_requested.connect(_cancel_respawn)
 
 
@@ -71,7 +74,7 @@ func _finish_respawn() -> void:
 	_movement.consume_external_force()
 	_movement.enable_movement()
 	# Before refresh_state re-enables hurtbox, so overlapping hitboxes meet grace
-	_player.health.enable_invulnerability(RESPAWN_GRACE_DURATION)
+	_player.status_manager.apply_status(StatusSpec.new(respawn_grace_status))
 	_player.refresh_state()
 	if not is_respawning():
 		PossessionManager.finish_respawn(_player)
@@ -93,7 +96,7 @@ func on_death_complete() -> void:
 func finish_load() -> void:
 	_cancel_respawn()
 	# Loaded health is set directly, grace from previous session must not carry over
-	_player.health.disable_invulnerability()
+	_player.health.clear_invulnerability()
 	_player.velocity = Vector3.ZERO
 	_movement.clear_knockback()
 	_movement.consume_external_force()

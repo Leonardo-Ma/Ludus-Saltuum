@@ -65,7 +65,6 @@ func _create_target() -> Hurtbox:
 	health.health = Health.new()
 	health.health.max_health = 1000
 	health.health.health_regen = 0.0
-	health.health.invulnerability_duration = 0.0
 	target.add_child(health)
 	var hurtbox: Hurtbox = Hurtbox.new()
 	hurtbox.health = health

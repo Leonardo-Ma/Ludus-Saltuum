@@ -117,7 +117,7 @@ func _record_defense(result: HitResult) -> void:
 
 
 func _contact_probe() -> HitResult:
-	_defender.health.disable_invulnerability()
+	_defender.health.clear_invulnerability()
 	_defender.hurtbox.area_entered.emit(_probe)
 	return _defense_results[-1]
 #endregion
@@ -194,7 +194,7 @@ func _test_melee_response() -> void:
 		assert(_guard.guard_cue.visible == defended, "Cue did not match the contact outcome in " + name)
 		assert(sounds.size() == 1 and (sounds[0] == GUARD_SOUND) == defended, "Wrong sound at contact in " + name)
 		if defended:
-			assert(result.health_lost == 0 and not _defender.health.invulnerable, "Defense let damage through in " + name)
+			assert(result.health_lost == 0 and not _defender.health.is_invulnerable(), "Defense let damage through in " + name)
 			assert(animation.is_action_running(AnimKeys.MELEE), "Defense interrupted the attacker in " + name)
 			await _guard.cue_timer.timeout
 			assert(not _guard.guard_cue.visible, "Guard cue stayed visible in " + name)
@@ -253,7 +253,7 @@ func _test_contact_resolution() -> void:
 		contacts.append(contact_result)
 	hurtbox.hit_received.connect(record_source)
 	delivery.contact_resolved.connect(record_contact)
-	_defender.health.enable_invulnerability()
+	CombatFixtures.grant_invulnerability(_defender.health)
 	hurtbox.area_entered.emit(_probe)
 	_defender.health.current_health = 0
 	hurtbox.area_entered.emit(_probe)
@@ -300,7 +300,7 @@ func _test_swing_contacts() -> void:
 	melee.open_attack_window()
 	var result_count: int = _defense_results.size()
 	_defender.hurtbox.area_entered.emit(_shooter.hitbox)
-	_defender.health.disable_invulnerability()
+	_defender.health.clear_invulnerability()
 	melee.close_attack_window()
 	melee.open_attack_window()
 	_defender.hurtbox.area_entered.emit(_shooter.hitbox)

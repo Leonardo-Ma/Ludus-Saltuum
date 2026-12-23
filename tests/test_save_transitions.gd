@@ -250,7 +250,8 @@ func _test_repeated_chunk_exit(player: PlayerEntity) -> void:
 
 ## Power-ups end with their level, protection already running must not
 func _test_combat_windows_survive_chunk_exit(player: PlayerEntity, chunk: LevelChunk, power_up: StatusEffect) -> void:
-	var windows: Array[StatusEffect] = [PlayerDashSkill.EVASION_STATUS]
+	var respawn_controller: PlayerRespawnController = player.get_node(^"%PlayerRespawnController")
+	var windows: Array[StatusEffect] = [player.health.hit_recovery_status, respawn_controller.respawn_grace_status, PlayerDashSkill.EVASION_STATUS]
 	for window: StatusEffect in windows:
 		player.status_manager.apply_status(StatusSpec.new(window))
 		player.status_manager.apply_status(StatusSpec.new(power_up))

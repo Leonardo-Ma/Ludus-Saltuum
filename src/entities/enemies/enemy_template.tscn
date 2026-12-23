@@ -34,6 +34,7 @@
 [ext_resource type="AnimationLibrary" uid="uid://c5s2jk0ej5ris" path="res://src/entities/animation/libraries/resources/enemy_reset_library.tres" id="enemy_reset"]
 [ext_resource type="Script" uid="uid://hybe6jg03frl" path="res://src/entities/components/combat/evasion_controller.gd" id="evasion_controller"]
 [ext_resource type="Resource" uid="uid://ehw4urrr1taf" path="res://src/entities/vfx/impact/flesh_impact_profile.tres" id="flesh_impact_profile"]
+[ext_resource type="Resource" uid="uid://djo4coekv0wdi" path="res://src/entities/components/stat_modifier/statuses/invulnerability/hit_recovery.tres" id="hit_recovery_status"]
 [ext_resource type="Script" uid="uid://t70y4lda3ox8" path="res://src/entities/components/impact_effect_emitter.gd" id="impact_effect_emitter"]
 [ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="melee_controller"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
@@ -173,9 +174,11 @@ swing_trail = NodePath("../Rig_Medium/Skeleton3D/RightHandAttachment/WeaponSwing
 
 [node name="Components" type="Node" parent="." unique_id=2054122343]
 
-[node name="HealthComponent" type="Node" parent="Components" unique_id=97775302]
+[node name="HealthComponent" type="Node" parent="Components" unique_id=97775302 node_paths=PackedStringArray("status_manager")]
 unique_name_in_owner = true
 script = ExtResource("17_8icye")
+status_manager = NodePath("../../Status/StatusManager")
+hit_recovery_status = ExtResource("hit_recovery_status")
 
 [node name="AttackComponent" type="Node" parent="Components" unique_id=1093069409]
 unique_name_in_owner = true

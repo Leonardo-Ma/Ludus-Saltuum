@@ -165,7 +165,7 @@ func _probe_attacker() -> HitResult:
 	var results: Array[HitResult] = []
 	var record: Callable = func(result: HitResult) -> void:
 		results.append(result)
-	_attacker.health.disable_invulnerability()
+	_attacker.health.clear_invulnerability()
 	_attacker.hurtbox.hit_resolved.connect(record)
 	_attacker.hurtbox.area_entered.emit(probe)
 	_attacker.hurtbox.hit_resolved.disconnect(record)

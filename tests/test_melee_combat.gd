@@ -274,7 +274,7 @@ func _test_hit_reaction(player: PlayerEntity, animation: AnimationController, tr
 		tree.advance(1.0 / 60.0)
 	assert(player.hitbox.attack != null, "Swing missed contact during hit reaction in " + name)
 	assert(tree.get(&"parameters/reaction/active"), "Reaction ended before the swing reached contact in " + name)
-	player.health.disable_invulnerability()
+	player.health.clear_invulnerability()
 	player.health.take_damage(hit)
 	assert(animation.is_action_running(AnimKeys.HIT) and player.hitbox.attack != null, "Repeated hit interrupted melee contact in " + name)
 	var reaction_request: StringName = AnimParams.layer_request(AnimationActionDefinition.Layer.REACTION)
@@ -284,7 +284,7 @@ func _test_hit_reaction(player: PlayerEntity, animation: AnimationController, tr
 	assert(not animation.is_action_running(AnimKeys.HIT), "Repeated hit left reaction locked in " + name)
 	assert(not tree.get(&"parameters/full_body/active") and player.hitbox.attack == null, "Swing failed to finish during hit reaction in " + name)
 	_attack_component.reset_cooldown()
-	player.health.disable_invulnerability()
+	player.health.clear_invulnerability()
 	player.health.take_damage(hit)
 	assert(animation.is_action_running(AnimKeys.HIT) and melee.try_attack(), "Hit reaction blocked the next swing in " + name)
 	assert(direct_results.size() == 3, "Direct hits emitted duplicate feedback in " + name)
@@ -364,7 +364,7 @@ func _test_fireball(player: PlayerEntity, movement: PlayerMovementComponent, ani
 	await _press_fireball()
 	assert(animation.is_action_running(AnimKeys.MAGIC), "Hit reaction blocked the fireball cast in " + name)
 	tree.advance(0.01)
-	player.health.disable_invulnerability()
+	player.health.clear_invulnerability()
 	player.health.take_damage(hit)
 	assert(animation.is_action_running(AnimKeys.MAGIC), "Damage interrupted fireball windup in " + name)
 	tree.advance(0.2)
@@ -595,14 +595,14 @@ func _test_knockback_motion(player: PlayerEntity, movement: PlayerMovementCompon
 
 	var second_start: Vector3 = player.global_position
 	attacker.global_position = second_start + Vector3.RIGHT
-	player.health.enable_invulnerability()
+	CombatFixtures.grant_invulnerability(player.health)
 	player.hurtbox.area_entered.emit(contact)
 	assert(results.size() == 1, "Invulnerable contact published a hit in " + name)
 	await player.motion_resolved
 	assert(player.global_position.x > second_start.x, "Invulnerable contact changed active knockback in " + name)
 
 	second_start = player.global_position
-	player.health.disable_invulnerability()
+	player.health.clear_invulnerability()
 	player.hurtbox.area_entered.emit(contact)
 	assert(results.size() == 2 and results[-1].knockback_velocity == Vector3.LEFT * 8.0, "Second hit did not resolve independently in " + name)
 	movement.add_external_force(Vector3.FORWARD * 2.0)
@@ -719,7 +719,7 @@ func _test_projectile_source(player: PlayerEntity, animation: AnimationControlle
 	player.hurtbox.area_entered.emit(hitbox)
 	assert(player.health.current_health == health_before and not projectile.is_queued_for_deletion(), "Default projectile hit its caster in " + name)
 
-	player.health.enable_invulnerability()
+	CombatFixtures.grant_invulnerability(player.health)
 	var fireball_during_invulnerability: Projectile = _launch_test_projectile(player, attack, origin)
 	var invulnerable_hitbox: Hitbox = fireball_during_invulnerability.get_node(^"%Hitbox")
 	player.hurtbox.area_entered.emit(invulnerable_hitbox)
@@ -727,7 +727,7 @@ func _test_projectile_source(player: PlayerEntity, animation: AnimationControlle
 		player.health.current_health == health_before and fireball_during_invulnerability.is_queued_for_deletion(),
 		"Invulnerable target did not consume the projectile without taking damage in " + name,
 	)
-	player.health.disable_invulnerability()
+	player.health.clear_invulnerability()
 
 	var fireball: Projectile = _launch_test_projectile(player, attack, origin)
 	var fireball_hitbox: Hitbox = fireball.get_node("%Hitbox")

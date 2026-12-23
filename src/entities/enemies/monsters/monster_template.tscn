@@ -25,6 +25,7 @@
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
 [ext_resource type="Script" uid="uid://hybe6jg03frl" path="res://src/entities/components/combat/evasion_controller.gd" id="evasion_controller"]
 [ext_resource type="Resource" uid="uid://ehw4urrr1taf" path="res://src/entities/vfx/impact/flesh_impact_profile.tres" id="flesh_impact_profile"]
+[ext_resource type="Resource" uid="uid://djo4coekv0wdi" path="res://src/entities/components/stat_modifier/statuses/invulnerability/hit_recovery.tres" id="hit_recovery_status"]
 [ext_resource type="Script" uid="uid://t70y4lda3ox8" path="res://src/entities/components/impact_effect_emitter.gd" id="impact_effect_emitter"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
 [ext_resource type="Script" uid="uid://cgcxia1ne707h" path="res://src/entities/components/stats/stats_component.gd" id="stats_component"]
@@ -94,9 +95,11 @@ parameters/full_body/observer = null
 
 [node name="Components" type="Node" parent="." unique_id=199462114]
 
-[node name="HealthComponent" type="Node" parent="Components" unique_id=199462115]
+[node name="HealthComponent" type="Node" parent="Components" unique_id=199462115 node_paths=PackedStringArray("status_manager")]
 unique_name_in_owner = true
 script = ExtResource("5_health")
+status_manager = NodePath("../StatusManager")
+hit_recovery_status = ExtResource("hit_recovery_status")
 
 [node name="AttackComponent" type="Node" parent="Components" unique_id=199462116]
 unique_name_in_owner = true
