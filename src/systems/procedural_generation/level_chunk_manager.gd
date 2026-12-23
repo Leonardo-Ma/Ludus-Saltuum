@@ -360,7 +360,7 @@ func _on_chunk_exit_reached(body: Node3D, passed_chunk: LevelChunk) -> void:
 		PossessionManager.request_respawn(SKIP_LEVEL_RESPAWN_DELAY, respawn_transform)
 		return
 
-	_player.status_manager.clear_temporary_statuses()
+	_player.status_manager.clear_level_statuses()
 
 	if passed_index < _current_chunk_index:
 		return

@@ -191,6 +191,9 @@ func _test_infinite_guards() -> void:
 	_manager.clear_temporary_statuses()
 	assert(_find(SPEED_UP.id) == innate, "Clear removed innate status in " + name)
 	assert(_find(JUMP_UP.id) == null, "Initial status survived clear in " + name)
+	_apply(JUMP_UP)
+	_manager.clear_level_statuses()
+	assert(_find(SPEED_UP.id) == innate and _find(JUMP_UP.id) == null, "Level clear kept wrong statuses in " + name)
 
 	var endless: StatusEffect = _make_effect(&"endless", StatusEffect.StackMode.STACK)
 	endless.duration_policy = StatusEffect.DurationPolicy.INFINITE

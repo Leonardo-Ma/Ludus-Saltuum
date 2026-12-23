@@ -245,6 +245,20 @@ func _test_repeated_chunk_exit(player: PlayerEntity) -> void:
 	chunk.exit_trigger.body_entered.emit(player)
 	assert(player.status_manager.get_active_statuses().is_empty(), "Repeated chunk exit retained temporary status in " + name)
 	assert(economy.score == completion_score, "Repeated chunk exit awarded score again in " + name)
+	_test_combat_windows_survive_chunk_exit(player, chunk, status)
+
+
+## Power-ups end with their level, protection already running must not
+func _test_combat_windows_survive_chunk_exit(player: PlayerEntity, chunk: LevelChunk, power_up: StatusEffect) -> void:
+	var windows: Array[StatusEffect] = [PlayerDashSkill.EVASION_STATUS]
+	for window: StatusEffect in windows:
+		player.status_manager.apply_status(StatusSpec.new(window))
+		player.status_manager.apply_status(StatusSpec.new(power_up))
+		chunk.exit_trigger.body_entered.emit(player)
+		assert(player.status_manager.has_active_effect(window.id), "Chunk exit ended " + window.id + " in " + name)
+		assert(not player.status_manager.has_active_effect(power_up.id), "Power-up survived chunk exit beside " + window.id + " in " + name)
+		player.status_manager.clear_temporary_statuses()
+		assert(player.status_manager.get_active_statuses().is_empty(), "Full clear retained " + window.id + " in " + name)
 
 
 func _test_invalid_loads(player: PlayerEntity) -> void:

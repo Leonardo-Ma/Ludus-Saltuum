@@ -172,6 +172,15 @@ func clear_temporary_statuses() -> void:
 	)
 
 
+## Ends level-scoped statuses, keeps innate ones and those with survives_level_exit
+func clear_level_statuses() -> void:
+	_remove_where(
+		func(active: ActiveStatusEffect) -> bool:
+			return not active.effect.survives_level_exit,
+		StatusEffect.RemovalReason.CLEARED,
+	)
+
+
 ## [param predicate] never sees innate statuses
 func _remove_where(predicate: Callable, reason: StatusEffect.RemovalReason) -> void:
 	_begin_mutation()

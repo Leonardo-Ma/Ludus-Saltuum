@@ -14,6 +14,7 @@ trail_hide_on_end = true
 script = ExtResource("1_status")
 id = &"dash_evasion"
 default_duration = 0.25
+survives_level_exit = true
 stacking_scope = 1
 tags = Array[int]([2])
 cue = SubResource("Resource_cue")

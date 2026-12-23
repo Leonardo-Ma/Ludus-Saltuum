@@ -54,6 +54,8 @@ const MIN_TICK_INTERVAL: float = 0.05
 @export var duration_policy: DurationPolicy = DurationPolicy.HAS_DURATION
 ## Used unless application overrides it, ignored when INFINITE
 @export_range(0.01, 3600.0, 0.01, "suffix:s") var default_duration: float = 10.0
+## Kept when player exits level, for combat windows instead of level-scoped power-ups (hit recovery, respawn grace, dash i-frames...)
+@export var survives_level_exit: bool = false
 
 @export_category("Stacking")
 @export var stack_mode: StackMode = StackMode.REPLACE
