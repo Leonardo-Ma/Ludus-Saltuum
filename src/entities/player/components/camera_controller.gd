@@ -5,11 +5,14 @@ extends Node3D
 
 ## Applies mouse and gamepad look to player yaw and camera pitch
 
+const MIN_PITCH_DEGREES: float = -85.0
+const MAX_PITCH_DEGREES: float = 45.0
+
 @export var gamepad_look_invert_y: bool = false
 @export var player: CharacterBody3D
 
-var horizontal_sensibility: float = 0.2
-var vertical_sensibility: float = 0.2
+var horizontal_sensibility: float = 0.12
+var vertical_sensibility: float = 0.12
 
 var gamepad_look_sensitivity: float = 120.0
 
@@ -58,10 +61,14 @@ func _input(event: InputEvent) -> void:
 	var player_is_using_mouse: bool = event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED
 	if player_is_using_mouse:
 		# TODO Smooth the camera rotation (maybe lerp()?)
-		# BUG Different screen size is impacting with sensibility
-		player.rotate_y(deg_to_rad(-event.relative.x * horizontal_sensibility))
+		# Unscaled motion keeps sensibility equal on every window size
+		player.rotate_y(deg_to_rad(-event.screen_relative.x * horizontal_sensibility))
 		# Limit vertical camera rotation
-		_pitch = clamp(_pitch + deg_to_rad(-event.relative.y * vertical_sensibility), deg_to_rad(-85), deg_to_rad(45))
+		_pitch = clamp(
+			_pitch + deg_to_rad(-event.screen_relative.y * vertical_sensibility),
+			deg_to_rad(MIN_PITCH_DEGREES),
+			deg_to_rad(MAX_PITCH_DEGREES),
+		)
 		rotation.x = _pitch
 
 #endregion
@@ -77,6 +84,6 @@ func _process(delta: float) -> void:
 		player.rotate_y(deg_to_rad(-h))
 
 		# Limit vertical camera rotation
-		_pitch = clamp(_pitch + deg_to_rad(v), deg_to_rad(-85), deg_to_rad(45))
+		_pitch = clamp(_pitch + deg_to_rad(v), deg_to_rad(MIN_PITCH_DEGREES), deg_to_rad(MAX_PITCH_DEGREES))
 		rotation.x = _pitch
 #endregion

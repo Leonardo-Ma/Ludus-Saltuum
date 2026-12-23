@@ -7,8 +7,9 @@ extends SettingsGroup
 ## SpringArm3D spring_length, in meters
 @export_range(1.5, 6.0) var camera_distance: float = 3.0
 
-@export_range(0.05, 1.0) var mouse_sensitivity_horizontal: float = 0.2
-@export_range(0.05, 1.0) var mouse_sensitivity_vertical: float = 0.2
+## Degrees per unit of unscaled mouse motion
+@export_range(0.03, 0.6) var mouse_sensitivity_horizontal: float = 0.12
+@export_range(0.03, 0.6) var mouse_sensitivity_vertical: float = 0.12
 ## Degrees per second at full stick, no settings UI yet so only lower bound enforced [br]
 ## Floor is quarter of default like mouse slider floor, 0 would leave stick look dead with no UI to restore it
 @export_range(30.0, 360.0, 0.1, "or_greater") var gamepad_sensitivity: float = 120.0
