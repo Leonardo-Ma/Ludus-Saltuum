@@ -43,18 +43,6 @@ func init(actor: Node) -> void:
 	}
 
 
-func _get_health_percentage() -> float:
-	var health: HealthComponent = (_actor as NPCEntity).health
-	if health == null or health.max_health <= 0:
-		return 1.0
-
-	return float(health.current_health) / health.max_health
-
-
-func _is_low_health() -> bool:
-	return _get_health_percentage() <= HEALTH_LOW_THRESHOLD
-
-
 func _refresh_blackboard() -> void:
 	if not is_instance_valid(_actor):
 		return
@@ -67,7 +55,7 @@ func _refresh_blackboard() -> void:
 
 	var current_time: float = GameplayClock.now()
 	var actor_pos: Vector3 = _actor.global_position
-	var low_health: bool = _is_low_health()
+	var low_health: bool = entity.health.get_health_ratio() <= HEALTH_LOW_THRESHOLD
 	var proj_component: ProjectileAttackComponent = entity.projectile_attack_component
 	var projectile_attack: ProjectileAttack = proj_component.projectile_attack if proj_component != null else null
 

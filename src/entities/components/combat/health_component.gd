@@ -109,6 +109,13 @@ func reset() -> void:
 		revived.emit()
 
 
+## Current health as fraction of maximum, 0 while maximum is not set
+func get_health_ratio() -> float:
+	if max_health <= 0:
+		return 0.0
+	return clampf(float(current_health) / max_health, 0.0, 1.0)
+
+
 func is_invulnerable() -> bool:
 	return status_manager != null and status_manager.has_status_tag(StatusEffect.Tag.INVULNERABLE)
 

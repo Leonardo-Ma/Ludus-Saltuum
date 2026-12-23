@@ -25,6 +25,7 @@
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
 [ext_resource type="Script" uid="uid://hybe6jg03frl" path="res://src/entities/components/combat/evasion_controller.gd" id="evasion_controller"]
 [ext_resource type="Resource" uid="uid://ehw4urrr1taf" path="res://src/entities/vfx/impact/flesh_impact_profile.tres" id="flesh_impact_profile"]
+[ext_resource type="Script" uid="uid://06cdjcdm5xul" path="res://src/entities/components/health_speed_controller.gd" id="health_speed_controller"]
 [ext_resource type="Resource" uid="uid://djo4coekv0wdi" path="res://src/entities/components/stat_modifier/statuses/invulnerability/hit_recovery.tres" id="hit_recovery_status"]
 [ext_resource type="Script" uid="uid://t70y4lda3ox8" path="res://src/entities/components/impact_effect_emitter.gd" id="impact_effect_emitter"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
@@ -178,6 +179,10 @@ overhead_anchor = NodePath("../../OverheadAnchor")
 unique_name_in_owner = true
 script = ExtResource("impact_effect_emitter")
 profile = ExtResource("flesh_impact_profile")
+
+[node name="HealthSpeedController" type="Node" parent="Controllers" unique_id=1416698433]
+unique_name_in_owner = true
+script = ExtResource("health_speed_controller")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=199462127]
 unique_name_in_owner = true

@@ -14,6 +14,8 @@ const ARMABEE: PackedScene = preload("uid://wdnc5s2ydfhn") # armabee.tscn
 const DRAGON: PackedScene = preload("uid://z2yj3vpts60s") # dragon.tscn
 const GOLELING: PackedScene = preload("uid://d022kmomylci") # goleling.tscn
 const SQUIDLE: PackedScene = preload("uid://ufikh38qgxw1") # squidle.tscn
+## Covers whole retreat at injured speed
+const FLEE_MAX_TICKS: int = 1800
 
 
 class CombatTarget extends CharacterBody3D:
@@ -253,7 +255,7 @@ func _test_melee_cue_paths(tree: AnimationTree, player: AnimationPlayer, melee: 
 
 
 #region Pursuit and Damage
-## Held body blends to idle while its route stays active
+## Held body blends to idle while its route stays active, injured body keeps full gait at slower playback
 func _test_gait_follows_body(scene: PackedScene) -> void:
 	var monster: MonsterEnemy = scene.instantiate()
 	monster.position = Vector3(5.0, 0.8, -4.0)
@@ -278,6 +280,15 @@ func _test_gait_follows_body(scene: PackedScene) -> void:
 	assert(movement.has_route() and not movement.get_desired_direction().is_zero_approx(), "Held fixture lost its route in " + monster.name)
 	assert(held_gait.is_zero_approx(), "Held body kept walking in place in " + monster.name)
 
+	monster.axis_lock_linear_x = false
+	monster.axis_lock_linear_z = false
+	monster.health.current_health = 7
+	await _await_physics_ticks(20)
+	var injured_gait: Vector2 = tree.get(blend_path)
+	var playback_speed: float = tree.get(AnimParams.locomotion_speed(AnimKeys.STANDING))
+	assert(movement.get_speed_scale() < 1.0, "Fixture injury did not slow " + monster.name)
+	assert(injured_gait.is_equal_approx(Vector2(0.0, 1.0)), "Injury slowed gait twice in " + monster.name)
+	assert(is_equal_approx(playback_speed, movement.get_speed_scale()), "Playback ignored injured speed in " + monster.name)
 	monster.free()
 
 
@@ -417,7 +428,7 @@ func _test_flee_at_navmesh_edge(scene: PackedScene, target: CombatTarget) -> voi
 
 	var skirted_edge: bool = false
 	var escaped: bool = false
-	for _frame: int in 900:
+	for _frame: int in FLEE_MAX_TICKS:
 		await get_tree().physics_frame
 		if not skirted_edge and absf(monster.position.z) > 3.0:
 			skirted_edge = true
@@ -442,7 +453,7 @@ func _test_flee_between_enemies(target: CombatTarget) -> void:
 	monster.perception_system.report_hit(second_target)
 
 	var escaped: bool = false
-	for _frame: int in 900:
+	for _frame: int in FLEE_MAX_TICKS:
 		await get_tree().physics_frame
 		var nearest_enemy: float = minf(monster.position.distance_to(target.position), monster.position.distance_to(second_target.position))
 		if nearest_enemy >= BaseMemory.FLEE_SAFE_DISTANCE:

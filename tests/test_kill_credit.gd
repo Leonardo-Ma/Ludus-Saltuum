@@ -87,7 +87,7 @@ func _test_monster_kill_reward(player: PlayerEntity) -> void:
 	var economy: EconomyController = player.get_node(^"%EconomyController")
 	var player_gold: int = economy.gold
 	var monster: MonsterEnemy = SLIME.instantiate()
-	var monster_definition: EnemyDefinition = monster.definition.duplicate()
+	var monster_definition: MonsterEnemyDefinition = monster.definition.duplicate()
 	monster_definition.gold_reward = DEFINITION_GOLD_REWARD
 	monster.definition = monster_definition
 	add_child(monster)

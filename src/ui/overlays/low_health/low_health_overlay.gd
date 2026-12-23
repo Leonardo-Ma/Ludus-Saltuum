@@ -46,8 +46,7 @@ func _refresh() -> void:
 	if not is_instance_valid(_health) or material is not ShaderMaterial:
 		return
 
-	var health_ratio: float = float(_health.current_health) / _health.max_health
-	var is_low: bool = _health.current_health > 0 and health_ratio <= LOW_HEALTH_RATIO
+	var is_low: bool = _health.current_health > 0 and _health.get_health_ratio() <= LOW_HEALTH_RATIO
 	var should_pulse: bool = is_low and not _is_racing
 
 	if should_pulse == _is_pulsing:
