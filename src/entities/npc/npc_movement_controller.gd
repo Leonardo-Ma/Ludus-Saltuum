@@ -187,7 +187,7 @@ func can_reach(target: Vector3) -> bool:
 		return true
 
 	var origin: Vector3 = _character_owner.global_position
-	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, origin, target, true)
+	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, origin, target, true, _navigation_agent.navigation_layers)
 	if path.is_empty():
 		return false
 
@@ -196,7 +196,7 @@ func can_reach(target: Vector3) -> bool:
 	if horizontal_gap > REACH_HORIZONTAL_TOLERANCE or absf(path_end.y - target.y) > REACH_VERTICAL_TOLERANCE:
 		return false
 
-	return _is_path_clear(origin, target) or _find_detour(target).is_finite()
+	return _has_clear_segments(_character_owner.get_world_3d().direct_space_state, path) or _find_detour(target).is_finite()
 #endregion
 
 
@@ -289,6 +289,10 @@ func _is_path_clear(from: Vector3, to: Vector3, check_body_clearance: bool = fal
 		if path[-1].distance_to(to) > _navigation_agent.target_desired_distance:
 			return false
 		return _has_body_clearance(space, path)
+	return _has_clear_segments(space, path)
+
+
+func _has_clear_segments(space: PhysicsDirectSpaceState3D, path: PackedVector3Array) -> bool:
 	var lift: Vector3 = Vector3.UP * path_check_height
 	for index: int in range(1, path.size()):
 		if not _is_segment_clear(space, path[index - 1] + lift, path[index] + lift):
