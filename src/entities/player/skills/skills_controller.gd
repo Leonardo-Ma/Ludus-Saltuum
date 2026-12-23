@@ -11,7 +11,6 @@ signal input_enabled_changed(enabled: bool)
 @export_category("Skills")
 @export var startup_skills: Array[SkillDefinition] = []
 
-var is_sliding: bool = false
 var base_fov: float = 0.0
 
 var _skills: Dictionary[SkillDefinition, BaseSkill] = { }
@@ -48,6 +47,7 @@ func set_input_enabled(enabled: bool) -> void:
 #region Skill management
 func reset() -> void:
 	for skill: BaseSkill in _skills.values():
+		skill.cancel()
 		skill.queue_free()
 
 	_skills.clear()
@@ -61,6 +61,7 @@ func unlock(definition: SkillDefinition) -> void:
 	assert(definition.input_action != &"", "SkillsController: " + definition.resource_name + "is missing input_action in " + name)
 
 	if _skills.has(definition):
+		_skills[definition].cancel()
 		_skills[definition].queue_free()
 
 	var skill: BaseSkill = definition.skill_script.new()

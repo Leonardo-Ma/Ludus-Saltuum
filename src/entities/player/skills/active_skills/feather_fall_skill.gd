@@ -22,6 +22,10 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	cancel()
+
+
+func cancel() -> void:
 	_set_toggled(false)
 	_set_charge_rate(0.0)
 
@@ -50,7 +54,7 @@ func process_input() -> void:
 	if _is_toggled:
 		_set_toggled(false)
 		return
-	if not is_available or skills_controller.is_sliding or skills_controller.movement_controller.is_movement_locked():
+	if not is_available or skills_controller.movement_controller.is_movement_locked():
 		return
 	_set_toggled(true)
 
@@ -69,10 +73,7 @@ func _on_velocity_prepared(delta: float) -> void:
 		_advance_charge(delta, 1.0 / ground_recharge_duration)
 		return
 
-	var is_using: bool = (
-		_is_toggled and player.velocity.y < 0.0 and not skills_controller.is_sliding
-		and not skills_controller.movement_controller.is_movement_locked()
-	)
+	var is_using: bool = (_is_toggled and player.velocity.y < 0.0 and not skills_controller.movement_controller.is_movement_locked())
 	if is_using:
 		player.velocity.y = maxf(player.velocity.y, -max_fall_speed)
 		_advance_charge(delta, -1.0 / max_duration)

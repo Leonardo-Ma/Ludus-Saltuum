@@ -29,6 +29,7 @@ func initialize() -> void:
 	_movement.jumped.connect(_guard.cancel)
 	_movement.in_air.connect(_guard.cancel)
 	_movement.movement_locked.connect(_guard.cancel)
+	_movement.traversal_started.connect(_guard.cancel.unbind(1))
 	_lifecycle.disabling.connect(_guard.cancel)
 	_lifecycle.reviving.connect(_guard.cancel)
 

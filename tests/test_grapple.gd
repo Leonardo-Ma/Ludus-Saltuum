@@ -156,7 +156,8 @@ func _test_landings(bar: GrappleBar) -> void:
 	await _wait_ticks(2)
 	Input.action_release(InputActions.DASH)
 	Input.action_release(InputActions.JUMP)
-	assert(_movement.traversal_active and not _skills.is_sliding, "Locomotion skill took control during pull in " + name)
+	var dash: PlayerDashSkill = _skills.get_skill(DASH)
+	assert(_movement.traversal_active and not dash.is_dashing(), "Locomotion skill took control during pull in " + name)
 	await _wait_for_landing(bar, 1)
 	await _test_occupied_bar(bar)
 	await _test_jump_targeting(bar)
@@ -291,9 +292,9 @@ func _test_knockback_interruptions() -> void:
 	Input.action_press(InputActions.DASH)
 	await _wait_ticks(2)
 	Input.action_release(InputActions.DASH)
-	assert(_skills.is_sliding and cooldowns == [dash.dash_cooldown], "Knockback fixture did not start a dash in " + name)
+	assert(dash.is_dashing() and cooldowns == [dash.dash_cooldown], "Knockback fixture did not start a dash in " + name)
 	_movement.apply_knockback(Vector3.LEFT * 8.0)
-	assert(not _skills.is_sliding, "Knockback left dash active in " + name)
+	assert(not dash.is_dashing(), "Knockback left dash active in " + name)
 	await _player.motion_resolved
 	assert(is_equal_approx(_player.velocity.x, -8.0), "Dash overrode knockback velocity in " + name)
 	await _wait_ticks(18)
@@ -301,7 +302,7 @@ func _test_knockback_interruptions() -> void:
 	Input.action_press(InputActions.DASH)
 	await _wait_ticks(2)
 	Input.action_release(InputActions.DASH)
-	assert(not _skills.is_sliding and cooldowns.size() == 1, "Knockback reset dash cooldown in " + name)
+	assert(not dash.is_dashing() and cooldowns.size() == 1, "Knockback reset dash cooldown in " + name)
 	await dash.get_cooldown().finished
 	dash.get_cooldown().started.disconnect(record_cooldown)
 

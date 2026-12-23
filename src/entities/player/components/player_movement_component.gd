@@ -10,6 +10,8 @@ signal landed
 signal crouch_toggled(active: bool)
 ## Emitted when external movement lock takes over
 signal movement_locked
+## Emitted when an action acquires exclusive traversal movement
+signal traversal_started(source: Node)
 
 const COYOTE_TIME: float = 0.05
 const DEADZONE: float = 0.3 # gamepad joystick deadzone to prevent drift
@@ -70,6 +72,8 @@ func try_begin_traversal(source: Node) -> bool:
 		return false
 	_traversal_owner = source
 	movement_direction_changed.emit(Vector2.ZERO, 0.0)
+	if _traversal_owner == source:
+		traversal_started.emit(source)
 	return _traversal_owner == source
 
 

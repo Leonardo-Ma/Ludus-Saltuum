@@ -11,11 +11,11 @@ var dash_velocity_multiplier: float = 5.0
 var dash_duration: float = 0.4
 var dash_cooldown: float = 2.0
 
-var _dash_timer: float = 0.0
 var _dash_direction: Vector3 = Vector3.ZERO
 
 ## Created on ready, instances freed outside tree would orphan it
 @onready var _cooldown: Cooldown = Cooldown.new(&"DashCooldown")
+@onready var _dash_timer: Timer = Timer.new()
 
 
 func get_hud_mode() -> HUDMode:
@@ -26,56 +26,43 @@ func get_cooldown() -> Cooldown:
 	return _cooldown
 
 
+func is_dashing() -> bool:
+	return not _dash_timer.is_stopped()
+
+
 func _ready() -> void:
 	add_child(_cooldown, false, Node.INTERNAL_MODE_BACK)
-	skills_controller.movement_controller.knockback_started.connect(_on_knockback_started)
+	_dash_timer.one_shot = true
+	_dash_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	_dash_timer.timeout.connect(_end_dash)
+	add_child(_dash_timer, false, Node.INTERNAL_MODE_BACK)
+	skills_controller.movement_controller.knockback_started.connect(cancel)
+	skills_controller.movement_controller.movement_locked.connect(cancel)
+	skills_controller.input_enabled_changed.connect(_on_input_enabled_changed)
+	skills_controller.entity.motion_resolving.connect(_on_motion_resolving)
 
 
 func _exit_tree() -> void:
-	if _dash_timer > 0.0:
-		_dash_timer = 0.0
-		skills_controller.is_sliding = false
+	cancel()
 
 
-func _physics_process(delta: float) -> void:
-	assert(skills_controller, "SkillsController missing in " + name)
-	if _dash_timer > 0.0:
-		_dash_timer -= delta
-		if _dash_timer <= 0.0:
-			skills_controller.is_sliding = false
-
-	if skills_controller.is_sliding and _dash_timer > 0.0:
-		var body: CharacterBody3D = skills_controller.entity
-		body.velocity.x = _dash_direction.x
-		body.velocity.z = _dash_direction.z
-		body.velocity.y = 0.0 # Ignore gravity during dash
+func _on_motion_resolving(_delta: float, external_force: Vector3) -> void:
+	if not _dash_timer.is_stopped():
+		skills_controller.entity.velocity = _dash_direction + external_force # Ignore gravity during dash
 
 
 func process_input() -> void:
-	if skills_controller.is_sliding or not skills_controller.movement_controller.allows_movement_input() or not _cooldown.is_ready():
+	if not skills_controller.movement_controller.allows_movement_input() or not _cooldown.is_ready():
 		return
 
 	if Input.is_action_just_pressed(InputActions.DASH):
 		_start_dash()
 
 
-func _on_knockback_started() -> void:
-	if _dash_timer <= 0.0:
-		return
-	_dash_timer = 0.0
-	skills_controller.is_sliding = false
-	skills_controller.movement_controller.enable_movement()
-
-
 func _start_dash() -> void:
-	skills_controller.is_sliding = true
-	_dash_timer = dash_duration
-
-	AudioManager.play_sound(DASH_SOUND, AudioManager.SoundBus.SFX, skills_controller.entity.global_position)
-	PerceptionEvents.emit_noise(skills_controller.entity.global_position, DASH_NOISE_LOUDNESS, skills_controller.entity)
-	skills_controller.spawn_ghost_trail(0.4)
-
-	_cooldown.start(dash_cooldown)
+	assert(dash_duration > 0.0, "Dash duration must be positive in " + name)
+	if not skills_controller.movement_controller.try_begin_traversal(self):
+		return
 
 	var input_vec: Vector2 = Input.get_vector(InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT, InputActions.MOVE_FORWARD, InputActions.MOVE_BACKWARD)
 	if input_vec == Vector2.ZERO:
@@ -86,5 +73,34 @@ func _start_dash() -> void:
 	forward.y = 0.0
 	forward = forward.normalized()
 	_dash_direction = forward * skills_controller.movement_controller.get_speed() * dash_velocity_multiplier
-	skills_controller.movement_controller.disable_movement(dash_duration)
+	_dash_timer.start(dash_duration)
+	_cooldown.start(dash_cooldown)
+	if _dash_timer.is_stopped():
+		return
+
+	AudioManager.play_sound(DASH_SOUND, AudioManager.SoundBus.SFX, skills_controller.entity.global_position)
+	PerceptionEvents.emit_noise(skills_controller.entity.global_position, DASH_NOISE_LOUDNESS, skills_controller.entity)
+	skills_controller.spawn_ghost_trail(0.4)
 	skills_controller.dash_started.emit(_dash_direction, dash_duration)
+
+
+#region Termination
+## Ends active dash at once
+func cancel() -> void:
+	if _dash_timer.is_stopped():
+		skills_controller.movement_controller.release_traversal(self)
+		return
+	_dash_timer.stop()
+	_end_dash()
+
+
+## Leaves movement lock to its owner, death keeps its own lock
+func _end_dash() -> void:
+	skills_controller.movement_controller.release_traversal(self)
+
+
+## Death, respawn, vehicle and menus all disable skill input
+func _on_input_enabled_changed(enabled: bool) -> void:
+	if not enabled:
+		cancel()
+#endregion

@@ -79,6 +79,16 @@ func run_tests() -> void:
 	await _press_skill()
 	assert(skill.is_toggled_on() and is_equal_approx(skill.get_charge_ratio(), 1.0), "Feather Fall failed to reactivate on ground in " + name)
 
+	var toggles: Array[bool] = []
+	skill.toggled.connect(toggles.append)
+	skills.unlock(FEATHER_FALL)
+	assert(
+		skill.is_queued_for_deletion() and not skill.is_toggled_on() and toggles == [false],
+		"Replaced Feather Fall stayed active until freed in " + name,
+	)
+	var replacement: PlayerFeatherFallSkill = skills.get_skill(FEATHER_FALL)
+	assert(replacement != skill and not replacement.is_toggled_on(), "Feather Fall replacement inherited toggle in " + name)
+
 	slot.queue_free()
 	player.queue_free()
 

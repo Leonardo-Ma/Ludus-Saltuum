@@ -77,6 +77,7 @@ func _ready() -> void:
 
 	_state.local_control_changed.connect(_on_local_control_changed)
 	_movement.movement_locked.connect(cancel)
+	_movement.traversal_started.connect(_on_traversal_started)
 	_movement.knockback_started.connect(cancel)
 	_movement.jumped.connect(_on_jumped)
 	_movement.landed.connect(_clear_takeoff_bar)
@@ -96,6 +97,11 @@ func _notification(what: int) -> void:
 func _on_local_control_changed(enabled: bool) -> void:
 	if not enabled:
 		_clear_takeoff_bar()
+		cancel()
+
+
+func _on_traversal_started(source: Node) -> void:
+	if source != self:
 		cancel()
 
 

@@ -67,3 +67,9 @@ func process_input() -> void:
 ## When the player lands, optional override
 func on_landed() -> void:
 	pass
+
+
+## Ends active effects at once, called before skill is replaced or reset [br]
+## Freed skills keep running until end of frame, so cleanup cannot wait for _exit_tree
+func cancel() -> void:
+	pass
