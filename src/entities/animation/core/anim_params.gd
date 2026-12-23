@@ -10,6 +10,9 @@ const RESPAWN: StringName = &"respawn"
 const DEATH_SELECT: StringName = &"death_select"
 const GUARD_BLEND: StringName = &"guard_blend"
 const GUARD_BLEND_AMOUNT: StringName = &"parameters/guard_blend/blend_amount"
+## Named blend point of stances holding moving clips
+const MOVE: StringName = &"move"
+const LOCOMOTION_SPEED: StringName = &"locomotion_speed"
 
 const LAYER_NAMES: Dictionary[AnimationActionDefinition.Layer, StringName] = {
 	AnimationActionDefinition.Layer.UPPER_BODY: &"upper_body",
@@ -24,6 +27,10 @@ static func playback() -> StringName:
 
 static func blend_position(stance: StringName) -> StringName:
 	return StringName("parameters/%s/%s/blend_position" % [BODY, stance])
+
+
+static func locomotion_speed(stance: StringName) -> StringName:
+	return StringName("parameters/%s/%s/%s/%s/scale" % [BODY, stance, MOVE, LOCOMOTION_SPEED])
 
 
 static func stance_condition(stance: StringName) -> StringName:

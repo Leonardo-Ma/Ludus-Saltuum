@@ -15,5 +15,6 @@ layer = 2
 
 [resource]
 script = ExtResource("2_profile")
+has_locomotion_speed = true
 actions = Array[ExtResource("1_action")]([SubResource("Melee"), SubResource("Hit")])
 has_death = true

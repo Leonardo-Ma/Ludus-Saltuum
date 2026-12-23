@@ -158,8 +158,9 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 	var death: AnimationNodeAnimation = body.get_node(AnimParams.DEAD)
 	assert(player.has_animation(death.animation), "Death clip missing from imported player in " + monster.name)
 	var standing: AnimationNodeBlendSpace2D = body.get_node(AnimKeys.STANDING)
-	for point: int in [0, 1]:
-		var clip: AnimationNodeAnimation = standing.get_blend_point_node(point)
+	var move: AnimationNodeBlendTree = standing.get_blend_point_node(standing.find_blend_point_by_name(AnimParams.MOVE))
+	var locomotion_clips: Array[AnimationNodeAnimation] = [standing.get_blend_point_node(0), move.get_node(&"clip")]
+	for clip: AnimationNodeAnimation in locomotion_clips:
 		assert(player.has_animation(clip.animation), "Locomotion clip missing from imported player in " + monster.name)
 		assert(clip.use_custom_timeline and clip.loop_mode == Animation.LOOP_LINEAR, "Locomotion clip does not loop in " + monster.name)
 

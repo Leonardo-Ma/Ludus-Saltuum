@@ -47,6 +47,11 @@ func get_speed() -> float:
 	return stats.get_value(StatModifier.Stat.MOVE_SPEED)
 
 
+## Current speed relative to unmodified one, playback rate keeping moving clips in step with ground
+func get_speed_scale() -> float:
+	return get_speed() / movement.speed
+
+
 func get_jump_velocity() -> float:
 	return stats.get_value(StatModifier.Stat.JUMP_VELOCITY)
 

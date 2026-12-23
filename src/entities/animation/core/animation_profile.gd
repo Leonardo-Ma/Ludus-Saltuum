@@ -6,6 +6,8 @@ extends Resource
 @export var default_stance: StringName = AnimKeys.STANDING
 ## Locomotion state names in body
 @export var stances: Array[StringName] = [AnimKeys.STANDING]
+## Every stance has "move" blend point, BlendTree with "locomotion_speed" TimeScale over its moving clips
+@export var has_locomotion_speed: bool = false
 @export var actions: Array[AnimationActionDefinition] = []
 
 @export_category("States")

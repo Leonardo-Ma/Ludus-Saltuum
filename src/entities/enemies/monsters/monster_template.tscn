@@ -77,6 +77,7 @@ anim_player = NodePath("../Visual/AnimationPlayer")
 parameters/body/conditions/standing = true
 parameters/body/standing/blend_position = Vector2(0, 0)
 parameters/body/standing/observer = null
+parameters/body/standing/move/locomotion_speed/scale = 1.0
 parameters/reaction/active = false
 parameters/reaction/internal_active = false
 parameters/reaction/request = 0

@@ -16,6 +16,7 @@ var _is_dead: bool = false
 var _is_airborne: bool = false
 var _stance: StringName
 var _move_direction: Vector2 = Vector2.ZERO
+var _locomotion_speed: float = 1.0
 var _playback: AnimationNodeStateMachinePlayback
 var _player: AnimationPlayer
 var _definitions: Dictionary[StringName, AnimationActionDefinition] = { }
@@ -64,6 +65,16 @@ func set_movement(direction: Vector2) -> void:
 		return
 	_move_direction = direction
 	_tree.set(AnimParams.blend_position(_stance), direction)
+
+
+## Playback rate of moving clips, ignored by profiles without locomotion speed [br]
+## Separate from set_movement, so speed changes apply while direction stays same
+func set_locomotion_speed(speed_scale: float) -> void:
+	if not profile.has_locomotion_speed or speed_scale == _locomotion_speed:
+		return
+	_locomotion_speed = speed_scale
+	for stance: StringName in profile.stances:
+		_tree.set(AnimParams.locomotion_speed(stance), speed_scale)
 
 
 func set_stance(stance: StringName) -> void:
@@ -270,6 +281,8 @@ func _validate_graph() -> void:
 			_tree.get(AnimParams.stance_condition(stance)) is bool,
 			"Condition for '%s' missing in %s for %s/%s" % [stance, root.resource_path, owner.name, name],
 		)
+	if profile.has_locomotion_speed:
+		_validate_locomotion_speed(body)
 	assert(not profile.has_air_states or (body.has_node(AnimParams.JUMP) and body.has_node(AnimParams.FALL)), "Air states missing in " + name)
 	assert(not profile.has_death or body.has_node(AnimParams.DEAD), "Dead state missing in " + name)
 	assert(not profile.has_respawn or body.has_node(AnimParams.RESPAWN), "Respawn state missing in " + name)
@@ -301,6 +314,22 @@ func _validate_graph() -> void:
 		if action.id == AnimKeys.MELEE and profile.airborne_melee_input != &"":
 			assert(not action.inputs.is_empty(), "Airborne melee requires named melee inputs in " + name)
 			_validate_inputs(root, selector_name, [profile.airborne_melee_input])
+
+
+## Validates TimeScale of every stance, writes to missing parameters fail silently
+func _validate_locomotion_speed(body: AnimationNodeStateMachine) -> void:
+	for stance: StringName in profile.stances:
+		var blend_space: AnimationNodeBlendSpace2D = body.get_node(stance)
+		var point: int = blend_space.find_blend_point_by_name(AnimParams.MOVE)
+		assert(
+			point >= 0 and blend_space.get_blend_point_node(point) is AnimationNodeBlendTree,
+			"Blend point '%s' of '%s' must be BlendTree in %s for %s" % [AnimParams.MOVE, stance, owner.name, name],
+		)
+		var move: AnimationNodeBlendTree = blend_space.get_blend_point_node(point)
+		assert(
+			move.has_node(AnimParams.LOCOMOTION_SPEED) and move.get_node(AnimParams.LOCOMOTION_SPEED) is AnimationNodeTimeScale,
+			"Locomotion TimeScale missing in '%s' of %s for %s" % [stance, owner.name, name],
+		)
 
 
 ## Validates named inputs before runtime writes to a Transition
