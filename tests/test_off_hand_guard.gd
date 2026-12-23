@@ -44,10 +44,9 @@ func run_tests() -> void:
 	_player.hurtbox.hit_resolved.connect(_record_hit)
 	_attacker = Node3D.new()
 	add_child(_attacker)
-	_incoming_hit = Hitbox.new()
+	_incoming_hit = create_contact_probe(_attacker)
 	var attack: Attack = Attack.new()
 	attack.damage = 20
-	_incoming_hit.source_override = _attacker
 	_incoming_hit.attack = _melee_delivery(attack)
 
 	_test_equipment()

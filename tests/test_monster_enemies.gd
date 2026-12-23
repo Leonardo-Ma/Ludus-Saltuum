@@ -273,8 +273,7 @@ func _test_knockback_route_recovery() -> void:
 	var attack: Attack = Attack.new()
 	attack.damage = 1
 	attack.knockback_speed = 8.0
-	var contact: Hitbox = Hitbox.new()
-	contact.source_override = attacker
+	var contact: Hitbox = create_contact_probe(attacker)
 	contact.attack = attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
 	monster.hurtbox.area_entered.emit(contact)
 	await get_tree().physics_frame

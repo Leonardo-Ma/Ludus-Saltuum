@@ -33,8 +33,7 @@ func run_tests() -> void:
 	_shooter.rotation.y = PI
 	_guard = _defender.get_node(^"%GuardController")
 	_defender.hurtbox.hit_resolved.connect(_record_defense)
-	_probe = Hitbox.new()
-	_probe.source_override = _shooter
+	_probe = create_contact_probe(_shooter)
 	var attack: Attack = Attack.new()
 	attack.damage = 2
 	_probe.attack = attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, _shooter)

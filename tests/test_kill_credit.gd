@@ -150,8 +150,7 @@ func _strike(hurtbox: Hurtbox, attacker: Node3D) -> void:
 	var lethal: Attack = Attack.new()
 	lethal.hitkill = true
 	lethal.unblockable = true
-	var contact: Hitbox = Hitbox.new()
-	contact.source_override = attacker
+	var contact: Hitbox = create_contact_probe(attacker)
 	contact.attack = lethal
 	hurtbox.area_entered.emit(contact)
 	contact.free()

@@ -158,10 +158,9 @@ func _expire_statuses() -> void:
 
 
 func _probe_attacker() -> HitResult:
-	var probe: Hitbox = Hitbox.new()
+	var probe: Hitbox = create_contact_probe(_defender)
 	var attack: Attack = Attack.new()
 	attack.damage = 2
-	probe.source_override = _defender
 	probe.attack = attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, _defender)
 	var results: Array[HitResult] = []
 	var record: Callable = func(result: HitResult) -> void:

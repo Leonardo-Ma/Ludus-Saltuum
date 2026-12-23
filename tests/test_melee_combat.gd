@@ -97,6 +97,7 @@ func _test_rejection_and_interruption(player: PlayerEntity, animation: Animation
 
 	input.attack_pressed.emit()
 	assert(_accepted == 1 and not _attack_component.can_attack(), "Accepted input missed cooldown in " + name)
+	var cooldown_started_at: float = GameplayClock.now()
 	assert(player.hitbox.attack == null, "Melee exposed damage during windup in " + name)
 	var attack: Attack = _attack_component.get_effective_attack()
 	var rate: float = attack.rate
@@ -120,10 +121,9 @@ func _test_rejection_and_interruption(player: PlayerEntity, animation: Animation
 	animation.set_airborne(false)
 	input.attack_pressed.emit()
 	assert(_accepted == 1, "Interruption bypassed cooldown in " + name)
-	# GameplayClock advances in physics steps, so allow one frame past rate
-	while not _attack_component.can_attack() and elapsed <= rate + get_process_delta_time():
-		await get_tree().process_frame
-		elapsed += get_process_delta_time()
+	# GameplayClock advances in physics steps, so measure readiness on the same clock
+	while not _attack_component.can_attack() and GameplayClock.now() < cooldown_started_at + rate:
+		await get_tree().physics_frame
 	assert(_attack_component.can_attack(), "Interrupted swing exceeded configured cooldown in " + name)
 
 
@@ -567,8 +567,7 @@ func _test_knockback_motion(player: PlayerEntity, movement: PlayerMovementCompon
 	var attack: Attack = Attack.new()
 	attack.damage = 1
 	attack.knockback_speed = 8.0
-	var contact: Hitbox = Hitbox.new()
-	contact.source_override = attacker
+	var contact: Hitbox = create_contact_probe(attacker)
 	contact.attack = attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
 	var results: Array[HitResult] = []
 	var record_hit: Callable = results.append
@@ -774,8 +773,7 @@ func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> vo
 	var attacker: Node3D = Node3D.new()
 	add_child(attacker)
 	attacker.global_position = player.global_position + Vector3.RIGHT
-	var contact: Hitbox = Hitbox.new()
-	contact.source_override = attacker
+	var contact: Hitbox = create_contact_probe(attacker)
 	contact.attack = lethal.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker)
 	var lethal_hits: Array[HitResult] = []
 	player.hurtbox.hit_resolved.connect(lethal_hits.append, CONNECT_ONE_SHOT)
