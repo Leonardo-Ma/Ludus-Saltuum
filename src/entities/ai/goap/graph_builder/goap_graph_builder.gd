@@ -34,6 +34,7 @@ func _ready() -> void:
 
 	_load_goap_elements()
 	_build_graph()
+	_free_goap_elements()
 
 
 func _check_for_updates() -> void:
@@ -77,14 +78,26 @@ func _rebuild_graph() -> void:
 	clear_connections()
 	_load_goap_elements()
 	_build_graph()
+	_free_goap_elements()
 
 
 func _load_goap_elements() -> void:
-	_actions = _load_all_actions(ACTIONS_DIRECTORY)
+	_goals.assign(_instantiate_scripts(GOALS_DIRECTORY))
+	_actions.assign(_instantiate_scripts(ACTIONS_DIRECTORY))
 
 
-func _load_all_goals(dir_path: String) -> Array[GoapGoal]:
-	var result: Array[GoapGoal] = []
+## Elements live outside tree and only describe graph while it is built
+func _free_goap_elements() -> void:
+	for goal: GoapGoal in _goals:
+		goal.free()
+	_goals.clear()
+	for action: GoapAction in _actions:
+		action.free()
+	_actions.clear()
+
+
+func _instantiate_scripts(dir_path: String) -> Array[Node]:
+	var result: Array[Node] = []
 	var dir: DirAccess = DirAccess.open(dir_path)
 	if dir:
 		dir.list_dir_begin()
@@ -94,26 +107,7 @@ func _load_all_goals(dir_path: String) -> Array[GoapGoal]:
 				var script_path: String = dir_path + "/" + file_name
 				var script: Script = load(script_path)
 				if script:
-					var instance: GoapGoal = script.new()
-					if instance:
-						result.append(instance)
-			file_name = dir.get_next()
-		dir.list_dir_end()
-	return result
-
-
-func _load_all_actions(dir_path: String) -> Array[GoapAction]:
-	var result: Array[GoapAction] = []
-	var dir: DirAccess = DirAccess.open(dir_path)
-	if dir:
-		dir.list_dir_begin()
-		var file_name: String = dir.get_next()
-		while file_name != "":
-			if file_name.ends_with(".gd"):
-				var script_path: String = dir_path + "/" + file_name
-				var script: Script = load(script_path)
-				if script:
-					var instance: GoapAction = script.new()
+					var instance: Node = script.new()
 					if instance:
 						result.append(instance)
 			file_name = dir.get_next()
@@ -222,6 +216,6 @@ func _connect_action_to_goals(action: GoapAction, action_node_name: String, goal
 		for key: Variant in desired_state.keys():
 			if action_effects.has(key) and action_effects[key] == desired_state[key]:
 				var goal_node_name: String = goal_nodes[goal]
-				# Connect action (left) to goal (right)
-				connect_node(action_node_name, 0, goal_node_name, 0)
+				# Connect goal (right port) to action (left port)
+				connect_node(goal_node_name, 0, action_node_name, 0)
 				break
