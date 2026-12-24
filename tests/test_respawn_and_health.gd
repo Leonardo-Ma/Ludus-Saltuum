@@ -239,12 +239,19 @@ func _test_mage_hit_reaction(mage: HumanoidEnemy, hit: Attack) -> void:
 	mage.health.take_damage(hit)
 	tree.advance(0.01)
 	assert(animation.is_action_running(AnimKeys.HIT), "Damage did not start the mage hit reaction in " + name)
-	assert(magic.perform(mage, 0.01, blackboard) and projectiles.size() == 1, "Hit reaction blocked the mage cast in " + name)
-	assert(animation.is_action_running(AnimKeys.MAGIC), "Mage fired without accepted cast animation in " + name)
+	assert(not magic.perform(mage, 0.01, blackboard) and projectiles.is_empty(), "Mage fired before its cast cue in " + name)
+	assert(animation.is_action_running(AnimKeys.MAGIC), "Hit reaction blocked the mage cast in " + name)
 	mage.health.clear_invulnerability()
 	mage.health.take_damage(hit)
 	tree.advance(0.01)
 	assert(animation.is_action_running(AnimKeys.MAGIC), "Repeated hit interrupted the mage cast in " + name)
+	# Tree callbacks run immediately, so cast cue fires inside advance
+	for _step: int in 100:
+		if not projectiles.is_empty():
+			break
+		tree.advance(0.05)
+	assert(projectiles.size() == 1, "Mage cast cue did not fire its projectile in " + name)
+	assert(magic.perform(mage, 0.01, blackboard), "Fired cast did not complete its action in " + name)
 	world.child_entered_tree.disconnect(on_projectile_spawned)
 	projectiles[0].queue_free()
 

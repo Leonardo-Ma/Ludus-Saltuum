@@ -170,7 +170,8 @@ func _child_ready() -> void:
 			melee_action.setup(melee_combat_controller)
 		elif action is MagicAttack:
 			var magic_action: MagicAttack = action
-			magic_action.setup(_animation)
+			var cast: CastController = %CastController
+			magic_action.setup(cast, self)
 	if melee_combat_controller:
 		melee_combat_controller.attack_started.connect(perception_system.report_attack)
 		melee_combat_controller.swing_parried.connect(_on_swing_parried)

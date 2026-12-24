@@ -4,9 +4,9 @@ extends BaseSkill
 ## Cooldown projectile skill that releases fireball at cast animation cue
 
 var _attack_component: ProjectileAttackComponent
-var _cast_pending: bool = false
 
 @onready var _animation: AnimationController = skills_controller.entity.get_node(^"%AnimationController")
+@onready var _cast: CastController = skills_controller.entity.get_node(^"%CastController")
 
 
 func get_hud_mode() -> HUDMode:
@@ -23,9 +23,7 @@ func _ready() -> void:
 	# Component cooldown outlives skill instances, unlocked or reloaded skill starts ready
 	_attack_component.reset_cooldown()
 	_attack_component.get_cooldown().finished.connect(_on_cooldown_finished)
-	_animation.action_cue_reached.connect(_on_action_cue_reached)
-	_animation.action_finished.connect(_on_action_ended)
-	_animation.action_interrupted.connect(_on_action_ended)
+	_cast.cast_released.connect(_on_cast_released)
 	skills_controller.movement_controller.jumped.connect(_cancel_cast)
 	skills_controller.movement_controller.in_air.connect(_cancel_cast)
 	skills_controller.input_enabled_changed.connect(_on_input_enabled_changed)
@@ -35,12 +33,12 @@ func _ready() -> void:
 func process_input() -> void:
 	if Input.is_action_just_pressed(definition.input_action) and _can_activate():
 		_animation.set_airborne(false)
-		_cast_pending = _animation.request_action(AnimKeys.MAGIC)
+		_cast.try_cast()
 	is_available = _can_activate()
 
 
 func _can_activate() -> bool:
-	return not _cast_pending and _attack_component.can_fire() and _can_cast_while_controlled() and _animation.can_start_exclusive_action()
+	return _attack_component.can_fire() and _can_cast_while_controlled() and _animation.can_start_exclusive_action()
 
 
 func _can_cast_while_controlled() -> bool:
@@ -51,10 +49,7 @@ func _can_cast_while_controlled() -> bool:
 	)
 
 
-func _on_action_cue_reached(action_id: StringName) -> void:
-	if action_id != AnimKeys.MAGIC or not _cast_pending:
-		return
-	_cast_pending = false
+func _on_cast_released() -> void:
 	if is_queued_for_deletion() or not _can_cast_while_controlled():
 		return
 
@@ -62,11 +57,6 @@ func _on_action_cue_reached(action_id: StringName) -> void:
 	if _attack_component.try_fire_direction(-skills_controller.camera.global_basis.z.normalized(), entity) == null:
 		return
 	entity.magic_casted.emit()
-
-
-func _on_action_ended(action_id: StringName) -> void:
-	if action_id == AnimKeys.MAGIC:
-		_cast_pending = false
 
 
 func _on_cooldown_finished() -> void:
@@ -84,4 +74,4 @@ func cancel() -> void:
 
 
 func _cancel_cast() -> void:
-	_animation.abort_action(AnimKeys.MAGIC)
+	_cast.cancel_cast()

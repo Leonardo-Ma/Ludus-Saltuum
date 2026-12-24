@@ -1,16 +1,22 @@
 class_name MagicAttack
 extends GoapAction
 
-## Fires NPC projectiles when their cast animation is accepted
+## Casts NPC projectiles, shot leaves at cast cue so interrupted casts fire nothing
 
 const AIM_HEIGHT: float = 1.0
 
-var _animation: AnimationController
+var _cast: CastController
+var _caster: NPCEntity
+## Latest target point, tracked while cast winds up
+var _aim_position: Vector3
+var _shot_fired: bool = false
 
 
-## Binds actor's animation controller before GOAP starts
-func setup(animation: AnimationController) -> void:
-	_animation = animation
+## Binds actor and its cast controller before GOAP starts
+func setup(cast: CastController, caster: NPCEntity) -> void:
+	_cast = cast
+	_caster = caster
+	_cast.cast_released.connect(_on_cast_released)
 
 
 func get_custom_class_name() -> String:
@@ -33,6 +39,7 @@ func get_effects() -> Dictionary:
 	return { GoapKeys.Fact.ENEMY_ALIVE: false }
 
 
+## Completes on tick after cast cue fired its shot
 func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
 	var entity: NPCEntity = _actor
 
@@ -42,19 +49,28 @@ func perform(_actor: Node, _delta: float, _blackboard: Dictionary) -> bool:
 
 	var enemy_position: Vector3 = _blackboard[GoapKeys.Fact.ENEMY_POSITION]
 	entity.npc_movement_controller.face_toward(enemy_position)
+	_aim_position = enemy_position + Vector3.UP * AIM_HEIGHT
 
-	if not entity.projectile_attack_component.can_fire():
-		return false
-	if not _animation.request_action(AnimKeys.MAGIC):
-		return false
-
-	if not entity.projectile_attack_component.try_fire(enemy_position + Vector3.UP * AIM_HEIGHT, entity):
-		return false
-	entity.magic_casted.emit()
-	return true
+	if _shot_fired:
+		_shot_fired = false
+		return true
+	if entity.projectile_attack_component.can_fire():
+		_cast.try_cast()
+	return false
 
 
 ## Clears facing target so idle body stops turning toward old enemy position
+## Cancels a cast still winding up, its shot belongs to this action
 func exit(_actor: Node) -> void:
 	var entity: NPCEntity = _actor
 	entity.npc_movement_controller.clear_facing()
+	_shot_fired = false
+	if _cast.is_winding_up():
+		_cast.cancel_cast()
+
+
+func _on_cast_released() -> void:
+	if not _caster.projectile_attack_component.try_fire(_aim_position, _caster):
+		return
+	_shot_fired = true
+	_caster.magic_casted.emit()
