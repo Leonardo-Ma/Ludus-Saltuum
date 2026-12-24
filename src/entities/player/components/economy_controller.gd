@@ -13,6 +13,7 @@ var gold: int = 0
 
 func _ready() -> void:
 	CombatEvents.enemy_killed.connect(_on_enemy_killed)
+	CombatEvents.gold_rewarded.connect(_on_gold_rewarded)
 
 
 func add_score(points: int) -> void:
@@ -47,5 +48,14 @@ func remove_gold(amount: int) -> bool:
 
 
 func _on_enemy_killed(_entity_id: StringName, killer: Node3D, gold_reward: int) -> void:
-	if killer == owner and gold_reward > 0:
-		add_gold(gold_reward)
+	_claim_reward(killer, gold_reward)
+
+
+func _on_gold_rewarded(recipient: Node3D, amount: int) -> void:
+	_claim_reward(recipient, amount)
+
+
+## Ignores rewards credited to other entities
+func _claim_reward(recipient: Node3D, amount: int) -> void:
+	if recipient == owner and amount > 0:
+		add_gold(amount)

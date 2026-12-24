@@ -31,7 +31,7 @@ func run_tests() -> void:
 	_test_enemy_kill_credit(player, rival, rival_economy)
 	_test_freed_killer()
 	_test_monster_kill_reward(player)
-	_test_barrel_kill_credit(player, rival)
+	_test_barrel_kill_credit(player, rival, rival_economy)
 	CombatEvents.enemy_killed.disconnect(_record_kill)
 
 	rival.free()
@@ -100,27 +100,32 @@ func _test_monster_kill_reward(player: PlayerEntity) -> void:
 
 
 #region Breakable props
-func _test_barrel_kill_credit(player: PlayerEntity, rival: Node3D) -> void:
+func _test_barrel_kill_credit(player: PlayerEntity, rival: Node3D, rival_economy: EconomyController) -> void:
 	var economy: EconomyController = player.get_node(^"%EconomyController")
 	var player_gold: int = economy.gold
+	var rival_gold: int = rival_economy.gold
 
 	var player_barrel: BreakableProp = _add_barrel(Vector3(0.0, 30.0, 6.0))
 	var reward: BreakablePropReward = player_barrel.get_node(^"BreakReward")
 	var player_barrel_hurtbox: Hurtbox = player_barrel.get_node(^"%Hurtbox")
 	_strike(player_barrel_hurtbox, player)
 	assert(player_barrel.is_broken() and economy.gold == player_gold + reward.gold_reward, "Player break missed its gold in " + name)
+	assert(rival_economy.gold == rival_gold, "Player break paid another economy in " + name)
 	player_gold = economy.gold
 
 	var rival_barrel: BreakableProp = _add_barrel(Vector3(0.0, 30.0, 12.0))
 	var rival_barrel_hurtbox: Hurtbox = rival_barrel.get_node(^"%Hurtbox")
 	_strike(rival_barrel_hurtbox, rival)
 	assert(rival_barrel.is_broken() and economy.gold == player_gold, "Rival break paid player in " + name)
+	assert(rival_economy.gold == rival_gold + reward.gold_reward, "Rival break missed its gold in " + name)
+	rival_gold = rival_economy.gold
 
 	var world_barrel: BreakableProp = _add_barrel(Vector3(0.0, 30.0, 18.0))
 	var lethal: Attack = Attack.new()
 	lethal.hitkill = true
 	world_barrel.health.take_damage(lethal)
 	assert(world_barrel.is_broken() and economy.gold == player_gold, "World break paid player in " + name)
+	assert(rival_economy.gold == rival_gold, "World break paid another economy in " + name)
 
 	player_barrel.free()
 	rival_barrel.free()
