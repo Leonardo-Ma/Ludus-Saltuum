@@ -27,7 +27,7 @@
 [ext_resource type="PackedScene" uid="uid://sbr5wbcqa0pd" path="res://src/entities/enemies/monsters/ground/bunny.tscn" id="25_bunny"]
 [ext_resource type="PackedScene" uid="uid://w8wt0va6y0hl" path="res://src/entities/enemies/monsters/ground/dino.tscn" id="26_dino"]
 [ext_resource type="PackedScene" uid="uid://cvcxve456vw1e" path="res://src/environment/mechanics/collectible/speed_up/speed_up.tscn" id="27_speed_up"]
-[ext_resource type="Script" uid="uid://cqo4vne1iqdw4" path="res://src/environment/mechanics/collectible/collectibles_data/status_collectible.gd" id="28_status_collectible"]
+[ext_resource type="Script" uid="uid://cqo4vne1iqdw4" path="res://src/environment/mechanics/collectible/status_collectible.gd" id="28_status_collectible"]
 [ext_resource type="Resource" uid="uid://62y38laatth2" path="res://src/environment/mechanics/collectible/speed_up/speed_up.tres" id="29_speed_status"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_space"]
