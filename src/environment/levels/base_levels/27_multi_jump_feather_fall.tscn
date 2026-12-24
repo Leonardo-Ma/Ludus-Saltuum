@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://c32lde0fr367t" path="res://src/environment/mechanics/portal/portal.tscn" id="10_at0dq"]
 [ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="11_8sqsm"]
 [ext_resource type="PackedScene" uid="uid://bb1l6ibw3ab5y" path="res://src/environment/levels/assets/platforms/static_platforms/hexagon_grass.tscn" id="11_at0dq"]
-[ext_resource type="PackedScene" uid="uid://bpdjybjlyk4kn" path="res://src/environment/levels/assets/skill_sign_reminder/skill_sign_reminder.tscn" id="12_y0gor"]
+[ext_resource type="PackedScene" uid="uid://bpdjybjlyk4kn" path="res://src/environment/mechanics/skill_sign_reminder/skill_sign_reminder.tscn" id="12_y0gor"]
 
 [node name="27MultijumpFeatherFall" type="Node3D" unique_id=1016321493]
 script = ExtResource("1_qkjtd")
