@@ -1107,6 +1107,7 @@ buffering/agile_event_flushing=true
 3d_physics/layer_4="World Object"
 3d_physics/layer_5="Interaction"
 3d_physics/layer_16="Hurtbox"
+3d_physics/layer_17="Threat"
 
 [physics]
 

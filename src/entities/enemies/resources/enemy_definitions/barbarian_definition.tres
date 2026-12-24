@@ -14,6 +14,9 @@
 [ext_resource type="Resource" uid="uid://b82wh7rxddy1b" path="res://src/entities/equipment/weapons/gold_paladin_hammer.tres" id="12_rg7tr"]
 [ext_resource type="Script" uid="uid://bqys3jbut4h6" path="res://src/entities/ai/perception/perception_config.gd" id="13_perception_config"]
 [ext_resource type="Script" uid="uid://cuwnfmbuuro3s" path="res://src/entities/ai/perception/visual_config.gd" id="14_visual_config"]
+[ext_resource type="Script" uid="uid://qosxhekkh1ub" path="res://src/entities/equipment/off_hand_equipment.gd" id="15_off_hand"]
+[ext_resource type="Resource" uid="uid://cd56b7md1s7u0" path="res://src/entities/equipment/shields/wooden_shield_equipment.tres" id="16_wooden_shield"]
+[ext_resource type="Resource" uid="uid://dbu5oir7l57fq" path="res://src/entities/equipment/shields/stone_shield_equipment.tres" id="17_stone_shield"]
 
 [sub_resource type="Resource" id="Resource_qu22f"]
 script = ExtResource("5_h5euh")
@@ -38,9 +41,11 @@ metadata/_custom_type_script = "uid://bqys3jbut4h6"
 script = ExtResource("7_b2hb8")
 character = ExtResource("4_0bg0f")
 animation_profile = ExtResource("2_x0wc1")
-block_chance_percent = 60.0
+block_chance_percent = 20.0
 weapons = Array[ExtResource("8_oiguh")]([ExtResource("9_vw7y4"), ExtResource("10_v7x26"), ExtResource("11_prkek"), ExtResource("12_rg7tr")])
 randomize_weapon = true
+shields = Array[ExtResource("15_off_hand")]([ExtResource("16_wooden_shield"), ExtResource("17_stone_shield")])
+shield_chance_percent = 50.0
 ai_config = ExtResource("1_110cj")
 perception_config = SubResource("PerceptionConfig")
 health = SubResource("Resource_qu22f")

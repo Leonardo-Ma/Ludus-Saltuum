@@ -269,7 +269,7 @@ func _refresh_brain_activity() -> void:
 	_brain.set_active(_lifecycle.is_alive() and not _stun.is_stunned())
 
 
-## Stops plan, route and any attack in progress
+## Stops plan, route and any attack, cast or guard in progress
 func _interrupt_activity() -> void:
 	# Brain exits its current action first while its state is intact, later calls are idempotent cleanup
 	_brain.interrupt()
@@ -277,6 +277,7 @@ func _interrupt_activity() -> void:
 	if melee_combat_controller:
 		melee_combat_controller.interrupt_attack()
 	_animation.abort_action(AnimKeys.MAGIC)
+	_animation.abort_action(AnimKeys.GUARD)
 #endregion
 
 

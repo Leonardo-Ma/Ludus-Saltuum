@@ -58,6 +58,7 @@ func run_tests() -> void:
 	await movement.landed
 	assert(player.is_on_floor(), "Player did not land in " + name)
 	await _test_shift_strafe(tree, movement)
+	_test_threat_coverage(player, melee)
 	await _test_rejection_and_interruption(player, animation)
 	await _test_timing_and_damage(player, animation)
 	await _test_airborne_attack(player, animation, tree)
@@ -298,6 +299,20 @@ func _test_hit_reaction(player: PlayerEntity, animation: AnimationController, tr
 	weapons.equip_weapon(previous_weapon)
 	player.health.reset()
 	tree.callback_mode_process = process_mode_before
+#endregion
+
+
+#region Threat
+## Every strike volume must stay inside announced volume, otherwise its contact lands without warning
+func _test_threat_coverage(player: PlayerEntity, melee: MeleeCombatController) -> void:
+	var threat_bounds: AABB = _get_local_bounds(player, melee.threat_zone.shape)
+	for strike: CollisionShape3D in [melee.ground_shape, melee.airborne_shape, melee.block_attack_shape]:
+		assert(threat_bounds.encloses(_get_local_bounds(player, strike)), "Threat zone does not cover %s in %s" % [strike.name, name])
+
+
+func _get_local_bounds(player: PlayerEntity, collision: CollisionShape3D) -> AABB:
+	var to_player: Transform3D = player.global_transform.affine_inverse() * collision.global_transform
+	return to_player * collision.shape.get_debug_mesh().get_aabb()
 #endregion
 
 

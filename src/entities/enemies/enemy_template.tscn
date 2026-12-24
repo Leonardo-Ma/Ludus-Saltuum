@@ -38,10 +38,13 @@
 [ext_resource type="Resource" uid="uid://djo4coekv0wdi" path="res://src/entities/components/stat_modifier/statuses/invulnerability/hit_recovery.tres" id="hit_recovery_status"]
 [ext_resource type="Script" uid="uid://t70y4lda3ox8" path="res://src/entities/components/impact_effect_emitter.gd" id="impact_effect_emitter"]
 [ext_resource type="Script" uid="uid://b1i258y0tdpq" path="res://src/entities/components/combat/melee_combat_controller.gd" id="melee_controller"]
+[ext_resource type="Script" uid="uid://b6jx60d5y0uqa" path="res://src/entities/components/off_hand_visual.gd" id="off_hand_visual"]
 [ext_resource type="Script" uid="uid://kbb12s1nwhbx" path="res://src/systems/save/world_state/persistent_state.gd" id="persistent_state"]
 [ext_resource type="Script" uid="uid://dm8nwmbpvtayk" path="res://src/entities/components/combat/projectile_attack_component.gd" id="projectile_attack"]
 [ext_resource type="Script" uid="uid://cgcxia1ne707h" path="res://src/entities/components/stats/stats_component.gd" id="stats_component"]
 [ext_resource type="Script" uid="uid://dknc1t06nuwuu" path="res://src/entities/components/combat/stun_controller.gd" id="stun_controller"]
+[ext_resource type="Script" uid="uid://xjg3s1bnu5fj" path="res://src/entities/components/combat/threat_sensor.gd" id="threat_sensor"]
+[ext_resource type="Script" uid="uid://dka0fursm76bh" path="res://src/entities/components/combat/threat_zone.gd" id="threat_zone"]
 [ext_resource type="Script" uid="uid://0qabyveq1ul1" path="res://src/entities/components/weapon_controller.gd" id="weapon_controller"]
 [ext_resource type="Script" uid="uid://btb03md4oot7n" path="res://src/ui/world/world_healthbar.gd" id="world_healthbar"]
 
@@ -64,6 +67,9 @@ size = Vector3(1, 1.083667, 0.562427)
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_aulef"]
 height = 1.2686714
 radius = 0.24023438
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_threat"]
+size = Vector3(1.2, 1.3, 1.5)
 
 [node name="HumanoidEnemy" type="CharacterBody3D" unique_id=280064195 node_paths=PackedStringArray("melee_combat_controller", "ai_lod")]
 collision_layer = 4
@@ -167,6 +173,15 @@ bones/20/scale = Vector3(1, 1.0000004, 1.0000001)
 bones/21/rotation = Quaternion(-0.45523903, 1.619773e-08, -3.435674e-08, 0.8903693)
 bones/22/rotation = Quaternion(4.775981e-08, 0.92035496, -0.3910841, 5.8015768e-08)
 
+[node name="LeftHandAttachment" type="BoneAttachment3D" parent="Visual/Rig_Medium/Skeleton3D" index="1" unique_id=674766605]
+bone_name = "handslot.l"
+bone_idx = 8
+
+[node name="OffHandVisual" type="Node" parent="Visual" unique_id=1673872661 node_paths=PackedStringArray("socket")]
+unique_name_in_owner = true
+script = ExtResource("off_hand_visual")
+socket = NodePath("../Rig_Medium/Skeleton3D/LeftHandAttachment")
+
 [node name="WeaponVisual" type="Node3D" parent="Visual" unique_id=1415001676 node_paths=PackedStringArray("socket", "swing_trail")]
 unique_name_in_owner = true
 script = ExtResource("15_to0xg")
@@ -220,10 +235,11 @@ script = ExtResource("20_tbbw0")
 unique_name_in_owner = true
 script = ExtResource("21_5h4r3")
 
-[node name="EntityDamageFeedback" type="Node" parent="Controllers" unique_id=1755163676 node_paths=PackedStringArray("weapon_visual", "status_manager")]
+[node name="EntityDamageFeedback" type="Node" parent="Controllers" unique_id=1755163676 node_paths=PackedStringArray("weapon_visual", "off_hand_visual", "status_manager")]
 unique_name_in_owner = true
 script = ExtResource("22_n1si8")
 weapon_visual = NodePath("../../Visual/WeaponVisual")
+off_hand_visual = NodePath("../../Visual/OffHandVisual")
 status_manager = NodePath("../../Status/StatusManager")
 
 [node name="EntityCombatAudio" type="Node" parent="Controllers" unique_id=645684150]
@@ -247,10 +263,11 @@ script = ExtResource("17_ejhyg")
 [node name="NPCAnimationBridge" type="Node" parent="Controllers" unique_id=368034468]
 script = ExtResource("26_qurdx")
 
-[node name="MeleeCombatController" type="Node" parent="Controllers" unique_id=467800967 node_paths=PackedStringArray("ground_shape")]
+[node name="MeleeCombatController" type="Node" parent="Controllers" unique_id=467800967 node_paths=PackedStringArray("ground_shape", "threat_zone")]
 unique_name_in_owner = true
 script = ExtResource("melee_controller")
 ground_shape = NodePath("../../Hitbox/CollisionShape3D")
+threat_zone = NodePath("../../ThreatZone")
 
 [node name="CastController" type="Node" parent="Controllers" unique_id=1828572760]
 unique_name_in_owner = true
@@ -264,17 +281,10 @@ script = ExtResource("stun_controller")
 unique_name_in_owner = true
 script = ExtResource("evasion_controller")
 
-[node name="GuardController" type="Node" parent="Controllers" unique_id=886964469 node_paths=PackedStringArray("cue_timer", "guard_cue")]
+[node name="GuardController" type="Node" parent="Controllers" unique_id=886964469 node_paths=PackedStringArray("guard_cue")]
 unique_name_in_owner = true
 script = ExtResource("enemy_guard")
-cue_timer = NodePath("CueTimer")
 guard_cue = NodePath("../../GuardCue")
-
-[node name="CueTimer" type="Timer" parent="Controllers/GuardController" unique_id=404737820]
-process_mode = 1
-process_callback = 0
-wait_time = 0.45
-one_shot = true
 
 [node name="GuardCue" parent="." unique_id=558627 instance=ExtResource("16_guard_shield")]
 transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, 0, 0.85, 0.52)
@@ -354,6 +364,32 @@ script = ExtResource("25_ljr68")
 health = NodePath("../Components/HealthComponent")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox" unique_id=621494799]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0.548, 0)
+shape = SubResource("CylinderShape3D_aulef")
+
+[node name="ThreatZone" type="Area3D" parent="." unique_id=2063945389 node_paths=PackedStringArray("shape", "hitbox")]
+unique_name_in_owner = true
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
+collision_layer = 65536
+collision_mask = 0
+monitoring = false
+script = ExtResource("threat_zone")
+shape = NodePath("CollisionShape3D")
+hitbox = NodePath("../Hitbox")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ThreatZone" unique_id=1246322571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.635, -0.85)
+shape = SubResource("BoxShape3D_threat")
+disabled = true
+
+[node name="ThreatSensor" type="Area3D" parent="." unique_id=1051837482]
+unique_name_in_owner = true
+collision_layer = 0
+collision_mask = 65536
+monitorable = false
+script = ExtResource("threat_sensor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ThreatSensor" unique_id=1912614878]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0.548, 0)
 shape = SubResource("CylinderShape3D_aulef")
 

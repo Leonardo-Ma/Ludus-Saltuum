@@ -6,6 +6,8 @@ extends Area3D
 
 const MIN_REFLECTED_LIFETIME: float = 0.75
 const LAUNCH_NOISE_LOUDNESS: float = 1.0
+## Seconds of flight announced ahead, so defenders get same warning at any speed
+const THREAT_LEAD_TIME: float = 0.4
 
 @export var sound_effect: AudioStreamOggVorbis
 
@@ -17,6 +19,7 @@ var _return_target_groups: Array[String] = []
 var _deflector_id: int
 
 @onready var _hitbox: Hitbox = %Hitbox
+@onready var _threat_zone: ThreatZone = %ThreatZone
 
 
 func _ready() -> void:
@@ -47,6 +50,7 @@ func launch(
 	_set_source(new_shooter)
 	_arm_delivery(projectile_attack, direction)
 	scale = new_shooter.global_basis.get_scale()
+	_fit_threat_to_speed()
 	_face_travel(direction)
 
 	set_physics_process(true)
@@ -72,6 +76,14 @@ func _arm_delivery(attack: Attack, direction: Vector3) -> void:
 		delivery.target_filter = _accepts_reflected_target
 	delivery.contact_resolved.connect(_on_contact_resolved)
 	_hitbox.attack = delivered_attack
+	_threat_zone.start(delivered_attack)
+
+
+## Stretches threat ahead along -Z, shooter scale must not change warning time
+func _fit_threat_to_speed() -> void:
+	var capsule: CapsuleShape3D = _threat_zone.shape.shape
+	capsule.height = maxf(_velocity.length() * THREAT_LEAD_TIME / scale.z, capsule.radius * 2.0)
+	_threat_zone.shape.position.z = -capsule.height * 0.5
 
 
 func _face_travel(direction: Vector3) -> void:
@@ -107,6 +119,7 @@ func _on_contact_resolved(defender: Node3D, result: HitResult) -> void:
 	var delivered_attack: Attack = _hitbox.attack
 	set_physics_process(false)
 	_hitbox.attack = null
+	_threat_zone.end()
 	if result and result.outcome == HitResult.Outcome.PROJECTILE_DEFLECT:
 		_deflector_id = defender.get_instance_id()
 		_set_source(defender)

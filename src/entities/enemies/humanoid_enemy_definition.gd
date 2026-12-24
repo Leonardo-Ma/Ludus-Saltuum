@@ -17,6 +17,7 @@ extends EnemyDefinition
 @export_category("Guard")
 ## Full horizontal arc
 @export_range(0.0, 360.0, 0.1, "suffix:°") var guard_arc_degrees: float = 120.0
+## Applies only while holding a shield, parry and deflect need none
 @export_range(0.0, 100.0, 0.1, "suffix:%") var block_chance_percent: float = 0.0:
 	set(value):
 		block_chance_percent = value
@@ -36,3 +37,13 @@ extends EnemyDefinition
 		weapons = value
 		emit_changed()
 @export var randomize_weapon: bool = false
+## Random one is held in off hand, two-handed weapons leave no room for it
+@export var shields: Array[OffHandEquipment] = []:
+	set(value):
+		shields = value
+		emit_changed()
+## Chance to spawn holding one of shields
+@export_range(0.0, 100.0, 0.1, "suffix:%") var shield_chance_percent: float = 0.0:
+	set(value):
+		shield_chance_percent = value
+		emit_changed()

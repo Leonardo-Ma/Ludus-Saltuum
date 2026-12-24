@@ -16,9 +16,12 @@ const BLOCK_ATTACK_DAMAGE_MULTIPLIER: float = 0.5
 @export var airborne_shape: CollisionShape3D
 ## Optional shield attack shape
 @export var block_attack_shape: CollisionShape3D
+## Optional, announces accepted swings until their contact closes so defenders react before it
+@export var threat_zone: ThreatZone
 
 var _active_attack: Attack
 var _active_action: StringName
+var _committed: bool = false
 var _contact_shape: CollisionShape3D
 var _swing_contacts: Dictionary[int, bool] = { }
 
@@ -54,9 +57,18 @@ func try_attack(shield_bash: bool = false) -> bool:
 
 	_active_attack = attack
 	_active_action = action_id
+	_committed = true
 	_attack_component.start_cooldown()
+	if threat_zone:
+		var attacker: AggressiveEntity = owner
+		threat_zone.start(attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, attacker))
 	attack_started.emit()
 	return true
+
+
+## True from accepted swing until its contact closes, recovery after that is no commitment
+func is_committed() -> bool:
+	return _committed
 
 
 ## Cancels windup, contact, or recovery while preserving attack cooldown
@@ -92,6 +104,9 @@ func open_attack_window(airborne: bool = false) -> void:
 
 ## Closes contact at its animation key or when a blend or interruption skips that key
 func close_attack_window() -> void:
+	_committed = false
+	if threat_zone:
+		threat_zone.end()
 	if not _contact_shape:
 		return
 	_hitbox.attack = null

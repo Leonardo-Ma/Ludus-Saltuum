@@ -12,4 +12,5 @@ actions = Array[ExtResource("1_f3iwf")]([ExtResource("3_s2nsu"), ExtResource("6_
 has_death = true
 death_inputs = Array[StringName]([&"death_a", &"death_b"])
 has_respawn = true
+has_guard = true
 metadata/_custom_type_script = "uid://luu758ppfiq8"

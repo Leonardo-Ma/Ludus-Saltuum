@@ -12,6 +12,7 @@ const SWORD: WeaponAsset = preload("uid://bgdv4xkrfy3vg") # stone_sword.tres
 
 func run_tests() -> void:
 	_test_shared_definition()
+	_test_shield_loadout()
 
 	for randomize_weapon: bool in [false, true]:
 		var npc: HumanoidEnemy = HUMANOID.instantiate()
@@ -84,3 +85,32 @@ func _test_shared_definition() -> void:
 	assert(first_attack.attack != second_attack.attack, "Enemy attack stats were shared in " + name)
 	first.free()
 	second.free()
+
+
+func _test_shield_loadout() -> void:
+	var shipped: HumanoidEnemyDefinition = BARBARIAN
+	assert(shipped.block_chance_percent > 0.0 and not shipped.shields.is_empty(), "Barbarians cannot block in " + name)
+	assert(shipped.shield_chance_percent > 0.0 and shipped.shield_chance_percent < 100.0, "Barbarians no longer mix shields in " + name)
+	var two_handed: WeaponAsset = SWORD.duplicate()
+	two_handed.requires_both_hands = true
+	assert(not _spawns_with_shield(SWORD, 0.0), "Zero chance equipped shield in " + name)
+	assert(_spawns_with_shield(SWORD, 100.0), "Full chance left shield out in " + name)
+	assert(not _spawns_with_shield(two_handed, 100.0), "Two-handed weapon left room for shield in " + name)
+
+
+## Mounted shield, its damage overlay and block permission must agree
+func _spawns_with_shield(weapon: WeaponAsset, chance_percent: float) -> bool:
+	var definition: HumanoidEnemyDefinition = BARBARIAN.duplicate()
+	definition.weapons = [weapon]
+	definition.shield_chance_percent = chance_percent
+	var npc: HumanoidEnemy = HUMANOID.instantiate()
+	npc.definition = definition
+	add_child(npc)
+	var off_hand_visual: OffHandVisual = npc.get_node(^"%OffHandVisual")
+	var guard: EnemyGuardController = npc.get_node(^"%GuardController")
+	var mounted: bool = off_hand_visual.socket.get_child_count() == 1
+	assert(guard.has_shield == mounted, "Block permission does not match held shield in " + name)
+	for mesh: MeshInstance3D in off_hand_visual.socket.find_children("*", "MeshInstance3D", true, false):
+		assert(mesh.material_overlay, "Held shield missed damage feedback in " + name)
+	npc.free()
+	return mounted

@@ -47,12 +47,37 @@ func _child_apply_definition() -> void:
 		projectile_attack_component = projectile
 	weapon_controller.weapons = definition.weapons.duplicate()
 	weapon_controller.randomize_weapon = definition.randomize_weapon
+	# Spawn weapon is picked once its controller is ready, two-handed one leaves no off hand
+	weapon_controller.ready.connect(_equip_shield, CONNECT_ONE_SHOT)
 
 	var guard: EnemyGuardController = %GuardController
 	var contact_hurtbox: Hurtbox = %Hurtbox
 	guard.guard_arc_degrees = definition.guard_arc_degrees
 	guard.configure_odds(definition.block_chance_percent, definition.parry_chance_percent, definition.projectile_deflect_chance_percent)
+	# Guard pose needs body layers held by attack and cast recovery
+	guard.guard_raising.connect(_interrupt_activity)
 	contact_hurtbox.add_defense_resolver(guard.resolve_contact)
+
+
+func _equip_shield() -> void:
+	var weapon_controller: WeaponController = %WeaponController
+	if not _can_hold_shield(weapon_controller.equipped_weapon):
+		return
+	# Upper bound of randf_range is inclusive, so 100% needs its own check
+	if definition.shield_chance_percent < 100.0 and randf_range(0.0, 100.0) >= definition.shield_chance_percent:
+		return
+
+	var shield: OffHandEquipment = definition.shields.pick_random()
+	assert(shield and shield.guard, "Shield entry without guard in " + name)
+	shield.validate(name)
+	var off_hand_visual: OffHandVisual = %OffHandVisual
+	var guard: EnemyGuardController = %GuardController
+	off_hand_visual.equip(shield)
+	guard.has_shield = true
+
+
+func _can_hold_shield(weapon: WeaponAsset) -> bool:
+	return not definition.shields.is_empty() and definition.shield_chance_percent > 0.0 and not (weapon and weapon.requires_both_hands)
 #endregion
 
 
@@ -76,6 +101,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("Parry and block exceed 100% against melee. Parry takes priority and caps block chance.")
 	if definition.block_chance_percent + definition.projectile_deflect_chance_percent > 100.0:
 		warnings.append("Deflect and block exceed 100% against projectiles. Deflect takes priority and caps block chance.")
+	if definition.block_chance_percent > 0.0 and (definition.shields.is_empty() or definition.shield_chance_percent <= 0.0):
+		warnings.append("Block chance has no effect without shields and shield chance.")
 	return warnings
 
 
@@ -86,11 +113,17 @@ func _refresh_preview() -> void:
 
 	var visual: CharacterVisual = %Visual
 	var weapon_controller: WeaponController = %WeaponController
-	assert(visual and weapon_controller, "Humanoid enemy preview components missing in " + name)
+	var off_hand_visual: OffHandVisual = %OffHandVisual
+	assert(visual and weapon_controller and off_hand_visual, "Humanoid enemy preview components missing in " + name)
 
 	var weapons: Array[WeaponAsset] = []
+	var shield: OffHandEquipment = null
 	if definition:
 		weapons = definition.weapons
+		# Same weapon as weapon preview, any shield chance shows first shield
+		if _can_hold_shield(null if weapons.is_empty() else weapons[0]):
+			shield = definition.shields[0]
 	visual.preview_character(definition.character if definition else null)
 	weapon_controller.preview_loadout(weapons)
+	off_hand_visual.preview_equipment(shield)
 #endregion

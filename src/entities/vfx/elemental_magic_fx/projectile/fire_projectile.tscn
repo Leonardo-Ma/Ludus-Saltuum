@@ -9,6 +9,7 @@
 [ext_resource type="Shader" uid="uid://crgm8nisx11mh" path="res://src/entities/vfx/elemental_magic_fx/shared/projectile_particles.gdshader" id="5_o8a47"]
 [ext_resource type="Script" uid="uid://bwmucxp58uvvt" path="res://src/entities/vfx/elemental_magic_fx/projectile/fire_projectile_omni_light.gd" id="6_c8yi4"]
 [ext_resource type="Script" uid="uid://csig12422io62" path="res://src/entities/components/combat/hitbox.gd" id="8_kcx0g"]
+[ext_resource type="Script" uid="uid://dka0fursm76bh" path="res://src/entities/components/combat/threat_zone.gd" id="threat_zone"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_e1l2u"]
 radius = 0.23876953
@@ -366,6 +367,11 @@ _data = {
 &"open": SubResource("Animation_323vy")
 }
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_threat"]
+resource_local_to_scene = true
+radius = 0.23876953
+height = 6.0
+
 [node name="FireProjectile" type="Area3D" unique_id=1429494857]
 transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0, 0, 0)
 collision_layer = 0
@@ -439,3 +445,18 @@ script = ExtResource("8_kcx0g")
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.14770508)
 shape = SubResource("CapsuleShape3D_e1l2u")
 debug_color = Color(0.70196074, 0, 0.0046549644, 1)
+
+[node name="ThreatZone" type="Area3D" parent="." unique_id=1033421262 node_paths=PackedStringArray("shape", "hitbox")]
+unique_name_in_owner = true
+collision_layer = 65536
+collision_mask = 0
+monitoring = false
+script = ExtResource("threat_zone")
+shape = NodePath("CollisionShape3D")
+hitbox = NodePath("../Hitbox")
+blocking_mask = 9
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ThreatZone" unique_id=1079257890]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -3)
+shape = SubResource("CapsuleShape3D_threat")
+disabled = true

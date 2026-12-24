@@ -4,8 +4,14 @@ extends Resource
 
 ## Held scene and grip for the left hand, with guard available for shields
 
-@export var held_scene: PackedScene
-@export var grip: Transform3D = Transform3D.IDENTITY
+@export var held_scene: PackedScene:
+	set(value):
+		held_scene = value
+		emit_changed()
+@export var grip: Transform3D = Transform3D.IDENTITY:
+	set(value):
+		grip = value
+		emit_changed()
 @export var guard: ShieldGuardProfile
 
 

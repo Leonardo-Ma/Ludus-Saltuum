@@ -52,7 +52,7 @@ func run_tests() -> void:
 	_test_shipped_stun_wiring()
 	_test_ignored_outcomes()
 	_test_non_stun_parried_status()
-	await _test_perfect_block_stun()
+	_test_perfect_block_stun()
 	_test_duration_rules()
 	_test_shared_overhead_cue()
 	_test_npc_parry_and_overlap()
@@ -157,8 +157,7 @@ func _expire_statuses() -> void:
 	_attacker.status_manager.update_timers(GameplayClock.now() + 60.0)
 
 
-func _probe_attacker() -> HitResult:
-	var probe: Hitbox = create_contact_probe(_defender)
+func _probe_attacker(probe: Hitbox) -> HitResult:
 	var attack: Attack = Attack.new()
 	attack.damage = 2
 	probe.attack = attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, _defender)
@@ -169,9 +168,17 @@ func _probe_attacker() -> HitResult:
 	_attacker.hurtbox.hit_resolved.connect(record)
 	_attacker.hurtbox.area_entered.emit(probe)
 	_attacker.hurtbox.hit_resolved.disconnect(record)
-	probe.free()
 	assert(results.size() == 1, "Probe did not resolve on attacker in " + name)
 	return results[0]
+
+
+## Announces defender strike to attacker sensor, as an overlapping ThreatZone would
+func _announce_threat_to_attacker(threat: ThreatZone) -> void:
+	var attack: Attack = Attack.new()
+	attack.damage = 2
+	threat.start(attack.with_delivery(HitDelivery.Approach.FROM_SOURCE, _defender))
+	var sensor: ThreatSensor = _attacker.get_node(^"%ThreatSensor")
+	sensor.area_entered.emit(threat)
 #endregion
 
 
@@ -244,21 +251,24 @@ func _test_perfect_block_stun() -> void:
 	assert(feedback._material.albedo_color.is_equal_approx(FLASH_COLOR), "Stun did not flash cue color in " + name)
 
 	_attacker_guard.configure_odds(100.0, 100.0, 0.0)
+	var probe: Hitbox = create_contact_probe(_defender)
+	var threat: ThreatZone = create_threat_probe(probe)
+	_announce_threat_to_attacker(threat)
 	var health_before: int = _attacker.health.current_health
-	var result: HitResult = _probe_attacker()
+	var result: HitResult = _probe_attacker(probe)
 	assert(result.outcome == HitResult.Outcome.HIT and _attacker.health.current_health < health_before, "Stunned attacker defended in " + name)
 	assert(_is_stunned(), "Hit during stun ended it in " + name)
+	threat.end()
 
 	_expire_statuses()
 	assert(not _is_stunned() and _overhead_count() == 0, "Expired stun kept state or cue in " + name)
 	assert(_attacker.goap_agent.is_processing(), "Expired stun did not resume planning in " + name)
 	_attacker.goap_agent.set_process(false)
-	# Hit reaction from probe may still hold action layers, which also blocks guard
-	for _frame: int in 120:
-		if _animation.can_start_exclusive_action():
-			break
-		await get_tree().physics_frame
-	assert(_probe_attacker().outcome == HitResult.Outcome.PERFECT_BLOCK, "Guard stayed disabled after stun in " + name)
+	_announce_threat_to_attacker(threat)
+	assert(_probe_attacker(probe).outcome == HitResult.Outcome.PERFECT_BLOCK, "Guard stayed disabled after stun in " + name)
+	threat.free()
+	probe.free()
+	assert(not _animation.is_action_running(AnimKeys.GUARD), "Freed threat left attacker guarding in " + name)
 	_attacker_guard.configure_odds(0.0, 0.0, 0.0)
 	_attacker.health.reset()
 
@@ -319,10 +329,15 @@ func _test_npc_parry_and_overlap() -> void:
 	_defender.health.reset()
 
 	_start_swing()
+	var defender_sensor: ThreatSensor = _defender.get_node(^"%ThreatSensor")
+	var defender_animation: AnimationController = _defender.get_node(^"%AnimationController")
+	defender_sensor.area_entered.emit(_attacker.get_node(^"%ThreatZone"))
+	assert(defender_animation.is_action_running(AnimKeys.GUARD), "Swing threat did not raise defender guard in " + name)
 	var result_count: int = _defender_results.size()
 	_defender.hurtbox.area_entered.emit(_attacker.hitbox)
 	assert(_defender_results.size() == result_count + 1, "Swing missed defender in " + name)
 	assert(_defender_results[-1].outcome == HitResult.Outcome.PERFECT_BLOCK and _is_stunned(), "NPC parry did not stun attacker in " + name)
+	assert(not defender_animation.is_action_running(AnimKeys.GUARD), "Stun-interrupted swing left defender guarding in " + name)
 	secondary.hurtbox.area_entered.emit(_attacker.hitbox)
 	assert(secondary.health.current_health == secondary.health.max_health, "Parried swing hit second target in " + name)
 
