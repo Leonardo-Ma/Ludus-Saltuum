@@ -411,7 +411,7 @@ func _build_world() -> void:
 	_camera = _player.get_node(^"%Camera3D")
 	_camera.top_level = true
 	_camera.fov = 70.0
-	_movement = _player.get_node(^"%PlayerMovementComponent")
+	_movement = _player.get_node(^"%MovementComponent")
 	_prompt = _controller.visual.get_node(^"%Prompt")
 	_rope = _controller.visual.get_node(^"%Rope")
 

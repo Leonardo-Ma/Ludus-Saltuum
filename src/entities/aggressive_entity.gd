@@ -15,6 +15,7 @@ signal magic_casted
 @onready var status_manager: StatusManager = %StatusManager
 
 @onready var health: HealthComponent = %HealthComponent
+@onready var movement: MovementComponent = %MovementComponent
 
 @onready var _lifecycle: EntityLifecycleController = %EntityLifecycleController
 @onready var _damage_feedback: EntityDamageFeedback = %EntityDamageFeedback

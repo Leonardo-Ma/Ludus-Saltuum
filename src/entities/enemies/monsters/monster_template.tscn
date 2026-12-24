@@ -107,7 +107,7 @@ hit_recovery_status = ExtResource("hit_recovery_status")
 unique_name_in_owner = true
 script = ExtResource("7_attack")
 
-[node name="NPCMovementController" type="Node3D" parent="Components" unique_id=199462117 node_paths=PackedStringArray("stats")]
+[node name="MovementComponent" type="Node3D" parent="Components" unique_id=199462117 node_paths=PackedStringArray("stats")]
 unique_name_in_owner = true
 script = ExtResource("9_movement")
 stats = NodePath("../StatsComponent")

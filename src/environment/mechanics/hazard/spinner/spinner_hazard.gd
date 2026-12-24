@@ -26,7 +26,7 @@ func _physics_process(_delta: float) -> void:
 
 	for body: Node3D in bodies:
 		if body is PlayerEntity and body.state == PlayerEntity.PlayerState.ACTIVE and not body.is_respawning:
-			var movement: PlayerMovementComponent = body.get_node(^"%PlayerMovementComponent")
+			var movement: MovementComponent = body.movement
 			var offset: Vector3 = push_area.to_local(body.global_position)
 			var arm_axis: Vector3 = Vector3.RIGHT if absf(offset.x) > absf(offset.z) else Vector3.BACK
 			var side_axis: Vector3 = Vector3.UP.cross(arm_axis)

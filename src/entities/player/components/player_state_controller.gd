@@ -18,7 +18,7 @@ var _has_local_control: bool = false
 @onready var _skills: SkillsController = %SkillsController
 @onready var _camera: CameraController = %CamRoot
 @onready var _vehicle_rider: VehicleRider = %VehicleRider
-@onready var _movement: PlayerMovementComponent = %PlayerMovementComponent
+@onready var _movement: PlayerMovementComponent = %MovementComponent
 
 
 func initialize() -> void:

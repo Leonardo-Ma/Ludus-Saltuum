@@ -3,7 +3,7 @@ extends AnimationBridge
 
 ## Speed stat sets playback rate of moving clips, body velocity blends them with idle
 
-@onready var _movement: NPCMovementController = %NPCMovementController
+@onready var _movement: NPCMovementController = %MovementComponent
 @onready var _stats: StatsComponent = %StatsComponent
 
 

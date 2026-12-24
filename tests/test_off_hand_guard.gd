@@ -51,7 +51,7 @@ func run_tests() -> void:
 
 	_test_equipment()
 	ApplicationStateManager.request_play_from_save()
-	var movement: PlayerMovementComponent = _player.get_node(^"%PlayerMovementComponent")
+	var movement: PlayerMovementComponent = _player.get_node(^"%MovementComponent")
 	await movement.landed
 	assert(_player.is_on_floor(), "Player did not land in " + name)
 	await _test_block_timing()

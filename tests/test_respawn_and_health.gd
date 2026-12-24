@@ -258,7 +258,7 @@ func _test_mage_hit_reaction(mage: HumanoidEnemy, hit: Attack) -> void:
 
 func _test_first_death(player: PlayerEntity, boundary: Area3D) -> void:
 	var input: InputController = player.get_node(^"%InputController")
-	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
+	var movement: PlayerMovementComponent = player.get_node(^"%MovementComponent")
 	assert(not CheckpointManager.has_active_checkpoint(), "Expected an unset checkpoint in " + name)
 	assert(CheckpointManager.get_respawn_transform().is_equal_approx(player.starting_transform), "Missing authored fall fallback in " + name)
 	assert(is_equal_approx(boundary.global_position.y, player.starting_transform.origin.y - 30.0), "Fall plane did not initialize in " + name)
@@ -277,7 +277,7 @@ func _test_first_death(player: PlayerEntity, boundary: Area3D) -> void:
 
 func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransitionView) -> void:
 	var input: InputController = player.get_node(^"%InputController")
-	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
+	var movement: PlayerMovementComponent = player.get_node(^"%MovementComponent")
 	var transition_material: ShaderMaterial = transition.material
 	var first: Transform3D = player.starting_transform.translated(Vector3(5.0, 0.0, 0.0))
 	var latest: Transform3D = player.starting_transform.translated(Vector3(11.0, 0.0, 0.0))
@@ -408,7 +408,7 @@ func _test_shrunk_player_falls(player: PlayerEntity, boundary: Area3D) -> void:
 
 func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar, boundary: Area3D) -> void:
 	var input: InputController = player.get_node(^"%InputController")
-	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
+	var movement: PlayerMovementComponent = player.get_node(^"%MovementComponent")
 	_drop_car(car, boundary)
 	await _wait(0.8)
 	assert(car.transform.is_equal_approx(car.initial_local_transform), "Unattended car missed its authored spawn in " + name)

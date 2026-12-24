@@ -12,7 +12,7 @@ const DEATH_SCORE_PENALTY: int = 10
 var _player: PlayerEntity
 var _respawn_tween: Tween
 
-@onready var _movement: PlayerMovementComponent = %PlayerMovementComponent
+@onready var _movement: PlayerMovementComponent = %MovementComponent
 @onready var _economy: EconomyController = %EconomyController
 
 

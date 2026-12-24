@@ -58,7 +58,7 @@ var _ray_result: PhysicsIntersectRayResult3D = PhysicsIntersectRayResult3D.new()
 
 @onready var _player: PlayerEntity = owner
 @onready var _camera: Camera3D = %Camera3D
-@onready var _movement: PlayerMovementComponent = %PlayerMovementComponent
+@onready var _movement: PlayerMovementComponent = %MovementComponent
 @onready var _input: InputController = %InputController
 @onready var _state: PlayerStateController = %PlayerStateController
 

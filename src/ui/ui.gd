@@ -139,6 +139,6 @@ func _bind_player_features() -> void:
 	_environment_fade.bind_transition(transition)
 	_menus.bind_player_features(economy, cosmetics)
 	if is_instance_valid(_debug):
-		var movement: PlayerMovementComponent = _player.get_node(^"%PlayerMovementComponent")
+		var movement: PlayerMovementComponent = _player.movement
 		_debug.bind_player(_player, movement)
 #endregion

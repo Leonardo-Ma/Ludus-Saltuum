@@ -1,12 +1,16 @@
 extends ProjectTest
 
-## Verifies wind, push and drag contracts plus stopping distance through authored player and monster scenes
+## Verifies wind, push, drag and gravity field contracts plus stopping distance through authored player and monster scenes
 
 const PLAYER: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const SLIME: PackedScene = preload("uid://51ce6tr85aff") # slime.tscn
 const WIND: PackedScene = preload("uid://y5l0u6fifvpy") # tornado.tscn
+const GRAVITY_FIELD: PackedScene = preload("uid://c7tmf6rofuw1j") # gravity_field.tscn
 const START_POSITION: Vector3 = Vector3(0.0, 0.2, 0.0)
 const MONSTER_POSITION: Vector3 = Vector3(40.0, 0.2, 40.0)
+const GRAVITY_FIELD_POSITION: Vector3 = Vector3(-40.0, 0.2, -40.0)
+const LOW_GRAVITY: float = 3.0
+const HEAVY_GRAVITY: float = 25.0
 const WIND_PUSH_SPEED: float = 0.8
 const WIND_LIFT_ACCELERATION: float = 60.0
 const WIND_SCALE: float = 6.0
@@ -26,7 +30,7 @@ func run_tests() -> void:
 	var was_paused: bool = get_tree().paused
 	var floor_body: StaticBody3D = _add_floor()
 	_player = PLAYER.instantiate()
-	_movement = _player.get_node(^"%PlayerMovementComponent")
+	_movement = _player.get_node(^"%MovementComponent")
 	_player.position = START_POSITION
 	add_child(_player)
 	ApplicationStateManager.request_play_from_save()
@@ -40,6 +44,7 @@ func run_tests() -> void:
 		await _test_monster_push()
 		await _test_vertical_wind_builds_up()
 		await _test_wind_speed_limit()
+		_test_overlapping_gravity_fields()
 		await _test_stop_time()
 
 	ApplicationStateManager.request_main_menu()
@@ -72,6 +77,18 @@ func _add_wind(direction: Vector3, up: Vector3) -> WindTube:
 	wind.transform = Transform3D(Basis.looking_at(-direction, up).scaled(Vector3.ONE * WIND_SCALE), _player.global_position)
 	add_child(wind)
 	return wind
+
+
+## Field stands away from player, so player enters and exits only through its signals
+func _add_gravity_field(gravity: float) -> GravityField:
+	var field: GravityField = GRAVITY_FIELD.instantiate()
+	var collision: CollisionShape3D = CollisionShape3D.new()
+	collision.shape = BoxShape3D.new()
+	field.add_child(collision)
+	field.gravity_override = gravity
+	field.position = GRAVITY_FIELD_POSITION
+	add_child(field)
+	return field
 
 
 func _wait_steps(count: int) -> void:
@@ -169,6 +186,18 @@ func _test_monster_push() -> void:
 	await get_tree().physics_frame
 	monster._physics_process(delta)
 	assert(absf(monster.get_real_velocity().x) < 0.01, "Push outlived its step on monster in " + name)
+
+	# Wind stands at player, so monster enters only through this signal
+	var wind: WindTube = _add_wind(Vector3.RIGHT, Vector3.UP)
+	wind.set_physics_process(false)
+	wind.body_entered.emit(monster)
+	for step: int in 5:
+		await get_tree().physics_frame
+		wind._physics_process(delta)
+		monster._physics_process(delta)
+		var speed: float = monster.get_real_velocity().x
+		assert(absf(speed - WIND_PUSH_SPEED) < 0.01, "Wind moved monster at %f in %s" % [speed, name])
+	wind.free()
 	monster.free()
 
 
@@ -200,6 +229,33 @@ func _test_wind_speed_limit() -> void:
 			"Wind lifted at %f past limit %f in %s" % [_player.velocity.y, limit, name],
 		)
 		wind.free()
+#endregion
+
+
+#region Gravity fields
+func _test_overlapping_gravity_fields() -> void:
+	var default_gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+	var low: GravityField = _add_gravity_field(LOW_GRAVITY)
+	var heavy: GravityField = _add_gravity_field(HEAVY_GRAVITY)
+
+	low.body_entered.emit(_player)
+	assert(is_equal_approx(_movement.gravity_multiplier, LOW_GRAVITY / default_gravity), "Field did not override gravity in " + name)
+	heavy.body_entered.emit(_player)
+	assert(is_equal_approx(_movement.gravity_multiplier, HEAVY_GRAVITY / default_gravity), "Latest field did not win in " + name)
+	low.body_exited.emit(_player)
+	assert(is_equal_approx(_movement.gravity_multiplier, HEAVY_GRAVITY / default_gravity), "Leaving first field reset second one in " + name)
+	heavy.body_exited.emit(_player)
+	assert(is_equal_approx(_movement.gravity_multiplier, 1.0), "Gravity stayed overridden outside fields in " + name)
+
+	low.body_entered.emit(_player)
+	heavy.body_entered.emit(_player)
+	heavy.body_exited.emit(_player)
+	assert(is_equal_approx(_movement.gravity_multiplier, LOW_GRAVITY / default_gravity), "Leaving second field dropped first one in " + name)
+	low.body_exited.emit(_player)
+	assert(is_equal_approx(_movement.gravity_multiplier, 1.0), "Nested fields left gravity overridden in " + name)
+
+	low.free()
+	heavy.free()
 #endregion
 
 

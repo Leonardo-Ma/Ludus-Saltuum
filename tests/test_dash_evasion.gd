@@ -31,7 +31,7 @@ func run_tests() -> void:
 	_player = PLAYER.instantiate()
 	_skills = _player.get_node(^"%SkillsController")
 	_skills.startup_skills = [DASH]
-	_movement = _player.get_node(^"%PlayerMovementComponent")
+	_movement = _player.get_node(^"%MovementComponent")
 	_player.position = START_POSITION
 	add_child(_player)
 	_attacker = Node3D.new()

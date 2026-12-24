@@ -26,7 +26,6 @@ var is_respawning: bool:
 
 @onready var starting_transform: Transform3D = global_transform
 
-@onready var _movement: PlayerMovementComponent = %PlayerMovementComponent
 @onready var _player_combat_controller: PlayerCombatController = %PlayerCombatController
 @onready var _player_state_controller: PlayerStateController = %PlayerStateController
 @onready var _player_respawn_controller: PlayerRespawnController = %PlayerRespawnController
@@ -46,8 +45,8 @@ func _child_ready() -> void:
 	_player_combat_controller.initialize()
 	_player_respawn_controller.initialize()
 	hurtbox.hit_resolved.connect(_on_hit_resolved)
-	_lifecycle.disabling.connect(_movement.clear_knockback)
-	_lifecycle.reviving.connect(_movement.clear_knockback)
+	_lifecycle.disabling.connect(movement.clear_knockback)
+	_lifecycle.reviving.connect(movement.clear_knockback)
 	# Death animation owns scale until revive restores it
 	var size: BodySizeController = %BodySizeController
 	_lifecycle.dying.connect(size.suspend)
@@ -62,22 +61,20 @@ func _child_ready() -> void:
 
 #region Movement
 func _physics_process(delta: float) -> void:
-	assert(_movement, "PlayerMovementComponent missing in " + name)
-
 	motion_preparing.emit(delta)
-	_movement.move(delta)
+	movement.move(delta)
 
-	var external_velocity: Vector3 = _movement.consume_external_velocity()
+	var external_velocity: Vector3 = movement.consume_external_velocity()
 	velocity += external_velocity
 	velocity_prepared.emit(delta)
 	motion_resolving.emit(delta, external_velocity)
 
-	_movement.apply_knockback_to_motion(external_velocity)
-	_movement.slide_body()
-	_movement.finish_knockback_step(delta)
+	movement.apply_knockback_to_motion(external_velocity)
+	movement.slide_body()
+	movement.finish_knockback_step(delta)
 	motion_resolved.emit()
 
-	var push_force: float = _movement.get_speed() * 0.1
+	var push_force: float = movement.get_speed() * 0.1
 	for index: int in get_slide_collision_count():
 		_push_rigid_body(get_slide_collision(index), push_force)
 #endregion
@@ -119,5 +116,5 @@ func _on_dying() -> void:
 #region Combat
 func _on_hit_resolved(result: HitResult) -> void:
 	if state == PlayerState.ACTIVE and not is_respawning and _lifecycle.is_alive():
-		_movement.apply_knockback(result.knockback_velocity)
+		movement.apply_knockback(result.knockback_velocity)
 #endregion

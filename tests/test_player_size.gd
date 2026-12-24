@@ -20,7 +20,7 @@ func run_tests() -> void:
 	_player = PLAYER_SCENE.instantiate()
 	_player.position = SPAWN_POSITION
 	add_child(_player)
-	_movement = _player.get_node(^"%PlayerMovementComponent")
+	_movement = _player.get_node(^"%MovementComponent")
 	var base_scale: Vector3 = _player.scale
 	var base_speed: float = _movement.get_speed()
 

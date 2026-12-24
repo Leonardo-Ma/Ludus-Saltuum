@@ -33,7 +33,7 @@ func run_tests() -> void:
 	var player: PlayerEntity = PLAYER.instantiate()
 	_attack_component = player.get_node(^"%AttackComponent")
 	var input: InputController = player.get_node(^"%InputController")
-	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
+	var movement: PlayerMovementComponent = player.get_node(^"%MovementComponent")
 	var animation: AnimationController = player.get_node("%AnimationController")
 	var melee: MeleeCombatController = player.get_node(^"%MeleeCombatController")
 	# Use a deterministic combo to exercise every authored variant
@@ -203,7 +203,7 @@ func _test_timing_and_damage(player: PlayerEntity, animation: AnimationControlle
 
 
 func _test_airborne_attack(player: PlayerEntity, animation: AnimationController, tree: AnimationTree) -> void:
-	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
+	var movement: PlayerMovementComponent = player.get_node(^"%MovementComponent")
 	var input: InputController = player.get_node(^"%InputController")
 	var melee: MeleeCombatController = player.get_node(^"%MeleeCombatController")
 	var jump_chop_shape: CollisionShape3D = melee.airborne_shape

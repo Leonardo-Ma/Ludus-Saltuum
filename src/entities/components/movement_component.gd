@@ -20,6 +20,8 @@ var gravity_multiplier: float = 1.0
 ## Applied to gravity only while falling
 var fall_gravity_multiplier: float = 1.0
 
+## Multiplier by source, in order they were added
+var _gravity_overrides: Dictionary[Node, float] = { }
 var _disable_timer: float = 0.0
 var _push_velocity: Vector3 = Vector3.ZERO
 ## Push already inside body velocity for current step
@@ -90,6 +92,22 @@ func _update_disable_timer(delta: float) -> void:
 
 	if _disable_timer <= 0.0:
 		movement_enabled = true
+#endregion
+
+
+#region Gravity overrides
+## Latest added source wins until removed, so overlapping sources can leave in any order
+func add_gravity_override(source: Node, multiplier: float) -> void:
+	_gravity_overrides[source] = multiplier
+	gravity_multiplier = multiplier
+
+
+func remove_gravity_override(source: Node) -> void:
+	_gravity_overrides.erase(source)
+	if _gravity_overrides.is_empty():
+		gravity_multiplier = 1.0
+	else:
+		gravity_multiplier = _gravity_overrides.values().back()
 #endregion
 
 

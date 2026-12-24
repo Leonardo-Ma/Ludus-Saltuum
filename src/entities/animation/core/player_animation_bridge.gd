@@ -1,7 +1,7 @@
 class_name PlayerAnimationBridge
 extends AnimationBridge
 
-@onready var _movement: PlayerMovementComponent = %PlayerMovementComponent
+@onready var _movement: PlayerMovementComponent = %MovementComponent
 @onready var _skills: SkillsController = %SkillsController
 @onready var _visual: CharacterVisual = %Visual
 

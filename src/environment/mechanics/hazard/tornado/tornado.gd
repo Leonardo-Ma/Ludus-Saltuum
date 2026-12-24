@@ -11,7 +11,7 @@ extends Area3D
 ## Exponential velocity decay rate, 3.08 matches former 0.95 per tick at 60 ticks
 @export_range(0.0, 20.0, 0.01, "suffix:1/s") var velocity_damping: float = 3.08
 
-var _bodies_inside: Array[CharacterBody3D] = []
+var _bodies_inside: Array[AggressiveEntity] = []
 
 
 func _ready() -> void:
@@ -25,17 +25,12 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var wind_direction: Vector3 = global_transform.basis.z.normalized()
-	for body: CharacterBody3D in _bodies_inside.duplicate():
+	for body: AggressiveEntity in _bodies_inside.duplicate():
 		if not is_instance_valid(body):
 			_bodies_inside.erase(body)
 			continue
 
-		if body.is_in_group(Groups.PLAYERS):
-			var movement: PlayerMovementComponent = body.get_node(^"%PlayerMovementComponent")
-			_blow(movement, wind_direction, delta)
-		elif body is NPCEntity:
-			var npc: NPCEntity = body
-			_blow(npc.npc_movement_controller, wind_direction, delta)
+		_blow(body.movement, wind_direction, delta)
 
 
 ## Vertical wind lifts body with growing speed, horizontal wind is constant push that steering can work against
@@ -50,11 +45,11 @@ func _blow(movement: MovementComponent, wind_direction: Vector3, delta: float) -
 
 #region Body tracking
 func _on_body_entered(body: Node3D) -> void:
-	if body is CharacterBody3D:
+	if body is AggressiveEntity:
 		_bodies_inside.append(body)
 
 
 func _on_body_exited(body: Node3D) -> void:
-	if body is CharacterBody3D:
+	if body is AggressiveEntity:
 		_bodies_inside.erase(body)
 #endregion

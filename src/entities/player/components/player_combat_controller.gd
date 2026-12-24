@@ -6,7 +6,7 @@ extends Node
 var _player: PlayerEntity
 
 @onready var _input: InputController = %InputController
-@onready var _movement: PlayerMovementComponent = %PlayerMovementComponent
+@onready var _movement: PlayerMovementComponent = %MovementComponent
 @onready var _animation: AnimationController = %AnimationController
 @onready var _melee: MeleeCombatController = %MeleeCombatController
 @onready var _state_controller: PlayerStateController = %PlayerStateController

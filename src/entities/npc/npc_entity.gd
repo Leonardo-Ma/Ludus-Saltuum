@@ -34,7 +34,7 @@ var _dormant: bool = false
 # Restored on wake, keeps any mode set before dormancy
 var _awake_process_mode: Node.ProcessMode = Node.PROCESS_MODE_INHERIT
 
-@onready var npc_movement_controller: NPCMovementController = %NPCMovementController
+@onready var npc_movement_controller: NPCMovementController = %MovementComponent
 @onready var goap_controller: GoapMemory = %GoapController
 @onready var perception_system: PerceptionSystem = %PerceptionSystem
 @onready var persistent_state: PersistentState = %PersistentState
@@ -84,11 +84,11 @@ func _apply_definition() -> void:
 	assert(enemy_definition.health and enemy_definition.movement and enemy_definition.attack, "Enemy stats missing in " + name)
 
 	var health_component: HealthComponent = %HealthComponent
-	var movement: NPCMovementController = %NPCMovementController
+	var movement_component: MovementComponent = %MovementComponent
 	var melee: AttackComponent = %AttackComponent
 	# Inspector values on these exports would be silently replaced below
 	assert(
-		health_component.health == null and movement.movement == null and melee.attack == null,
+		health_component.health == null and movement_component.movement == null and melee.attack == null,
 		"Component stats must come from EnemyDefinition, clear them in " + name,
 	)
 
@@ -96,7 +96,7 @@ func _apply_definition() -> void:
 	perception_config = perception_config_override if perception_config_override else enemy_definition.perception_config
 	assert(perception_config, "PerceptionConfig missing in " + name)
 	health_component.health = enemy_definition.health.duplicate()
-	movement.movement = enemy_definition.movement.duplicate()
+	movement_component.movement = enemy_definition.movement.duplicate()
 	melee.attack = enemy_definition.attack.duplicate()
 	_child_apply_definition()
 #endregion

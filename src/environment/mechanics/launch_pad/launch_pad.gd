@@ -26,7 +26,5 @@ func _on_body_entered(body: Node3D) -> void:
 
 	player.velocity = global_basis.z.normalized() * launch_speed
 	# Needed to avoid being overwritten every frame
-	var movement: PlayerMovementComponent = player.get_node(^"%PlayerMovementComponent")
-	assert(movement, "PlayerMovementComponent missing in " + player.name)
-	movement.disable_movement(control_lock_duration)
+	player.movement.disable_movement(control_lock_duration)
 	AudioManager.play_sound(SPRING_SOUNDS.pick_random(), AudioManager.SoundBus.SFX, player.global_position)

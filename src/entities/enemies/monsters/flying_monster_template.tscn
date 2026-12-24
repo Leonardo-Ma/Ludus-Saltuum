@@ -28,7 +28,7 @@ shape = SubResource("BodyShape")
 [node name="AnimationTree" parent="." index="2" unique_id=199462113]
 tree_root = ExtResource("4_animation_tree")
 
-[node name="NPCMovementController" parent="Components" parent_id_path=PackedInt32Array(199462114) index="2" unique_id=199462117 node_paths=PackedStringArray("ground_probe")]
+[node name="MovementComponent" parent="Components" parent_id_path=PackedInt32Array(199462114) index="2" unique_id=199462117 node_paths=PackedStringArray("ground_probe")]
 script = ExtResource("2_hover")
 ground_probe = NodePath("../../GroundProbe")
 hover_height = 0.8

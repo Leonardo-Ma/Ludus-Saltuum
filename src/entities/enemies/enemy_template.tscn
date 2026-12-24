@@ -204,7 +204,7 @@ script = ExtResource("18_qurdx")
 unique_name_in_owner = true
 script = ExtResource("projectile_attack")
 
-[node name="NPCMovementController" type="Node3D" parent="Components" unique_id=1768493993 node_paths=PackedStringArray("stats")]
+[node name="MovementComponent" type="Node3D" parent="Components" unique_id=1768493993 node_paths=PackedStringArray("stats")]
 unique_name_in_owner = true
 script = ExtResource("19_nw04b")
 stats = NodePath("../../Status/StatsComponent")
