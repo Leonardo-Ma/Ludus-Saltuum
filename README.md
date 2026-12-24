@@ -135,7 +135,7 @@ git cliff -o
 ```
 
 # Acknowledgments
-Refer to [ACKNOWLEDGMENTS.md](docs/ACKNOWLEDGMENTS.md).
+Refer to [ACKNOWLEDGMENTS.md](docs/index/ACKNOWLEDGMENTS.md).
 
 <!------------------------------------------------------------->
 

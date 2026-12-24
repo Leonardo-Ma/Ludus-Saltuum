@@ -11,6 +11,9 @@
 | `src/ui/` | Every screen UI scene and script (enforced by `no-screen-ui-outside-ui` pre-commit hook) |
 | `src/steam/` | Platform adapters |
 | `src/sound/` | Audio asset libraries only (`music/`, `sfx/`, `ui/`) |
+| `src/icons/` | Icons for editor, script and UI use |
+| `src/art_assets/` | Achievement images, game icon, source and marketing art, with `.gdignore` only in non-runtime subfolders |
+| `addons/` | Editor plugins and third-party SDKs |
 | `tests/` | Automated tests and playground fixtures, never exported |
 | `tools/` | Editor-only tooling (`tools/import/` holds import scripts), never exported |
 | `docs/` | Project documentation, never exported |
@@ -38,6 +41,7 @@
 ## Data grouped by domain
 
 - Resource scripts and their `.tres` instances live together by domain, never split into `data/` and `resources/` by type
+- Domain with many `.tres` instances may group them in subfolder holding only `.tres` (`src/entities/enemies/resources/`, `src/entities/animation/resources/`)
 - Example: `src/entities/cosmetics/`, `src/entities/equipment/`, `src/entities/characters/`
 
 ## Systems
@@ -68,7 +72,8 @@
 
 - Platform SDK access stays in `src/steam/`
 - Only `src/steam/steamworks_desktop.gd` touches `Steam` singleton (enforced by `no-steam-singleton-outside-steamworks` pre-commit hook)
-- Platform backends implement system contracts (`steam_cloud_save_backend.gd`, `steam_achievement_backend.gd`) so systems never depend on platform
+- Platform backends implement system contracts (`steam_cloud_save_backend.gd`, `steam_achievement_backend.gd`), so systems name Steam backend only where they create it (`Achievements`, `SaveManager`) and use contract everywhere else
+- Systems reach other platform features through `SteamWorks` facade
 
 ## Asset folders vs code folders
 
@@ -86,7 +91,8 @@
 
 ## Tests stay out of release
 
-- Exports exclude `tests/*`, `tools/*` and `addons/isolated_test_runs/*`
+- Exports exclude `tests/*`, `tools/*` and editor-only addons (`isolated_test_runs`, `entity_placement_ids`, `GDQuest_GDScript_formatter`)
+- Local exports go to `build/`, with generated files ignored by Git and the entire folder hidden from Godot by `.gdignore`. Create destination directories before command-line exports and override the output path when exporting directly to Steam ContentBuilder
 - No production file references `tests/` or `addons/isolated_test_runs/`
 - Startup tests are launched by Isolated Test Runs editor plug-in on main scene runs, never by a node in a shipped scene
 - Layout:
@@ -117,6 +123,7 @@ Accepted exceptions:
 Not moved:
 
 - `src/entities/base_humanoid_{bone_map,character_rig}`, `base_skeleton_profile_humanoid.tres`: animation `.glb.import` files embed their paths, so moving them forces reimport of every animation library
+- `src/ui/menus/credits_menu/data/` and `resources/`: split by type, but merging them touches about 55 files with no functional gain
 
 ## Frozen save IDs
 
