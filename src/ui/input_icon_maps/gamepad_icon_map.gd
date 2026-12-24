@@ -20,6 +20,11 @@ func get_icon_for_event(event: InputEvent) -> Texture2D:
 	return null
 
 
+## Same stick icon for all of its directions, null for unmapped axis
+func get_whole_axis_icon(axis: JoyAxis) -> Texture2D:
+	return _gamepad_map.get_whole_axis_icon(axis)
+
+
 func set_device(device: InputDeviceManager.Device) -> void:
 	match device:
 		InputDeviceManager.Device.GAMEPAD_PLAYSTATION:

@@ -12,7 +12,7 @@ enum DeviceFilter {
 @export_category("Prompt")
 ## Input action this icon represents (&"jump", &"dash", &"ui_accept" ...)
 @export var action: StringName
-## When true, shows joystick axis events; when false, shows dpad button events (gamepad only)
+## When true, shows joystick axis events as whole stick; when false, shows dpad button events (gamepad only)
 @export var prefer_axis: bool = false
 ## Optional overlay drawn on top (e.g. rotation arrow on a joystick icon)
 @export var flavor_overlay: TextureRect
@@ -72,7 +72,7 @@ func _resolve_gamepad(events: Array[InputEvent]) -> Texture2D:
 	# Two passes: preferred type first, then fallback
 	for event: InputEvent in events:
 		if prefer_axis and event is InputEventJoypadMotion:
-			var icon: Texture2D = _gamepad_icon_map.get_icon_for_event(event)
+			var icon: Texture2D = _gamepad_icon_map.get_whole_axis_icon(event.axis)
 			if icon != null:
 				return icon
 		elif not prefer_axis and event is InputEventJoypadButton:

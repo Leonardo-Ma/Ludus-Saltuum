@@ -40,11 +40,28 @@ const _AXES: Dictionary = {
 	JoyAxis.JOY_AXIS_TRIGGER_LEFT: L2_ICON,
 	JoyAxis.JOY_AXIS_TRIGGER_RIGHT: R2_ICON,
 }
+const _NEGATIVE_STICK_DIRECTIONS: Dictionary[JoyAxis, Texture2D] = {
+	JoyAxis.JOY_AXIS_LEFT_X: preload("uid://cjoynap0mkpy8"), # stick_left_left.png
+	JoyAxis.JOY_AXIS_LEFT_Y: preload("uid://da16wgkbbdwxe"), # stick_left_up.png
+	JoyAxis.JOY_AXIS_RIGHT_X: preload("uid://d13l1jrjo7qig"), # xbox_stick_r_left.png
+	JoyAxis.JOY_AXIS_RIGHT_Y: preload("uid://284tdrjpgwgd"), # xbox_stick_r_up.png
+}
+const _POSITIVE_STICK_DIRECTIONS: Dictionary[JoyAxis, Texture2D] = {
+	JoyAxis.JOY_AXIS_LEFT_X: preload("uid://l4gqlaium3t2"), # stick_left_right.png
+	JoyAxis.JOY_AXIS_LEFT_Y: preload("uid://cxf04ndrsv8sh"), # stick_left_down.png
+	JoyAxis.JOY_AXIS_RIGHT_X: preload("uid://nspev4hnn575"), # xbox_stick_r_right.png
+	JoyAxis.JOY_AXIS_RIGHT_Y: preload("uid://dgb6id8ter7sq"), # xbox_stick_r_down.png
+}
 
 
 func get_button_icon(button: JoyButton) -> Texture2D:
 	return _BUTTONS.get(button, null)
 
 
-func get_axis_icon(axis: JoyAxis, _direction: int) -> Texture2D:
+func get_axis_icon(axis: JoyAxis, direction: int) -> Texture2D:
+	var directions: Dictionary[JoyAxis, Texture2D] = _NEGATIVE_STICK_DIRECTIONS if direction < 0 else _POSITIVE_STICK_DIRECTIONS
+	return directions.get(axis, get_whole_axis_icon(axis))
+
+
+func get_whole_axis_icon(axis: JoyAxis) -> Texture2D:
 	return _AXES.get(axis, null)
