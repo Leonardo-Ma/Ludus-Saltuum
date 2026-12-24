@@ -29,5 +29,7 @@ mono_crash.*.json
 docs/diagrams/development.drawio
 src/art_assets/videos/**
 addons/talo/settings.cfg
+# Blender automatic backups
+*.blend1
 # Zensical build output, either build locally or github actions builds and publishes
 site/
