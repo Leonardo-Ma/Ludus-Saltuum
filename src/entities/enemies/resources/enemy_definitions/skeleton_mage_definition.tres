@@ -12,6 +12,7 @@
 [ext_resource type="Script" uid="uid://cx0jguneos6kp" path="res://src/entities/equipment/weapon_asset.gd" id="10_c1w3l"]
 [ext_resource type="Resource" uid="uid://faeio5xc2xun" path="res://src/entities/equipment/weapons/skeleton_staff.tres" id="11_oran0"]
 [ext_resource type="PackedScene" uid="uid://rkshjkf2lfjq" path="res://src/entities/vfx/impact/impact_fire.tscn" id="12_impact_fire"]
+[ext_resource type="Script" uid="uid://qosxhekkh1ub" path="res://src/entities/equipment/off_hand_equipment.gd" id="13_exvjn"]
 [ext_resource type="Script" uid="uid://bqys3jbut4h6" path="res://src/entities/ai/perception/perception_config.gd" id="13_perception_config"]
 [ext_resource type="Script" uid="uid://cuwnfmbuuro3s" path="res://src/entities/ai/perception/visual_config.gd" id="14_visual_config"]
 
