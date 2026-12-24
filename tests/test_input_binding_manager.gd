@@ -6,16 +6,19 @@ const _TEST_ACTION: StringName = InputActions.JUMP
 const _OTHER_ACTION: StringName = InputActions.ATTACK
 ## Deliberately absent from InputMap
 const _UNKNOWN_ACTION: StringName = &"not_an_action"
+const _SKILL_CATALOGUE: SkillCatalogue = preload("uid://6ygr0ieawafb") # skill_catalogue.tres
 
 var _original_events: Array[InputEvent] = []
 var _original_other_events: Array[InputEvent] = []
 
 var _config_backup: PackedByteArray = PackedByteArray()
 var _had_config_file: bool = false
-var _overrides_backup: Dictionary[StringName, Key] = { }
+var _overrides_backup: Dictionary[StringName, Array] = { }
+var _gamepad_overrides_backup: Dictionary[StringName, Array] = { }
 ## reset_to_default replaces settings groups, originals are reassigned afterwards
 var _hud_backup: HUDSettings
 var _key_bindings_backup: KeyBindingsSettings
+var _gamepad_bindings_backup: KeyBindingsSettings
 
 var _binding_changed_actions: Array[StringName] = []
 var _hud_changed_count: int = 0
@@ -36,6 +39,8 @@ func run_tests() -> void:
 	_overrides_backup = SettingsManager.settings.key_bindings.overrides.duplicate()
 	_hud_backup = SettingsManager.settings.hud
 	_key_bindings_backup = SettingsManager.settings.key_bindings
+	_gamepad_overrides_backup = SettingsManager.settings.gamepad_bindings.overrides.duplicate()
+	_gamepad_bindings_backup = SettingsManager.settings.gamepad_bindings
 
 	if _had_config_file:
 		_config_backup = FileAccess.get_file_as_bytes(SettingsManager.SETTINGS_PATH)
@@ -52,6 +57,16 @@ func run_tests() -> void:
 	_test_unrelated_reset_keeps_bindings()
 	_test_key_bindings_reset_clears_overrides()
 	_test_non_rebindable_override_pruned()
+	_test_defaults_have_no_conflicts()
+	_test_gamepad_rebind_keeps_keyboard()
+	_test_gamepad_rebind_matches_every_device()
+	_test_gamepad_axis_rebind_keeps_direction()
+	_test_mouse_rebind()
+	_test_conflicts_and_resets_are_per_scheme()
+	_test_default_rebind_stores_nothing()
+	_test_slots_rebind_independently()
+	_test_same_input_in_both_slots_merges()
+	_test_skill_actions_match_catalogue()
 
 	_restore_original_bindings()
 
@@ -75,6 +90,8 @@ func _restore_config_file() -> void:
 	SettingsManager.settings.hud = _hud_backup
 	SettingsManager.settings.key_bindings = _key_bindings_backup
 	_key_bindings_backup.overrides.assign(_overrides_backup)
+	SettingsManager.settings.gamepad_bindings = _gamepad_bindings_backup
+	_gamepad_bindings_backup.overrides.assign(_gamepad_overrides_backup)
 	SettingsManager.apply_hud()
 	# Rebuilds every rebindable action from restored overrides, not only the two test actions
 	SettingsManager.apply_key_bindings()
@@ -103,9 +120,9 @@ func _test_rebind_replaces_keyboard_binding_only() -> void:
 
 	_binding_changed_actions.clear()
 
-	InputBindingManager.rebind(_TEST_ACTION, new_key)
+	InputBindingManager.rebind(_TEST_ACTION, new_key, 0)
 
-	var keyboard_event: InputEventKey = (InputBindingManager.get_keyboard_event(_TEST_ACTION))
+	var keyboard_event: InputEventKey = _get_keyboard_event(_TEST_ACTION)
 
 	var gamepad_after: Array[InputEvent] = (
 		InputMap.action_get_events(_TEST_ACTION).filter(
@@ -134,11 +151,19 @@ func _test_rebind_replaces_mouse_binding() -> void:
 	var new_key: InputEventKey = InputEventKey.new()
 	new_key.physical_keycode = KEY_Y
 
-	InputBindingManager.rebind(_OTHER_ACTION, new_key)
+	InputBindingManager.rebind(_OTHER_ACTION, new_key, 0)
 
-	assert(InputBindingManager.get_mouse_event(_OTHER_ACTION) == null, "InputBindingManager: rebind left mouse binding on '%s'" % _OTHER_ACTION)
+	for event: InputEvent in InputBindingManager.get_events(_OTHER_ACTION, InputBindingCodec.Scheme.KEYBOARD_MOUSE):
+		assert(not event is InputEventMouseButton, "InputBindingManager: rebind left mouse binding on '%s'" % _OTHER_ACTION)
 
 	_restore_action(_OTHER_ACTION)
+
+
+func _get_keyboard_event(action: StringName) -> InputEventKey:
+	for event: InputEvent in InputBindingManager.get_events(action, InputBindingCodec.Scheme.KEYBOARD_MOUSE):
+		if event is InputEventKey:
+			return event
+	return null
 
 
 func _restore_action(action: StringName) -> void:
@@ -156,13 +181,18 @@ func _test_has_conflict_detects_shared_keyboard_binding() -> void:
 	var shared_key: InputEventKey = InputEventKey.new()
 	shared_key.physical_keycode = KEY_Y
 
-	InputBindingManager.rebind(_TEST_ACTION, shared_key)
+	InputBindingManager.rebind(_TEST_ACTION, shared_key, 0)
 
-	InputBindingManager.rebind(_OTHER_ACTION, shared_key)
+	InputBindingManager.rebind(_OTHER_ACTION, shared_key, 0)
 
-	assert(InputBindingManager.has_conflict(_TEST_ACTION), "InputBindingManager: expected conflict on '%s'" % _TEST_ACTION)
+	assert(_has_conflict(_TEST_ACTION, InputBindingCodec.Scheme.KEYBOARD_MOUSE), "InputBindingManager: expected conflict on '%s'" % _TEST_ACTION)
 
-	assert(InputBindingManager.has_conflict(_OTHER_ACTION), "InputBindingManager: conflict should be symmetric")
+	assert(_has_conflict(_OTHER_ACTION, InputBindingCodec.Scheme.KEYBOARD_MOUSE), "InputBindingManager: conflict should be symmetric")
+
+	assert(
+		not InputBindingManager.has_conflict(_TEST_ACTION, shared_key, [_TEST_ACTION]),
+		"InputBindingManager: conflict reported with action outside of given ones",
+	)
 
 	_restore_action(_TEST_ACTION)
 	_restore_action(_OTHER_ACTION)
@@ -186,15 +216,15 @@ func _test_reset_action_restores_default() -> void:
 
 	_binding_changed_actions.clear()
 
-	InputBindingManager.rebind(_TEST_ACTION, different_key)
+	InputBindingManager.rebind(_TEST_ACTION, different_key, 0)
 
 	assert(_binding_changed_actions.has(_TEST_ACTION), "InputBindingManager: rebind did not emit binding_changed before reset")
 
 	_binding_changed_actions.clear()
 
-	InputBindingManager.reset_action(_TEST_ACTION)
+	InputBindingManager.reset_action(_TEST_ACTION, InputBindingCodec.Scheme.KEYBOARD_MOUSE)
 
-	var restored: InputEventKey = (InputBindingManager.get_keyboard_event(_TEST_ACTION))
+	var restored: InputEventKey = _get_keyboard_event(_TEST_ACTION)
 
 	assert(restored != null, "InputBindingManager: reset_action left no keyboard event")
 
@@ -212,7 +242,7 @@ func _test_binding_changed_signal() -> void:
 	var new_key: InputEventKey = InputEventKey.new()
 	new_key.physical_keycode = KEY_Y
 
-	InputBindingManager.rebind(_TEST_ACTION, new_key)
+	InputBindingManager.rebind(_TEST_ACTION, new_key, 0)
 
 	assert(_binding_changed_actions.size() == 1, "InputBindingManager: rebind should emit exactly one binding_changed signal")
 
@@ -221,7 +251,7 @@ func _test_binding_changed_signal() -> void:
 
 	_binding_changed_actions.clear()
 
-	InputBindingManager.reset_action(_TEST_ACTION)
+	InputBindingManager.reset_action(_TEST_ACTION, InputBindingCodec.Scheme.KEYBOARD_MOUSE)
 
 	assert(_binding_changed_actions.size() == 1, "InputBindingManager: reset_action should emit exactly one binding_changed signal")
 
@@ -258,29 +288,189 @@ func _test_key_bindings_reset_clears_overrides() -> void:
 	assert(default_key != null, "InputBindingManager test: '%s' has no default keyboard binding" % _TEST_ACTION)
 	var new_key: InputEventKey = InputEventKey.new()
 	new_key.physical_keycode = KEY_Y
-	InputBindingManager.rebind(_TEST_ACTION, new_key)
+	InputBindingManager.rebind(_TEST_ACTION, new_key, 0)
 	assert(SettingsManager.settings.key_bindings.overrides.has(_TEST_ACTION), "InputBindingManager: rebind did not store override")
 	_binding_changed_actions.clear()
 
 	SettingsManager.reset_to_default(SettingsManager.SettingsSection.KEY_BINDINGS)
 
 	assert(SettingsManager.settings.key_bindings.overrides.is_empty(), "SettingsManager: key bindings reset kept overrides")
-	var restored: InputEventKey = InputBindingManager.get_keyboard_event(_TEST_ACTION)
+	var restored: InputEventKey = _get_keyboard_event(_TEST_ACTION)
 	assert(restored != null and restored.physical_keycode == default_key.physical_keycode, "InputBindingManager: key bindings reset kept rebound key")
 	for action: StringName in InputBindingManager.REBINDABLE_ACTIONS:
 		assert(_binding_changed_actions.has(action), "InputBindingManager: key bindings reset missed '%s'" % action)
 
 
 func _test_non_rebindable_override_pruned() -> void:
-	SettingsManager.settings.key_bindings.overrides[_UNKNOWN_ACTION] = KEY_Y
+	var new_key: InputEventKey = InputEventKey.new()
+	new_key.physical_keycode = KEY_Y
+	var unknown_action_events: Array[InputEvent] = [new_key]
+	SettingsManager.settings.key_bindings.overrides[_UNKNOWN_ACTION] = unknown_action_events
 	SettingsManager.apply_key_bindings()
 	assert(not InputMap.has_action(_UNKNOWN_ACTION), "InputBindingManager: override created unknown action")
 
+	InputBindingManager.rebind(_TEST_ACTION, new_key, 0)
+	assert(not SettingsManager.settings.key_bindings.overrides.has(_UNKNOWN_ACTION), "InputBindingManager: save kept unknown action override")
+	InputBindingManager.reset_action(_TEST_ACTION, InputBindingCodec.Scheme.KEYBOARD_MOUSE)
+
+
+func _test_defaults_have_no_conflicts() -> void:
+	InputBindingManager.reset_all()
+	for scheme: InputBindingCodec.Scheme in InputBindingCodec.Scheme.values():
+		for action: StringName in InputBindingManager.REBINDABLE_ACTIONS:
+			assert(not _has_conflict(action, scheme), "InputBindingManager: default '%s' conflicts in scheme %d" % [action, scheme])
+
+
+func _test_gamepad_rebind_keeps_keyboard() -> void:
+	InputBindingManager.reset_all()
+	var default_key: InputEventKey = _get_keyboard_event(_TEST_ACTION)
+
+	InputBindingManager.rebind(_TEST_ACTION, _create_gamepad_button(JOY_BUTTON_B, 0), 0)
+
+	var gamepad_events: Array[InputEvent] = InputBindingManager.get_events(_TEST_ACTION, InputBindingCodec.Scheme.GAMEPAD)
+	assert(gamepad_events.size() == 1, "InputBindingManager: gamepad rebind kept previous gamepad binding")
+	assert(gamepad_events[0].is_match(_create_gamepad_button(JOY_BUTTON_B, 0)), "InputBindingManager: gamepad rebind applied wrong button")
+	assert(_get_keyboard_event(_TEST_ACTION) == default_key, "InputBindingManager: gamepad rebind altered keyboard binding")
+	assert(SettingsManager.settings.gamepad_bindings.overrides.has(_TEST_ACTION), "InputBindingManager: gamepad rebind not stored")
+	assert(SettingsManager.settings.key_bindings.overrides.is_empty(), "InputBindingManager: gamepad rebind stored as keyboard override")
+
+
+## Rebinding with one gamepad must work on every other one
+func _test_gamepad_rebind_matches_every_device() -> void:
+	InputBindingManager.rebind(_TEST_ACTION, _create_gamepad_button(JOY_BUTTON_B, 3), 0)
+	for device: int in [0, 3, 7]:
+		assert(
+			_create_gamepad_button(JOY_BUTTON_B, device).is_action(_TEST_ACTION),
+			"InputBindingManager: rebound button ignored on gamepad %d" % device,
+		)
+	for action: StringName in InputBindingManager.REBINDABLE_ACTIONS:
+		for event: InputEvent in InputBindingManager.get_events(action, InputBindingCodec.Scheme.GAMEPAD):
+			assert(event.device == -1, "InputBindingManager: '%s' is bound to a single gamepad" % action)
+
+
+func _test_gamepad_axis_rebind_keeps_direction() -> void:
+	InputBindingManager.rebind(_TEST_ACTION, _create_gamepad_axis(JOY_AXIS_RIGHT_Y, -0.8), 0)
+	assert(_create_gamepad_axis(JOY_AXIS_RIGHT_Y, -1.0).is_action_pressed(_TEST_ACTION), "InputBindingManager: rebound stick direction ignored")
+	assert(
+		not _create_gamepad_axis(JOY_AXIS_RIGHT_Y, 1.0).is_action_pressed(_TEST_ACTION),
+		"InputBindingManager: opposite stick direction triggers action",
+	)
+
+	InputBindingManager.rebind(_TEST_ACTION, _create_gamepad_axis(JOY_AXIS_TRIGGER_LEFT, 0.7), 0)
+	assert(_create_gamepad_axis(JOY_AXIS_TRIGGER_LEFT, 1.0).is_action_pressed(_TEST_ACTION), "InputBindingManager: rebound trigger ignored")
+	assert(_has_conflict(_TEST_ACTION, InputBindingCodec.Scheme.GAMEPAD), "InputBindingManager: trigger shared with interact not flagged")
+
+
+func _test_mouse_rebind() -> void:
+	InputBindingManager.reset_all()
+	var middle_button: InputEventMouseButton = InputEventMouseButton.new()
+	middle_button.button_index = MOUSE_BUTTON_MIDDLE
+
+	InputBindingManager.rebind(_TEST_ACTION, middle_button, 0)
+
+	var events: Array[InputEvent] = InputBindingManager.get_events(_TEST_ACTION, InputBindingCodec.Scheme.KEYBOARD_MOUSE)
+	assert(events.size() == 1 and events[0].is_match(middle_button), "InputBindingManager: mouse button did not replace key")
+
+
+func _test_conflicts_and_resets_are_per_scheme() -> void:
+	InputBindingManager.reset_all()
 	var new_key: InputEventKey = InputEventKey.new()
 	new_key.physical_keycode = KEY_Y
-	InputBindingManager.rebind(_TEST_ACTION, new_key)
-	assert(not SettingsManager.settings.key_bindings.overrides.has(_UNKNOWN_ACTION), "InputBindingManager: save kept unknown action override")
-	InputBindingManager.reset_action(_TEST_ACTION)
+	InputBindingManager.rebind(_TEST_ACTION, new_key, 0)
+	InputBindingManager.rebind(_TEST_ACTION, _create_gamepad_button(JOY_BUTTON_X, 0), 0)
+	assert(_has_conflict(_TEST_ACTION, InputBindingCodec.Scheme.GAMEPAD), "InputBindingManager: shared gamepad button not flagged")
+	assert(not _has_conflict(_TEST_ACTION, InputBindingCodec.Scheme.KEYBOARD_MOUSE), "InputBindingManager: gamepad conflict flagged on keyboard")
+
+	InputBindingManager.reset_action(_TEST_ACTION, InputBindingCodec.Scheme.GAMEPAD)
+	assert(_get_keyboard_event(_TEST_ACTION).physical_keycode == KEY_Y, "InputBindingManager: gamepad reset altered keyboard binding")
+
+	InputBindingManager.rebind(_TEST_ACTION, _create_gamepad_button(JOY_BUTTON_X, 0), 0)
+	SettingsManager.reset_to_default(SettingsManager.SettingsSection.GAMEPAD_BINDINGS)
+	assert(SettingsManager.settings.gamepad_bindings.overrides.is_empty(), "SettingsManager: gamepad bindings reset kept overrides")
+	assert(
+		SettingsManager.settings.gamepad_bindings.scheme == InputBindingCodec.Scheme.GAMEPAD,
+		"SettingsManager: gamepad bindings reset lost scheme",
+	)
+	assert(_get_keyboard_event(_TEST_ACTION).physical_keycode == KEY_Y, "SettingsManager: gamepad bindings reset altered keyboard binding")
+
+
+func _test_default_rebind_stores_nothing() -> void:
+	InputBindingManager.reset_all()
+	InputBindingManager.rebind(_TEST_ACTION, _create_gamepad_button(JOY_BUTTON_B, 0), 0)
+	InputBindingManager.rebind(_TEST_ACTION, _create_gamepad_button(JOY_BUTTON_A, 0), 0)
+	assert(SettingsManager.settings.gamepad_bindings.overrides.is_empty(), "InputBindingManager: default binding stored as override")
+
+
+func _test_slots_rebind_independently() -> void:
+	InputBindingManager.reset_all()
+	assert(_get_keyboard_names(InputActions.MOVE_LEFT) == ["A", "Left"], "InputBindingManager test: unexpected move_left defaults")
+
+	InputBindingManager.rebind(InputActions.MOVE_LEFT, _create_key(KEY_Y), 1)
+	assert(_get_keyboard_names(InputActions.MOVE_LEFT) == ["A", "Y"], "InputBindingManager: second slot rebind altered first one")
+	InputBindingManager.rebind(InputActions.MOVE_LEFT, _create_key(KEY_Z), 0)
+	assert(_get_keyboard_names(InputActions.MOVE_LEFT) == ["Z", "Y"], "InputBindingManager: first slot rebind altered second one")
+	SettingsManager.apply_key_bindings()
+	assert(_get_keyboard_names(InputActions.MOVE_LEFT) == ["Z", "Y"], "InputBindingManager: slots lost when saved overrides are applied")
+
+	InputBindingManager.rebind(InputActions.MOVE_LEFT, _create_key(KEY_A), 0)
+	InputBindingManager.rebind(InputActions.MOVE_LEFT, _create_key(KEY_LEFT), 1)
+	assert(SettingsManager.settings.key_bindings.overrides.is_empty(), "InputBindingManager: default slots stored as override")
+
+	InputBindingManager.rebind(_TEST_ACTION, _create_key(KEY_Y), 1)
+	assert(_get_keyboard_names(_TEST_ACTION) == ["Space", "Y"], "InputBindingManager: empty slot not filled")
+
+
+func _test_same_input_in_both_slots_merges() -> void:
+	InputBindingManager.reset_all()
+	InputBindingManager.rebind(InputActions.MOVE_LEFT, _create_key(KEY_LEFT), 0)
+	assert(_get_keyboard_names(InputActions.MOVE_LEFT) == ["Left"], "InputBindingManager: same key kept in both slots")
+	InputBindingManager.rebind(InputActions.MOVE_LEFT, _create_key(KEY_LEFT), 1)
+	assert(_get_keyboard_names(InputActions.MOVE_LEFT) == ["Left"], "InputBindingManager: same key added to empty slot")
+
+
+## Skill missing from SKILL_ACTIONS would be listed while locked, jump is usable without its skill
+func _test_skill_actions_match_catalogue() -> void:
+	for skill: SkillDefinition in _SKILL_CATALOGUE.definitions:
+		var action: StringName = skill.input_action
+		assert(InputBindingManager.REBINDABLE_ACTIONS.has(action), "InputBindingManager: skill action '%s' is not rebindable" % action)
+		assert(
+			action == InputActions.JUMP or InputBindingManager.SKILL_ACTIONS.has(action),
+			"InputBindingManager: skill action '%s' missing from SKILL_ACTIONS" % action,
+		)
+
+
+func _has_conflict(action: StringName, scheme: InputBindingCodec.Scheme) -> bool:
+	var actions: Array[StringName] = []
+	actions.assign(InputBindingManager.REBINDABLE_ACTIONS.keys())
+	return InputBindingManager.get_events(action, scheme).any(
+		func(event: InputEvent) -> bool:
+			return InputBindingManager.has_conflict(action, event, actions),
+	)
+
+
+func _get_keyboard_names(action: StringName) -> Array:
+	return InputBindingManager.get_events(action, InputBindingCodec.Scheme.KEYBOARD_MOUSE).map(InputBindingCodec.encode)
+
+
+func _create_key(key: Key) -> InputEventKey:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = key
+	return event
+
+
+func _create_gamepad_button(button: JoyButton, device: int) -> InputEventJoypadButton:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = button
+	event.device = device
+	event.pressed = true
+	return event
+
+
+func _create_gamepad_axis(axis: JoyAxis, axis_value: float) -> InputEventJoypadMotion:
+	var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = axis_value
+	return event
 
 
 func _restore_original_bindings() -> void:

@@ -38,18 +38,23 @@ func _test_ui() -> void:
 	var tab: SettingsTabButton = settings.get_node(^"RootContainer/SettingsContainer/TabMarginContainer/TabContainer/KeyBindingsTab")
 	var panel: KeyBindingsPanel = tab.panel
 	var row: RebindingRow = panel._rows[InputActions.JUMP]
-	var icons: HBoxContainer = row.get_node(^"%GamepadIconsContainer")
-	var icon: TextureRect = icons.get_child(0)
-	var extra_icon: TextureRect = icons.get_child(1)
-	var key_button: Button = row.get_node(^"%KeyButton")
+	var binding_button: Button = row.get_node(^"%PrimaryButton")
+	var secondary_button: Button = row.get_node(^"%SecondaryButton")
 	var reset_button: Button = row.get_node(^"%ResetButton")
 	ApplicationStateManager.request_open_menu(ApplicationStateManager.GameState.SETTINGS)
-	assert(icons.is_visible_in_tree() and icon.texture == playstation_icon, "Settings opened with incorrect controller glyph in " + name)
-	assert(not extra_icon.visible, "Gamepad column showed keyboard glyph in " + name)
-	key_button.pressed.emit()
-	assert(key_button.disabled and reset_button.disabled, "Rebinding did not start in " + name)
+	assert(
+		binding_button.is_visible_in_tree() and binding_button.icon == playstation_icon,
+		"Settings opened with incorrect controller glyph in " + name,
+	)
+	assert(secondary_button.icon == null, "Gamepad bindings showed keyboard glyph in " + name)
+	assert(tab.get_active_section() == SettingsManager.SettingsSection.GAMEPAD_BINDINGS, "Reset would not target visible gamepad bindings in " + name)
+	binding_button.pressed.emit()
+	assert(binding_button.disabled and secondary_button.disabled and reset_button.disabled, "Rebinding did not start in " + name)
 	ApplicationStateManager.request_close_menu()
-	assert(not key_button.disabled and not reset_button.disabled, "Hidden settings retained rebinding capture in " + name)
+	assert(
+		not binding_button.disabled and not secondary_button.disabled and not reset_button.disabled,
+		"Hidden settings retained rebinding capture in " + name,
+	)
 	await get_tree().process_frame
 	ui.free()
 	InputMap.action_erase_event(InputActions.JUMP, logical_key)

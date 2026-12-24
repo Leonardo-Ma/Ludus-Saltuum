@@ -22,44 +22,21 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="KeyButton" type="Button" parent="MarginContainer/HBoxContainer" unique_id=100005]
+[node name="PrimaryButton" type="Button" parent="MarginContainer/HBoxContainer" unique_id=100005]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 64)
-propagate_maximum_size = true
 layout_mode = 2
 size_flags_horizontal = 3
 icon_alignment = 1
 expand_icon = true
 
-[node name="GamepadIconsContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer" unique_id=100006]
+[node name="SecondaryButton" type="Button" parent="MarginContainer/HBoxContainer" unique_id=100006]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 3
-
-[node name="GamePadIconSpot" type="TextureRect" parent="MarginContainer/HBoxContainer/GamepadIconsContainer" unique_id=1933226816]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="GamePadIconSpot2" type="TextureRect" parent="MarginContainer/HBoxContainer/GamepadIconsContainer" unique_id=1071287927]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="GamePadIconSpot3" type="TextureRect" parent="MarginContainer/HBoxContainer/GamepadIconsContainer" unique_id=448713070]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="GamePadIconSpot4" type="TextureRect" parent="MarginContainer/HBoxContainer/GamepadIconsContainer" unique_id=1411491604]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
+icon_alignment = 1
+expand_icon = true
 
 [node name="ResetButton" type="Button" parent="MarginContainer/HBoxContainer" unique_id=1822327932]
 unique_name_in_owner = true

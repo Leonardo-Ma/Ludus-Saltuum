@@ -90,6 +90,10 @@ func is_gamepad_active() -> bool:
 	return active_device != Device.KEYBOARD_MOUSE
 
 
+func get_active_scheme() -> InputBindingCodec.Scheme:
+	return InputBindingCodec.Scheme.GAMEPAD if is_gamepad_active() else InputBindingCodec.Scheme.KEYBOARD_MOUSE
+
+
 ## Joypad device ID for per-device APIs (vibration...), -1 while keyboard/mouse active
 func get_active_gamepad_id() -> int:
 	return _active_device_id if is_gamepad_active() else _KEYBOARD_MOUSE_ID

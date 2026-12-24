@@ -4,7 +4,7 @@ extends UIButton
 
 @export var tabs_controller: TabController
 
-var _current_section: SettingsManager.SettingsSection = SettingsManager.SettingsSection.NONE
+var _current_tab: SettingsTabButton
 
 
 func _button_ready() -> void:
@@ -13,10 +13,9 @@ func _button_ready() -> void:
 
 
 func _on_tab_changed(tab: TabButton) -> void:
-	var settings_tab: SettingsTabButton = tab
-	_current_section = settings_tab.section if settings_tab != null else SettingsManager.SettingsSection.NONE
-	disabled = _current_section == SettingsManager.SettingsSection.NONE
+	_current_tab = tab
+	disabled = _current_tab == null or _current_tab.section == SettingsManager.SettingsSection.NONE
 
 
 func _button_pressed() -> void:
-	SettingsManager.reset_to_default(_current_section)
+	SettingsManager.reset_to_default(_current_tab.get_active_section())

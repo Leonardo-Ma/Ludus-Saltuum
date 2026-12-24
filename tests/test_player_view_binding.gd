@@ -63,6 +63,10 @@ func run_tests() -> void:
 	var skill_slots: HBoxContainer = hud.skills_panel.get_node(^"%SkillsContainer")
 	var feather_fall_slot: HUDSkillSlot = skill_slots.get_child(SKILL_CATALOGUE.get_order(FEATHER_FALL))
 	var feather_fall_outline: Panel = feather_fall_slot.get_node(^"%ActiveOutline")
+	var settings_menu: SettingsMenuView = ui.get_node(^"%Menus/%SettingsMenu")
+	var key_bindings_panel: KeyBindingsPanel = settings_menu.get_node(^"%KeyBindingsPanel")
+	var feather_fall_row: RebindingRow = key_bindings_panel._rows[FEATHER_FALL.input_action]
+	assert(feather_fall_row.visible, "Key bindings missed assigned player's unlocked skill in " + name)
 
 	assert(score.text == "25" and gold.text == "4" and hud.skills_panel.visible, "Late HUD missed assigned player's initial state in " + name)
 	assert(feather_fall_outline.visible, "Late HUD missed active Feather Fall in " + name)
@@ -78,6 +82,7 @@ func run_tests() -> void:
 	PossessionManager.set_controlled_player(null)
 	assert(score.text == "0" and gold.text == "0" and not hud.skills_panel.visible, "HUD retained state after control was cleared in " + name)
 	assert(not feather_fall_outline.visible, "Unbound HUD kept Feather Fall outline in " + name)
+	assert(not feather_fall_row.visible, "Key bindings kept skill of unbound player in " + name)
 	PossessionManager.set_controlled_player(first)
 	assert(score.text == "25" and gold.text == "4" and hud.skills_panel.visible, "HUD missed reassigned player's state in " + name)
 	assert(feather_fall_outline.visible, "Rebound HUD missed active Feather Fall in " + name)

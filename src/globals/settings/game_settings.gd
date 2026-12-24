@@ -8,3 +8,4 @@ extends Resource
 @export var video: VideoSettings = VideoSettings.new()
 @export var accessibility: AccessibilitySettings = AccessibilitySettings.new()
 @export var key_bindings: KeyBindingsSettings = KeyBindingsSettings.new()
+@export var gamepad_bindings: KeyBindingsSettings = KeyBindingsSettings.new(InputBindingCodec.Scheme.GAMEPAD)

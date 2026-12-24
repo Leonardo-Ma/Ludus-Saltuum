@@ -14,6 +14,13 @@ https://accessibility-labs.com/steam-accessibility-features/
 -
 
 ### Remappable input
+- Keyboard, mouse buttons and gamepad (buttons, triggers, D-pad, sticks) are rebindable, each device keeps its own bindings.
+- Every action holds up to two inputs per device, each rebindable on its own. Binding same input to both slots merges them into one.
+- Key bindings screen follows active device, switching device switches bindings shown.
+- Skill bindings are listed once skill is unlocked.
+- Shared inputs are allowed and marked red.
+- Pause (Escape / Start) cancels rebinding, so it stays fixed.
+- Guideline: [Xbox Accessibility Guideline 107](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/107)
 
 ### Subtitles and caption
 

@@ -32,8 +32,16 @@ func _test_round_trip() -> void:
 	# Empty group must write nothing and read without error
 	GameplaySettings.new().write_to(config, "gameplay")
 	var bindings: KeyBindingsSettings = KeyBindingsSettings.new()
-	bindings.overrides[InputActions.JUMP] = KEY_Y
+	var keyboard_events: Array[InputEvent] = [
+		InputBindingCodec.decode("Y", InputBindingCodec.Scheme.KEYBOARD_MOUSE),
+		InputBindingCodec.decode("Mouse Middle", InputBindingCodec.Scheme.KEYBOARD_MOUSE),
+	]
+	bindings.overrides[InputActions.JUMP] = keyboard_events
 	bindings.write_to(config, "key_bindings")
+	var gamepad_bindings: KeyBindingsSettings = KeyBindingsSettings.new(InputBindingCodec.Scheme.GAMEPAD)
+	var gamepad_events: Array[InputEvent] = [InputBindingCodec.decode("Y", InputBindingCodec.Scheme.GAMEPAD)]
+	gamepad_bindings.overrides[InputActions.JUMP] = gamepad_events
+	gamepad_bindings.write_to(config, "gamepad_bindings")
 
 	var reparsed: ConfigFile = ConfigFile.new()
 	assert(reparsed.parse(config.encode_to_text()) == OK, "Settings text did not parse in " + name)
@@ -58,7 +66,10 @@ func _test_round_trip() -> void:
 	GameplaySettings.new().read_from(reparsed, "gameplay")
 	var loaded_bindings: KeyBindingsSettings = KeyBindingsSettings.new()
 	loaded_bindings.read_from(reparsed, "key_bindings")
-	assert(loaded_bindings.overrides.get(InputActions.JUMP, KEY_NONE) == KEY_Y, "Key binding lost in " + name)
+	assert(_get_input_names(loaded_bindings, InputActions.JUMP) == ["Y", "Mouse Middle"], "Key bindings or their slot order lost in " + name)
+	var loaded_gamepad_bindings: KeyBindingsSettings = KeyBindingsSettings.new(InputBindingCodec.Scheme.GAMEPAD)
+	loaded_gamepad_bindings.read_from(reparsed, "gamepad_bindings")
+	assert(_get_input_names(loaded_gamepad_bindings, InputActions.JUMP) == ["Y"], "Gamepad binding lost in " + name)
 
 
 func _test_rejects_invalid_values() -> void:
@@ -73,6 +84,12 @@ func _test_rejects_invalid_values() -> void:
 	config.set_value("camera", "camera_fov", INF)
 	config.set_value("camera", "gamepad_sensitivity", 0.0)
 	config.set_value("key_bindings", "jump", "NotAKey")
+	config.set_value("key_bindings", "attack", "Left Trigger")
+	config.set_value("key_bindings", "dash", 5)
+	config.set_value("key_bindings", "guard", [])
+	config.set_value("key_bindings", "interact", ["NotAKey", 5])
+	config.set_value("gamepad_bindings", "jump", "Space")
+	config.set_value("gamepad_bindings", "attack", "Mouse Left")
 
 	var audio: AudioSettings = AudioSettings.new()
 	audio.read_from(config, "audio")
@@ -102,13 +119,34 @@ func _test_rejects_invalid_values() -> void:
 	var bindings: KeyBindingsSettings = KeyBindingsSettings.new()
 	bindings.read_from(config, "key_bindings")
 	assert(bindings.overrides.is_empty(), "Unknown key name accepted in " + name)
+	var gamepad_bindings: KeyBindingsSettings = KeyBindingsSettings.new(InputBindingCodec.Scheme.GAMEPAD)
+	gamepad_bindings.read_from(config, "gamepad_bindings")
+	assert(gamepad_bindings.overrides.is_empty(), "Keyboard or mouse input accepted as gamepad binding in " + name)
 
 
 func _test_key_bindings_text_format() -> void:
 	var config: ConfigFile = ConfigFile.new()
 	var bindings: KeyBindingsSettings = KeyBindingsSettings.new()
-	bindings.overrides[InputActions.JUMP] = KEY_SPACE
-	bindings.overrides[InputActions.ATTACK] = KEY_NONE
+	var space_key: InputEventKey = InputEventKey.new()
+	space_key.physical_keycode = KEY_SPACE
+	var jump_events: Array[InputEvent] = [space_key, InputBindingCodec.decode("Y", InputBindingCodec.Scheme.KEYBOARD_MOUSE)]
+	var unnamed_events: Array[InputEvent] = [InputEventKey.new()]
+	bindings.overrides[InputActions.JUMP] = jump_events
+	bindings.overrides[InputActions.ATTACK] = unnamed_events
 	bindings.write_to(config, "key_bindings")
-	assert(config.encode_to_text().contains("jump=\"Space\""), "Key binding not saved as readable key name in " + name)
+	assert(config.encode_to_text().contains("jump=[\"Space\", \"Y\"]"), "Key bindings not saved as readable key names in " + name)
 	assert(not config.has_section_key("key_bindings", "attack"), "Unnamed key written as empty binding in " + name)
+
+	config.clear()
+	config.set_value("key_bindings", "jump", "Space")
+	config.set_value("key_bindings", "attack", ["NotAKey", "Y"])
+	config.set_value("key_bindings", "guard", ["1", "2", "3"])
+	bindings.read_from(config, "key_bindings")
+	assert(_get_input_names(bindings, InputActions.JUMP) == ["Space"], "Single key without brackets rejected in " + name)
+	assert(_get_input_names(bindings, InputActions.ATTACK) == ["Y"], "Invalid key dropped its valid neighbor in " + name)
+	assert(_get_input_names(bindings, InputActions.GUARD) == ["1", "2"], "Inputs beyond binding slots accepted in " + name)
+
+
+func _get_input_names(bindings: KeyBindingsSettings, action: StringName) -> Array:
+	var events: Array = bindings.overrides.get(action, [])
+	return events.map(InputBindingCodec.encode)

@@ -23,6 +23,7 @@ enum SettingsSection {
 	VIDEO = 5,
 	ACCESSIBILITY = 6,
 	KEY_BINDINGS = 7,
+	GAMEPAD_BINDINGS = 8,
 }
 
 const SETTINGS_PATH: String = "user://settings.cfg"
@@ -162,6 +163,9 @@ func reset_to_default(section: SettingsSection = SettingsSection.NONE) -> void:
 			apply_accessibility()
 		SettingsSection.KEY_BINDINGS:
 			settings.key_bindings = KeyBindingsSettings.new()
+			apply_key_bindings()
+		SettingsSection.GAMEPAD_BINDINGS:
+			settings.gamepad_bindings = KeyBindingsSettings.new(InputBindingCodec.Scheme.GAMEPAD)
 			apply_key_bindings()
 
 	settings_reset.emit()
@@ -308,5 +312,6 @@ func _get_sections() -> Dictionary[String, SettingsGroup]:
 		"video": settings.video,
 		"accessibility": settings.accessibility,
 		"key_bindings": settings.key_bindings,
+		"gamepad_bindings": settings.gamepad_bindings,
 	}
 #endregion

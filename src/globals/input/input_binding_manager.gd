@@ -1,6 +1,7 @@
 extends Node
 
-## Manages key rebinding, persists overrides through SettingsManager
+## Manages input rebinding per scheme, persists overrides through SettingsManager [br]
+## Overrides are source of truth, InputMap is rebuilt from them and project defaults
 
 signal binding_changed(action: StringName)
 
@@ -15,14 +16,20 @@ const REBINDABLE_ACTIONS: Dictionary[StringName, Array] = {
 	InputActions.ATTACK: [Icons.ATTACK],
 	InputActions.GUARD: [Icons.SHIELD],
 	InputActions.INTERACT: [Icons.INTERACT],
+	InputActions.DASH: [Icons.CHARACTER_MOVEMENT, Icons.ARROW_SPEED],
+	InputActions.FEATHER_FALL: [Icons.PARACHUTE],
+	InputActions.FIREBALL: [Icons.METEOR],
 	#&"ui_accept": [ , ],
 	#&"ui_cancel": [ , ],
 	InputActions.RETURN_TO_CHECKPOINT: [Icons.UNDO, Icons.FLAG],
+	InputActions.SKIP_LEVEL: [Icons.FAST_FORWARD, Icons.FLAG],
 	InputActions.LOOK_LEFT: [Icons.EYE, Icons.ARROW_LEFT],
 	InputActions.LOOK_RIGHT: [Icons.EYE, Icons.ARROW_RIGHT],
 	InputActions.LOOK_UP: [Icons.EYE, Icons.ARROW_UP],
 	InputActions.LOOK_DOWN: [Icons.EYE, Icons.ARROW_DOWN],
 }
+## Rebindable actions with no use until a skill using them is unlocked
+const SKILL_ACTIONS: Array[StringName] = [InputActions.DASH, InputActions.FEATHER_FALL, InputActions.FIREBALL]
 
 ## Before user overrides
 var _defaults: Dictionary = { }
@@ -35,158 +42,132 @@ func _ready() -> void:
 	SettingsManager.key_bindings_settings_changed.connect(_on_key_bindings_settings_changed)
 
 
-## Replaces keyboard and mouse bindings for [param action] with physical key of [param event]
-## Sets red if has conflicts. See [method has_conflict]
-## Gamepad bindings are preserved
-func rebind(action: StringName, event: InputEvent) -> void:
+## Replaces only binding in [param slot], keys are bound by physical key [br]
+## Input already held by other slot of [param action] moves to [param slot], leaving other one empty [br]
+## Sets red if has conflicts. See [method has_conflict] [br]
+## Bindings of other scheme are preserved, inputs unknown to [InputBindingCodec] are ignored
+func rebind(action: StringName, event: InputEvent, slot: int) -> void:
 	assert(InputMap.has_action(action), "InputBindingManager: unknown action " + action)
-	assert(event is InputEventKey, "InputBindingManager: rebind only supports InputEventKey in " + name)
+	assert(slot >= 0 and slot < InputBindingCodec.BINDING_SLOTS, "InputBindingManager: invalid slot %d for %s" % [slot, action])
 
-	var physical_key: Key = (event as InputEventKey).physical_keycode
-	if physical_key == KEY_NONE:
+	var input_name: String = InputBindingCodec.encode(event)
+	if input_name.is_empty():
 		return
-	var physical_event: InputEventKey = InputEventKey.new()
-	physical_event.physical_keycode = physical_key
 
-	_remove_keyboard_mouse_bindings(action)
+	var scheme: InputBindingCodec.Scheme = InputBindingCodec.get_scheme(event)
+	var bound_event: InputEvent = InputBindingCodec.decode(input_name, scheme)
+	var events: Array[InputEvent] = get_events(action, scheme)
+	if slot < events.size():
+		events[slot] = bound_event
+	else:
+		events.append(bound_event)
+	events = events.filter(
+		func(other: InputEvent) -> bool:
+			return other == bound_event or not other.is_match(bound_event, true),
+	)
 
-	InputMap.action_add_event(action, physical_event)
+	var overrides: Dictionary[StringName, Array] = _get_overrides(scheme)
+	if _is_default(action, scheme, events):
+		overrides.erase(action)
+	else:
+		overrides[action] = events
 
-	_save()
+	_rebuild_action(action)
+	SettingsManager.save()
 	binding_changed.emit(action)
 
 
-## True if [param action]'s keyboard binding is shared with another rebindable action
-func has_conflict(action: StringName) -> bool:
-	var event: InputEventKey = get_keyboard_event(action)
-	if event == null:
-		return false
-	for other_action: StringName in REBINDABLE_ACTIONS:
+## True if [param event] bound to [param action] is also bound to another of [param actions]
+func has_conflict(action: StringName, event: InputEvent, actions: Array[StringName]) -> bool:
+	var scheme: InputBindingCodec.Scheme = InputBindingCodec.get_scheme(event)
+	for other_action: StringName in actions:
 		if other_action == action:
 			continue
-		var other_event: InputEventKey = get_keyboard_event(other_action)
-		if other_event != null and _keys_match(event, other_event):
-			return true
+		for other_event: InputEvent in get_events(other_action, scheme):
+			if event.is_match(other_event, true):
+				return true
 	return false
 
 
-# NOTE UNUSED
-func _clear_conflicting_bindings(action: StringName, new_event: InputEventKey) -> void:
-	for other_action: StringName in REBINDABLE_ACTIONS:
-		if other_action == action:
-			continue
-		for other_event: InputEvent in InputMap.action_get_events(other_action).duplicate():
-			if other_event is InputEventKey and _keys_match(other_event, new_event):
-				InputMap.action_erase_event(other_action, other_event)
-				binding_changed.emit(other_action)
-
-
-func _keys_match(a: InputEventKey, b: InputEventKey) -> bool:
-	var a_code: Key = a.physical_keycode if a.physical_keycode != KEY_NONE else a.keycode
-	var b_code: Key = b.physical_keycode if b.physical_keycode != KEY_NONE else b.keycode
-	return a_code == b_code
-
-
-## Resets rebindable action to project default
-func reset_action(action: StringName) -> void:
-	_restore_default_events(action)
-	_save()
+## Resets rebindable action to project default, bindings of other scheme are preserved
+func reset_action(action: StringName, scheme: InputBindingCodec.Scheme) -> void:
+	_get_overrides(scheme).erase(action)
+	_rebuild_action(action)
+	SettingsManager.save()
 	binding_changed.emit(action)
 
 
 func reset_all() -> void:
 	print_debug("Key bindings reset to default")
-	for action: StringName in REBINDABLE_ACTIONS:
-		_restore_default_events(action)
-	_save()
-	for action: StringName in REBINDABLE_ACTIONS:
-		binding_changed.emit(action)
+	for scheme: InputBindingCodec.Scheme in InputBindingCodec.Scheme.values():
+		_get_overrides(scheme).clear()
+	SettingsManager.save()
+	SettingsManager.apply_key_bindings()
 
 
-func _restore_default_events(action: StringName) -> void:
-	assert(_defaults.has(action), "InputBindingManager: no default cached for " + action)
-	InputMap.action_erase_events(action)
-	for event: InputEvent in _defaults[action]:
-		InputMap.action_add_event(action, event)
-
-
-func _get_key_codes(events: Array) -> Array[int]:
-	var codes: Array[int] = []
-	for event: InputEvent in events:
-		var key_event: InputEventKey = event as InputEventKey
-		if key_event != null:
-			codes.append(key_event.physical_keycode if key_event.physical_keycode != KEY_NONE else key_event.keycode)
-	return codes
-
-
-## Returns first mouse [InputEventMouseButton] for [param action], or null if none
-func get_mouse_event(action: StringName) -> InputEventMouseButton:
+## Returns bindings of [param action] belonging to [param scheme] in slot order, empty if none
+func get_events(action: StringName, scheme: InputBindingCodec.Scheme) -> Array[InputEvent]:
 	assert(InputMap.has_action(action), "InputBindingManager: unknown action " + action)
-	for event: InputEvent in InputMap.action_get_events(action):
-		if event is InputEventMouseButton:
-			return event
-	return null
+	return _filter_by_scheme(InputMap.action_get_events(action), scheme)
 
 
-## Returns first keyboard [InputEventKey] for [param action], or null if none
-func get_keyboard_event(action: StringName) -> InputEventKey:
-	assert(InputMap.has_action(action), "InputBindingManager: unknown action " + action)
-	for event: InputEvent in InputMap.action_get_events(action):
-		if event is InputEventKey:
-			return event
-	return null
+func _filter_by_scheme(events: Array[InputEvent], scheme: InputBindingCodec.Scheme) -> Array[InputEvent]:
+	return events.filter(
+		func(event: InputEvent) -> bool:
+			return InputBindingCodec.get_scheme(event) == scheme,
+	)
+
+
+func _is_default(action: StringName, scheme: InputBindingCodec.Scheme, events: Array[InputEvent]) -> bool:
+	var default_events: Array[InputEvent] = _filter_by_scheme(_defaults[action], scheme)
+	return events.map(InputBindingCodec.encode) == default_events.map(InputBindingCodec.encode)
 
 
 func _cache_defaults() -> void:
 	for action: StringName in REBINDABLE_ACTIONS:
 		assert(InputMap.has_action(action), "InputBindingManager: action missing from project InputMap: " + action)
 		for event: InputEvent in InputMap.action_get_events(action):
-			var key_event: InputEventKey = event as InputEventKey
 			# Overrides persist physical keys only, logical defaults would reload on wrong key
 			assert(
-				key_event == null or key_event.physical_keycode != KEY_NONE,
-				"Rebindable default '%s' must use physical keycode in %s" % [action, name],
+				not InputBindingCodec.encode(event).is_empty(),
+				"Rebindable default '%s' must use physical keycode or input known to InputBindingCodec in %s" % [action, name],
+			)
+		for scheme: InputBindingCodec.Scheme in InputBindingCodec.Scheme.values():
+			assert(
+				get_events(action, scheme).size() <= InputBindingCodec.BINDING_SLOTS,
+				"Rebindable default '%s' has more inputs than binding slots in %s" % [action, name],
 			)
 		_defaults[action] = InputMap.action_get_events(action).duplicate()
 
 
-func _remove_keyboard_mouse_bindings(action: StringName) -> void:
-	for event: InputEvent in InputMap.action_get_events(action).duplicate():
-		if event is InputEventKey or event is InputEventMouseButton:
-			InputMap.action_erase_event(action, event)
+## Each scheme uses its override when present, project defaults otherwise
+func _rebuild_action(action: StringName) -> void:
+	assert(_defaults.has(action), "InputBindingManager: no default cached for " + action)
+	InputMap.action_erase_events(action)
+	for scheme: InputBindingCodec.Scheme in InputBindingCodec.Scheme.values():
+		var overrides: Dictionary[StringName, Array] = _get_overrides(scheme)
+		var events: Array[InputEvent] = overrides[action] if overrides.has(action) else _filter_by_scheme(_defaults[action], scheme)
+		for event: InputEvent in events:
+			InputMap.action_add_event(action, event)
 
 
 #region Persistence
-## Stores only actions whose keyboard binding differs from project defaults, always by physical key
-func _save() -> void:
-	var overrides: Dictionary[StringName, Key] = SettingsManager.settings.key_bindings.overrides
-	overrides.clear()
-	for action: StringName in REBINDABLE_ACTIONS:
-		var event: InputEventKey = get_keyboard_event(action)
-		if event == null or _get_key_codes(InputMap.action_get_events(action)) == _get_key_codes(_defaults[action]):
-			continue
-		# Checked in release too, KEY_NONE would bind action to nothing on next launch
-		if event.physical_keycode == KEY_NONE:
-			push_error("Non-default binding '%s' bypassed rebind() and has no physical keycode in %s" % [action, name])
-			continue
-		overrides[action] = event.physical_keycode
-	SettingsManager.save()
+func _get_overrides(scheme: InputBindingCodec.Scheme) -> Dictionary[StringName, Array]:
+	if scheme == InputBindingCodec.Scheme.GAMEPAD:
+		return SettingsManager.settings.gamepad_bindings.overrides
+	return SettingsManager.settings.key_bindings.overrides
 
 
 ## Rebuilds rebindable actions from defaults plus saved overrides, non-rebindable actions ignored and pruned on next save
 func _apply_overrides() -> void:
-	var overrides: Dictionary[StringName, Key] = SettingsManager.settings.key_bindings.overrides
-	for action: StringName in overrides:
-		if not REBINDABLE_ACTIONS.has(action):
-			push_warning("Key binding for non-rebindable action '%s' ignored in %s" % [action, name])
+	for scheme: InputBindingCodec.Scheme in InputBindingCodec.Scheme.values():
+		var overrides: Dictionary[StringName, Array] = _get_overrides(scheme)
+		for action: StringName in overrides.keys():
+			if not REBINDABLE_ACTIONS.has(action):
+				push_warning("Key binding for non-rebindable action '%s' ignored in %s" % [action, name])
+				overrides.erase(action)
 	for action: StringName in REBINDABLE_ACTIONS:
-		_restore_default_events(action)
-		if not overrides.has(action):
-			continue
-		var event: InputEventKey = InputEventKey.new()
-		event.physical_keycode = overrides[action]
-		_remove_keyboard_mouse_bindings(action)
-		InputMap.action_add_event(action, event)
+		_rebuild_action(action)
 
 
 func _on_key_bindings_settings_changed() -> void:

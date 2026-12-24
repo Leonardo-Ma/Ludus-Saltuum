@@ -124,7 +124,7 @@ func _clear_player_features() -> void:
 	_hud.bind_player_features(null, null, null, null)
 	_overlays.bind_player_features(null, null)
 	_environment_fade.bind_transition(null)
-	_menus.bind_player_features(null, null)
+	_menus.bind_player_features(null, null, null)
 	if is_instance_valid(_debug):
 		_debug.bind_player(null, null)
 
@@ -137,7 +137,7 @@ func _bind_player_features() -> void:
 	_hud.bind_player_features(economy, skills, _player.health, _player.status_manager)
 	_overlays.bind_player_features(_player.health, cosmetics)
 	_environment_fade.bind_transition(transition)
-	_menus.bind_player_features(economy, cosmetics)
+	_menus.bind_player_features(economy, cosmetics, skills)
 	if is_instance_valid(_debug):
 		var movement: PlayerMovementComponent = _player.movement
 		_debug.bind_player(_player, movement)

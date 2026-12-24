@@ -11,6 +11,7 @@ var _active_screen: MenuScreen
 @onready var _screens_root: Control = %Screens
 @onready var _pause_menu: PauseMenuView = %PauseMenu
 @onready var _cosmetics_menu: CosmeticsMenuView = %CosmeticsMenu
+@onready var _settings_menu: SettingsMenuView = %SettingsMenu
 
 
 func _ready() -> void:
@@ -40,6 +41,7 @@ func scroll_vertical_by(distance: float) -> void:
 
 
 ## Assigns player data to menus with account-specific controls
-func bind_player_features(economy: EconomyController, cosmetics: CosmeticsController) -> void:
+func bind_player_features(economy: EconomyController, cosmetics: CosmeticsController, skills: SkillsController) -> void:
 	_pause_menu.bind_cosmetics(cosmetics)
 	_cosmetics_menu.bind_player_features(economy, cosmetics)
+	_settings_menu.bind_skills(skills)

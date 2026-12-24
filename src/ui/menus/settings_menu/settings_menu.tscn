@@ -117,6 +117,7 @@ icon_alignment = 1
 expand_icon = true
 script = ExtResource("6_jopjw")
 section = 7
+gamepad_section = 8
 panel = NodePath("../../../VBoxContainer/Tabs/KeyBindingsPanel")
 
 [node name="FocusOnVisible" parent="RootContainer/SettingsContainer/TabMarginContainer/TabContainer/KeyBindingsTab" unique_id=494770207 instance=ExtResource("7_8i7sm")]
@@ -229,6 +230,7 @@ size_flags_vertical = 3
 alignment = 1
 
 [node name="KeyBindingsPanel" parent="RootContainer/SettingsContainer/VBoxContainer/Tabs" unique_id=600000001 instance=ExtResource("28_6geaa")]
+unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(800, 0)
 layout_mode = 2
