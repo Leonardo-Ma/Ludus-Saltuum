@@ -1,0 +1,14 @@
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://bhc8eomnuecws"]
+
+[sub_resource type="AnimationNodeAnimation" id="DeathA"]
+animation = &"general/Death_A"
+
+[sub_resource type="AnimationNodeAnimation" id="DeathB"]
+animation = &"general/Death_B"
+
+[resource]
+state_machine_type = 1
+states/death_a/node = SubResource("DeathA")
+states/death_a/position = Vector2(361, 200)
+states/death_b/node = SubResource("DeathB")
+states/death_b/position = Vector2(200, 200)

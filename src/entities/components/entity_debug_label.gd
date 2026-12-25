@@ -23,7 +23,7 @@ func _process(_delta: float) -> void:
 
 	var is_damaged: String = "Not damaged"
 
-	if _animation_controller.is_action_running(AnimKeys.HIT):
+	if _animation_controller.is_action_running(AnimKeys.Action.HIT):
 		is_damaged = "damaged"
 	var label_text: String = is_damaged + " \n "
 	label_text += str(_enemy.health.current_health) + "\n"

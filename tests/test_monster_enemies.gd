@@ -159,7 +159,7 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 	var body: AnimationNodeStateMachine = graph.get_node(AnimParams.BODY)
 	var death: AnimationNodeAnimation = body.get_node(AnimParams.DEAD)
 	assert(player.has_animation(death.animation), "Death clip missing from imported player in " + monster.name)
-	var standing: AnimationNodeBlendSpace2D = body.get_node(AnimKeys.STANDING)
+	var standing: AnimationNodeBlendSpace2D = body.get_node(&"standing")
 	var move: AnimationNodeBlendTree = standing.get_blend_point_node(standing.find_blend_point_by_name(AnimParams.MOVE))
 	var locomotion_clips: Array[AnimationNodeAnimation] = [standing.get_blend_point_node(0), move.get_node(&"clip")]
 	for clip: AnimationNodeAnimation in locomotion_clips:
@@ -192,9 +192,11 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 		assert(melee.try_attack(), "Melee rejected in " + monster.name)
 		assert(monster.hitbox.attack == null, "Melee exposed damage during windup in " + monster.name)
 		tree.advance(0.02)
-		var variant: StringName = tree.get(&"parameters/full_body_select/current_state")
-		var motion: AnimationNodeAnimation = graph.get_node(variant)
-		var cue: AnimationNodeAnimation = graph.get_node(&"strike_cue" if variant == &"strike" else &"alternate_cue")
+		var playback: AnimationNodeStateMachinePlayback = tree.get(AnimParams.action_playback(AnimationActionDefinition.Layer.FULL_BODY))
+		var strikes: AnimationNodeStateMachine = graph.get_node(AnimParams.actions_name(AnimationActionDefinition.Layer.FULL_BODY))
+		var composite: AnimationNodeBlendTree = strikes.get_node(playback.get_current_node())
+		var motion: AnimationNodeAnimation = composite.get_node(AnimParams.CLIP)
+		var cue: AnimationNodeAnimation = composite.get_node(AnimParams.CUE)
 		var motion_duration: float = player.get_animation(motion.animation).length
 		var contact: Animation = player.get_animation(cue.animation)
 		assert(is_equal_approx(motion_duration, contact.length), "Melee cues out of sync with imported clip in " + monster.name)
@@ -203,9 +205,9 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 		tree.advance(attack.rate * midpoint / motion_duration)
 		await get_tree().process_frame
 		assert(not melee.ground_shape.disabled and monster.hitbox.attack.get_definition() == attack, "Melee missed contact in " + monster.name)
-		if strike == 0 and not animation.has_action(AnimKeys.HIT):
+		if strike == 0 and not animation.has_action(AnimKeys.Action.HIT):
 			melee.interrupt_attack()
-			assert(not animation.is_action_running(AnimKeys.MELEE), "Interruption retained melee playback in " + monster.name)
+			assert(not animation.is_action_running(AnimKeys.Action.MELEE), "Interruption retained melee playback in " + monster.name)
 			assert(monster.hitbox.attack == null, "Interruption retained damage in " + monster.name)
 			tree.advance(0.01)
 		else:
@@ -215,11 +217,11 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 				monster.health.take_damage(hit)
 				tree.advance(0.01)
 				assert(
-					animation.is_action_running(AnimKeys.HIT) and tree.get(&"parameters/reaction/active"),
+					animation.is_action_running(AnimKeys.Action.HIT) and tree.get(&"parameters/reaction/active"),
 					"Damage did not start hit reaction in " + monster.name,
 				)
 				assert(
-					animation.is_action_running(AnimKeys.MELEE) and monster.hitbox.attack != null,
+					animation.is_action_running(AnimKeys.Action.MELEE) and monster.hitbox.attack != null,
 					"Hit interrupted melee contact in " + monster.name,
 				)
 			var recovery: float = (contact_end + motion_duration) * 0.5
@@ -237,13 +239,14 @@ func _test_animations(scene: PackedScene, rig_path: NodePath = ^"CharacterArmatu
 func _test_melee_cue_paths(tree: AnimationTree, player: AnimationPlayer, melee: MeleeCombatController) -> void:
 	var graph: AnimationNodeBlendTree = tree.tree_root
 	var animation_root: Node3D = tree.get_node(tree.root_node)
-	var variants: PackedStringArray = ["strike"]
-	if graph.has_node(&"alternate_strike"):
-		variants.append("alternate")
+	var strikes: AnimationNodeStateMachine = graph.get_node(AnimParams.actions_name(AnimationActionDefinition.Layer.FULL_BODY))
 
-	for variant: String in variants:
-		var cue: AnimationNodeAnimation = graph.get_node(variant + "_cue")
-		var blend: AnimationNodeAdd2 = graph.get_node(variant + "_contact")
+	for state: StringName in [&"strike", &"alternate_strike"]:
+		if not strikes.has_node(state):
+			continue
+		var composite: AnimationNodeBlendTree = strikes.get_node(state)
+		var cue: AnimationNodeAnimation = composite.get_node(AnimParams.CUE)
+		var blend: AnimationNodeAdd2 = composite.get_node(AnimParams.CONTACT)
 		var contact: Animation = player.get_animation(cue.animation)
 		var track_path: NodePath = contact.track_get_path(0)
 		assert(
@@ -264,7 +267,7 @@ func _test_gait_follows_body(scene: PackedScene) -> void:
 	monster.perception_system.set_scanning_enabled(false)
 	var movement: NPCMovementController = monster.npc_movement_controller
 	var tree: AnimationTree = monster.get_node(^"%AnimationTree")
-	var blend_path: StringName = AnimParams.blend_position(AnimKeys.STANDING)
+	var blend_path: StringName = AnimParams.blend_position(&"standing")
 	for tick: int in 15:
 		await get_tree().physics_frame
 		if movement.request_target(Vector3(-5.0, 0.0, -4.0), false):
@@ -285,7 +288,7 @@ func _test_gait_follows_body(scene: PackedScene) -> void:
 	monster.health.current_health = 7
 	await _await_physics_ticks(20)
 	var injured_gait: Vector2 = tree.get(blend_path)
-	var playback_speed: float = tree.get(AnimParams.locomotion_speed(AnimKeys.STANDING))
+	var playback_speed: float = tree.get(AnimParams.locomotion_speed(&"standing"))
 	assert(movement.get_speed_scale() < 1.0, "Fixture injury did not slow " + monster.name)
 	assert(injured_gait.is_equal_approx(Vector2(0.0, 1.0)), "Injury slowed gait twice in " + monster.name)
 	assert(is_equal_approx(playback_speed, movement.get_speed_scale()), "Playback ignored injured speed in " + monster.name)

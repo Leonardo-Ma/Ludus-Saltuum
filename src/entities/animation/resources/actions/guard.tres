@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AnimationActionDefinition" format=3 uid="uid://nknfgf33wp5o"]
+
+[ext_resource type="Script" uid="uid://d2bboswwem0jy" path="res://src/entities/animation/core/animation_action_definition.gd" id="1_action"]
+
+[resource]
+script = ExtResource("1_action")
+id = 5
+layer = 0
+group = &"combat"
+states = Array[StringName]([&"guard"])
+tags = Array[int]([2])
+blocked_by = Array[int]([0, 1])
+metadata/_custom_type_script = "uid://d2bboswwem0jy"

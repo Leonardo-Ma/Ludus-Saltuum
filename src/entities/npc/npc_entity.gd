@@ -276,8 +276,8 @@ func _interrupt_activity() -> void:
 	npc_movement_controller.stop()
 	if melee_combat_controller:
 		melee_combat_controller.interrupt_attack()
-	_animation.abort_action(AnimKeys.MAGIC)
-	_animation.abort_action(AnimKeys.GUARD)
+	_animation.abort_action(AnimKeys.Action.MAGIC)
+	_animation.abort_action(AnimKeys.Action.GUARD)
 #endregion
 
 

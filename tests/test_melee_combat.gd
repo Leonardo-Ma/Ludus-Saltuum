@@ -40,7 +40,7 @@ func run_tests() -> void:
 	animation.profile = animation.profile.duplicate()
 	var actions: Array[AnimationActionDefinition] = animation.profile.actions.duplicate()
 	for index: int in actions.size():
-		if actions[index].id == AnimKeys.MELEE:
+		if actions[index].id == AnimKeys.Action.MELEE:
 			actions[index] = actions[index].duplicate()
 			actions[index].variant_mode = AnimationActionDefinition.VariantMode.SEQUENTIAL
 	animation.profile.actions = actions
@@ -91,11 +91,11 @@ func _test_rejection_and_interruption(player: PlayerEntity, animation: Animation
 	var feedback: EntityDamageFeedback = player.get_node(^"%EntityDamageFeedback")
 	assert(weapon_visual.weapon_replaced.is_connected(feedback.refresh_meshes), "Weapon feedback missing in " + name)
 	var trail: Trail3D = weapon_visual.swing_trail
-	assert(animation.request_action(AnimKeys.MAGIC), "Could not occupy full-body layer in " + name)
+	assert(animation.request_action(AnimKeys.Action.MAGIC), "Could not occupy full-body layer in " + name)
 	input.attack_pressed.emit()
 	assert(_accepted == 0 and _attack_component.can_attack(), "Busy animation spent cooldown in " + name)
 	assert(not trail.emitting, "Rejected attack started swing trail in " + name)
-	animation.abort_action(AnimKeys.MAGIC)
+	animation.abort_action(AnimKeys.Action.MAGIC)
 
 	input.attack_pressed.emit()
 	assert(_accepted == 1 and not _attack_component.can_attack(), "Accepted input missed cooldown in " + name)
@@ -115,7 +115,7 @@ func _test_rejection_and_interruption(player: PlayerEntity, animation: Animation
 	assert(trail.emitting and is_zero_approx(trail.get_current_length()), "Weapon swap did not restart trail in " + name)
 	assert(not weapon_visual.socket.to_local(trail.global_position).is_equal_approx(previous_head), "Weapon swap kept old trail anchor in " + name)
 	animation.set_airborne(true)
-	assert(not animation.is_action_running(AnimKeys.MELEE) and player.hitbox.attack == null, "Interruption retained a swing in " + name)
+	assert(not animation.is_action_running(AnimKeys.Action.MELEE) and player.hitbox.attack == null, "Interruption retained a swing in " + name)
 	assert(not trail.emitting, "Interrupted swing kept emitting trail in " + name)
 	await get_tree().process_frame
 	elapsed += get_process_delta_time()
@@ -179,15 +179,15 @@ func _test_timing_and_damage(player: PlayerEntity, animation: AnimationControlle
 		var elapsed: float = 0.0
 		var frame: float = get_process_delta_time()
 		var trail_traced: bool = false
-		while animation.is_action_running(AnimKeys.MELEE) and elapsed <= attack.rate + frame * 3.0:
+		while animation.is_action_running(AnimKeys.Action.MELEE) and elapsed <= attack.rate + frame * 3.0:
 			await get_tree().process_frame
 			elapsed += get_process_delta_time()
 			if trail.emitting and not trail_traced:
 				RenderingServer.force_draw()
 				trail_traced = trail.get_current_length() > 0.0
-		assert(not animation.is_action_running(AnimKeys.MELEE), "Swing exceeded attack rate in " + name)
+		assert(not animation.is_action_running(AnimKeys.Action.MELEE), "Swing exceeded attack rate in " + name)
 		assert(trail_traced and not trail.emitting, "Combo swing did not trace its path in " + name)
-		assert(tree.get(&"parameters/full_body_select/current_state") == variants[index], "Expected different swing variant in " + name)
+		assert(_get_melee_state(tree) == variants[index], "Expected different swing variant in " + name)
 		assert(absf(elapsed - attack.rate) <= frame * 3.0, "Swing took %f instead of %f seconds in %s" % [elapsed, attack.rate, name])
 		assert(health.current_health == expected_health and _hit_source == player, "Swing lost accepted damage or source in " + name)
 		assert(
@@ -196,9 +196,9 @@ func _test_timing_and_damage(player: PlayerEntity, animation: AnimationControlle
 		)
 		await get_tree().process_frame
 		assert(_attack_component.can_attack() and melee.ground_shape.disabled, "Swing did not release cooldown and hitbox in " + name)
-	assert(animation.request_action(AnimKeys.MAGIC), "Could not request magic after melee in " + name)
+	assert(animation.request_action(AnimKeys.Action.MAGIC), "Could not request magic after melee in " + name)
 	assert(tree.get(AnimParams.layer_speed(AnimationActionDefinition.Layer.FULL_BODY)) == 1.0, "Magic inherited melee speed in " + name)
-	animation.abort_action(AnimKeys.MAGIC)
+	animation.abort_action(AnimKeys.Action.MAGIC)
 	target.queue_free()
 
 
@@ -226,7 +226,7 @@ func _test_airborne_attack(player: PlayerEntity, animation: AnimationController,
 		assert(_accepted == expected_accepted, "Airborne attack bypassed cooldown in " + name)
 
 		var collision_checked: bool = false
-		while animation.is_action_running(AnimKeys.MELEE):
+		while animation.is_action_running(AnimKeys.Action.MELEE):
 			await get_tree().process_frame
 			assert(melee.ground_shape.disabled, "Airborne attack opened ground hitbox in " + name)
 			if not collision_checked and not jump_chop_shape.disabled and _hitbox_contains(player.hitbox, jump_chop_shape.position):
@@ -237,7 +237,7 @@ func _test_airborne_attack(player: PlayerEntity, animation: AnimationController,
 				if attempt == 1:
 					melee.interrupt_attack()
 		await get_tree().process_frame
-		assert(tree.get(&"parameters/full_body_select/current_state") == &"jump_chop", "Airborne attack selected another clip in " + name)
+		assert(_get_melee_state(tree) == &"jump_chop", "Airborne attack selected another clip in " + name)
 		assert(collision_checked and jump_chop_shape.disabled and player.hitbox.attack == null, "Jump chop hitbox did not close in " + name)
 		assert(not trail.emitting, "Jump chop kept emitting trail in " + name)
 		assert(_attack_sounds == expected_sounds, "Airborne attack sound did not play once in " + name)
@@ -264,41 +264,49 @@ func _test_hit_reaction(player: PlayerEntity, animation: AnimationController, tr
 	assert(melee.try_attack(), "Could not start windup before hit in " + name)
 	tree.advance(0.01)
 	assert(player.hitbox.attack == null, "Test swing had already reached contact in " + name)
-	assert(tree.get(&"parameters/full_body_select/current_state") == &"slice_horizontal", "Unexpected combo step before hit in " + name)
+	assert(_get_melee_state(tree) == &"slice_horizontal", "Unexpected combo step before hit in " + name)
 	player.health.take_damage(hit)
 	assert(
 		direct_results.size() == 1 and direct_results[0].attack == hit and direct_results[0].health_lost == 1,
 		"Direct damage feedback failed in " + name,
 	)
-	assert(animation.is_action_running(AnimKeys.HIT) and animation.is_action_running(AnimKeys.MELEE), "Hit interrupted windup in " + name)
+	assert(
+		animation.is_action_running(AnimKeys.Action.HIT) and animation.is_action_running(AnimKeys.Action.MELEE),
+		"Hit interrupted windup in " + name,
+	)
 	assert(not _attack_component.can_attack(), "Hit cleared attack cooldown in " + name)
-	while player.hitbox.attack == null and animation.is_action_running(AnimKeys.MELEE):
+	while player.hitbox.attack == null and animation.is_action_running(AnimKeys.Action.MELEE):
 		tree.advance(1.0 / 60.0)
 	assert(player.hitbox.attack != null, "Swing missed contact during hit reaction in " + name)
 	assert(tree.get(&"parameters/reaction/active"), "Reaction ended before the swing reached contact in " + name)
 	player.health.clear_invulnerability()
 	player.health.take_damage(hit)
-	assert(animation.is_action_running(AnimKeys.HIT) and player.hitbox.attack != null, "Repeated hit interrupted melee contact in " + name)
+	assert(animation.is_action_running(AnimKeys.Action.HIT) and player.hitbox.attack != null, "Repeated hit interrupted melee contact in " + name)
 	var reaction_request: StringName = AnimParams.layer_request(AnimationActionDefinition.Layer.REACTION)
 	assert(tree.get(reaction_request) == AnimationNodeOneShot.ONE_SHOT_REQUEST_NONE, "Repeated hit restarted the active reaction in " + name)
 	tree.advance(0.01)
 	tree.advance(2.0)
-	assert(not animation.is_action_running(AnimKeys.HIT), "Repeated hit left reaction locked in " + name)
+	assert(not animation.is_action_running(AnimKeys.Action.HIT), "Repeated hit left reaction locked in " + name)
 	assert(not tree.get(&"parameters/full_body/active") and player.hitbox.attack == null, "Swing failed to finish during hit reaction in " + name)
 	_attack_component.reset_cooldown()
 	player.health.clear_invulnerability()
 	player.health.take_damage(hit)
-	assert(animation.is_action_running(AnimKeys.HIT) and melee.try_attack(), "Hit reaction blocked the next swing in " + name)
+	assert(animation.is_action_running(AnimKeys.Action.HIT) and melee.try_attack(), "Hit reaction blocked the next swing in " + name)
 	assert(direct_results.size() == 3, "Direct hits emitted duplicate feedback in " + name)
 	player.hurtbox.hit_resolved.disconnect(record_direct_hit)
 	tree.advance(0.01)
-	assert(tree.get(&"parameters/full_body_select/current_state") == &"stab", "Hit reaction reset the melee combo in " + name)
+	assert(_get_melee_state(tree) == &"stab", "Hit reaction reset the melee combo in " + name)
 	melee.interrupt_attack()
-	animation.abort_action(AnimKeys.HIT)
+	animation.abort_action(AnimKeys.Action.HIT)
 	_attack_component.reset_cooldown()
 	weapons.equip_weapon(previous_weapon)
 	player.health.reset()
 	tree.callback_mode_process = process_mode_before
+
+
+func _get_melee_state(tree: AnimationTree) -> StringName:
+	var playback: AnimationNodeStateMachinePlayback = tree.get(AnimParams.action_playback(AnimationActionDefinition.Layer.FULL_BODY, &"combat"))
+	return playback.get_current_node()
 #endregion
 
 
@@ -341,7 +349,7 @@ func _test_fireball(player: PlayerEntity, movement: PlayerMovementComponent, ani
 	while player.velocity.y >= 0.0:
 		await get_tree().physics_frame
 	await _press_fireball()
-	assert(not animation.is_action_running(AnimKeys.MAGIC), "Fireball accepted falling input in " + name)
+	assert(not animation.is_action_running(AnimKeys.Action.MAGIC), "Fireball accepted falling input in " + name)
 	assert(slot.skill_icon.self_modulate == HUDSkillSlot.UNAVAILABLE_TINT, "Falling left fireball bright in " + name)
 	slot.setup(fireball)
 	assert(slot.skill_icon.self_modulate == HUDSkillSlot.UNAVAILABLE_TINT, "HUD bind missed unavailable fireball in " + name)
@@ -349,28 +357,28 @@ func _test_fireball(player: PlayerEntity, movement: PlayerMovementComponent, ani
 	await get_tree().physics_frame
 	assert(slot.skill_icon.self_modulate == Color.WHITE, "Landing left fireball dimmed in " + name)
 
-	assert(animation.request_action(AnimKeys.MELEE), "Could not start melee for fireball check in " + name)
+	assert(animation.request_action(AnimKeys.Action.MELEE), "Could not start melee for fireball check in " + name)
 	await _press_fireball()
-	assert(not animation.is_action_running(AnimKeys.MAGIC), "Fireball accepted input during melee in " + name)
-	animation.abort_action(AnimKeys.MELEE)
-	assert(animation.request_action(AnimKeys.DODGE, 0.0, &"dodge_forward"), "Could not start dodge for fireball check in " + name)
+	assert(not animation.is_action_running(AnimKeys.Action.MAGIC), "Fireball accepted input during melee in " + name)
+	animation.abort_action(AnimKeys.Action.MELEE)
+	assert(animation.request_action(AnimKeys.Action.DODGE, 0.0, &"dodge_forward"), "Could not start dodge for fireball check in " + name)
 	await _press_fireball()
-	assert(not animation.is_action_running(AnimKeys.MAGIC), "Fireball accepted input during dodge in " + name)
-	animation.abort_action(AnimKeys.DODGE)
+	assert(not animation.is_action_running(AnimKeys.Action.MAGIC), "Fireball accepted input during dodge in " + name)
+	animation.abort_action(AnimKeys.Action.DODGE)
 	assert(projectiles.is_empty() and cooldowns.is_empty(), "Rejected fireball spawned a projectile or spent cooldown in " + name)
 
 	var process_mode_before: AnimationMixer.AnimationCallbackModeProcess = tree.callback_mode_process
 	tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	tree.advance(0.01)
 	await _press_fireball()
-	assert(animation.is_action_running(AnimKeys.MAGIC), "Grounded fireball did not start casting in " + name)
+	assert(animation.is_action_running(AnimKeys.Action.MAGIC), "Grounded fireball did not start casting in " + name)
 	assert(slot.skill_icon.self_modulate == HUDSkillSlot.UNAVAILABLE_TINT, "Fireball windup left its icon bright in " + name)
 	tree.advance(0.01)
 	tree.advance(0.2)
 	assert(projectiles.is_empty() and cooldowns.is_empty(), "Fireball released before its animation cue in " + name)
 	movement.jump(movement.get_jump_velocity())
 	await movement.in_air
-	assert(not animation.is_action_running(AnimKeys.MAGIC), "Jumping left fireball cast active in " + name)
+	assert(not animation.is_action_running(AnimKeys.Action.MAGIC), "Jumping left fireball cast active in " + name)
 	tree.advance(0.2)
 	await movement.landed
 	assert(projectiles.is_empty() and cooldowns.is_empty(), "Interrupted fireball spawned a projectile or spent cooldown in " + name)
@@ -378,13 +386,13 @@ func _test_fireball(player: PlayerEntity, movement: PlayerMovementComponent, ani
 	var hit: Attack = Attack.new()
 	hit.damage = 1
 	player.health.take_damage(hit)
-	assert(animation.is_action_running(AnimKeys.HIT), "Damage did not start hit reaction in " + name)
+	assert(animation.is_action_running(AnimKeys.Action.HIT), "Damage did not start hit reaction in " + name)
 	await _press_fireball()
-	assert(animation.is_action_running(AnimKeys.MAGIC), "Hit reaction blocked the fireball cast in " + name)
+	assert(animation.is_action_running(AnimKeys.Action.MAGIC), "Hit reaction blocked the fireball cast in " + name)
 	tree.advance(0.01)
 	player.health.clear_invulnerability()
 	player.health.take_damage(hit)
-	assert(animation.is_action_running(AnimKeys.MAGIC), "Damage interrupted fireball windup in " + name)
+	assert(animation.is_action_running(AnimKeys.Action.MAGIC), "Damage interrupted fireball windup in " + name)
 	tree.advance(0.2)
 	await get_tree().process_frame
 	assert(projectiles.is_empty() and cooldowns.is_empty(), "Fireball released during windup in " + name)
@@ -401,7 +409,7 @@ func _test_fireball(player: PlayerEntity, movement: PlayerMovementComponent, ani
 	player.velocity = Vector3.ZERO
 	tree.advance(0.6)
 	await _press_fireball()
-	assert(not animation.is_action_running(AnimKeys.MAGIC), "Fireball cast again during cooldown in " + name)
+	assert(not animation.is_action_running(AnimKeys.Action.MAGIC), "Fireball cast again during cooldown in " + name)
 	assert(projectiles.size() == 1 and cooldowns.size() == 1, "Fireball released more than once in " + name)
 	assert(slot.skill_icon.self_modulate == HUDSkillSlot.UNAVAILABLE_TINT, "Fireball cooldown left its icon bright in " + name)
 	slot.setup(fireball)
@@ -457,7 +465,7 @@ func _test_breakable_barrel(player: PlayerEntity, animation: AnimationController
 	barrel.global_position = melee.ground_shape.global_position
 	weapons.equip_weapon(FAST_WEAPON)
 	input.attack_pressed.emit()
-	while animation.is_action_running(AnimKeys.MELEE):
+	while animation.is_action_running(AnimKeys.Action.MELEE):
 		await get_tree().physics_frame
 	assert(barrel.is_broken(), "Melee did not break solid barrel in one hit in " + name)
 	assert(economy.gold == gold_before + 5, "Melee did not grant five gold in " + name)
@@ -769,7 +777,7 @@ func _test_projectile_source(player: PlayerEntity, animation: AnimationControlle
 		"Fireball missed its caster in " + name,
 	)
 	player.health.reset()
-	animation.abort_action(AnimKeys.HIT)
+	animation.abort_action(AnimKeys.Action.HIT)
 	return projectile
 #endregion
 
@@ -778,10 +786,10 @@ func _test_projectile_source(player: PlayerEntity, animation: AnimationControlle
 func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> void:
 	var input: InputController = player.get_node(^"%InputController")
 	input.attack_pressed.emit()
-	assert(animation.is_action_running(AnimKeys.MELEE), "Could not start swing before disable in " + name)
+	assert(animation.is_action_running(AnimKeys.Action.MELEE), "Could not start swing before disable in " + name)
 	player.disable_entity()
 	assert(
-		not animation.is_action_running(AnimKeys.MELEE) and not _attack_component.can_attack(),
+		not animation.is_action_running(AnimKeys.Action.MELEE) and not _attack_component.can_attack(),
 		"Disable did not interrupt melee while preserving cooldown in " + name,
 	)
 	player.revive()
@@ -789,18 +797,18 @@ func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> vo
 
 	player.disable_entity()
 	input.attack_pressed.emit()
-	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Disabled entity could attack in " + name)
+	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.Action.MELEE), "Disabled entity could attack in " + name)
 	player.revive()
 	player.respawn(CheckpointManager.CHECKPOINT_RESPAWN_DELAY, player.global_transform)
 	input.attack_pressed.emit()
-	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Respawn startup spent cooldown in " + name)
+	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.Action.MELEE), "Respawn startup spent cooldown in " + name)
 	await PossessionManager.player_respawn_arrived
 	input.attack_pressed.emit()
-	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Respawn fade spent cooldown in " + name)
+	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.Action.MELEE), "Respawn fade spent cooldown in " + name)
 	await PossessionManager.player_finished_respawning
 
 	input.attack_pressed.emit()
-	assert(animation.is_action_running(AnimKeys.MELEE), "Respawn blocked next valid swing in " + name)
+	assert(animation.is_action_running(AnimKeys.Action.MELEE), "Respawn blocked next valid swing in " + name)
 	var lethal: Attack = Attack.new()
 	lethal.hitkill = true
 	lethal.knockback_speed = 8.0
@@ -815,17 +823,17 @@ func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> vo
 	assert(lethal_hits.size() == 1 and lethal_hits[0].knockback_velocity == Vector3.ZERO, "Lethal hit published knockback in " + name)
 	contact.free()
 	attacker.free()
-	assert(player.hitbox.attack == null and not animation.is_action_running(AnimKeys.MELEE), "Death retained an active swing in " + name)
+	assert(player.hitbox.attack == null and not animation.is_action_running(AnimKeys.Action.MELEE), "Death retained an active swing in " + name)
 	assert(not input.is_processing_input(), "Death left input enabled in " + name)
 	_attack_component.reset_cooldown()
 	input.attack_pressed.emit()
-	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.MELEE), "Dead input spent cooldown in " + name)
+	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.Action.MELEE), "Dead input spent cooldown in " + name)
 #endregion
 
 
 #region Strafe input
 func _test_shift_strafe(tree: AnimationTree, movement: PlayerMovementComponent) -> void:
-	var blend_path: StringName = AnimParams.blend_position(AnimKeys.STANDING)
+	var blend_path: StringName = AnimParams.blend_position(&"standing")
 	for key: Key in [KEY_A, KEY_D]:
 		_send_key(KEY_SHIFT, true, true)
 		_send_key(key, true, true)

@@ -2,36 +2,42 @@
 
 [ext_resource type="Script" uid="uid://luu758ppfiq8" path="res://src/entities/animation/core/animation_profile.gd" id="1"]
 [ext_resource type="Script" uid="uid://d2bboswwem0jy" path="res://src/entities/animation/core/animation_action_definition.gd" id="3"]
-[ext_resource type="Resource" uid="uid://ciulvkoes8gvg" path="res://src/entities/animation/resources/actions/melee_1h.tres" id="6"]
+[ext_resource type="Resource" uid="uid://ccy2ka5rtq022" path="res://src/entities/animation/resources/actions/melee_1h_player.tres" id="6"]
 [ext_resource type="Resource" uid="uid://cnfn5d6b4utps" path="res://src/entities/animation/resources/actions/magic_shoot.tres" id="7"]
 [ext_resource type="Resource" uid="uid://uwdpk4bplsnf" path="res://src/entities/animation/resources/actions/hit_reaction.tres" id="8"]
+[ext_resource type="Resource" uid="uid://nknfgf33wp5o" path="res://src/entities/animation/resources/actions/guard.tres" id="9"]
 
 [sub_resource type="Resource" id="Dodge"]
 script = ExtResource("3")
-id = &"dodge"
-inputs = Array[StringName]([&"dodge_forward", &"dodge_backward", &"dodge_left", &"dodge_right"])
+id = 4
+group = &"evasion"
+states = Array[StringName]([&"dodge_forward", &"dodge_backward", &"dodge_left", &"dodge_right"])
+tags = Array[int]([5])
 interrupt_active = true
 
 [sub_resource type="Resource" id="BlockAttack"]
 script = ExtResource("3")
-id = &"block_attack"
-inputs = Array[StringName]([&"block_attack"])
-ground_only = true
+id = 6
+group = &"combat"
+states = Array[StringName]([&"block_attack"])
+tags = Array[int]([3])
+blocked_by = Array[int]([0])
+required_tags = Array[int]([2])
+cancelled_by = Array[int]([0])
 
 [sub_resource type="Resource" id="BlockHit"]
 script = ExtResource("3")
-id = &"block_hit"
-inputs = Array[StringName]([&"block_hit"])
+id = 7
 layer = 2
+states = Array[StringName]([&"block_hit"])
+required_tags = Array[int]([2])
 
 [resource]
 script = ExtResource("1")
-stances = Array[StringName]([&"standing", &"crouching"])
-actions = Array[ExtResource("3")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), SubResource("Dodge"), SubResource("BlockAttack"), SubResource("BlockHit")])
-has_air_states = true
-airborne_melee_input = &"jump_chop"
-has_death = true
-death_inputs = Array[StringName]([&"death_a", &"death_b"])
-has_respawn = true
-has_guard = true
+stances = Dictionary[int, StringName]({
+0: &"standing",
+1: &"crouching"
+})
+actions = Array[ExtResource("3")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), SubResource("Dodge"), SubResource("BlockAttack"), SubResource("BlockHit")])
+death_states = Array[StringName]([&"death_a", &"death_b"])
 metadata/_custom_type_script = "uid://luu758ppfiq8"

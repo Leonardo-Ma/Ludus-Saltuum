@@ -5,11 +5,12 @@
 
 [sub_resource type="Resource" id="Melee"]
 script = ExtResource("1_action")
-id = &"melee"
-inputs = Array[StringName]([&"strike"])
+id = 1
+states = Array[StringName]([&"strike"])
+tags = Array[int]([3])
+blocked_by = Array[int]([1])
 
 [resource]
 script = ExtResource("2_profile")
 has_locomotion_speed = true
 actions = Array[ExtResource("1_action")]([SubResource("Melee")])
-has_death = true

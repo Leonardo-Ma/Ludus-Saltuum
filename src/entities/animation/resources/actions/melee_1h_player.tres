@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="AnimationActionDefinition" format=3 uid="uid://ccy2ka5rtq022"]
+
+[ext_resource type="Script" uid="uid://d2bboswwem0jy" path="res://src/entities/animation/core/animation_action_definition.gd" id="1_action"]
+
+[resource]
+script = ExtResource("1_action")
+id = 1
+group = &"combat"
+states = Array[StringName]([&"slice_diagonal", &"slice_horizontal", &"stab"])
+airborne_states = Array[StringName]([&"jump_chop"])
+tags = Array[int]([3])
+blocked_by = Array[int]([1])
+cancelled_by = Array[int]([0])
+metadata/_custom_type_script = "uid://d2bboswwem0jy"

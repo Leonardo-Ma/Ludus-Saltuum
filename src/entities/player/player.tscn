@@ -9,7 +9,7 @@
 [ext_resource type="AnimationLibrary" uid="uid://d0b53v2ggy8ma" path="res://src/entities/animation/libraries/magic.res" id="7_akx0o"]
 [ext_resource type="Script" uid="uid://wqopxvagomo6" path="res://src/entities/components/combat/hurtbox.gd" id="7_cdsl0"]
 [ext_resource type="Script" uid="uid://otpekb0jb3ab" path="res://src/entities/player/components/player_movement_component.gd" id="8_ebec5"]
-[ext_resource type="Script" uid="uid://cuefrffw4m4jh" path="res://src/entities/components/animation_controller.gd" id="9_yllr7"]
+[ext_resource type="Script" uid="uid://cuefrffw4m4jh" path="res://src/entities/animation/core/animation_controller.gd" id="9_yllr7"]
 [ext_resource type="AnimationLibrary" uid="uid://dsv4x78ecrm6t" path="res://src/entities/animation/libraries/combat.res" id="10_qo2tj"]
 [ext_resource type="PackedScene" uid="uid://vimkn28kx0tr" path="res://src/entities/base_humanoid_character_rig.tscn" id="11_2a6xp"]
 [ext_resource type="Resource" uid="uid://c6f3xuf0j77dc" path="res://src/entities/characters/humans/knight.tres" id="11_pg6a0"]
@@ -38,7 +38,7 @@
 [ext_resource type="Script" uid="uid://bkp1xy01pk8yn" path="res://src/entities/player/components/portal_controller.gd" id="33_portalcontroller"]
 [ext_resource type="Script" uid="uid://b2sr3j5p33whd" path="res://src/entities/components/body_size_controller.gd" id="34_sizecontroller"]
 [ext_resource type="Resource" uid="uid://ci1uuquxq5oi" path="res://src/entities/animation/resources/profiles/player_animation_profile.tres" id="36_oyxv6"]
-[ext_resource type="Script" uid="uid://dy5dgrr8j1a32" path="res://src/entities/animation/core/player_animation_bridge.gd" id="37_l2t0n"]
+[ext_resource type="Script" uid="uid://dy5dgrr8j1a32" path="res://src/entities/animation/bridges/player_animation_bridge.gd" id="37_l2t0n"]
 [ext_resource type="Script" uid="uid://btuyxkleak0qc" path="res://src/entities/components/entity_lifecycle_controller.gd" id="38_ts1rd"]
 [ext_resource type="Script" uid="uid://pwxg2m6bhi7c" path="res://src/entities/components/entity_damage_feedback.gd" id="39_pg6a0"]
 [ext_resource type="Script" uid="uid://c4njooktldes0" path="res://src/entities/components/entity_combat_audio.gd" id="40_y8r58"]
@@ -571,31 +571,17 @@ parameters/body/conditions/crouching = false
 parameters/body/conditions/standing = true
 parameters/body/crouching/blend_position = Vector2(0, 0)
 parameters/body/crouching/observer = null
-parameters/body/dead/death_select/current_state = ""
-parameters/body/dead/death_select/transition_request = "death_a"
-parameters/body/dead/death_select/current_index = -1
-parameters/body/dead/death_select/observer = null
 parameters/body/standing/blend_position = Vector2(0, 0)
 parameters/body/standing/observer = null
-parameters/full_body_select/current_state = "slice_diagonal"
-parameters/full_body_select/transition_request = ""
-parameters/full_body_select/current_index = 0
-parameters/full_body_select/observer = null
 parameters/full_body_speed/scale = 1.0
 parameters/full_body/active = false
 parameters/full_body/internal_active = false
 parameters/full_body/request = 0
 parameters/full_body/observer = null
-parameters/reaction_select/current_state = "hit_a"
-parameters/reaction_select/transition_request = ""
-parameters/reaction_select/current_index = 0
-parameters/reaction_select/observer = null
 parameters/reaction/active = false
 parameters/reaction/internal_active = false
 parameters/reaction/request = 0
 parameters/reaction/observer = null
-parameters/guard_blend/blend_amount = 0.0
-parameters/block_attack_blend/add_amount = 1.0
 
 [node name="Visual" parent="." unique_id=1937025669 instance=ExtResource("11_2a6xp")]
 unique_name_in_owner = true

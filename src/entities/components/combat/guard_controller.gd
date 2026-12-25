@@ -39,7 +39,7 @@ func equip(profile: ShieldGuardProfile) -> void:
 func try_start() -> bool:
 	if not _profile or _phase != Phase.IDLE or not can_process():
 		return false
-	if not _animation.request_action(AnimKeys.GUARD):
+	if not _animation.request_action(AnimKeys.Action.GUARD):
 		return false
 	_phase = Phase.PERFECT
 	perfect_window_timer.start(_profile.perfect_window)
@@ -48,7 +48,7 @@ func try_start() -> bool:
 
 func cancel() -> void:
 	if _phase != Phase.IDLE:
-		_animation.abort_action(AnimKeys.GUARD)
+		_animation.abort_action(AnimKeys.Action.GUARD)
 
 
 func can_shield_bash() -> bool:
@@ -75,7 +75,7 @@ func _on_perfect_window_timeout() -> void:
 	_phase = Phase.BLOCKING
 
 
-func _on_action_ended(action_id: StringName) -> void:
-	if action_id == AnimKeys.GUARD:
+func _on_action_ended(action: AnimKeys.Action) -> void:
+	if action == AnimKeys.Action.GUARD:
 		_phase = Phase.IDLE
 		perfect_window_timer.stop()

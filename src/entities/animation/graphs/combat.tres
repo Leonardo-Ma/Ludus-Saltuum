@@ -1,0 +1,54 @@
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://bd7g3487gjb4n"]
+
+[sub_resource type="AnimationNodeAnimation" id="BlockAttackClip"]
+animation = &"1h_combat/Block_Attack"
+
+[sub_resource type="AnimationNodeAdd2" id="BlockAttackContact"]
+
+[sub_resource type="AnimationNodeAnimation" id="BlockAttackCue"]
+animation = &"block_attack_cues"
+
+[sub_resource type="AnimationNodeBlendTree" id="BlockAttack"]
+nodes/output/position = Vector2(600, 100)
+nodes/clip/node = SubResource("BlockAttackClip")
+nodes/clip/position = Vector2(80, 60)
+nodes/cue/node = SubResource("BlockAttackCue")
+nodes/cue/position = Vector2(80, 240)
+nodes/contact/node = SubResource("BlockAttackContact")
+nodes/contact/position = Vector2(360, 100)
+node_connections = [&"output", 0, &"contact", &"contact", 0, &"clip", &"contact", 1, &"cue"]
+
+[sub_resource type="AnimationNodeAnimation" id="Guard"]
+animation = &"1h_combat/Blocking"
+use_custom_timeline = true
+timeline_length = 1.0666667
+stretch_time_scale = true
+start_offset = 0.0
+loop_mode = 1
+
+[sub_resource type="AnimationNodeAnimation" id="JumpChop"]
+animation = &"1h_combat/1H_Attack_Jump_Chop"
+
+[sub_resource type="AnimationNodeAnimation" id="SliceDiagonal"]
+animation = &"1h_combat/1H_Attack_Slice_Diagonal"
+
+[sub_resource type="AnimationNodeAnimation" id="SliceHorizontal"]
+animation = &"1h_combat/1H_Attack_Slice_Horizontal"
+
+[sub_resource type="AnimationNodeAnimation" id="Stab"]
+animation = &"1h_combat/1H_Attack_Stab"
+
+[resource]
+state_machine_type = 1
+states/block_attack/node = SubResource("BlockAttack")
+states/block_attack/position = Vector2(460, 300)
+states/guard/node = SubResource("Guard")
+states/guard/position = Vector2(200, 300)
+states/jump_chop/node = SubResource("JumpChop")
+states/jump_chop/position = Vector2(200, 200)
+states/slice_diagonal/node = SubResource("SliceDiagonal")
+states/slice_diagonal/position = Vector2(370, 186)
+states/slice_horizontal/node = SubResource("SliceHorizontal")
+states/slice_horizontal/position = Vector2(460, 100)
+states/stab/node = SubResource("Stab")
+states/stab/position = Vector2(720, 100)

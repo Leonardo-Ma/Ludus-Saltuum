@@ -21,15 +21,15 @@ func _on_movement_direction_changed(direction: Vector2, _speed_factor: float) ->
 
 
 func _on_crouch_toggled(active: bool) -> void:
-	_controller.set_stance(AnimKeys.CROUCHING if active else AnimKeys.STANDING)
+	_controller.set_stance(AnimKeys.Stance.CROUCHING if active else AnimKeys.Stance.STANDING)
 
 
 func _on_dash_started(velocity: Vector3, duration: float) -> void:
 	# KayKit dodge clips move forward along local +Z and left along local +X
 	var local_velocity: Vector3 = _visual.global_basis.orthonormalized().inverse() * velocity
-	var variant: StringName
+	var state: StringName
 	if absf(local_velocity.z) >= absf(local_velocity.x):
-		variant = &"dodge_forward" if local_velocity.z >= 0.0 else &"dodge_backward"
+		state = &"dodge_forward" if local_velocity.z >= 0.0 else &"dodge_backward"
 	else:
-		variant = &"dodge_left" if local_velocity.x > 0.0 else &"dodge_right"
-	_controller.request_action(AnimKeys.DODGE, duration, variant)
+		state = &"dodge_left" if local_velocity.x > 0.0 else &"dodge_right"
+	_controller.request_action(AnimKeys.Action.DODGE, duration, state)

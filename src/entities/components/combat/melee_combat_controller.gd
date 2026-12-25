@@ -20,7 +20,7 @@ const BLOCK_ATTACK_DAMAGE_MULTIPLIER: float = 0.5
 @export var threat_zone: ThreatZone
 
 var _active_attack: Attack
-var _active_action: StringName
+var _active_action: AnimKeys.Action = AnimKeys.Action.UNDEFINED
 var _committed: bool = false
 var _contact_shape: CollisionShape3D
 var _swing_contacts: Dictionary[int, bool] = { }
@@ -49,14 +49,14 @@ func try_attack(shield_bash: bool = false) -> bool:
 		return false
 	if _status.has_status_tag(StatusEffect.Tag.STUN):
 		return false
-	var action_id: StringName = AnimKeys.BLOCK_ATTACK if shield_bash else AnimKeys.MELEE
-	assert(action_id != AnimKeys.BLOCK_ATTACK or block_attack_shape, "Block attack shape missing in " + name)
+	var action: AnimKeys.Action = AnimKeys.Action.BLOCK_ATTACK if shield_bash else AnimKeys.Action.MELEE
+	assert(action != AnimKeys.Action.BLOCK_ATTACK or block_attack_shape, "Block attack shape missing in " + name)
 	var attack: Attack = _attack_component.get_effective_attack()
-	if not _animation.request_action(action_id, attack.rate):
+	if not _animation.request_action(action, attack.rate):
 		return false
 
 	_active_attack = attack
-	_active_action = action_id
+	_active_action = action
 	_committed = true
 	_attack_component.start_cooldown()
 	if threat_zone:
@@ -74,8 +74,8 @@ func is_committed() -> bool:
 ## Cancels windup, contact, or recovery while preserving attack cooldown
 func interrupt_attack() -> void:
 	_finish_attack()
-	_animation.abort_action(AnimKeys.MELEE)
-	_animation.abort_action(AnimKeys.BLOCK_ATTACK)
+	_animation.abort_action(AnimKeys.Action.MELEE)
+	_animation.abort_action(AnimKeys.Action.BLOCK_ATTACK)
 
 
 func _on_reviving() -> void:
@@ -95,7 +95,7 @@ func open_attack_window(airborne: bool = false) -> void:
 	delivered_attack.delivery.target_filter = _register_swing_contact
 	delivered_attack.delivery.contact_resolved.connect(_on_swing_contact_resolved)
 	_contact_shape = airborne_shape if airborne else ground_shape
-	if _active_action == AnimKeys.BLOCK_ATTACK:
+	if _active_action == AnimKeys.Action.BLOCK_ATTACK:
 		_contact_shape = block_attack_shape
 		delivered_attack.damage = roundi(delivered_attack.damage * BLOCK_ATTACK_DAMAGE_MULTIPLIER)
 	_hitbox.attack = delivered_attack
@@ -140,14 +140,14 @@ func _apply_parried_status(defender: Node3D, attack: Attack) -> void:
 	_status.apply_status(spec)
 
 
-func _on_action_ended(action_id: StringName) -> void:
-	if action_id == _active_action:
+func _on_action_ended(action: AnimKeys.Action) -> void:
+	if action == _active_action:
 		_finish_attack()
 
 
 func _finish_attack() -> void:
 	_active_attack = null
-	_active_action = &""
+	_active_action = AnimKeys.Action.UNDEFINED
 	close_attack_window()
 	_swing_contacts.clear()
 

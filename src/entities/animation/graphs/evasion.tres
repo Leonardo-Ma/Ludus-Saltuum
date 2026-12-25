@@ -1,0 +1,24 @@
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://b4on6gafpa8sf"]
+
+[sub_resource type="AnimationNodeAnimation" id="DodgeBackward"]
+animation = &"movement_advanced/Dodge_Backward"
+
+[sub_resource type="AnimationNodeAnimation" id="DodgeForward"]
+animation = &"movement_advanced/Dodge_Forward"
+
+[sub_resource type="AnimationNodeAnimation" id="DodgeLeft"]
+animation = &"movement_advanced/Dodge_Left"
+
+[sub_resource type="AnimationNodeAnimation" id="DodgeRight"]
+animation = &"movement_advanced/Dodge_Right"
+
+[resource]
+state_machine_type = 1
+states/dodge_backward/node = SubResource("DodgeBackward")
+states/dodge_backward/position = Vector2(200, 200)
+states/dodge_forward/node = SubResource("DodgeForward")
+states/dodge_forward/position = Vector2(454, 132)
+states/dodge_left/node = SubResource("DodgeLeft")
+states/dodge_left/position = Vector2(664, 217)
+states/dodge_right/node = SubResource("DodgeRight")
+states/dodge_right/position = Vector2(437, 309)

@@ -1,0 +1,9 @@
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://dlbgr772hydto"]
+
+[sub_resource type="AnimationNodeAnimation" id="Magic"]
+animation = &"magic/Ranged_Magic_Shoot"
+
+[resource]
+state_machine_type = 1
+states/magic/node = SubResource("Magic")
+states/magic/position = Vector2(492, 124)

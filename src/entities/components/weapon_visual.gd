@@ -47,7 +47,7 @@ func replace_weapon_visual(weapon: WeaponAsset) -> void:
 #region Swing Trail
 ## Called by melee animation keys
 func set_swing_trail_enabled(enabled: bool) -> void:
-	if not Engine.is_editor_hint() and _animation.is_action_running(AnimKeys.MELEE):
+	if not Engine.is_editor_hint() and _animation.is_action_running(AnimKeys.Action.MELEE):
 		_swing_trail_active = enabled
 		swing_trail.emitting = enabled and _instance != null
 
@@ -85,8 +85,8 @@ func _position_swing_trail() -> void:
 	swing_trail.global_transform = _instance.global_transform.translated_local(trail_head)
 
 
-func _on_action_ended(action_id: StringName) -> void:
-	if action_id == AnimKeys.MELEE:
+func _on_action_ended(action: AnimKeys.Action) -> void:
+	if action == AnimKeys.Action.MELEE:
 		_swing_trail_active = false
 		swing_trail.emitting = false
 #endregion

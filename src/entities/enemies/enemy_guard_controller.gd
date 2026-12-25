@@ -133,7 +133,7 @@ func _can_guard_against(threat: ThreatZone) -> bool:
 
 func _raise_guard() -> bool:
 	guard_raising.emit()
-	return _animation.request_action(AnimKeys.GUARD)
+	return _animation.request_action(AnimKeys.Action.GUARD)
 
 
 func _forget_roll(threat: ThreatZone) -> void:
@@ -142,12 +142,12 @@ func _forget_roll(threat: ThreatZone) -> void:
 
 ## Clears held threats even when guard pose was not running
 func _lower_guard() -> void:
-	_animation.abort_action(AnimKeys.GUARD)
+	_animation.abort_action(AnimKeys.Action.GUARD)
 	_release_threats()
 
 
-func _on_action_interrupted(action_id: StringName) -> void:
-	if action_id == AnimKeys.GUARD:
+func _on_action_interrupted(action: AnimKeys.Action) -> void:
+	if action == AnimKeys.Action.GUARD:
 		_release_threats()
 
 

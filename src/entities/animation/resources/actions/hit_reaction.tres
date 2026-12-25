@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_3vfws")
-id = &"hit"
-inputs = Array[StringName]([&"hit_a", &"hit_b"])
+id = 3
 layer = 2
+states = Array[StringName]([&"hit_a", &"hit_b"])
 metadata/_custom_type_script = "uid://d2bboswwem0jy"

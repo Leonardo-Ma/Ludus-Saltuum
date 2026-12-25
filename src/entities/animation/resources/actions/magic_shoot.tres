@@ -4,7 +4,9 @@
 
 [resource]
 script = ExtResource("1_mjqbj")
-id = &"magic"
-inputs = Array[StringName]([&"magic"])
-ground_only = true
+id = 2
+group = &"magic"
+states = Array[StringName]([&"magic"])
+tags = Array[int]([4])
+blocked_by = Array[int]([0])
 metadata/_custom_type_script = "uid://d2bboswwem0jy"

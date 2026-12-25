@@ -1,0 +1,14 @@
+[gd_resource type="AnimationNodeStateMachine" format=3 uid="uid://dkoxqwcnjsgb6"]
+
+[ext_resource type="AnimationNodeStateMachine" uid="uid://bd7g3487gjb4n" path="res://src/entities/animation/graphs/combat.tres" id="combat"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://b4on6gafpa8sf" path="res://src/entities/animation/graphs/evasion.tres" id="evasion"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://dlbgr772hydto" path="res://src/entities/animation/graphs/magic.tres" id="magic"]
+
+[resource]
+state_machine_type = 1
+states/combat/node = ExtResource("combat")
+states/combat/position = Vector2(528, 247)
+states/evasion/node = ExtResource("evasion")
+states/evasion/position = Vector2(206, 247)
+states/magic/node = ExtResource("magic")
+states/magic/position = Vector2(340, 234)

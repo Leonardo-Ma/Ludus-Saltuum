@@ -125,8 +125,8 @@ func _test_block_timing() -> void:
 	_send_guard(false)
 	assert(_guard.perfect_window_timer.is_stopped(), "Released guard left its perfect window open in " + name)
 	_send_guard(true)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Guard did not restart on a same-frame press in " + name)
-	assert(not _animation.request_action(AnimKeys.MELEE), "Melee interrupted held guard in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Guard did not restart on a same-frame press in " + name)
+	assert(not _animation.request_action(AnimKeys.Action.MELEE), "Melee interrupted held guard in " + name)
 
 	var full_health: int = _player.health.current_health
 	_contact(Vector3.BACK)
@@ -134,7 +134,7 @@ func _test_block_timing() -> void:
 	assert(_hit_results.size() == 1 and _hit_results[0].outcome == HitResult.Outcome.PERFECT_BLOCK, "Perfect block has wrong outcome in " + name)
 	assert(_hit_results[0].health_lost == 0, "Perfect block reported health loss in " + name)
 	assert(_hit_results[0].knockback_velocity == Vector3.ZERO, "Perfect block published knockback in " + name)
-	assert(not _animation.is_action_running(AnimKeys.BLOCK_HIT), "Perfect block played the damage reaction in " + name)
+	assert(not _animation.is_action_running(AnimKeys.Action.BLOCK_HIT), "Perfect block played the damage reaction in " + name)
 	_send_guard(false)
 	_send_guard(true)
 	_contact(Vector3.BACK)
@@ -142,7 +142,7 @@ func _test_block_timing() -> void:
 
 	_contact(Vector3.BACK)
 	assert(_player.health.current_health == full_health - 11, "Held shield did not take chip damage in " + name)
-	assert(_animation.is_action_running(AnimKeys.BLOCK_HIT), "Chip damage did not play the block reaction in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.BLOCK_HIT), "Chip damage did not play the block reaction in " + name)
 	assert(_health_at_block == [full_health, full_health, full_health - 11], "Block feedback preceded health resolution in " + name)
 	assert(_hit_results.size() == 3 and _hit_results[2].outcome == HitResult.Outcome.BLOCK, "Chip damage has wrong outcome in " + name)
 	assert(_hit_results[2].health_lost == 11 and _hit_results[2].attack == definition, "Chip damage has wrong result in " + name)
@@ -150,9 +150,9 @@ func _test_block_timing() -> void:
 	definition.knockback_speed = 0.0
 	assert(definition.damage == 20 and definition.delivery == null, "Guard modified the shared attack in " + name)
 	await get_tree().create_timer(HOLD_VERIFICATION_TIME, false, true).timeout
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Held guard ended after its pose blend in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Held guard ended after its pose blend in " + name)
 	_send_guard(false)
-	assert(not _animation.is_action_running(AnimKeys.GUARD), "Release kept guard animation active in " + name)
+	assert(not _animation.is_action_running(AnimKeys.Action.GUARD), "Release kept guard animation active in " + name)
 
 	_cosmetics.acquire(STONE)
 	_cosmetics.equip(STONE)
@@ -160,7 +160,7 @@ func _test_block_timing() -> void:
 	assert(stone_shield.position.z > 0.0, "Stone shield was not mounted outside the hand in " + name)
 	_player.health.reset()
 	_send_guard(true)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Stone shield did not start guarding in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Stone shield did not start guarding in " + name)
 	assert(is_equal_approx(_guard.perfect_window_timer.wait_time, 0.1), "Stone shield perfect window used wrong duration in " + name)
 	await _guard.perfect_window_timer.timeout
 	_contact(Vector3.BACK)
@@ -170,9 +170,9 @@ func _test_block_timing() -> void:
 	_contact(Vector3.FORWARD)
 	assert(_hit_results[-1].outcome == HitResult.Outcome.HIT, "Guard stopped a rear hit in " + name)
 	assert(_player.health.current_health == full_health - 25, "Rear hit lost damage in " + name)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Rear hit interrupted held guard in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Rear hit interrupted held guard in " + name)
 	_send_guard(false)
-	while _animation.is_action_running(AnimKeys.HIT):
+	while _animation.is_action_running(AnimKeys.Action.HIT):
 		await get_tree().physics_frame
 
 
@@ -186,24 +186,24 @@ func _test_held_trigger() -> void:
 	get_viewport().gui_release_focus()
 
 	await _send_guard_trigger(0.3)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Light trigger pull did not start guard in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Light trigger pull did not start guard in " + name)
 	await _send_guard_trigger(0.8)
 	assert(presses.size() == 1, "Held trigger pressed guard %d times in %s" % [presses.size(), name])
 	_guard.cancel()
 	await _send_guard_trigger(1.0)
-	assert(not _animation.is_action_running(AnimKeys.GUARD), "Held trigger restarted cancelled guard in " + name)
+	assert(not _animation.is_action_running(AnimKeys.Action.GUARD), "Held trigger restarted cancelled guard in " + name)
 	await _send_guard_trigger(0.0)
 
 	await _send_guard_trigger(1.0)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Second trigger pull did not start guard in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Second trigger pull did not start guard in " + name)
 	await _send_guard_trigger(0.0)
-	assert(not _animation.is_action_running(AnimKeys.GUARD), "Released trigger kept guard in " + name)
+	assert(not _animation.is_action_running(AnimKeys.Action.GUARD), "Released trigger kept guard in " + name)
 
 	_send_guard(true)
 	await _send_guard_trigger(0.1)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Resting trigger dropped guard held by mouse in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Resting trigger dropped guard held by mouse in " + name)
 	_send_guard(false)
-	assert(not _animation.is_action_running(AnimKeys.GUARD), "Mouse release kept guard after trigger noise in " + name)
+	assert(not _animation.is_action_running(AnimKeys.Action.GUARD), "Mouse release kept guard after trigger noise in " + name)
 	await _send_guard_trigger(0.0)
 	input.guard_pressed.disconnect(record_press)
 
@@ -244,10 +244,10 @@ func _test_block_attack() -> void:
 	_send_guard(true)
 	assert(not melee.try_attack() and attacks.can_attack(), "Ordinary melee implicitly requested a shield bash in " + name)
 	input.attack_pressed.emit()
-	assert(_animation.is_action_running(AnimKeys.BLOCK_ATTACK), "Attack input missed the block attack in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.BLOCK_ATTACK), "Attack input missed the block attack in " + name)
 	assert(not attacks.can_attack() and _player.hitbox.attack == null, "Block attack skipped cooldown or windup in " + name)
 	var contact_opened: bool = false
-	while _animation.is_action_running(AnimKeys.BLOCK_ATTACK):
+	while _animation.is_action_running(AnimKeys.Action.BLOCK_ATTACK):
 		await get_tree().physics_frame
 		if not melee.block_attack_shape.disabled:
 			contact_opened = true
@@ -258,26 +258,26 @@ func _test_block_attack() -> void:
 	assert(hit_results[0].attack == attacks.get_effective_attack(), "Shield attack reported wrong attack definition in " + name)
 	assert(hit_results[0].outcome == HitResult.Outcome.HIT, "Shield attack did not report a hit in " + name)
 	assert(attacks.get_effective_attack().damage == normal_damage, "Shield attack modified normal damage in " + name)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Block attack dropped held guard in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Block attack dropped held guard in " + name)
 	assert(melee.block_attack_shape.disabled and _player.hitbox.attack == null, "Block attack left contact active in " + name)
 	target.queue_free()
 
 	attacks.reset_cooldown()
 	input.attack_pressed.emit()
-	assert(_animation.is_action_running(AnimKeys.BLOCK_ATTACK), "Repeated block attack was rejected in " + name)
-	while melee.block_attack_shape.disabled and _animation.is_action_running(AnimKeys.BLOCK_ATTACK):
+	assert(_animation.is_action_running(AnimKeys.Action.BLOCK_ATTACK), "Repeated block attack was rejected in " + name)
+	while melee.block_attack_shape.disabled and _animation.is_action_running(AnimKeys.Action.BLOCK_ATTACK):
 		await get_tree().physics_frame
 	assert(_player.hitbox.attack != null, "Repeated block attack never reached contact in " + name)
 	_contact(Vector3.BACK)
-	assert(_animation.is_action_running(AnimKeys.BLOCK_HIT), "Chip damage during block attack missed reaction in " + name)
-	assert(_animation.is_action_running(AnimKeys.BLOCK_ATTACK), "Block reaction interrupted the shield attack in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.BLOCK_HIT), "Chip damage during block attack missed reaction in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.BLOCK_ATTACK), "Block reaction interrupted the shield attack in " + name)
 	assert(_player.hitbox.attack != null, "Block reaction closed the shield contact early in " + name)
-	while _animation.is_action_running(AnimKeys.BLOCK_ATTACK):
+	while _animation.is_action_running(AnimKeys.Action.BLOCK_ATTACK):
 		await get_tree().physics_frame
 	assert(melee.block_attack_shape.disabled and _player.hitbox.attack == null, "Shield contact stayed open after recovery in " + name)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Block reaction dropped held guard in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Block reaction dropped held guard in " + name)
 	_send_guard(false)
-	while _animation.is_action_running(AnimKeys.BLOCK_HIT):
+	while _animation.is_action_running(AnimKeys.Action.BLOCK_HIT):
 		await get_tree().physics_frame
 
 
@@ -305,7 +305,7 @@ func _spawn_block_target(position: Vector3) -> Node3D:
 func _test_projectile_and_hazard() -> void:
 	_player.health.reset()
 	_send_guard(true)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Guard did not start for projectile test in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Guard did not start for projectile test in " + name)
 	var result_count: int = _hit_results.size()
 	CombatFixtures.grant_invulnerability(_player.health)
 	_contact(Vector3.BACK)
@@ -327,14 +327,14 @@ func _test_projectile_and_hazard() -> void:
 	assert(_hit_results.size() == result_count + 2 and _hit_results[-1].outcome == HitResult.Outcome.HIT, "Guard intercepted a hazard in " + name)
 	assert(_player.health.current_health == _player.health.max_health - 20, "Guard mitigated a hazard in " + name)
 	_send_guard(false)
-	while _animation.is_action_running(AnimKeys.HIT):
+	while _animation.is_action_running(AnimKeys.Action.HIT):
 		await get_tree().physics_frame
 
 
 func _test_unblockable_attack() -> void:
 	_player.health.reset()
 	_send_guard(true)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Guard did not start for unblockable test in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Guard did not start for unblockable test in " + name)
 	var attack: Attack = Attack.new()
 	attack.damage = 20
 	attack.unblockable = true
@@ -344,39 +344,42 @@ func _test_unblockable_attack() -> void:
 	assert(_hit_results.size() == result_count + 1 and _hit_results[-1].outcome == HitResult.Outcome.HIT, "Unblockable hit entered guard in " + name)
 	assert(_player.health.current_health == _player.health.max_health - 20, "Unblockable hit lost damage in " + name)
 	_send_guard(false)
-	while _animation.is_action_running(AnimKeys.HIT):
+	while _animation.is_action_running(AnimKeys.Action.HIT):
 		await get_tree().physics_frame
 
 
 func _test_cancellation() -> void:
 	_send_guard(true)
 	PauseManager.request_pause(PauseManager.Source.DEBUG, self)
-	assert(not _animation.is_action_running(AnimKeys.GUARD), "Pause left guard active in " + name)
+	assert(not _animation.is_action_running(AnimKeys.Action.GUARD), "Pause left guard active in " + name)
 	_send_guard(false)
 	PauseManager.release_pause(PauseManager.Source.DEBUG, self)
 
 	_send_guard(true)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Guard did not restart after pause in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Guard did not restart after pause in " + name)
 	_cosmetics.equip(EMPTY)
-	assert(not _animation.is_action_running(AnimKeys.GUARD), "Unequipping shield left guard active in " + name)
+	assert(not _animation.is_action_running(AnimKeys.Action.GUARD), "Unequipping shield left guard active in " + name)
 	_send_guard(false)
 
 	_cosmetics.equip(WOOD)
 	_send_guard(true)
 	_player.respawn(0.0, _player.global_transform)
-	assert(not _animation.is_action_running(AnimKeys.GUARD), "Respawn left guard active in " + name)
+	assert(not _animation.is_action_running(AnimKeys.Action.GUARD), "Respawn left guard active in " + name)
 	_send_guard(false)
 	await PossessionManager.player_finished_respawning
-	assert(not _animation.is_action_running(AnimKeys.GUARD), "Respawn restarted guard without a press in " + name)
+	assert(not _animation.is_action_running(AnimKeys.Action.GUARD), "Respawn restarted guard without a press in " + name)
 
 	_send_guard(true)
-	assert(_animation.is_action_running(AnimKeys.GUARD), "Guard did not restart after respawn in " + name)
+	assert(_animation.is_action_running(AnimKeys.Action.GUARD), "Guard did not restart after respawn in " + name)
 	var lethal: Attack = Attack.new()
 	lethal.hitkill = true
 	_incoming_hit.attack = _melee_delivery(lethal)
 	_contact(Vector3.BACK)
-	assert(_player.health.current_health == 0 and not _animation.is_action_running(AnimKeys.GUARD), "Guard intercepted a lethal hazard in " + name)
-	assert(not _animation.is_action_running(AnimKeys.HIT), "Lethal hit started a hit reaction in " + name)
+	assert(
+		_player.health.current_health == 0 and not _animation.is_action_running(AnimKeys.Action.GUARD),
+		"Guard intercepted a lethal hazard in " + name,
+	)
+	assert(not _animation.is_action_running(AnimKeys.Action.HIT), "Lethal hit started a hit reaction in " + name)
 	var feedback: EntityDamageFeedback = _player.get_node(^"%EntityDamageFeedback")
 	assert(feedback._material.albedo_color == EntityDamageFeedback.DAMAGE_FLASH_COLOR, "Lethal hit lost its flash in " + name)
 	assert(feedback._tween == null or not feedback._tween.is_valid(), "Lethal hit started a flash tween after death in " + name)

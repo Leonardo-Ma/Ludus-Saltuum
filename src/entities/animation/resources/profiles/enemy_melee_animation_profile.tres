@@ -4,12 +4,10 @@
 [ext_resource type="Resource" uid="uid://ciulvkoes8gvg" path="res://src/entities/animation/resources/actions/melee_1h.tres" id="2_660ey"]
 [ext_resource type="Resource" uid="uid://uwdpk4bplsnf" path="res://src/entities/animation/resources/actions/hit_reaction.tres" id="4_ks50o"]
 [ext_resource type="Script" uid="uid://luu758ppfiq8" path="res://src/entities/animation/core/animation_profile.gd" id="5_quv54"]
+[ext_resource type="Resource" uid="uid://nknfgf33wp5o" path="res://src/entities/animation/resources/actions/guard.tres" id="6_guard"]
 
 [resource]
 script = ExtResource("5_quv54")
-actions = Array[ExtResource("1_mqtk5")]([ExtResource("2_660ey"), ExtResource("4_ks50o")])
-has_death = true
-death_inputs = Array[StringName]([&"death_a", &"death_b"])
-has_respawn = true
-has_guard = true
+actions = Array[ExtResource("1_mqtk5")]([ExtResource("2_660ey"), ExtResource("4_ks50o"), ExtResource("6_guard")])
+death_states = Array[StringName]([&"death_a", &"death_b"])
 metadata/_custom_type_script = "uid://luu758ppfiq8"

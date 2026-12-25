@@ -4,7 +4,10 @@
 
 [resource]
 script = ExtResource("1_of8lh")
-id = &"melee"
-inputs = Array[StringName]([&"slice_diagonal", &"slice_horizontal", &"stab"])
-ground_only = true
+id = 1
+group = &"combat"
+states = Array[StringName]([&"slice_diagonal", &"slice_horizontal", &"stab"])
+tags = Array[int]([3])
+blocked_by = Array[int]([1, 0])
+cancelled_by = Array[int]([0])
 metadata/_custom_type_script = "uid://d2bboswwem0jy"

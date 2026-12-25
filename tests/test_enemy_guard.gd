@@ -143,7 +143,7 @@ func _contact_probe() -> HitResult:
 
 
 func _is_guarding() -> bool:
-	return _defender_animation.is_action_running(AnimKeys.GUARD)
+	return _defender_animation.is_action_running(AnimKeys.Action.GUARD)
 
 
 ## Announces probe strike from shooter, as an overlapping ThreatZone would
@@ -202,18 +202,18 @@ func _test_guard_timing() -> void:
 	_announce_threat()
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	assert(not _is_guarding() and _defender_animation.is_action_running(AnimKeys.MELEE), "Threat cancelled committed melee in " + name)
+	assert(not _is_guarding() and _defender_animation.is_action_running(AnimKeys.Action.MELEE), "Threat cancelled committed melee in " + name)
 	assert(_contact_probe().outcome == HitResult.Outcome.HIT, "Committed enemy defended in " + name)
 	# Finished swing reports action_finished, so interruption proves guard cut recovery short
-	var interrupted_actions: Array[StringName] = []
-	var record_interruption: Callable = func(action_id: StringName) -> void:
-		interrupted_actions.append(action_id)
+	var interrupted_actions: Array[AnimKeys.Action] = []
+	var record_interruption: Callable = func(action: AnimKeys.Action) -> void:
+		interrupted_actions.append(action)
 	_defender_animation.action_interrupted.connect(record_interruption)
 	while melee.is_committed():
 		assert(not _is_guarding(), "Guard rose before committed contact closed in " + name)
 		await get_tree().physics_frame
 	await _wait_for_guard()
-	assert(_is_guarding() and interrupted_actions == [AnimKeys.MELEE], "Attack recovery ignored standing threat in " + name)
+	assert(_is_guarding() and interrupted_actions == [AnimKeys.Action.MELEE], "Attack recovery ignored standing threat in " + name)
 	_defender_animation.action_interrupted.disconnect(record_interruption)
 	assert(_contact_probe().outcome == HitResult.Outcome.BLOCK, "Raised guard missed its contact in " + name)
 	_threat.end()
@@ -248,11 +248,11 @@ func _test_cast_commitment() -> void:
 	sensor.area_entered.emit(_threat)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	assert(cast.is_winding_up() and not animation.is_action_running(AnimKeys.GUARD), "Threat cancelled cast windup in " + name)
+	assert(cast.is_winding_up() and not animation.is_action_running(AnimKeys.Action.GUARD), "Threat cancelled cast windup in " + name)
 	await cast.cast_released
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	assert(animation.is_action_running(AnimKeys.GUARD), "Cast recovery ignored standing threat in " + name)
+	assert(animation.is_action_running(AnimKeys.Action.GUARD), "Cast recovery ignored standing threat in " + name)
 	_threat.end()
 	mage.queue_free()
 
@@ -287,7 +287,7 @@ func _test_melee_response() -> void:
 		var parry_cue_shown: bool = false
 		assert(melee.try_attack(), "Could not commit close fixture swing in " + name)
 		assert(sounds.is_empty(), "Guard feedback fired before contact in " + name)
-		while _defense_results.size() == result_count and animation.is_action_running(AnimKeys.MELEE):
+		while _defense_results.size() == result_count and animation.is_action_running(AnimKeys.Action.MELEE):
 			await get_tree().physics_frame
 			parry_cue_shown = parry_cue_shown or _guard.guard_cue.visible
 		assert(_defense_results.size() == result_count + 1, "Authored swing missed the guard fixture in " + name)
@@ -298,10 +298,10 @@ func _test_melee_response() -> void:
 		assert(sounds.size() == 1 and (sounds[0] == GUARD_SOUND) == defended, "Wrong sound at contact in " + name)
 		if defended:
 			assert(result.health_lost == 0 and not _defender.health.is_invulnerable(), "Defense let damage through in " + name)
-			assert(animation.is_action_running(AnimKeys.MELEE), "Defense interrupted the attacker in " + name)
+			assert(animation.is_action_running(AnimKeys.Action.MELEE), "Defense interrupted the attacker in " + name)
 		else:
 			assert(result.health_lost > 0, "Failed defense prevented damage in " + name)
-		while animation.is_action_running(AnimKeys.MELEE):
+		while animation.is_action_running(AnimKeys.Action.MELEE):
 			await get_tree().physics_frame
 		assert(not _is_guarding(), "Guard stayed raised after the swing ended in " + name)
 	AudioManager.sound_played.disconnect(record_sound)
@@ -445,8 +445,8 @@ func _test_swing_contacts() -> void:
 		_defense_results[-1].outcome == HitResult.Outcome.PERFECT_BLOCK and _defender.health.current_health == _defender.health.max_health,
 		"Parry lost block priority in " + name,
 	)
-	assert(_shooter.hitbox.attack and animation.is_action_running(AnimKeys.MELEE), "Parry closed the attack window in " + name)
-	assert(not attacks.can_attack() and not animation.is_action_running(AnimKeys.HIT), "Parry altered attacker state in " + name)
+	assert(_shooter.hitbox.attack and animation.is_action_running(AnimKeys.Action.MELEE), "Parry closed the attack window in " + name)
+	assert(not attacks.can_attack() and not animation.is_action_running(AnimKeys.Action.HIT), "Parry altered attacker state in " + name)
 
 	var secondary: HumanoidEnemy = _spawn_enemy(Vector3(6.0, TEST_HEIGHT + 0.2, 0.0), BASE_DEFINITION)
 	secondary.hurtbox.area_entered.emit(_shooter.hitbox)

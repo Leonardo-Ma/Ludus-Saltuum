@@ -7,12 +7,15 @@ const JUMP: StringName = &"jump"
 const FALL: StringName = &"fall"
 const DEAD: StringName = &"dead"
 const RESPAWN: StringName = &"respawn"
-const DEATH_SELECT: StringName = &"death_select"
-const GUARD_BLEND: StringName = &"guard_blend"
-const GUARD_BLEND_AMOUNT: StringName = &"parameters/guard_blend/blend_amount"
 ## Named blend point of stances holding moving clips
 const MOVE: StringName = &"move"
 const LOCOMOTION_SPEED: StringName = &"locomotion_speed"
+## Inside action state made of BlendTree, clip that sets its duration
+const CLIP: StringName = &"clip"
+## Inside action state made of BlendTree, clip with only method keys
+const CUE: StringName = &"cue"
+## Inside action state made of BlendTree, Add2 that plays method keys beside clip
+const CONTACT: StringName = &"contact"
 
 const LAYER_NAMES: Dictionary[AnimationActionDefinition.Layer, StringName] = {
 	AnimationActionDefinition.Layer.UPPER_BODY: &"upper_body",
@@ -37,8 +40,8 @@ static func stance_condition(stance: StringName) -> StringName:
 	return StringName("parameters/%s/conditions/%s" % [BODY, stance])
 
 
-static func death_select() -> StringName:
-	return StringName("parameters/%s/%s/%s/transition_request" % [BODY, DEAD, DEATH_SELECT])
+static func death_playback() -> StringName:
+	return StringName("parameters/%s/%s/playback" % [BODY, DEAD])
 
 
 static func layer_request(layer: AnimationActionDefinition.Layer) -> StringName:
@@ -49,12 +52,22 @@ static func layer_observer(layer: AnimationActionDefinition.Layer) -> StringName
 	return StringName("parameters/%s/observer" % LAYER_NAMES[layer])
 
 
-static func selector_name(layer: AnimationActionDefinition.Layer) -> StringName:
-	return StringName("%s_select" % LAYER_NAMES[layer])
+static func actions_name(layer: AnimationActionDefinition.Layer) -> StringName:
+	return StringName("%s_actions" % LAYER_NAMES[layer])
 
 
-static func layer_select(layer: AnimationActionDefinition.Layer) -> StringName:
-	return StringName("parameters/%s/transition_request" % selector_name(layer))
+## Layer's own state machine, or one of its groups
+static func action_machine(layer: AnimationActionDefinition.Layer, group: StringName) -> StringName:
+	var machine: StringName = actions_name(layer)
+	return machine if group.is_empty() else StringName("%s/%s" % [machine, group])
+
+
+static func action_playback(layer: AnimationActionDefinition.Layer, group: StringName = &"") -> StringName:
+	return StringName("parameters/%s/playback" % action_machine(layer, group))
+
+
+static func action_contact(layer: AnimationActionDefinition.Layer, group: StringName, state: StringName) -> StringName:
+	return StringName("parameters/%s/%s/%s/add_amount" % [action_machine(layer, group), state, CONTACT])
 
 
 static func speed_name(layer: AnimationActionDefinition.Layer) -> StringName:

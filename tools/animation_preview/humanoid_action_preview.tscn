@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dgj18fu4gl74t"]
+
+[ext_resource type="PackedScene" uid="uid://dwxbechemu2kl" path="res://src/entities/player/player.tscn" id="1_player"]
+[ext_resource type="AnimationNodeStateMachine" uid="uid://dkoxqwcnjsgb6" path="res://src/entities/animation/graphs/humanoid_actions.tres" id="2_actions"]
+
+[node name="HumanoidActionPreview" unique_id=922527968 instance=ExtResource("1_player")]
+
+[node name="AnimationTree" parent="." index="2" unique_id=1090768790]
+tree_root = ExtResource("2_actions")

@@ -23,12 +23,12 @@ func _ready() -> void:
 
 
 func _on_hit_resolved(result: HitResult) -> void:
-	var action: StringName
+	var action: AnimKeys.Action
 	match result.outcome:
 		HitResult.Outcome.HIT:
-			action = AnimKeys.HIT
+			action = AnimKeys.Action.HIT
 		HitResult.Outcome.BLOCK:
-			action = AnimKeys.BLOCK_HIT
+			action = AnimKeys.Action.BLOCK_HIT
 		_:
 			return
 	if _health.current_health > 0 and _controller.has_action(action):

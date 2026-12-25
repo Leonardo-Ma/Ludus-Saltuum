@@ -10,9 +10,9 @@
 [ext_resource type="Script" uid="uid://btuyxkleak0qc" path="res://src/entities/components/entity_lifecycle_controller.gd" id="13_lifecycle"]
 [ext_resource type="Script" uid="uid://pwxg2m6bhi7c" path="res://src/entities/components/entity_damage_feedback.gd" id="14_damage_feedback"]
 [ext_resource type="Script" uid="uid://c4njooktldes0" path="res://src/entities/components/entity_combat_audio.gd" id="15_combat_audio"]
-[ext_resource type="Script" uid="uid://cuefrffw4m4jh" path="res://src/entities/components/animation_controller.gd" id="16_animation"]
+[ext_resource type="Script" uid="uid://cuefrffw4m4jh" path="res://src/entities/animation/core/animation_controller.gd" id="16_animation"]
 [ext_resource type="Resource" uid="uid://2dcuw1lvv4si" path="res://src/entities/enemies/monsters/monster_animation_profile.tres" id="17_animation_profile"]
-[ext_resource type="Script" uid="uid://b25o16tsbfvax" path="res://src/entities/animation/core/npc_animation_bridge.gd" id="18_animation_bridge"]
+[ext_resource type="Script" uid="uid://b25o16tsbfvax" path="res://src/entities/animation/bridges/npc_animation_bridge.gd" id="18_animation_bridge"]
 [ext_resource type="AnimationNodeBlendTree" uid="uid://onms04kyunga" path="res://src/entities/enemies/monsters/monster_animation_tree.tres" id="19_animation_tree"]
 [ext_resource type="Script" uid="uid://rpbdsks54nbp" path="res://src/entities/components/stat_modifier/status_manager.gd" id="20_status"]
 [ext_resource type="Script" uid="uid://csig12422io62" path="res://src/entities/components/combat/hitbox.gd" id="21_hitbox"]
@@ -83,12 +83,6 @@ parameters/reaction/active = false
 parameters/reaction/internal_active = false
 parameters/reaction/request = 0
 parameters/reaction/observer = null
-parameters/strike_contact/add_amount = 1.0
-parameters/alternate_contact/add_amount = 1.0
-parameters/full_body_select/current_state = ""
-parameters/full_body_select/transition_request = ""
-parameters/full_body_select/current_index = -1
-parameters/full_body_select/observer = null
 parameters/full_body_speed/scale = 1.0
 parameters/full_body/active = false
 parameters/full_body/internal_active = false
