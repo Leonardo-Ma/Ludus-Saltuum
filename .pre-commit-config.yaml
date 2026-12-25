@@ -153,6 +153,15 @@ repos:
         files: \.gd$
         exclude: '^src/steam/steamworks_desktop\.gd$'
 
+      - id: no-input-polling-outside-readers
+        name: "ban Input polling in gameplay scripts | press that closes menu leaks into gameplay | use InputController or VehicleInputController"
+        language: pygrep
+        # Skips text after #, so commented out code passes
+        entry: '^[^#\n]*\bInput\.(is_action_\w+|is_\w*pressed\w*|get_vector|get_axis|get_action_\w+|get_joy_axis)\('
+        files: ^src/.*\.gd$
+        # Last one scrolls menus with held stick
+        exclude: ^src/(entities/player/components/input_controller|entities/vehicles/vehicle_input_controller|globals/input/input_actions|ui/ui)\.gd$
+
         # ----------------------------------------------------------
         # UI
         # ----------------------------------------------------------

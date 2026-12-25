@@ -58,12 +58,11 @@ func _on_motion_resolving(_delta: float, external_velocity: Vector3) -> void:
 		skills_controller.entity.velocity = _dash_direction + external_velocity # Ignore gravity during dash
 
 
-func process_input() -> void:
+func on_input_pressed() -> void:
 	if not skills_controller.movement_controller.allows_movement_input() or not _cooldown.is_ready():
 		return
 
-	if Input.is_action_just_pressed(InputActions.DASH):
-		_start_dash()
+	_start_dash()
 
 
 func _start_dash() -> void:
@@ -71,7 +70,7 @@ func _start_dash() -> void:
 	if not skills_controller.movement_controller.try_begin_traversal(self):
 		return
 
-	var input_vec: Vector2 = Input.get_vector(InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT, InputActions.MOVE_FORWARD, InputActions.MOVE_BACKWARD)
+	var input_vec: Vector2 = skills_controller.input.get_move_vector()
 	if input_vec == Vector2.ZERO:
 		input_vec = Vector2(0, -1)
 

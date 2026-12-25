@@ -418,11 +418,21 @@ func _test_fireball(player: PlayerEntity, movement: PlayerMovementComponent, ani
 			projectile.queue_free()
 
 
+## Sent on process frame, just pressed checks fail for events flushed inside physics tick
 func _press_fireball() -> void:
-	Input.action_press(FIREBALL.input_action)
+	await get_tree().process_frame
+	_send_fireball_action(true)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	Input.action_release(FIREBALL.input_action)
+	_send_fireball_action(false)
+
+
+func _send_fireball_action(pressed: bool) -> void:
+	var event: InputEventAction = InputEventAction.new()
+	event.action = FIREBALL.input_action
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 #endregion
 
 

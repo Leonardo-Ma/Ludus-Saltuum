@@ -16,7 +16,6 @@ var jump_fov_increase: float = 8.0
 var jump_fov_duration: float = 0.2
 
 var _jumps_remaining: int
-var _frame_of_last_jump: int = -1
 
 
 func get_hud_mode() -> HUDMode:
@@ -28,6 +27,7 @@ func _ready() -> void:
 	skills_controller.movement_controller.jumped.connect(_on_jumped)
 	# Grant multi jump when falling without jumping
 	skills_controller.movement_controller.in_air.connect(_on_in_air)
+	skills_controller.movement_controller.air_jump_requested.connect(_on_air_jump_requested)
 
 
 func on_landed() -> void:
@@ -35,23 +35,10 @@ func on_landed() -> void:
 	charges_updated.emit(definition.max_charges)
 
 
-func process_input() -> void:
-	if _can_extra_jump():
+func _on_air_jump_requested() -> void:
+	# Replaced skill stays connected until end of frame
+	if _jumps_remaining > 0 and not is_queued_for_deletion():
 		_execute_extra_jump()
-
-
-func _can_extra_jump() -> bool:
-	if not Input.is_action_just_pressed(InputActions.JUMP):
-		return false
-	if _jumps_remaining <= 0:
-		return false
-	# TODO Double check this or find better approach
-	# One jump per physics frame (prevents double‑process of same press)
-	if Engine.get_physics_frames() == _frame_of_last_jump:
-		return false
-	if not skills_controller.movement_controller.allows_movement_input():
-		return false
-	return true
 
 
 # TODO BUG This probably shouldn't directly execute movement controller jump?
@@ -61,7 +48,6 @@ func _execute_extra_jump() -> void:
 
 	var jump_vel: float = skills_controller.movement_controller.get_jump_velocity() * jump_velocity_multiplier
 	skills_controller.movement_controller.jump(jump_vel)
-	_frame_of_last_jump = Engine.get_physics_frames()
 
 	_play_jump_feedback()
 
@@ -70,7 +56,6 @@ func _on_jumped() -> void:
 	# Called when the first ground jump signal fires, reset available air jumps
 	_jumps_remaining = definition.max_charges
 	charges_updated.emit(_jumps_remaining)
-	_frame_of_last_jump = Engine.get_physics_frames()
 
 
 ## Grant charges on any air entry (jump or fall)

@@ -58,9 +58,15 @@ func get_charge_rate() -> float:
 	return 0.0
 
 
+## Called once per press of [member SkillDefinition.input_action], optional override [br]
+## Jump press reaches skills through PlayerMovementComponent.air_jump_requested instead
+func on_input_pressed() -> void:
+	pass
+
+
 ## Called every physics frame by SkillsController
 ## To override
-func process_input() -> void:
+func refresh_availability() -> void:
 	pass
 
 

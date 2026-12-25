@@ -20,13 +20,15 @@ var _skills: Dictionary[SkillDefinition, BaseSkill] = { }
 @onready var camera: Camera3D = %Camera3D
 @onready var vfx_controller: VFXController = %VFXController
 @onready var projectile_attack: ProjectileAttackComponent = %ProjectileAttackComponent
+@onready var input: InputController = %InputController
 
 
 #region Initialization and input
 func initialize() -> void:
-	assert(entity and movement_controller and camera and vfx_controller and projectile_attack, "Skill dependencies missing in " + name)
+	assert(entity and movement_controller and camera and vfx_controller and projectile_attack and input, "Skill dependencies missing in " + name)
 	base_fov = SettingsManager.settings.camera.camera_fov
 	movement_controller.landed.connect(_on_landed)
+	input.skill_pressed.connect(_on_skill_pressed)
 	_unlock_editor_defined_startup_skills()
 	SettingsManager.camera_settings_changed.connect(_on_camera_settings_changed)
 
@@ -34,7 +36,13 @@ func initialize() -> void:
 func _physics_process(_delta: float) -> void:
 	assert(entity, "PlayerEntity missing in " + name)
 	for skill: BaseSkill in _skills.values():
-		skill.process_input()
+		skill.refresh_availability()
+
+
+func _on_skill_pressed(action: StringName) -> void:
+	for skill: BaseSkill in _skills.values():
+		if skill.definition.input_action == action:
+			skill.on_input_pressed()
 
 
 func set_input_enabled(enabled: bool) -> void:

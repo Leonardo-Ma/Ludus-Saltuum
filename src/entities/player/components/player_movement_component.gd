@@ -5,6 +5,8 @@ extends MovementComponent
 ## Player movement controller
 
 signal jumped # emitted only in first ground jump
+## Emitted when jump is pressed too late for ground jump
+signal air_jump_requested
 signal in_air
 signal landed
 signal crouch_toggled(active: bool)
@@ -37,6 +39,7 @@ var _crouch_modifiers: Array[StatModifier] = [
 var _crouch_modifier_handle: int = 0
 
 @onready var _player: PlayerEntity = owner
+@onready var _input: InputController = %InputController
 
 
 func _child_ready() -> void:
@@ -46,14 +49,18 @@ func _child_ready() -> void:
 		func() -> void:
 			movement_direction_changed.emit(Vector2.ZERO, 0.0),
 	)
+	_input.crouch_pressed.connect(_on_crouch_pressed)
 
 
 func _move(delta: float) -> void:
-	var can_move: bool = allows_movement_input() and not _player.is_respawning
+	var can_move: bool = _can_move()
 	if can_move:
-		_crouch_logic()
 		movement_logic(delta)
 	jump_air_logic(delta, can_move)
+
+
+func _can_move() -> bool:
+	return allows_movement_input() and not _player.is_respawning
 
 
 #region Traversal and movement locks
@@ -97,12 +104,7 @@ func disable_movement(duration: float) -> void:
 #region Horizontal locomotion
 func movement_logic(delta: float) -> void:
 	# Get raw input vector (works for keyboard and gamepad left stick)
-	var input_direction: Vector2 = Input.get_vector(
-		InputActions.MOVE_LEFT,
-		InputActions.MOVE_RIGHT,
-		InputActions.MOVE_FORWARD,
-		InputActions.MOVE_BACKWARD,
-	)
+	var input_direction: Vector2 = _input.get_move_vector()
 	var input_length: float = input_direction.length()
 
 	# Apply deadzone to ignore tiny stick movements (keyboard always gives 1.0)
@@ -171,13 +173,17 @@ func jump_air_logic(delta: float, can_move: bool) -> void:
 
 	_was_on_floor = is_on_floor_now
 
-	if not can_move:
+	# Consumed also while movement is locked, so press never waits for unlock
+	var is_jump_pressed: bool = _input.consume_jump_press()
+	if not can_move or not is_jump_pressed:
 		return
 
 	# Ground jump, only when coyote time is still valid
-	if Input.is_action_just_pressed(InputActions.JUMP) and coyote_timer > 0.0:
+	if coyote_timer > 0.0:
 		jump(get_jump_velocity())
 		jumped.emit()
+	else:
+		air_jump_requested.emit()
 
 
 # TODO Might be best to emit signal here?
@@ -194,8 +200,8 @@ func reset_stance() -> void:
 	_set_crouching(false)
 
 
-func _crouch_logic() -> void:
-	if Input.is_action_just_pressed(InputActions.CROUCH) and owner.is_on_floor():
+func _on_crouch_pressed() -> void:
+	if _can_move() and owner.is_on_floor():
 		_set_crouching(not is_crouching)
 
 

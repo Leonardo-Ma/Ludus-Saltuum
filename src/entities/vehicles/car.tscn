@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://bb5yvqamng321" path="res://src/entities/vehicles/vehicle_audio_controller.gd" id="8_cvtp5"]
 [ext_resource type="Script" uid="uid://bkp1xy01pk8yn" path="res://src/entities/player/components/portal_controller.gd" id="9_53hnt"]
 [ext_resource type="Script" uid="uid://bec2j40w0vk0m" path="res://src/environment/mechanics/checkpoint/checkpoint_return_input.gd" id="10_checkpoint_input"]
+[ext_resource type="Script" uid="uid://bmxls48pjva3d" path="res://src/entities/vehicles/vehicle_input_controller.gd" id="11_vehicle_input"]
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_cvtp5"]
 points = PackedVector3Array(0.6, 0.099934064, 0.16537285, 0.6, 0, 0.16537285, 0.6, 0.099934064, -0.4347304, 0.54996085, 0.38852927, 0.16537285, 0.4498825, 0.14996302, 1.2798862, 0.6, 0, -0.4347304, 0.4498825, 0, 1.2798862, 0.3499217, 0.5360156, -1.2798862, 0.54996085, 0.38852927, 0.06539738, 0.06695378, 0.6325442, -0.10323286, -0.45011747, 0.14996302, 1.2798862, 0.3499217, 0, -1.2300239, 0.3499217, 0.049967032, -1.2798862, -0.45011747, 0, 1.2798862, -0.35003918, 0.5360156, -1.2798862, 0.06695378, 0.6325442, -0.20320833, -0.06707126, 0.6325442, -0.10323286, -0.55007833, 0.38852927, 0.16537285, -0.6, 0.099934064, 0.16537285, -0.35003918, 0, -1.2300239, -0.35003918, 0.049967032, -1.2798862, -0.6, 0, 0.16537285, -0.06707126, 0.6325442, -0.20320833, -0.6, 0.099934064, -0.4347304, -0.55007833, 0.38852927, 0.06539738, -0.6, 0, -0.4347304)
@@ -324,6 +325,10 @@ max_volume_db = -14.0
 fade_speed = 8.0
 
 [node name="Controllers" type="Node" parent="." unique_id=70698432]
+
+[node name="VehicleInputController" type="Node" parent="Controllers"]
+unique_name_in_owner = true
+script = ExtResource("11_vehicle_input")
 
 [node name="CheckpointReturnInput" type="Node" parent="Controllers" unique_id=1828558232]
 unique_name_in_owner = true

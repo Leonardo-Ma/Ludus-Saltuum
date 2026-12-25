@@ -128,11 +128,9 @@ func run_tests() -> void:
 	ui.free()
 
 
+## Called directly, input of player spawned behind menu is disabled
 func _toggle_skill(skill: BaseSkill) -> void:
-	var action: StringName = skill.definition.input_action
-	Input.action_press(action)
-	skill.process_input()
-	Input.action_release(action)
+	skill.on_input_pressed()
 
 
 func _test_cosmetics(ui: UIView, economy: EconomyController) -> void:

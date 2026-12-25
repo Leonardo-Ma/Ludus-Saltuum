@@ -30,10 +30,14 @@ func _ready() -> void:
 	is_available = _can_activate()
 
 
-func process_input() -> void:
-	if Input.is_action_just_pressed(definition.input_action) and _can_activate():
+func on_input_pressed() -> void:
+	if _can_activate():
 		_animation.set_airborne(false)
 		_cast.try_cast()
+	refresh_availability()
+
+
+func refresh_availability() -> void:
 	is_available = _can_activate()
 
 

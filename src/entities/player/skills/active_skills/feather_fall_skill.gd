@@ -48,9 +48,7 @@ func get_charge_rate() -> float:
 
 
 #region Activation and recharge
-func process_input() -> void:
-	if not Input.is_action_just_pressed(definition.input_action):
-		return
+func on_input_pressed() -> void:
 	if _is_toggled:
 		_set_toggled(false)
 		return

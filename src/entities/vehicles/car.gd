@@ -43,6 +43,7 @@ var _recovery_tween: Tween
 var _was_frozen: bool
 
 @onready var enter_area: Area3D = %EnterArea
+@onready var _input: VehicleInputController = %VehicleInputController
 
 @onready var camera_anchor: Marker3D = %CameraAnchor
 @onready var camera_pivot: Node3D = %CameraPivot
@@ -85,13 +86,13 @@ func _exit_tree() -> void:
 func _physics_process(delta: float) -> void:
 	assert(is_driven, "Car not driven in " + name)
 
-	var forward: bool = Input.is_action_pressed(InputActions.MOVE_FORWARD) or Input.is_action_pressed(InputActions.VEHICLE_ACCELERATE)
-	var backward: bool = Input.is_action_pressed(InputActions.MOVE_BACKWARD) or Input.is_action_pressed(InputActions.VEHICLE_BRAKE)
+	var forward: bool = _input.is_accelerating()
+	var backward: bool = _input.is_reversing()
 
 	#var speed: float = linear_velocity.length()
 	var forward_speed: float = -global_basis.z.dot(linear_velocity)
 
-	var steering_input: float = Input.get_axis(InputActions.MOVE_RIGHT, InputActions.MOVE_LEFT)
+	var steering_input: float = _input.get_steering()
 
 	speed_ratio = clampf(absf(forward_speed) / max_speed, 0.0, 1.0)
 

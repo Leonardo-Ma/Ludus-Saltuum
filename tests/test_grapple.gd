@@ -151,11 +151,10 @@ func _test_landings(bar: GrappleBar) -> void:
 	await _press_interact()
 	assert(_rope.visible, "Valid interaction did not throw the grapple in " + name)
 	await _wait_for_pull()
-	Input.action_press(InputActions.DASH)
-	Input.action_press(InputActions.JUMP)
-	await _wait_ticks(2)
-	Input.action_release(InputActions.DASH)
-	Input.action_release(InputActions.JUMP)
+	await get_tree().process_frame
+	_send_key(KEY_SPACE, true)
+	await _press_dash()
+	_send_key(KEY_SPACE, false)
 	var dash: PlayerDashSkill = _skills.get_skill(DASH)
 	assert(_movement.traversal_active and not dash.is_dashing(), "Locomotion skill took control during pull in " + name)
 	await _wait_for_landing(bar, 1)
@@ -205,9 +204,10 @@ func _test_jump_targeting(bar: GrappleBar) -> void:
 	_camera.look_at_from_position(camera_position, next_bar.global_position + Vector3.UP * 0.22)
 	await _wait_ticks(3)
 	var acquired_with_assist: bool = _prompt.visible and is_equal_approx(_prompt.global_position.z, next_bar.global_position.z)
-	Input.action_press(InputActions.JUMP)
+	await get_tree().process_frame
+	_send_key(KEY_SPACE, true)
 	await _wait_ticks(3)
-	Input.action_release(InputActions.JUMP)
+	_send_key(KEY_SPACE, false)
 	var selected_next_bar: bool = (
 		_prompt.visible and _prompt.modulate.r == 1.0 and is_equal_approx(_prompt.global_position.z, next_bar.global_position.z)
 	)
@@ -289,9 +289,7 @@ func _test_knockback_interruptions() -> void:
 	var cooldowns: Array[float] = []
 	var record_cooldown: Callable = cooldowns.append
 	dash.get_cooldown().started.connect(record_cooldown)
-	Input.action_press(InputActions.DASH)
-	await _wait_ticks(2)
-	Input.action_release(InputActions.DASH)
+	await _press_dash()
 	assert(dash.is_dashing() and cooldowns == [dash.dash_cooldown], "Knockback fixture did not start a dash in " + name)
 	_movement.apply_knockback(Vector3.LEFT * 8.0)
 	assert(not dash.is_dashing(), "Knockback left dash active in " + name)
@@ -299,9 +297,7 @@ func _test_knockback_interruptions() -> void:
 	assert(is_equal_approx(_player.velocity.x, -8.0), "Dash overrode knockback velocity in " + name)
 	await _wait_ticks(18)
 	assert(_movement.allows_movement_input(), "Interrupted dash retained movement lock in " + name)
-	Input.action_press(InputActions.DASH)
-	await _wait_ticks(2)
-	Input.action_release(InputActions.DASH)
+	await _press_dash()
 	assert(not dash.is_dashing() and cooldowns.size() == 1, "Knockback reset dash cooldown in " + name)
 	await dash.get_cooldown().finished
 	dash.get_cooldown().started.disconnect(record_cooldown)
@@ -453,8 +449,19 @@ func _press_interact() -> void:
 
 
 func _send_interact(pressed: bool) -> void:
+	_send_key(KEY_E, pressed)
+
+
+func _press_dash() -> void:
+	await get_tree().process_frame
+	_send_key(KEY_CTRL, true)
+	await _wait_ticks(2)
+	_send_key(KEY_CTRL, false)
+
+
+func _send_key(key: Key, pressed: bool) -> void:
 	var event: InputEventKey = InputEventKey.new()
-	event.physical_keycode = KEY_E
+	event.physical_keycode = key
 	event.pressed = pressed
 	_send_input(event)
 

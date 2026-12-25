@@ -94,9 +94,8 @@ func _dash() -> PlayerDashSkill:
 	assert(_movement.allows_movement_input(), "Previous dash left movement locked in " + name)
 	_player.global_position = START_POSITION
 	_player.velocity = Vector3.ZERO
-	Input.action_press(InputActions.DASH)
-	await _wait_ticks(2)
-	Input.action_release(InputActions.DASH)
+	await _send_dash_key(true)
+	await _send_dash_key(false)
 	assert(dash.is_dashing() and _is_evading(), "Dash did not start with evasion in " + name)
 	_assert_evasion_trail(true)
 	return dash
@@ -157,6 +156,21 @@ func _is_evading() -> bool:
 
 func _restore_health() -> void:
 	_player.health.reset()
+
+
+func _send_dash_key(pressed: bool) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = KEY_CTRL
+	event.pressed = pressed
+	await _send_input(event)
+
+
+## Sent on process frame, just pressed checks fail for events flushed inside physics tick
+func _send_input(event: InputEvent) -> void:
+	await get_tree().process_frame
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	await get_tree().physics_frame
 
 
 func _wait_ticks(count: int) -> void:
