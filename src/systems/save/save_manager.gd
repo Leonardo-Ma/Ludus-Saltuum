@@ -67,12 +67,11 @@ func _ready() -> void:
 	add_child(_game_loader, false, Node.INTERNAL_MODE_BACK)
 	ApplicationStateManager.main_menu_opened.connect(_clear_active_run)
 
-	var directory_error: Error = DirAccess.make_dir_recursive_absolute(_repository.store.directory)
-	if directory_error != OK:
-		push_error("%s could not create save directory (%d)" % [name, directory_error])
+	if not _ensure_save_directory():
 		request_save_block(BlockSource.STORAGE_UNAVAILABLE)
 		return
 	_recover_and_sync_slots()
+	get_window().focus_entered.connect(_drop_missing_saves)
 
 
 func _exit_tree() -> void:
@@ -483,6 +482,21 @@ func _recover_and_sync_slots() -> void:
 	for slot_index: int in _repository.recover_slots(remote_slots, _reads_pending_files()):
 		_cloud_worker.queue_slot(slot_index)
 	_cloud_worker.flush()
+
+
+func _ensure_save_directory() -> bool:
+	var error: Error = DirAccess.make_dir_recursive_absolute(_repository.store.directory)
+	if error != OK:
+		push_error("%s could not create save directory (%d)" % [name, error])
+	return error == OK
+
+
+## Players can delete saves in file manager while game runs, so catalog is checked when window regains focus
+func _drop_missing_saves() -> void:
+	if not _ensure_save_directory():
+		return
+	for slot_index: int in _repository.drop_missing_slots():
+		save_changed.emit(slot_index)
 
 
 func _index_slot(slot_index: int) -> void:

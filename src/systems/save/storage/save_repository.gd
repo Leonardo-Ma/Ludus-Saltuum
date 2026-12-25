@@ -41,6 +41,11 @@ func unlist_playthrough(playthrough_id: int) -> void:
 	_catalog.retire_playthrough(playthrough_id)
 
 
+## Drops catalog entries whose files were removed outside game and returns their slots
+func drop_missing_slots() -> Array[int]:
+	return _catalog.retain_slots(store.discover_slots())
+
+
 ## Recovers interrupted writes in local and [param extra_slots] and indexes them. Returns slots whose recovery succeeded
 func recover_slots(extra_slots: Array[int], include_pending: bool) -> Array[int]:
 	var slots: Array[int] = store.discover_slots()

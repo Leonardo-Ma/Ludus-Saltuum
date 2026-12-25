@@ -17,4 +17,8 @@ func _on_save_changed(_slot_index: int) -> void:
 
 
 func _refresh_visibility() -> void:
-	visible = SaveManager.has_any_save()
+	var has_any_save: bool = SaveManager.has_any_save()
+	# Hiding focused button would leave keyboard and gamepad without selection
+	if not has_any_save and has_focus():
+		find_prev_valid_focus().grab_focus()
+	visible = has_any_save

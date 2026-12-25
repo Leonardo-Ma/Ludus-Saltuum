@@ -183,6 +183,7 @@ func _test_main_menu_play() -> void:
 	play.pressed.emit()
 	assert(ApplicationStateManager.has_active_run() and SaveManager.get_latest_slot() >= 0, "New Game could not recreate a save in " + name)
 	assert(open_save_menu.visible, "Recreated save left the save menu button hidden in " + name)
+	await _test_saves_deleted_outside_game(browser, popups, play, open_save_menu)
 	var active_playthrough: int = SaveManager._active_playthrough
 	ApplicationStateManager.request_pause()
 	ApplicationStateManager.request_open_menu(ApplicationStateManager.GameState.SAVE_MENU)
@@ -193,6 +194,42 @@ func _test_main_menu_play() -> void:
 	assert(SaveManager.get_latest_slot(active_playthrough) < 0, "Retiring active run left recovery history in " + name)
 	ui.queue_free()
 	await get_tree().process_frame
+
+
+func _test_saves_deleted_outside_game(browser: SaveMenu, popups: PopupsManager, play: UIButton, open_save_menu: UIButton) -> void:
+	var directory: String = SaveManager.get_save_directory()
+	var removed_playthrough: int = SaveManager._active_playthrough
+	ApplicationStateManager.request_main_menu()
+	open_save_menu.pressed.emit()
+	assert(browser._rows.has(removed_playthrough), "Save browser missed save before external deletion in " + name)
+	browser._rows[removed_playthrough]._delete_button.grab_focus()
+	browser._rows[removed_playthrough]._delete_button.pressed.emit()
+	var cancel: Button = popups.confirmation_popup.get_node(^"%NoButton")
+	assert(cancel.has_focus(), "Deletion confirmation did not take focus before external deletion in " + name)
+	for filename: String in DirAccess.get_files_at(directory):
+		assert(DirAccess.remove_absolute(directory.path_join(filename)) == OK, "Could not delete save file %s in %s" % [filename, name])
+	assert(DirAccess.remove_absolute(directory) == OK, "Could not delete save directory in " + name)
+	get_window().focus_entered.emit()
+	assert(browser._rows.is_empty(), "Externally deleted save stayed in the browser in " + name)
+	await get_tree().process_frame
+	cancel.pressed.emit()
+	await get_tree().process_frame
+	assert(browser._new_playthrough.has_focus(), "New Game did not receive focus after external deletion in " + name)
+	ApplicationStateManager.request_close_menu()
+	assert(not open_save_menu.visible, "External deletion kept the save menu button visible in " + name)
+	play.pressed.emit()
+	assert(ApplicationStateManager.has_active_run(), "Play did not start a new game after external deletion in " + name)
+	assert(SaveManager.get_slot_data(SaveManager.get_latest_slot()) != null, "New game was not saved after external deletion in " + name)
+	assert(SaveManager._active_playthrough != removed_playthrough, "Play resumed externally deleted playthrough in " + name)
+
+	ApplicationStateManager.request_main_menu()
+	open_save_menu.grab_focus()
+	for filename: String in DirAccess.get_files_at(directory):
+		assert(DirAccess.remove_absolute(directory.path_join(filename)) == OK, "Could not delete save file %s in %s" % [filename, name])
+	get_window().focus_entered.emit()
+	assert(not open_save_menu.visible and play.has_focus(), "Hidden save menu button did not pass focus to Play in " + name)
+	play.pressed.emit()
+	assert(ApplicationStateManager.has_active_run(), "Play did not start a new game after repeated external deletion in " + name)
 
 
 func _test_rename_from_browser(row: SaveFileItem, popups: PopupsManager, playthrough_id: int) -> void:

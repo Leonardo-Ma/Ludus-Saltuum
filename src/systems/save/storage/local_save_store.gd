@@ -350,12 +350,15 @@ func snapshot_paths(slot_index: int) -> Array[String]:
 	return paths
 
 
+## Lists files under lock so replacements in progress never look missing
 func discover_slots() -> Array[int]:
+	_commit_lock.lock()
 	var slots: Dictionary[int, bool] = { }
 	for filename: String in DirAccess.get_files_at(directory):
 		var slot_index: int = parse_slot_id(filename)
 		if SaveCatalog.is_slot_id(slot_index) and snapshot_paths(slot_index).has(directory.path_join(filename)):
 			slots[slot_index] = true
+	_commit_lock.unlock()
 	return slots.keys()
 
 

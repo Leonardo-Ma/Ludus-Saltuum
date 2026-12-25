@@ -953,6 +953,8 @@ func _test_account_directories() -> void:
 		FileAccess.get_file_as_bytes(SaveManager._repository.store.slot_path(_slot_a)) == original_bytes,
 		"Account isolation changed guest data in " + name,
 	)
+	assert(DirAccess.remove_absolute(first_store.slot_path(_slot_a)) == OK, "Could not remove account fixture in " + name)
+	assert(DirAccess.remove_absolute(first_account) == OK, "Could not remove account directory in " + name)
 
 
 func _test_cloud_commit_failure(slot_index: int, original_bytes: PackedByteArray) -> void:

@@ -84,6 +84,17 @@ func erase_slot(slot_index: int) -> void:
 	_entries.erase(slot_index)
 
 
+## Drops entries outside [param slots] and returns their slots
+func retain_slots(slots: Array[int]) -> Array[int]:
+	var dropped: Array[int] = []
+	for slot_index: int in _entries:
+		if not slots.has(slot_index):
+			dropped.append(slot_index)
+	for slot_index: int in dropped:
+		_entries.erase(slot_index)
+	return dropped
+
+
 func retire_playthrough(playthrough_id: int) -> void:
 	var slots_to_erase: Array[int] = []
 	for slot_index: int in _entries:

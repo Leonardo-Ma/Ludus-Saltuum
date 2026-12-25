@@ -8,6 +8,7 @@ func run_tests() -> void:
 	_test_pending_reads()
 	_test_retirement()
 	_test_recover_slots()
+	_test_drop_missing_slots()
 	_test_recovery_candidates()
 	_test_playthrough_id_allocation()
 	print("SaveRepository test completed.")
@@ -153,6 +154,29 @@ func _test_recover_slots() -> void:
 	assert(not FileAccess.file_exists(tmp), "Recovery left interrupted write in " + name)
 	assert(repository.get_slot_data(slot_index, false).player.gold == 2, "Recovery did not promote newer write in " + name)
 	assert(repository.get_latest_entry(56).gold == 2, "Recovery did not index promoted snapshot in " + name)
+
+
+func _test_drop_missing_slots() -> void:
+	var directory: DirAccess = DirAccess.create_temp("ludus-repository-missing")
+	assert(directory != null, "Could not isolate repository missing fixture in " + name)
+	var repository: SaveRepository = SaveRepository.new(directory.get_current_dir())
+	var base: int = SaveFixtures.revision_base()
+	var removed: SaveData = SaveFixtures.autosave(40, 1, 1, base)
+	var backed_up: SaveData = SaveFixtures.autosave(48, 1, 2, base)
+	for data: SaveData in [removed, backed_up]:
+		assert(repository.store.persist(data.get_slot_index(), data), "Could not seed repository missing fixture in " + name)
+		repository.index_snapshot(data)
+	assert(repository.drop_missing_slots().is_empty(), "Saves present on disk were dropped in " + name)
+
+	var backed_up_path: String = repository.store.slot_path(backed_up.get_slot_index())
+	assert(
+		DirAccess.rename_absolute(backed_up_path, repository.store.backup_path(backed_up.get_slot_index())) == OK,
+		"Could not stage backup in " + name,
+	)
+	assert(DirAccess.remove_absolute(repository.store.slot_path(removed.get_slot_index())) == OK, "Could not remove snapshot in " + name)
+	assert(repository.drop_missing_slots() == [removed.get_slot_index()], "Removed snapshot was not the only dropped slot in " + name)
+	assert(repository.get_latest_slot(40) == -1, "Removed snapshot stayed listed in " + name)
+	assert(repository.get_latest_slot(48) == backed_up.get_slot_index(), "Slot with remaining backup was dropped in " + name)
 
 
 func _test_recovery_candidates() -> void:

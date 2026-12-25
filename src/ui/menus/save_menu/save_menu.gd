@@ -141,6 +141,9 @@ func _on_save_file_item_delete_requested(playthrough_id: int) -> void:
 
 	if confirmed:
 		SaveManager.delete_playthrough(playthrough_id)
+	# Popup cannot return focus to row removed while it was open
+	if not _rows.has(playthrough_id):
+		_focus_selected.call_deferred()
 
 
 func _on_save_file_item_rename_requested(playthrough_id: int, show_keyboard: bool) -> void:
