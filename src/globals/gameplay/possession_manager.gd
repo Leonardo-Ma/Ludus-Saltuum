@@ -5,11 +5,6 @@ extends Node
 ## Emits respawn lifecycle so presentation and save systems react without knowing body type
 
 #region Player
-@warning_ignore("unused_signal")
-signal player_spawning(player: Node3D)
-@warning_ignore("unused_signal")
-signal player_finished_spawning(player: Node3D)
-
 signal player_respawning(duration: float)
 signal player_respawn_arrived
 signal player_finished_respawning

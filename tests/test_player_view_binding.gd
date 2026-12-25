@@ -23,8 +23,8 @@ func run_tests() -> void:
 	var first_input: InputController = first.get_node(^"%InputController")
 	var skill: SkillDefinition = SKILL_CATALOGUE.definitions[0]
 	first_skills.startup_skills = [skill, FEATHER_FALL]
-	PossessionManager.player_finished_spawning.connect(
-		func(spawned: Node3D) -> void:
+	PlayerEvents.player_finished_spawning.connect(
+		func(spawned: PlayerEntity) -> void:
 			assert(spawned == first and first_skills.get_skill(skill) != null, "Spawn completed before startup skills in " + name)
 			assert(not first_input.is_processing_input(), "Player input active during menu spawn in " + name),
 		CONNECT_ONE_SHOT,

@@ -40,7 +40,7 @@ func _ready() -> void:
 	_load()
 	# After _load so local unlocks can be merged with backend
 	configure_achievement_backend(SteamAchievementBackend.new())
-	PossessionManager.controlled_entity_changed.connect(_on_controlled_entity_changed)
+	PlayerEvents.player_finished_spawning.connect(_on_player_finished_spawning)
 
 
 func configure_achievement_backend(backend: AchievementBackend) -> void:
@@ -162,10 +162,10 @@ func _get_definition(id: AchievementDefinition.Id) -> AchievementDefinition:
 
 #region Unlocks
 # TODO Improve this garbage
-func _on_controlled_entity_changed(entity: Node3D) -> void:
-	if entity is not PlayerEntity:
+## Unlocks belong to local account, so only player owned by this peer feeds them
+func _on_player_finished_spawning(player: PlayerEntity) -> void:
+	if not player.is_multiplayer_authority():
 		return
-	var player: PlayerEntity = entity
 	var economy: EconomyController = player.get_node(^"%EconomyController")
 	if economy == _economy:
 		return
