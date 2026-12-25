@@ -3,6 +3,7 @@ extends Node
 ## Centralized mouse mode arbitration via per-requester, priority-ordered requests
 
 ## Highest priority first; first source with an active request wins [br]
+## Exception: DEVICE replaces winning MOUSE_MODE_VISIBLE, so cursor stays hidden while gamepad is active [br]
 ## NOTE Use explicit names instead of values to allow reordering
 enum Source {
 	POPUP = 0, ## Example: Popup is highest priority here
@@ -68,9 +69,16 @@ func _remove_request(source: Source, requester: Node) -> bool:
 func _get_requested_mode() -> Input.MouseMode:
 	for source: Source in Source.values():
 		if _requests.has(source):
-			var source_requests: Dictionary[Node, Input.MouseMode] = _requests[source]
-			return source_requests.values().back()
+			var mode: Input.MouseMode = _get_newest_mode(source)
+			if mode == Input.MOUSE_MODE_VISIBLE and _requests.has(Source.DEVICE):
+				return _get_newest_mode(Source.DEVICE)
+			return mode
 	return Input.MOUSE_MODE_VISIBLE
+
+
+func _get_newest_mode(source: Source) -> Input.MouseMode:
+	var source_requests: Dictionary[Node, Input.MouseMode] = _requests[source]
+	return source_requests.values().back()
 
 
 func _apply() -> void:

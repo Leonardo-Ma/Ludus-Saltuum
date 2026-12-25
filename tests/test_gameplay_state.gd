@@ -18,6 +18,7 @@ var _mode_changes: Array[GameplayStateManager.GameplayMode] = []
 
 func run_tests() -> void:
 	_test_mouse_mode_priority()
+	_test_gamepad_hides_requested_cursor()
 	_test_pause_manager_exit_order()
 	var was_paused: bool = PauseManager.is_paused()
 	var world: Node3D = Node3D.new()
@@ -54,11 +55,11 @@ func _test_mouse_mode_priority() -> void:
 	var previous_mode: Input.MouseMode = Input.mouse_mode
 	var manager: MOUSE_MODE_MANAGER = MOUSE_MODE_MANAGER.new()
 	var modes_by_priority: Dictionary[MouseModeManager.Source, Input.MouseMode] = {
-		MouseModeManager.Source.POPUP: Input.MOUSE_MODE_VISIBLE,
+		MouseModeManager.Source.POPUP: Input.MOUSE_MODE_CONFINED_HIDDEN,
 		MouseModeManager.Source.DEBUG: Input.MOUSE_MODE_CONFINED,
 		MouseModeManager.Source.MENU: Input.MOUSE_MODE_HIDDEN,
 		MouseModeManager.Source.GAMEPLAY: Input.MOUSE_MODE_CAPTURED,
-		MouseModeManager.Source.DEVICE: Input.MOUSE_MODE_CONFINED_HIDDEN,
+		MouseModeManager.Source.DEVICE: Input.MOUSE_MODE_VISIBLE,
 	}
 	for source: MouseModeManager.Source in modes_by_priority:
 		manager.request_mode(source, modes_by_priority[source], self)
@@ -97,6 +98,33 @@ func _test_mouse_mode_priority() -> void:
 	assert(default_mode == Input.MOUSE_MODE_VISIBLE, "Releasing all requests did not restore default mouse mode in " + name)
 	assert(partially_released_mode == Input.MOUSE_MODE_HIDDEN, "Partial release dropped requester's other mouse mode in " + name)
 	assert(exited_mode == Input.MOUSE_MODE_VISIBLE, "Requester leaving tree kept its mouse modes in " + name)
+
+
+func _test_gamepad_hides_requested_cursor() -> void:
+	var previous_mode: Input.MouseMode = Input.mouse_mode
+	var manager: MOUSE_MODE_MANAGER = MOUSE_MODE_MANAGER.new()
+	manager.request_mode(MouseModeManager.Source.GAMEPLAY, Input.MOUSE_MODE_CAPTURED, self)
+	manager.request_mode(MouseModeManager.Source.DEVICE, Input.MOUSE_MODE_HIDDEN, self)
+	var gameplay_mode: Input.MouseMode = manager._get_requested_mode()
+	manager.request_mode(MouseModeManager.Source.POPUP, Input.MOUSE_MODE_VISIBLE, self)
+	var gamepad_popup_mode: Input.MouseMode = manager._get_requested_mode()
+	manager.release(MouseModeManager.Source.DEVICE, self)
+	var mouse_popup_mode: Input.MouseMode = manager._get_requested_mode()
+	manager.request_mode(MouseModeManager.Source.DEVICE, Input.MOUSE_MODE_HIDDEN, self)
+	var returned_popup_mode: Input.MouseMode = manager._get_requested_mode()
+	manager.release(MouseModeManager.Source.POPUP, self)
+	var closed_popup_mode: Input.MouseMode = manager._get_requested_mode()
+	manager.release(MouseModeManager.Source.GAMEPLAY, self)
+	var gamepad_only_mode: Input.MouseMode = manager._get_requested_mode()
+	manager.free()
+	Input.mouse_mode = previous_mode
+
+	assert(gameplay_mode == Input.MOUSE_MODE_CAPTURED, "Gamepad released gameplay mouse capture in " + name)
+	assert(gamepad_popup_mode == Input.MOUSE_MODE_HIDDEN, "Popup showed cursor while gamepad was active in " + name)
+	assert(mouse_popup_mode == Input.MOUSE_MODE_VISIBLE, "Open popup kept cursor hidden after switching to mouse in " + name)
+	assert(returned_popup_mode == Input.MOUSE_MODE_HIDDEN, "Open popup kept cursor after switching back to gamepad in " + name)
+	assert(closed_popup_mode == Input.MOUSE_MODE_CAPTURED, "Closing popup did not restore gameplay mouse capture in " + name)
+	assert(gamepad_only_mode == Input.MOUSE_MODE_HIDDEN, "Gamepad alone did not hide cursor in " + name)
 
 
 ## Manager leaving tree first (quit order) must ignore later requester exits instead of reading null tree
