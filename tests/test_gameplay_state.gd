@@ -285,7 +285,7 @@ func _test_generic_vehicle_zone(world: Node3D, player: PlayerEntity) -> void:
 	await _settle_physics()
 
 	var previous_track: MusicTrack = MusicController.get_current_track()
-	PossessionManager.set_controlled_entity(vehicle, player, player.respawn)
+	PossessionManager.set_controlled_entity(vehicle, player)
 	await _settle_physics()
 	_assert_mode(GameplayStateManager.GameplayMode.COMBAT)
 	assert(previous_track != null and MusicController.get_current_track() == previous_track, "Combat changed music without a playlist in " + name)

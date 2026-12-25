@@ -50,6 +50,7 @@
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
 [ext_resource type="Resource" uid="uid://bgdv4xkrfy3vg" path="res://src/entities/equipment/weapons/stone_sword.tres" id="default_weapon"]
 [ext_resource type="Script" uid="uid://hybe6jg03frl" path="res://src/entities/components/combat/evasion_controller.gd" id="evasion_controller"]
+[ext_resource type="Script" uid="uid://d31dgkpq7j54g" path="res://src/entities/components/fall_recovery_controller.gd" id="fall_recovery_controller"]
 [ext_resource type="Resource" uid="uid://ehw4urrr1taf" path="res://src/entities/vfx/impact/flesh_impact_profile.tres" id="flesh_impact_profile"]
 [ext_resource type="Script" uid="uid://btss26xd4y3mu" path="res://src/entities/player/components/grapple_controller.gd" id="grapple_controller"]
 [ext_resource type="PackedScene" uid="uid://dfkon8k7mqpyt" path="res://src/entities/player/visual/grapple_visual.tscn" id="grapple_visual"]
@@ -516,6 +517,12 @@ damage = 35
 hits_caster = true
 metadata/_custom_type_script = "uid://b14wamm35ys53"
 
+[sub_resource type="Resource" id="Resource_fall_attack"]
+script = ExtResource("24_hvei5")
+damage = 10
+pierces_invulnerability = true
+metadata/_custom_type_script = "uid://cxqsapbic2imr"
+
 [sub_resource type="BoxShape3D" id="BoxShape3D_p2pe3"]
 size = Vector3(1, 1.083667, 0.562427)
 
@@ -847,10 +854,16 @@ script = ExtResource("38_ts1rd")
 unique_name_in_owner = true
 script = ExtResource("41_y8r58")
 
-[node name="PlayerRespawnController" type="Node" parent="Lifecycle" unique_id=1513774269]
+[node name="RespawnController" type="Node" parent="Lifecycle" unique_id=1513774269]
 unique_name_in_owner = true
 script = ExtResource("42_8dxlo")
 respawn_grace_status = ExtResource("respawn_grace_status")
+
+[node name="FallRecoveryController" type="Node" parent="Lifecycle" unique_id=1217199792 node_paths=PackedStringArray("health")]
+unique_name_in_owner = true
+script = ExtResource("fall_recovery_controller")
+fall_attack = SubResource("Resource_fall_attack")
+health = NodePath("../../Combat/HealthComponent")
 
 [node name="StatusManager" type="Node" parent="Lifecycle" unique_id=972557881 node_paths=PackedStringArray("stats")]
 unique_name_in_owner = true

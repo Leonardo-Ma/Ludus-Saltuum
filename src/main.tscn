@@ -12,7 +12,6 @@
 [ext_resource type="PackedScene" uid="uid://bhbjsqv8pu1x8" path="res://src/environment/mechanics/checkpoint/checkpoint_flag.tscn" id="12_lovvn"]
 [ext_resource type="PackedScene" uid="uid://be65x13d4tlnt" path="res://src/environment/mechanics/collectible/coin/gold_coin.tscn" id="13_jitvu"]
 [ext_resource type="PackedScene" uid="uid://ddkudu1a3wgd7" path="res://src/systems/shader_warmup/shader_warmup.tscn" id="16_e7lu8"]
-[ext_resource type="PackedScene" uid="uid://cf5ku6le2d84s" path="res://src/environment/mechanics/floor_level_boundary/floor_level_boundary.tscn" id="16_tb146"]
 [ext_resource type="Script" uid="uid://bhouhxvylfdid" path="res://src/systems/procedural_generation/level_chunk_container.gd" id="17_chunks"]
 [ext_resource type="Environment" uid="uid://cukvscwyyjgeh" path="res://src/environment/mechanics/cave/cave_environment.tres" id="18_sif16"]
 [ext_resource type="Environment" uid="uid://dajjvm7dcqc5h" path="res://src/environment/mechanics/outer_space/outer_space_environment.tres" id="19_d7bab"]
@@ -115,10 +114,6 @@ script = ExtResource("17_chunks")
 
 [node name="Player" parent="." unique_id=922527968 instance=ExtResource("7_ss67u")]
 transform = Transform3D(1, 0, 6.3573026e-08, 0, 1, 0, -6.3573026e-08, 0, 1, -0.30705833, -6.731594, -66.83237)
-
-[node name="FloorLevelBoundary" parent="." unique_id=444006995 instance=ExtResource("16_tb146")]
-unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -48, 0)
 
 [node name="ShaderWarmup" parent="." unique_id=423066826 instance=ExtResource("16_e7lu8")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, -88)

@@ -16,13 +16,13 @@ func _ready() -> void:
 
 ## Fade in and out effect, to solid color then back
 func _on_player_respawning(duration: float) -> void:
-	var fade_duration: float = minf(duration, PossessionManager.RESPAWN_FADE_DURATION)
+	var fade_duration: float = minf(duration, RespawnController.FADE_DURATION)
 	_screen_transitions.cover(_presets, fade_duration, self, Tween.TWEEN_PAUSE_STOP)
 	_screen_transitions.set_playback_visible(ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING), self)
 
 
 func _on_player_respawn_arrived() -> void:
-	_screen_transitions.reveal(PossessionManager.RESPAWN_FADE_DURATION, self)
+	_screen_transitions.reveal(RespawnController.FADE_DURATION, self)
 
 
 func _on_player_finished_respawning() -> void:

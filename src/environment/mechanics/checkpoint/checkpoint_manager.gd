@@ -105,11 +105,11 @@ func get_default_spawn_transform() -> Transform3D:
 	return entrance.global_transform.orthonormalized()
 
 
-func respawn_at_required_checkpoint() -> void:
+func respawn_at_required_checkpoint(respawn_controller: RespawnController) -> void:
 	assert(has_active_checkpoint(), "No required checkpoint found in " + name)
 
 	var respawn_transform: Transform3D = get_respawn_transform()
-	PossessionManager.request_respawn(CHECKPOINT_RESPAWN_DELAY, respawn_transform)
+	respawn_controller.respawn(CHECKPOINT_RESPAWN_DELAY, respawn_transform)
 
 
 #region Save state access

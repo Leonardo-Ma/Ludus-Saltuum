@@ -4,7 +4,6 @@ extends ProjectTest
 
 const PLAYER_SCENE: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const CAR_SCENE: PackedScene = preload("uid://c3c0sejgavc7h") # car.tscn
-const BOUNDARY_SCENE: PackedScene = preload("uid://cf5ku6le2d84s") # floor_level_boundary.tscn
 const SHRINK: StatusEffect = preload("uid://b86rvjt6lasya") # shrink.tres
 const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const ENEMY_SCENE: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
@@ -29,8 +28,6 @@ func run_tests() -> void:
 	player.position = Vector3(8.0, 30.0, 12.0)
 	world.add_child(player)
 	player.owner = world
-	var boundary: Area3D = BOUNDARY_SCENE.instantiate()
-	world.add_child(boundary)
 	var car: PlayerCar = CAR_SCENE.instantiate()
 	car.position = Vector3(26.0, 30.0, 12.0)
 	car.gravity_scale = 0.0
@@ -46,11 +43,11 @@ func run_tests() -> void:
 	ApplicationStateManager.request_play_from_save()
 	# Scene loading time counts toward timers started in this frame, expiring them before physics runs
 	await get_tree().process_frame
-	await _test_first_death(player, boundary)
+	await _test_first_death(player)
 	await _test_overlapping_respawns(player, transition)
 	await _test_respawn_grace(player)
-	await _test_shrunk_player_falls(player, boundary)
-	await _test_vehicle_falls(player, car, boundary)
+	await _test_shrunk_player_falls(player)
+	await _test_vehicle_falls(player, car)
 	ui.queue_free()
 	await get_tree().process_frame
 
@@ -63,8 +60,11 @@ func run_tests() -> void:
 	assert(not player.is_respawning and not SaveManager.is_save_blocked(), "Leaving gameplay retained a respawn in " + name)
 	assert(not checkpoint_transition.visible, "Leaving gameplay retained a fade in " + name)
 	checkpoint_ui.queue_free()
+	player.respawn(1.0, player.starting_transform)
+	assert(SaveManager.is_save_blocked(), "Respawn after main menu return did not block save in " + name)
 	world.queue_free()
 	await get_tree().process_frame
+	assert(not SaveManager.is_save_blocked(), "Body freed during respawn kept save blocked in " + name)
 	MusicController.set_direction_enabled(true)
 
 
@@ -256,14 +256,17 @@ func _test_mage_hit_reaction(mage: HumanoidEnemy, hit: Attack) -> void:
 	projectiles[0].queue_free()
 
 
-func _test_first_death(player: PlayerEntity, boundary: Area3D) -> void:
+func _test_first_death(player: PlayerEntity) -> void:
 	var input: InputController = player.get_node(^"%InputController")
 	var movement: PlayerMovementComponent = player.get_node(^"%MovementComponent")
 	assert(not CheckpointManager.has_active_checkpoint(), "Expected an unset checkpoint in " + name)
 	assert(CheckpointManager.get_respawn_transform().is_equal_approx(player.starting_transform), "Missing authored fall fallback in " + name)
-	assert(is_equal_approx(boundary.global_position.y, player.starting_transform.origin.y - 30.0), "Fall plane did not initialize in " + name)
+	assert(
+		is_equal_approx(_get_fall_height(player), player.starting_transform.origin.y - 30.0),
+		"Fall height did not follow authored spawn in " + name,
+	)
 	player.health.current_health = FALL_DAMAGE
-	player.global_position = Vector3(player.global_position.x + 5.0, boundary.global_position.y - 1.0, player.global_position.z)
+	player.global_position = Vector3(player.global_position.x + 5.0, _get_fall_height(player) - 1.0, player.global_position.z)
 	movement.apply_knockback(Vector3.RIGHT * 8.0)
 	await _wait(0.1)
 	assert(player.health.current_health == 0 and not player.is_respawning, "Lethal fall bypassed the death sequence in " + name)
@@ -307,7 +310,8 @@ func _test_overlapping_respawns(player: PlayerEntity, transition: ScreenTransiti
 	assert(player.is_respawning and not input.is_processing_input(), "Input returned during fade-out in " + name)
 	assert(is_equal_approx(player.global_position.x, latest.origin.x), "Movement input affected player during fade-out in " + name)
 	assert(player.global_position.y < latest.origin.y and player.is_on_floor(), "Player did not fall and land during fade-out in " + name)
-	await PossessionManager.player_finished_respawning
+	# Body event, possession re-emits before GameLoadManager releases save block
+	await PlayerEvents.respawn_finished
 	assert(not player.is_respawning and input.is_processing_input(), "Latest respawn left controls locked in " + name)
 	assert(not SaveManager.is_save_blocked(), "Completed respawn kept saving blocked in " + name)
 	movement.apply_knockback(Vector3.RIGHT * 8.0)
@@ -323,9 +327,9 @@ func _test_respawn_grace(player: PlayerEntity) -> void:
 	fall.damage = 1
 	fall.pierces_invulnerability = true
 	var spawn: Transform3D = player.global_transform
-	# Falling into boundary would apply fall damage and recovery respawn, both renewing invulnerability
+	# Falling below fall height would apply fall damage and recovery respawn, both renewing invulnerability
 	var landing_floor: StaticBody3D = _add_landing_floor(spawn.origin)
-	var respawn_controller: PlayerRespawnController = player.get_node(^"%PlayerRespawnController")
+	var respawn_controller: PlayerRespawnController = player.get_node(^"%RespawnController")
 	var grace_duration: float = respawn_controller.respawn_grace_status.default_duration
 	var hit_recovery_duration: float = player.health.hit_recovery_status.default_duration
 	assert(
@@ -359,7 +363,7 @@ func _test_respawn_grace(player: PlayerEntity) -> void:
 	landing_floor.queue_free()
 
 
-func _test_shrunk_player_falls(player: PlayerEntity, boundary: Area3D) -> void:
+func _test_shrunk_player_falls(player: PlayerEntity) -> void:
 	var base_scale: Vector3 = player.scale
 	var recovery_delays: Array[float] = []
 	var recovery_destinations: Array[Vector3] = []
@@ -382,20 +386,21 @@ func _test_shrunk_player_falls(player: PlayerEntity, boundary: Area3D) -> void:
 		var shrunk_scale: Vector3 = base_scale * stats.get_value(StatModifier.Stat.BODY_SCALE)
 		await _wait(BodySizeController.RESIZE_DURATION + 0.1)
 		assert(player.scale.is_equal_approx(shrunk_scale), "Player did not finish shrinking in " + name)
-		assert(recovery_delays.size() == attempt, "Shrink above fall plane started recovery in " + name)
+		assert(recovery_delays.size() == attempt, "Shrink above fall height started recovery in " + name)
 		var health_before_fall: int = player.health.current_health
 
-		# Move one meter on the first physics step so the reduced collider skips the overlap slab
-		player.global_position.y = boundary.global_position.y + 0.5
+		# Move one meter on the first physics step so the reduced collider skips past fall height in one step
+		var fall_height: float = _get_fall_height(player)
+		player.global_position.y = fall_height + 0.5
 		player.velocity = Vector3.DOWN * Engine.physics_ticks_per_second
 		player.set_physics_process(true)
 		await _wait(0.2)
-		assert(player.global_position.y < boundary.global_position.y, "Shrunk player did not cross the fall plane in " + name)
+		assert(player.global_position.y < fall_height, "Shrunk player did not cross fall height in " + name)
 		assert(player.is_respawning, "Shrunk player skipped fall recovery in " + name)
 		assert(player.health.current_health == health_before_fall - FALL_DAMAGE, "Shrunk fall did not apply fall damage in " + name)
 		assert(recovery_delays.size() == attempt + 1, "Fall started more than one recovery in " + name)
 		var recovery_delay: float = recovery_delays[attempt]
-		await _wait(recovery_delay + maxf(recovery_delay / 2.0, PossessionManager.RESPAWN_FADE_DURATION))
+		await _wait(recovery_delay + maxf(recovery_delay / 2.0, RespawnController.FADE_DURATION))
 		assert(recovery_destinations.size() == attempt + 1, "Shrunk fall recovery did not arrive once in " + name)
 		assert(recovery_destinations[attempt].is_equal_approx(destination), "Shrunk player missed fall recovery destination in " + name)
 		assert(not player.status_manager.has_active_effect(SHRINK.id), "Fall recovery retained shrink in " + name)
@@ -406,10 +411,10 @@ func _test_shrunk_player_falls(player: PlayerEntity, boundary: Area3D) -> void:
 	PossessionManager.player_respawn_arrived.disconnect(on_arrival)
 
 
-func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar, boundary: Area3D) -> void:
+func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar) -> void:
 	var input: InputController = player.get_node(^"%InputController")
 	var movement: PlayerMovementComponent = player.get_node(^"%MovementComponent")
-	_drop_car(car, boundary)
+	_drop_car(car)
 	await _wait(0.8)
 	assert(car.transform.is_equal_approx(car.initial_local_transform), "Unattended car missed its authored spawn in " + name)
 	assert(not SaveManager.is_save_blocked(), "Unattended car started a player transition in " + name)
@@ -418,7 +423,7 @@ func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar, boundary: Area3D)
 	car.enter_area.body_entered.emit(player)
 	assert(car.is_driven and PossessionManager.controlled_entity == car, "Vehicle entry failed in " + name)
 	assert(not movement.has_knockback(), "Vehicle entry retained knockback in " + name)
-	_drop_car(car, boundary)
+	_drop_car(car)
 	await _wait(0.8)
 	assert(car.freeze and SaveManager.is_save_blocked(), "Driven fall failed to start recovery in " + name)
 	await _wait(2.4)
@@ -428,6 +433,26 @@ func _test_vehicle_falls(player: PlayerEntity, car: PlayerCar, boundary: Area3D)
 		player.state == PlayerEntity.PlayerState.IN_VEHICLE and not input.is_processing_input(),
 		"Vehicle fall restored on-foot controls in " + name,
 	)
+	await _test_restarted_vehicle_recovery(car)
+
+
+func _test_restarted_vehicle_recovery(car: PlayerCar) -> void:
+	var respawn_controller: RespawnController = car.get_node(^"%RespawnController")
+	var destination: Transform3D = CheckpointManager.get_respawn_transform()
+	var finished_bodies: Array[Node3D] = []
+	var on_finished: Callable = func(body: Node3D) -> void:
+		finished_bodies.append(body)
+	PlayerEvents.respawn_finished.connect(on_finished)
+	respawn_controller.respawn(0.3, destination.translated(Vector3.RIGHT * 5.0))
+	await _wait(0.1)
+	respawn_controller.respawn(0.3, destination)
+	assert(car.freeze and finished_bodies.is_empty(), "Restarted vehicle recovery released car in " + name)
+	await PlayerEvents.respawn_finished
+	assert(car.global_position.is_equal_approx(destination.origin), "Restarted vehicle recovery missed latest destination in " + name)
+	assert(not car.freeze and car.is_physics_processing(), "Restarted vehicle recovery left car held in " + name)
+	await _wait(0.4)
+	assert(finished_bodies.size() == 1, "Restarted vehicle recovery finished more than once in " + name)
+	PlayerEvents.respawn_finished.disconnect(on_finished)
 
 
 func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar, ui: UIView) -> void:
@@ -484,14 +509,14 @@ func _test_checkpoint_return(player: PlayerEntity, car: PlayerCar, ui: UIView) -
 		)
 		var look_direction: Vector3 = car.camera.global_position.direction_to(checkpoint.origin + checkpoint.basis.z * 10.0)
 		assert((-car.camera.global_basis.z).is_equal_approx(look_direction), "Camera faced away from recovered car in " + name)
-		await _wait(PossessionManager.RESPAWN_FADE_DURATION / 2.0)
+		await _wait(RespawnController.FADE_DURATION / 2.0)
 		var reveal_factor: float = transition_material.get_shader_parameter(&"factor")
 		assert(car.freeze and reveal_factor > 0.0 and reveal_factor < 1.0, "Car did not stay frozen during reveal in " + name)
 		assert(
 			car.camera_pivot.global_transform.is_equal_approx(car.camera_anchor.global_transform),
 			"Camera drifted during recovery reveal in " + name,
 		)
-		await PossessionManager.player_finished_respawning
+		await PlayerEvents.respawn_finished
 		assert(
 			car.is_driven and car.is_physics_processing() and not SaveManager.is_save_blocked(),
 			"Checkpoint return did not restore driving in " + name,
@@ -530,9 +555,16 @@ func _send_checkpoint_key(pressed: bool) -> void:
 	Input.flush_buffered_events()
 
 
-func _drop_car(car: PlayerCar, boundary: Area3D) -> void:
-	car.global_position.y = boundary.global_position.y + 2.0
+func _drop_car(car: PlayerCar) -> void:
+	car.global_position.y = _get_fall_height(car) + 2.0
 	car.linear_velocity = Vector3.DOWN * 6.0
+
+
+## Height where body's FallRecoveryController starts recovery
+func _get_fall_height(body: Node3D) -> float:
+	var respawn_controller: RespawnController = body.get_node(^"%RespawnController")
+	var fall_recovery: FallRecoveryController = body.get_node(^"%FallRecoveryController")
+	return respawn_controller.get_respawn_transform().origin.y - fall_recovery.fall_margin
 
 
 func _on_died() -> void:

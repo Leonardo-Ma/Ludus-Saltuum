@@ -39,11 +39,10 @@ var initial_local_transform: Transform3D
 
 var _driver: PlayerEntity = null
 var _driver_rider: VehicleRider
-var _recovery_tween: Tween
-var _was_frozen: bool
 
 @onready var enter_area: Area3D = %EnterArea
 @onready var _input: VehicleInputController = %VehicleInputController
+@onready var _respawn_controller: RespawnController = %RespawnController
 
 @onready var camera_anchor: Marker3D = %CameraAnchor
 @onready var camera_pivot: Node3D = %CameraPivot
@@ -75,11 +74,8 @@ func _ready() -> void:
 
 	set_physics_process(false)
 
-	ApplicationStateManager.main_menu_requested.connect(_cancel_recovery)
-
 
 func _exit_tree() -> void:
-	_cancel_recovery()
 	GameplayStateManager.release_vehicle_mode(self)
 
 
@@ -167,7 +163,7 @@ func _on_enter_area_body_entered(body: Node3D) -> void:
 	set_process(true)
 	add_to_group(Groups.CONTROLLED)
 	GameplayStateManager.request_vehicle_mode(self, driving_gameplay_mode)
-	PossessionManager.set_controlled_entity(self, driver, recover_at.unbind(1))
+	PossessionManager.set_controlled_entity(self, driver)
 	driving_started.emit(_driver)
 
 
@@ -180,7 +176,7 @@ func exit(exit_position: Vector3) -> void:
 func _on_vehicle_exited(_exit_position: Vector3) -> void:
 	assert(is_driven, "Car not driven in " + name)
 
-	_cancel_recovery()
+	_respawn_controller.cancel()
 	set_physics_process(false)
 	set_process(false)
 
@@ -211,26 +207,26 @@ func _on_reenter_timer_timeout() -> void:
 	enter_area.set_deferred("monitoring", true)
 
 
-## Holds driving controls until recovery fade ends
-func recover_at(delay: float, target_transform: Transform3D) -> void:
-	assert(is_driven and delay >= 0.0, "Invalid driven recovery in " + name)
-	if _recovery_tween != null:
-		_recovery_tween.kill()
-	else:
-		_was_frozen = freeze
+func get_driver() -> PlayerEntity:
+	return _driver
+
+
+## Global transform of authored placement, recovers unattended car there
+func get_authored_transform() -> Transform3D:
+	# Parent global transform derived from own, chunk is aligned after _ready
+	return global_transform * transform.affine_inverse() * initial_local_transform
+
+
+## Holds driving controls until resume_driving()
+func suspend_driving() -> void:
 	freeze = true
 	engine_force = 0.0
 	set_physics_process(false)
 
-	_recovery_tween = create_tween()
-	_recovery_tween.set_pause_mode(Tween.TWEEN_PAUSE_STOP)
-	# TODO Remove this magic number delay
-	# Wait for the screen to fade in
-	_recovery_tween.tween_interval(delay)
-	_recovery_tween.tween_callback(_arrive_at_recovery.bind(target_transform))
-	_recovery_tween.tween_interval(PossessionManager.RESPAWN_FADE_DURATION)
-	_recovery_tween.tween_callback(_finish_recovery)
-	PossessionManager.begin_respawn(self, delay)
+
+func resume_driving() -> void:
+	freeze = false
+	set_physics_process(is_driven)
 
 
 ## Returns unattended car to its authored location
@@ -244,7 +240,7 @@ func recover_unattended() -> void:
 	teleported.emit()
 
 
-func _arrive_at_recovery(target_transform: Transform3D) -> void:
+func place_at(target_transform: Transform3D) -> void:
 	global_position = target_transform.origin
 	global_rotation = Vector3(0.0, atan2(target_transform.basis.z.x, target_transform.basis.z.z), 0.0)
 	linear_velocity = Vector3.ZERO
@@ -252,18 +248,4 @@ func _arrive_at_recovery(target_transform: Transform3D) -> void:
 
 	_snap_camera()
 	reset_physics_interpolation()
-	PossessionManager.arrive_at_respawn(self)
 	teleported.emit()
-
-
-func _finish_recovery() -> void:
-	_recovery_tween = null
-	freeze = _was_frozen
-	set_physics_process(is_driven)
-	PossessionManager.finish_respawn(self)
-
-
-func _cancel_recovery() -> void:
-	if _recovery_tween != null:
-		_recovery_tween.kill()
-		_finish_recovery()

@@ -11,6 +11,7 @@ const HOLD_DURATION: float = 1.5
 var _hold_timer: Timer
 
 @onready var _body: Node3D = owner
+@onready var _respawn_controller: RespawnController = %RespawnController
 
 
 func _ready() -> void:
@@ -23,7 +24,7 @@ func _ready() -> void:
 
 	CheckpointManager.checkpoint_cleared.connect(_cancel_hold)
 	PossessionManager.controlled_entity_changed.connect(_on_controlled_entity_changed)
-	PossessionManager.player_respawning.connect(_cancel_hold.unbind(1))
+	PlayerEvents.respawn_started.connect(_on_respawn_started)
 	_on_controlled_entity_changed(PossessionManager.controlled_entity)
 
 
@@ -59,7 +60,7 @@ func get_hold_time_left() -> float:
 func _can_start_return() -> bool:
 	return (
 		PossessionManager.controlled_entity == _body and ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING)
-		and CheckpointManager.has_active_checkpoint() and PossessionManager.can_request_recovery()
+		and CheckpointManager.has_active_checkpoint() and _respawn_controller.can_recover()
 	)
 
 
@@ -73,8 +74,13 @@ func _on_controlled_entity_changed(entity: Node3D) -> void:
 
 func _on_hold_timeout() -> void:
 	if _can_start_return():
-		CheckpointManager.respawn_at_required_checkpoint()
+		CheckpointManager.respawn_at_required_checkpoint(_respawn_controller)
 	hold_ended.emit()
+
+
+func _on_respawn_started(body: Node3D, _player: PlayerEntity, _duration: float) -> void:
+	if body == _body:
+		_cancel_hold()
 
 
 func _cancel_hold() -> void:

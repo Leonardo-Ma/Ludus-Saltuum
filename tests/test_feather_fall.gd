@@ -14,6 +14,9 @@ func run_tests() -> void:
 	skills.startup_skills = [FEATHER_FALL]
 	player.position.y = 60.0
 	add_child(player)
+	# Long descent from spawn height would otherwise start fall recovery before landing
+	var fall_recovery: FallRecoveryController = player.get_node(^"%FallRecoveryController")
+	fall_recovery.set_physics_process(false)
 	player.set_state(PlayerEntity.PlayerState.ACTIVE)
 	var skill: PlayerFeatherFallSkill = skills.get_skill(FEATHER_FALL)
 

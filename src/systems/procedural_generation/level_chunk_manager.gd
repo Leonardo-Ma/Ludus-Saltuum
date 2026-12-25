@@ -278,7 +278,7 @@ func skip_current_chunk() -> void:
 	_complete_chunk(current_chunk, _player.global_position)
 	var target_transform: Transform3D = Transform3D(_player.global_basis.orthonormalized(), current_chunk.exit_trigger.global_position)
 
-	PossessionManager.request_respawn(SKIP_LEVEL_RESPAWN_DELAY, target_transform)
+	_player.respawn(SKIP_LEVEL_RESPAWN_DELAY, target_transform)
 
 
 func _align_chunk_to_transform(chunk: LevelChunk, target_transform: Transform3D) -> void:
@@ -327,7 +327,8 @@ func _on_chunk_exit_reached(body: Node3D, passed_chunk: LevelChunk) -> void:
 		var skipped_chunk: LevelChunk = _active_chunks[_current_chunk_index]
 		var respawn_transform: Transform3D = skipped_chunk.entrance_trigger.global_transform
 		respawn_transform.basis = respawn_transform.basis.orthonormalized()
-		PossessionManager.request_respawn(SKIP_LEVEL_RESPAWN_DELAY, respawn_transform)
+		var respawn_controller: RespawnController = body.get_node(^"%RespawnController")
+		respawn_controller.respawn(SKIP_LEVEL_RESPAWN_DELAY, respawn_transform)
 		return
 
 	_complete_chunk(passed_chunk, body.global_position)

@@ -28,7 +28,7 @@ var is_respawning: bool:
 
 @onready var _player_combat_controller: PlayerCombatController = %PlayerCombatController
 @onready var _player_state_controller: PlayerStateController = %PlayerStateController
-@onready var _player_respawn_controller: PlayerRespawnController = %PlayerRespawnController
+@onready var _player_respawn_controller: PlayerRespawnController = %RespawnController
 
 
 func _child_ready() -> void:
@@ -81,13 +81,8 @@ func _physics_process(delta: float) -> void:
 
 
 #region State and recovery
-func respawn(delay: float, target_transform: Transform3D, is_death: bool = false) -> void:
-	_player_respawn_controller.respawn(delay, target_transform, is_death)
-
-
-## Reports whether this body can accept fall recovery or manual checkpoint return
-func can_recover() -> bool:
-	return state == PlayerState.ACTIVE and health.current_health > 0
+func respawn(delay: float, target_transform: Transform3D) -> void:
+	_player_respawn_controller.respawn(delay, target_transform)
 
 
 # TODO Maybe change this to a signal based to decouple?
