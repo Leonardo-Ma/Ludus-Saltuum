@@ -13,12 +13,21 @@ func run_tests() -> void:
 		ProjectSettings.get_setting_with_override("display/window/subwindows/embed_subwindows"),
 		"Enable Embed Subwindows in Project Settings to keep gamepad input within open dropdowns in " + name,
 	)
+	_test_physical_gamepads_ignored()
 	var keyboard_was_navigating: bool = InputDeviceManager._keyboard_navigating
 	await _test_detection()
 	await _test_disconnect_pause()
 	InputDeviceManager._keyboard_navigating = keyboard_was_navigating
 	_test_mouse_input_dispatch()
 	print("Input device detection test completed")
+
+
+## Vibration shares engine guard with physical buttons and sticks, so it shows guard state without real gamepad
+func _test_physical_gamepads_ignored() -> void:
+	Input.start_joy_vibration(TEST_JOYPAD, 0.5, 0.5, 0.1)
+	var is_ignored: bool = Input.get_joy_vibration_strength(TEST_JOYPAD).is_zero_approx()
+	Input.stop_joy_vibration(TEST_JOYPAD)
+	assert(is_ignored, "Physical gamepads can reach suites, isolated profile did not block them in " + name)
 
 
 func _test_ui() -> void:

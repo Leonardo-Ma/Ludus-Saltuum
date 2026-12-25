@@ -40,6 +40,9 @@ func _init() -> void:
 	else:
 		OS.crash("Pass an existing test data directory or playground [profile] to " + get_script().resource_path)
 
+	if not playground or _run_smoke_test:
+		_ignore_physical_gamepads()
+
 
 func _configure_playground(arguments: PackedStringArray) -> void:
 	_scene_path = PLAYGROUND_SCENE
@@ -84,6 +87,14 @@ func _configure_test_directory(directory: String) -> void:
 		ProjectSettings.set_setting("application/config/custom_user_dir_name", TEST_DATA_DIRECTORY.path_join(directory.get_file()))
 
 	_verify_isolation(original_data_path, test_root)
+
+
+## Headless process still reads gamepads, so controller held in game running beside tests would reach suites [br]
+## Events sent through Input.parse_input_event are not affected
+func _ignore_physical_gamepads() -> void:
+	Input.ignore_joypad_on_unfocused_application = true
+	# Headless process has no window to lose focus, Input learns it only from this notification
+	notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 
 
 func _verify_isolation(original_data_path: String, test_root: String) -> void:
