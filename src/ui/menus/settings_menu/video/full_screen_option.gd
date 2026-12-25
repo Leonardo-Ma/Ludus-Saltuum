@@ -19,6 +19,6 @@ func _sync_selection() -> void:
 
 
 func _on_item_selected(index: int) -> void:
-	SettingsManager.settings.video.window_mode = get_item_id(index)
+	SettingsManager.settings.video.window_mode = get_item_id(index) as DisplayServer.WindowMode
 	SettingsManager.apply_window()
 	SettingsManager.save()

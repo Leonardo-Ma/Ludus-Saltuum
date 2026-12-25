@@ -23,11 +23,13 @@ func _test_every_kind_has_popup(popups: PopupsManager) -> void:
 
 func _test_kind_confirmed(popups: PopupsManager) -> void:
 	var results: Array[bool] = []
+	@warning_ignore("missing_await")
 	_record_confirmation(popups, ConfirmationPopup.Kind.SKIP_LEVEL, results)
 	var popup: ConfirmationPopup = popups._confirmations[ConfirmationPopup.Kind.SKIP_LEVEL]
 	assert(popup.visible and popups.has_open_popup(), "Skip level confirmation did not open in " + name)
 
 	var blocked_results: Array[bool] = []
+	@warning_ignore("missing_await")
 	_record_icon_confirmation(popups, [Icons.TRASH], blocked_results)
 	assert(blocked_results == [false], "Second confirmation opened over active one in " + name)
 
@@ -40,6 +42,7 @@ func _test_kind_confirmed(popups: PopupsManager) -> void:
 
 func _test_icons_cancelled(popups: PopupsManager) -> void:
 	var results: Array[bool] = []
+	@warning_ignore("missing_await")
 	_record_icon_confirmation(popups, [Icons.TRASH], results)
 	assert(popups.confirmation_popup.visible, "Icon confirmation did not open in " + name)
 	popups.close_open_popup()

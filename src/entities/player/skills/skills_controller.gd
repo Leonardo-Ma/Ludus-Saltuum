@@ -5,6 +5,7 @@ extends Node
 
 signal skill_unlocked(definition: SkillDefinition)
 signal resetted_skills
+@warning_ignore("unused_signal")
 signal dash_started(velocity: Vector3, duration: float)
 signal input_enabled_changed(enabled: bool)
 

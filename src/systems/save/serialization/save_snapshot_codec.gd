@@ -391,7 +391,7 @@ static func _decode_fields(defaults: Dictionary, fields: Dictionary, issues: Arr
 		if not fields.has(field_key):
 			issues.append("[%s] Missing saved field '%s', using default %s" % [section, field_key, defaults[key]])
 			continue
-		var expected: Variant.Type = typeof(defaults[key])
+		var expected: Variant.Type = typeof(defaults[key]) as Variant.Type
 		var encoded: Variant = fields[field_key]
 		var value: Variant = _decode_text_value(encoded, expected)
 		if typeof(value) != expected or not _matches_container_type(defaults[key], value) or not _contains_only_data(value):

@@ -62,6 +62,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _ui.get_viewport().gui_get_focus_owner() != null:
 			return
 		_ui.get_viewport().set_input_as_handled()
+		# Input callback does not wait for popup choice
+		@warning_ignore("missing_await")
 		_confirm_skip_level()
 		return
 
