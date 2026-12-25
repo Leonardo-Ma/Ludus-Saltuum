@@ -27,6 +27,8 @@ const REBINDABLE_ACTIONS: Dictionary[StringName, Array] = {
 	InputActions.LOOK_RIGHT: [Icons.EYE, Icons.ARROW_RIGHT],
 	InputActions.LOOK_UP: [Icons.EYE, Icons.ARROW_UP],
 	InputActions.LOOK_DOWN: [Icons.EYE, Icons.ARROW_DOWN],
+	InputActions.ZOOM_IN: [Icons.CAMERA_DISTANCE, Icons.ARROW_UP],
+	InputActions.ZOOM_OUT: [Icons.CAMERA_DISTANCE, Icons.ARROW_DOWN],
 }
 ## Rebindable actions with no use until a skill using them is unlocked
 const SKILL_ACTIONS: Array[StringName] = [InputActions.DASH, InputActions.FEATHER_FALL, InputActions.FIREBALL]

@@ -31,6 +31,8 @@ const LOOK_LEFT: StringName = &"look_left"
 const LOOK_RIGHT: StringName = &"look_right"
 const LOOK_UP: StringName = &"look_up"
 const LOOK_DOWN: StringName = &"look_down"
+const ZOOM_IN: StringName = &"zoom_in"
+const ZOOM_OUT: StringName = &"zoom_out"
 
 # Combat and interaction
 const ATTACK: StringName = &"attack"
@@ -52,3 +54,11 @@ const VEHICLE_BRAKE: StringName = &"vehicle_brake"
 # Debug
 const DEBUG_CHUNK_HISTORY: StringName = &"debug_chunk_history"
 const SKIP_LEVEL: StringName = &"skip_level"
+
+
+## True once per press for any bindable input, held analog inputs keep sending pressed events [br]
+## Engine check never matches mouse buttons, see https://github.com/godotengine/godot/issues/113472
+static func is_just_pressed_by_event(action: StringName, event: InputEvent) -> bool:
+	if event is InputEventMouseButton:
+		return event.is_action_pressed(action)
+	return Input.is_action_just_pressed_by_event(action, event)

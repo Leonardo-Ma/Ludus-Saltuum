@@ -35,5 +35,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			attack_pressed.emit()
 		get_viewport().set_input_as_handled()
-	elif Input.is_action_just_pressed_by_event(InputActions.INTERACT, event):
+	elif InputActions.is_just_pressed_by_event(InputActions.INTERACT, event):
 		interact_pressed.emit()

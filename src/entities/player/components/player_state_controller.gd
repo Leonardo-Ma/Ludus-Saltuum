@@ -60,6 +60,7 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	_player.hitbox.set_deferred("monitorable", can_control)
 	_camera.set_active(is_active)
 	_camera.set_process_input(can_control)
+	_camera.set_process_unhandled_input(can_control)
 	_camera.set_process(can_control)
 	_player.set_physics_process(simulate_physics)
 	_player.visible = is_active

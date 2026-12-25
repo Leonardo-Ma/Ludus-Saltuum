@@ -204,6 +204,18 @@ func set_audio_volume(bus: AudioManager.SoundBus, volume: float) -> void:
 #endregion
 
 
+#region Camera
+## Clamped to [CameraSettings] limits, shared by settings slider and in-game zoom
+func set_camera_distance(distance: float) -> void:
+	var new_distance: float = clampf(distance, CameraSettings.MIN_CAMERA_DISTANCE, CameraSettings.MAX_CAMERA_DISTANCE)
+	if is_equal_approx(settings.camera.camera_distance, new_distance):
+		return
+	settings.camera.camera_distance = new_distance
+	mark_changed()
+	apply_camera()
+#endregion
+
+
 #region Video
 func set_windowed_size(size: Vector2i) -> void:
 	settings.video.windowed_size = size

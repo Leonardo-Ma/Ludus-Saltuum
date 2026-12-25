@@ -115,6 +115,7 @@ func _test_rejects_invalid_values() -> void:
 	camera.read_from(config, "camera")
 	assert(is_equal_approx(camera.camera_fov, default_camera.camera_fov), "Infinite FOV accepted in " + name)
 	assert(is_equal_approx(camera.gamepad_sensitivity, default_camera.gamepad_sensitivity), "Dead gamepad sensitivity accepted in " + name)
+	_test_camera_distance_limits()
 
 	var bindings: KeyBindingsSettings = KeyBindingsSettings.new()
 	bindings.read_from(config, "key_bindings")
@@ -122,6 +123,25 @@ func _test_rejects_invalid_values() -> void:
 	var gamepad_bindings: KeyBindingsSettings = KeyBindingsSettings.new(InputBindingCodec.Scheme.GAMEPAD)
 	gamepad_bindings.read_from(config, "gamepad_bindings")
 	assert(gamepad_bindings.overrides.is_empty(), "Keyboard or mouse input accepted as gamepad binding in " + name)
+
+
+func _test_camera_distance_limits() -> void:
+	var default_distance: float = CameraSettings.new().camera_distance
+	var expected_distances: Dictionary[float, float] = {
+		CameraSettings.MIN_CAMERA_DISTANCE: CameraSettings.MIN_CAMERA_DISTANCE,
+		CameraSettings.MAX_CAMERA_DISTANCE: CameraSettings.MAX_CAMERA_DISTANCE,
+		CameraSettings.MIN_CAMERA_DISTANCE - 0.1: default_distance,
+		CameraSettings.MAX_CAMERA_DISTANCE + 0.1: default_distance,
+	}
+	for saved_distance: float in expected_distances:
+		var config: ConfigFile = ConfigFile.new()
+		config.set_value("camera", "camera_distance", saved_distance)
+		var camera: CameraSettings = CameraSettings.new()
+		camera.read_from(config, "camera")
+		assert(
+			is_equal_approx(camera.camera_distance, expected_distances[saved_distance]),
+			"Wrong distance read for %s in %s" % [saved_distance, name],
+		)
 
 
 func _test_key_bindings_text_format() -> void:

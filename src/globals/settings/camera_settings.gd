@@ -1,11 +1,14 @@
 class_name CameraSettings
 extends SettingsGroup
 
+const MIN_CAMERA_DISTANCE: float = 1.5
+const MAX_CAMERA_DISTANCE: float = 6.0
+
 ## Camera FOV, in degrees
 @export_range(50.0, 110.0) var camera_fov: float = 75.0
 
 ## SpringArm3D spring_length, in meters
-@export_range(1.5, 6.0) var camera_distance: float = 3.0
+@export_range(MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE) var camera_distance: float = 3.0
 
 ## Degrees per unit of unscaled mouse motion
 @export_range(0.03, 0.6) var mouse_sensitivity_horizontal: float = 0.12
