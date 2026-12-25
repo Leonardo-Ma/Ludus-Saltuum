@@ -1,6 +1,6 @@
 extends ProjectTest
 
-## Verifies rising lava waits for departure, catches up to target depth, never sinks on later areas and resets on respawn
+## Verifies rising lava waits for departure, catches up to target depth, never sinks on later areas and resets once its activators respawn
 
 const RISING_LAVA: PackedScene = preload("uid://bod2g08kkmb2t") # rising_lava.tscn
 const CLEAR_POSITION: Vector3 = Vector3(0.0, 500.0, 0.0)
@@ -33,16 +33,27 @@ func run_tests() -> void:
 	# Bodies stay outside tree so only emitted signals reach lava
 	var controlled: CharacterBody3D = CharacterBody3D.new()
 	controlled.add_to_group(Groups.CONTROLLED)
+	var controlled_player: PlayerEntity = PlayerEntity.new()
+	var respawn_controller: FakeRespawnController = FakeRespawnController.attach_to(controlled, controlled_player)
+	var other: CharacterBody3D = CharacterBody3D.new()
+	other.add_to_group(Groups.CONTROLLED)
+	var other_player: PlayerEntity = PlayerEntity.new()
+	FakeRespawnController.attach_to(other, other_player)
 	var bystander: CharacterBody3D = CharacterBody3D.new()
 
 	await _test_idle_until_departure(lava, high_area, controlled, bystander)
 	await _test_catch_up_and_rise(lava, high_area, low_area, controlled)
-	await _test_reset_on_respawn(lava, high_area, controlled)
+	await _test_reset_on_respawn(lava, high_area, controlled, respawn_controller)
 	await _test_rise_limit(lava, high_area, controlled)
-	await _test_reset_on_respawn(lava, high_area, controlled)
+	await _test_reset_on_respawn(lava, high_area, controlled, respawn_controller)
+	await _test_activator_scope(lava, high_area, controlled, other)
+	await _test_activator_leaves_tree(lava, high_area, controlled, other)
 
 	holder.free()
 	controlled.free()
+	controlled_player.free()
+	other.free()
+	other_player.free()
 	bystander.free()
 	get_tree().paused = was_paused
 	print("Rising lava test completed.")
@@ -97,18 +108,65 @@ func _test_catch_up_and_rise(lava: RisingLava, high_area: Area3D, low_area: Area
 	assert(is_equal_approx(lava.position.y, caught_up_height + normal_step), "Lava did not return to normal speed in " + name)
 
 
-func _test_reset_on_respawn(lava: RisingLava, area: Area3D, controlled: CharacterBody3D) -> void:
+func _test_reset_on_respawn(lava: RisingLava, area: Area3D, controlled: CharacterBody3D, respawn_controller: FakeRespawnController) -> void:
 	area.body_entered.emit(controlled)
-	PossessionManager.player_respawning.emit(0.0)
+	respawn_controller.respawning = true
+	PlayerEvents.respawn_started.emit(controlled, respawn_controller.player, 0.0)
 	assert(lava.position.is_equal_approx(AUTHORED_POSITION), "Respawn did not return lava to authored height in " + name)
 	assert(not lava.is_physics_processing(), "Lava kept rising after respawn in " + name)
 	area.body_exited.emit(controlled)
 	await _wait_physics_frames(3)
 	assert(lava.position.is_equal_approx(AUTHORED_POSITION), "Leaving activation area during respawn started lava in " + name)
-	PossessionManager.player_finished_respawning.emit()
+	respawn_controller.respawning = false
+	PlayerEvents.respawn_finished.emit(controlled)
 
 	await _wait_physics_frames(3)
 	assert(lava.position.is_equal_approx(AUTHORED_POSITION), "Lava rose again before reactivation in " + name)
+
+
+func _test_activator_scope(lava: RisingLava, area: Area3D, controlled: CharacterBody3D, other: CharacterBody3D) -> void:
+	var controlled_player: PlayerEntity = _get_player(controlled)
+	var other_player: PlayerEntity = _get_player(other)
+	area.body_entered.emit(controlled)
+	area.body_exited.emit(controlled)
+	await _wait_physics_frames(3)
+	PlayerEvents.respawn_started.emit(other, other_player, 0.0)
+	assert(lava.position.y > AUTHORED_POSITION.y and lava.is_physics_processing(), "Non-activator respawn reset lava in " + name)
+
+	area.body_entered.emit(other)
+	area.body_exited.emit(other)
+	PlayerEvents.respawn_started.emit(controlled, controlled_player, 0.0)
+	assert(lava.position.y > AUTHORED_POSITION.y, "Lava reset while another activator remained in " + name)
+	PlayerEvents.respawn_started.emit(other, other_player, 0.0)
+	assert(lava.position.is_equal_approx(AUTHORED_POSITION), "Last activator respawn did not reset lava in " + name)
+	assert(not lava.is_physics_processing(), "Lava kept rising after last activator respawned in " + name)
+	# Unfinished respawns would keep GameLoadManager save block for later suites
+	PlayerEvents.respawn_finished.emit(controlled)
+	PlayerEvents.respawn_finished.emit(other)
+
+
+## Disconnected or freed player never respawns, so leaving tree must release lava
+func _test_activator_leaves_tree(lava: RisingLava, area: Area3D, controlled: CharacterBody3D, other: CharacterBody3D) -> void:
+	var controlled_player: PlayerEntity = _get_player(controlled)
+	var other_player: PlayerEntity = _get_player(other)
+	for attempt: int in 2:
+		for body: CharacterBody3D in [controlled, other]:
+			area.body_entered.emit(body)
+			area.body_exited.emit(body)
+		await _wait_physics_frames(3)
+		controlled_player.tree_exited.emit()
+		assert(lava.position.y > AUTHORED_POSITION.y and lava.is_physics_processing(), "Lava reset while another activator stayed in tree in " + name)
+		other_player.tree_exited.emit()
+		assert(
+			lava.position.is_equal_approx(AUTHORED_POSITION),
+			"Last activator leaving tree did not reset lava on attempt %d in %s" % [attempt, name],
+		)
+		assert(not lava.is_physics_processing(), "Lava kept rising after last activator left tree in " + name)
+
+
+func _get_player(body: CharacterBody3D) -> PlayerEntity:
+	var respawn_controller: FakeRespawnController = body.get_node(^"%RespawnController")
+	return respawn_controller.player
 
 
 func _test_rise_limit(lava: RisingLava, area: Area3D, controlled: CharacterBody3D) -> void:

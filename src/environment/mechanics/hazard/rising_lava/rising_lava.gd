@@ -2,7 +2,7 @@ class_name RisingLava
 extends Hazard
 
 ## Awaits if someone in activation area. Rises if not [br]
-## Returns to authored height on player respawn, so each attempt restarts from its own area [br]
+## Returns to authored height once every player that set it rising respawned or left, so each attempt restarts from its own area [br]
 ## Origin marks lava surface. Heights are parent space, chunks are unscaled
 
 const CATCH_UP_SPEED_MULTIPLIER: float = 15.0
@@ -17,7 +17,8 @@ const CATCH_UP_SPEED_MULTIPLIER: float = 15.0
 
 var _authored_position: Vector3
 var _catch_up_height: float
-var _is_respawning: bool = false
+## Players whose departure set lava rising
+var _activators: Dictionary[PlayerEntity, bool] = { }
 
 
 func _child_ready() -> void:
@@ -29,8 +30,7 @@ func _child_ready() -> void:
 	for area: Area3D in activation_areas:
 		area.body_entered.connect(_on_activation_area_entered)
 		area.body_exited.connect(_on_activation_area_exited.bind(area))
-	PossessionManager.player_respawning.connect(_on_player_respawning)
-	PossessionManager.player_finished_respawning.connect(_on_player_finished_respawning)
+	PlayerEvents.respawn_started.connect(_on_respawn_started)
 
 
 #region Lava movement
@@ -61,23 +61,45 @@ func _on_activation_area_entered(body: Node3D) -> void:
 
 
 func _on_activation_area_exited(body: Node3D, area: Area3D) -> void:
-	if _is_respawning or not body.is_in_group(Groups.CONTROLLED) or body.is_queued_for_deletion():
+	if not body.is_in_group(Groups.CONTROLLED) or body.is_queued_for_deletion():
+		return
+	var respawn_controller: RespawnController = body.get_node(^"%RespawnController")
+	# Respawn teleport leaves area without departing
+	if respawn_controller.is_respawning():
 		return
 	for other_area: Area3D in activation_areas:
 		if other_area != area and other_area.overlaps_body(body):
 			return
+	_add_activator(respawn_controller.get_player())
 	var height_difference: float = area.global_position.y - global_position.y - start_depth
 	_catch_up_height = maxf(_catch_up_height, position.y + height_difference)
 	set_physics_process(position.y < _get_rise_limit())
 
 
-func _on_player_respawning(_duration: float) -> void:
-	_is_respawning = true
+func _add_activator(player: PlayerEntity) -> void:
+	if _activators.has(player):
+		return
+	_activators[player] = true
+	# Exited, area exits fire during ancestor tree_exiting and would miss a connection made there
+	player.tree_exited.connect(_release_activator.bind(player), CONNECT_ONE_SHOT)
+
+
+func _release_activator(player: PlayerEntity) -> void:
+	var exited: Callable = _release_activator.bind(player)
+	if player.tree_exited.is_connected(exited):
+		player.tree_exited.disconnect(exited)
+	_activators.erase(player)
+	if _activators.is_empty():
+		_reset()
+
+
+func _on_respawn_started(_body: Node3D, player: PlayerEntity, _duration: float) -> void:
+	if _activators.has(player):
+		_release_activator(player)
+
+
+func _reset() -> void:
 	set_physics_process(false)
 	position = _authored_position
 	_catch_up_height = _authored_position.y
-
-
-func _on_player_finished_respawning() -> void:
-	_is_respawning = false
 #endregion
