@@ -5,10 +5,12 @@ extends Node
 ## Integrates save system with world: capture eligibility, respawn save block, snapshot apply order [br]
 ## Preflights snapshots and applies sections in dependency order
 
+var _respawning_bodies: Dictionary[Node3D, bool] = { }
+
 
 func _ready() -> void:
-	PossessionManager.player_respawning.connect(_on_player_respawning)
-	PossessionManager.player_finished_respawning.connect(_on_player_finished_respawning)
+	PlayerEvents.respawn_started.connect(_on_respawn_started)
+	PlayerEvents.respawn_finished.connect(_on_respawn_finished)
 
 
 ## Reports whether world can receive snapshot data
@@ -68,10 +70,13 @@ func _get_ready_player() -> PlayerEntity:
 
 
 #region Respawn save block
-func _on_player_respawning(_duration: float) -> void:
+## Blocks while any body respawns, overlapping respawns release on last finish
+func _on_respawn_started(body: Node3D, _player: PlayerEntity, _duration: float) -> void:
+	_respawning_bodies[body] = true
 	SaveManager.request_save_block(SaveManager.BlockSource.RESPAWNING)
 
 
-func _on_player_finished_respawning() -> void:
-	SaveManager.release_save_block(SaveManager.BlockSource.RESPAWNING)
+func _on_respawn_finished(body: Node3D) -> void:
+	if _respawning_bodies.erase(body) and _respawning_bodies.is_empty():
+		SaveManager.release_save_block(SaveManager.BlockSource.RESPAWNING)
 #endregion
