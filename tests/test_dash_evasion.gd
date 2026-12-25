@@ -7,6 +7,7 @@ const PLAYER: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
 const ENEMY: PackedScene = preload("uid://cq301lp0jblvc") # enemy_template.tscn
 const MONSTER: PackedScene = preload("uid://pw00l1dbonu4") # monster_template.tscn
 const FLYING_MONSTER: PackedScene = preload("uid://gl5wur2v0sx") # flying_monster_template.tscn
+const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const DASH: SkillDefinition = preload("uid://dq338q84ai7to") # dash.tres
 const DASH_EVASION: StatusEffect = preload("uid://xxjtxnm1dcr8") # dash_evasion.tres
 const START_POSITION: Vector3 = Vector3(0.0, 0.2, 0.0)
@@ -53,6 +54,7 @@ func run_tests() -> void:
 	await _test_other_source_survives()
 	await _test_replacement_and_reset()
 	await _test_control_loss()
+	await _test_menu_input_stays_out_of_gameplay()
 	await _test_respawn()
 	await _test_death()
 
@@ -158,6 +160,15 @@ func _restore_health() -> void:
 	_player.health.reset()
 
 
+func _press_gamepad(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var event: InputEventJoypadButton = InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = pressed
+		await _send_input(event)
+
+
+## Dodge button also cancels menus, which needs UI most cases run without
 func _send_dash_key(pressed: bool) -> void:
 	var event: InputEventKey = InputEventKey.new()
 	event.physical_keycode = KEY_CTRL
@@ -365,6 +376,40 @@ func _test_control_loss() -> void:
 	_player.set_state(PlayerEntity.PlayerState.INACTIVE)
 	_assert_dash_ended(dash, "Menu")
 	_player.set_state(PlayerEntity.PlayerState.ACTIVE)
+
+
+## Default dodge button also cancels menus and D-pad navigates them, neither press may reach gameplay
+func _test_menu_input_stays_out_of_gameplay() -> void:
+	var ui: UIView = UI_SCENE.instantiate()
+	add_child(ui)
+	var dash: PlayerDashSkill = _skills.get_skill(DASH)
+	dash.cancel()
+	dash.get_cooldown().reset()
+
+	ApplicationStateManager.request_pause()
+	await _press_gamepad(JOY_BUTTON_B)
+	assert(ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING), "Cancel did not close pause menu in " + name)
+	assert(not dash.is_dashing() and dash.get_cooldown().is_ready(), "Closing pause menu started dash in " + name)
+
+	var focused: Button = Button.new()
+	add_child(focused)
+	focused.grab_focus()
+	await _press_gamepad(JOY_BUTTON_DPAD_RIGHT)
+	assert(not ui.has_open_popup(), "D-pad navigation opened skip level popup in " + name)
+	focused.free()
+
+	await _press_gamepad(JOY_BUTTON_DPAD_RIGHT)
+	assert(ui.has_open_popup(), "Skip level popup did not open in " + name)
+	await _press_gamepad(JOY_BUTTON_B)
+	assert(not ui.has_open_popup(), "Cancel did not close popup in " + name)
+	assert(not dash.is_dashing() and dash.get_cooldown().is_ready(), "Closing popup started dash in " + name)
+
+	get_viewport().gui_release_focus()
+	await _press_gamepad(JOY_BUTTON_B)
+	assert(dash.is_dashing(), "Dodge button ignored in gameplay in " + name)
+	dash.cancel()
+	ui.queue_free()
+	await get_tree().process_frame
 
 
 func _test_respawn() -> void:

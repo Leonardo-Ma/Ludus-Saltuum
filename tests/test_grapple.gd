@@ -166,6 +166,10 @@ func _test_landings(bar: GrappleBar) -> void:
 	await _movement.landed
 	await _wait_ticks(2)
 	assert(_prompt.visible, "Takeoff bar did not become available after landing elsewhere in " + name)
+	# Interact can be rebound to analog input
+	var binding: InputEventJoypadMotion = _create_trigger(1.0)
+	binding.device = -1
+	InputMap.action_add_event(InputActions.INTERACT, binding)
 	await get_tree().process_frame
 	_send_trigger(0.8)
 	await _wait_for_landing(bar, 2)
@@ -175,6 +179,7 @@ func _test_landings(bar: GrappleBar) -> void:
 	assert(not _rope.visible, "An already held trigger repeated the grapple in " + name)
 	await get_tree().process_frame
 	_send_trigger(0.0)
+	InputMap.action_erase_event(InputActions.INTERACT, binding)
 
 
 func _test_occupied_bar(bar: GrappleBar) -> void:
@@ -467,10 +472,15 @@ func _send_key(key: Key, pressed: bool) -> void:
 
 
 func _send_trigger(strength: float) -> void:
+	_send_input(_create_trigger(strength))
+
+
+## Left trigger guards by default and would consume press
+func _create_trigger(strength: float) -> InputEventJoypadMotion:
 	var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
-	event.axis = JOY_AXIS_TRIGGER_LEFT
+	event.axis = JOY_AXIS_TRIGGER_RIGHT
 	event.axis_value = strength
-	_send_input(event)
+	return event
 
 
 func _send_input(event: InputEvent) -> void:

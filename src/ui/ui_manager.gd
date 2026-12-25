@@ -58,6 +58,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed(InputActions.SKIP_LEVEL) and current_state == ApplicationStateManager.GameState.PLAYING:
+		# Input bound to skip may also navigate focused UI, D-pad does by default
+		if _ui.get_viewport().gui_get_focus_owner() != null:
+			return
 		_ui.get_viewport().set_input_as_handled()
 		_confirm_skip_level()
 		return

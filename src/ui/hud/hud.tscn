@@ -198,32 +198,40 @@ layout_mode = 2
 [node name="Inputs" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows" unique_id=38035328]
 layout_mode = 2
 
-[node name="MoveForward" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs" unique_id=627257696 instance=ExtResource("11_i2hmd")]
+[node name="MoveForward" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs" unique_id=627257696 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("16_whmeo")
 action = &"move_forward"
+device_filter = 1
+linked_container = NodePath("../..")
 
 [node name="Inputs2" type="HBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows" unique_id=1550268420]
 layout_mode = 2
 
-[node name="MoveLeft" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1418796403 instance=ExtResource("11_i2hmd")]
+[node name="MoveLeft" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1418796403 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("17_t210l")
 action = &"move_left"
+device_filter = 1
+linked_container = NodePath("../..")
 
-[node name="MoveBackward" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=457738913 instance=ExtResource("11_i2hmd")]
+[node name="MoveBackward" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=457738913 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("18_air4j")
 action = &"move_backward"
+device_filter = 1
+linked_container = NodePath("../..")
 
-[node name="MoveRight" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1398114785 instance=ExtResource("11_i2hmd")]
+[node name="MoveRight" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer/MoveInputArrows/Inputs2" unique_id=1398114785 node_paths=PackedStringArray("linked_container") instance=ExtResource("11_i2hmd")]
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 texture = ExtResource("19_lb1pd")
 action = &"move_right"
+device_filter = 1
+linked_container = NodePath("../..")
 
 [node name="MoveInputStick" type="VBoxContainer" parent="SafeArea/Columns/LeftSideContainer/ControlHints/VBoxContainer/Move/PromptsPanel/HBoxContainer" unique_id=1017354544]
 layout_mode = 2

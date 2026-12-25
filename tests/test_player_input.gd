@@ -1,8 +1,9 @@
 extends ProjectTest
 
-## Verifies that one press gives one action through authored player scene
+## Verifies that one press gives one action through authored player scene, and that press used by menus never reaches gameplay
 
 const PLAYER: PackedScene = preload("uid://dwxbechemu2kl") # player.tscn
+const UI_SCENE: PackedScene = preload("uid://cwgqh61gpa36j") # ui.tscn
 const CAR: PackedScene = preload("uid://c3c0sejgavc7h") # car.tscn
 const DASH: SkillDefinition = preload("uid://dq338q84ai7to") # dash.tres
 const DOUBLE_JUMP: SkillDefinition = preload("uid://dw6jynnbqeedp") # double_jump.tres
@@ -47,6 +48,8 @@ func run_tests() -> void:
 	await _test_dropped_jump()
 	await _test_replaced_air_jump()
 	await _test_separate_players()
+	await _test_crouch()
+	await _test_menu_input_stays_out_of_gameplay()
 	await _test_vehicle()
 
 	ApplicationStateManager.request_main_menu()
@@ -129,6 +132,19 @@ func _create_key(key: Key, pressed: bool) -> InputEventKey:
 	return event
 
 
+func _press_gamepad(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var event: InputEventJoypadButton = _create_button(button)
+		event.pressed = pressed
+		await _send_input(event)
+
+
+func _create_button(button: JoyButton) -> InputEventJoypadButton:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = button
+	return event
+
+
 ## Sent on process frame, just pressed checks fail for events flushed inside physics tick
 func _send_input(event: InputEvent) -> void:
 	await get_tree().process_frame
@@ -147,7 +163,7 @@ func _wait_ticks(count: int) -> void:
 #endregion
 
 
-#region Jump
+#region Jump and crouch
 func _test_ground_jump() -> void:
 	await _reset_player()
 	await _send_key(KEY_SPACE, true)
@@ -236,6 +252,67 @@ func _test_separate_players() -> void:
 	await _send_key(KEY_SPACE, false)
 	first.queue_free()
 	second.queue_free()
+
+
+func _test_crouch() -> void:
+	await _reset_player()
+	await _press_gamepad(JOY_BUTTON_LEFT_STICK)
+	assert(_movement.is_crouching, "Crouch ignored press in " + name)
+	await _press_gamepad(JOY_BUTTON_LEFT_STICK)
+	assert(not _movement.is_crouching, "Second press did not stand up in " + name)
+
+	await _start_fall()
+	await _press_gamepad(JOY_BUTTON_LEFT_STICK)
+	assert(not _movement.is_crouching, "Player crouched in air in " + name)
+#endregion
+
+
+#region Menus
+## Every press action is rebound to button that also cancels menus, closing press may not reach gameplay
+func _test_menu_input_stays_out_of_gameplay() -> void:
+	var ui: UIView = UI_SCENE.instantiate()
+	add_child(ui)
+	var dodge_binding: InputEvent = null
+	for event: InputEvent in InputMap.action_get_events(InputActions.DASH):
+		if event is InputEventJoypadButton:
+			dodge_binding = event
+	assert(dodge_binding != null, "Default dodge button missing in " + name)
+	InputMap.action_erase_event(InputActions.DASH, dodge_binding)
+
+	var leaks: Array[String] = []
+	for action: StringName in [InputActions.JUMP, InputActions.CROUCH, InputActions.DASH, InputActions.FEATHER_FALL, InputActions.FIREBALL]:
+		var binding: InputEventJoypadButton = _create_button(JOY_BUTTON_B)
+		binding.device = -1
+		InputMap.action_add_event(action, binding)
+
+		await _reset_player()
+		ApplicationStateManager.request_pause()
+		await _press_gamepad(JOY_BUTTON_B)
+		assert(ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.PLAYING), "Cancel did not close pause menu in " + name)
+		if _has_activated():
+			leaks.append("%s after pause menu" % action)
+
+		await _reset_player()
+		await _press_gamepad(JOY_BUTTON_DPAD_RIGHT)
+		assert(ui.has_open_popup(), "Skip level popup did not open in " + name)
+		await _press_gamepad(JOY_BUTTON_B)
+		assert(not ui.has_open_popup(), "Cancel did not close popup in " + name)
+		if _has_activated():
+			leaks.append("%s after popup" % action)
+
+		await _reset_player()
+		await _press_gamepad(JOY_BUTTON_B)
+		assert(_has_activated(), "Rebound %s ignored in gameplay in %s" % [action, name])
+		InputMap.action_erase_event(action, binding)
+
+	InputMap.action_add_event(InputActions.DASH, dodge_binding)
+	assert(leaks.is_empty(), "Press that closed menu reached gameplay in %s: %s" % [name, ", ".join(leaks)])
+	ui.queue_free()
+	await get_tree().process_frame
+
+
+func _has_activated() -> bool:
+	return not _activated.is_empty() or _air_jumps > 0 or _cast.is_winding_up()
 #endregion
 
 

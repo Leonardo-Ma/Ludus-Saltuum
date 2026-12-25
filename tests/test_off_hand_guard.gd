@@ -55,6 +55,7 @@ func run_tests() -> void:
 	await movement.landed
 	assert(_player.is_on_floor(), "Player did not land in " + name)
 	await _test_block_timing()
+	await _test_held_trigger()
 	_test_guard_arc()
 	await _test_block_attack()
 	await _test_projectile_and_hazard()
@@ -173,6 +174,38 @@ func _test_block_timing() -> void:
 	_send_guard(false)
 	while _animation.is_action_running(AnimKeys.HIT):
 		await get_tree().physics_frame
+
+
+## Analog input sends pressed event on every change while held, and released event on every change below deadzone
+func _test_held_trigger() -> void:
+	var input: InputController = _player.get_node(^"%InputController")
+	var presses: Array[bool] = []
+	var record_press: Callable = func() -> void:
+		presses.append(true)
+	input.guard_pressed.connect(record_press)
+	get_viewport().gui_release_focus()
+
+	await _send_guard_trigger(0.3)
+	assert(_animation.is_action_running(AnimKeys.GUARD), "Light trigger pull did not start guard in " + name)
+	await _send_guard_trigger(0.8)
+	assert(presses.size() == 1, "Held trigger pressed guard %d times in %s" % [presses.size(), name])
+	_guard.cancel()
+	await _send_guard_trigger(1.0)
+	assert(not _animation.is_action_running(AnimKeys.GUARD), "Held trigger restarted cancelled guard in " + name)
+	await _send_guard_trigger(0.0)
+
+	await _send_guard_trigger(1.0)
+	assert(_animation.is_action_running(AnimKeys.GUARD), "Second trigger pull did not start guard in " + name)
+	await _send_guard_trigger(0.0)
+	assert(not _animation.is_action_running(AnimKeys.GUARD), "Released trigger kept guard in " + name)
+
+	_send_guard(true)
+	await _send_guard_trigger(0.1)
+	assert(_animation.is_action_running(AnimKeys.GUARD), "Resting trigger dropped guard held by mouse in " + name)
+	_send_guard(false)
+	assert(not _animation.is_action_running(AnimKeys.GUARD), "Mouse release kept guard after trigger noise in " + name)
+	await _send_guard_trigger(0.0)
+	input.guard_pressed.disconnect(record_press)
 
 
 func _test_guard_arc() -> void:
@@ -369,6 +402,16 @@ func _send_guard(pressed: bool) -> void:
 	var event: InputEventMouseButton = InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_RIGHT
 	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+## Sent on process frame, just pressed checks fail for events flushed inside physics tick
+func _send_guard_trigger(strength: float) -> void:
+	await get_tree().process_frame
+	var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	event.axis = JOY_AXIS_TRIGGER_LEFT
+	event.axis_value = strength
 	Input.parse_input_event(event)
 	Input.flush_buffered_events()
 #endregion

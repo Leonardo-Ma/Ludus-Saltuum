@@ -150,9 +150,10 @@ func _scroll(button: MouseButton, notches: int = 1) -> void:
 			_send(event)
 
 
+## Left trigger guards by default and would consume press
 func _create_trigger(strength: float) -> InputEventJoypadMotion:
 	var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
-	event.axis = JOY_AXIS_TRIGGER_LEFT
+	event.axis = JOY_AXIS_TRIGGER_RIGHT
 	event.axis_value = strength
 	return event
 

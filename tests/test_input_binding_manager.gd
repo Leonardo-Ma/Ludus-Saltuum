@@ -7,6 +7,27 @@ const _OTHER_ACTION: StringName = InputActions.ATTACK
 ## Deliberately absent from InputMap
 const _UNKNOWN_ACTION: StringName = &"not_an_action"
 const _SKILL_CATALOGUE: SkillCatalogue = preload("uid://6ygr0ieawafb") # skill_catalogue.tres
+## Names used by [InputBindingCodec], rebindable actions absent here have no gamepad default
+const _DEFAULT_GAMEPAD_LAYOUT: Dictionary[StringName, Array] = {
+	InputActions.MOVE_LEFT: ["Left Stick Left"],
+	InputActions.MOVE_RIGHT: ["Left Stick Right"],
+	InputActions.MOVE_FORWARD: ["Left Stick Up"],
+	InputActions.MOVE_BACKWARD: ["Left Stick Down"],
+	InputActions.LOOK_LEFT: ["Right Stick Left"],
+	InputActions.LOOK_RIGHT: ["Right Stick Right"],
+	InputActions.LOOK_UP: ["Right Stick Up"],
+	InputActions.LOOK_DOWN: ["Right Stick Down"],
+	InputActions.JUMP: ["A"],
+	InputActions.DASH: ["B"],
+	InputActions.ATTACK: ["X"],
+	InputActions.INTERACT: ["Y"],
+	InputActions.FEATHER_FALL: ["Left Shoulder"],
+	InputActions.GUARD: ["Left Trigger"],
+	InputActions.FIREBALL: ["Right Trigger"],
+	InputActions.CROUCH: ["Left Stick Press"],
+	InputActions.RETURN_TO_CHECKPOINT: ["D-pad Down"],
+	InputActions.SKIP_LEVEL: ["D-pad Right"],
+}
 
 var _original_events: Array[InputEvent] = []
 var _original_other_events: Array[InputEvent] = []
@@ -58,6 +79,7 @@ func run_tests() -> void:
 	_test_key_bindings_reset_clears_overrides()
 	_test_non_rebindable_override_pruned()
 	_test_defaults_have_no_conflicts()
+	_test_default_gamepad_layout()
 	_test_gamepad_rebind_keeps_keyboard()
 	_test_gamepad_rebind_matches_every_device()
 	_test_gamepad_axis_rebind_keeps_direction()
@@ -321,6 +343,16 @@ func _test_defaults_have_no_conflicts() -> void:
 			assert(not _has_conflict(action, scheme), "InputBindingManager: default '%s' conflicts in scheme %d" % [action, scheme])
 
 
+func _test_default_gamepad_layout() -> void:
+	InputBindingManager.reset_all()
+	for action: StringName in InputBindingManager.REBINDABLE_ACTIONS:
+		var input_names: Array = InputBindingManager.get_events(action, InputBindingCodec.Scheme.GAMEPAD).map(InputBindingCodec.encode)
+		assert(
+			input_names == _DEFAULT_GAMEPAD_LAYOUT.get(action, []),
+			"InputBindingManager: unexpected gamepad default %s for '%s'" % [input_names, action],
+		)
+
+
 func _test_gamepad_rebind_keeps_keyboard() -> void:
 	InputBindingManager.reset_all()
 	var default_key: InputEventKey = _get_keyboard_event(_TEST_ACTION)
@@ -358,7 +390,7 @@ func _test_gamepad_axis_rebind_keeps_direction() -> void:
 
 	InputBindingManager.rebind(_TEST_ACTION, _create_gamepad_axis(JOY_AXIS_TRIGGER_LEFT, 0.7), 0)
 	assert(_create_gamepad_axis(JOY_AXIS_TRIGGER_LEFT, 1.0).is_action_pressed(_TEST_ACTION), "InputBindingManager: rebound trigger ignored")
-	assert(_has_conflict(_TEST_ACTION, InputBindingCodec.Scheme.GAMEPAD), "InputBindingManager: trigger shared with interact not flagged")
+	assert(_has_conflict(_TEST_ACTION, InputBindingCodec.Scheme.GAMEPAD), "InputBindingManager: trigger shared with guard not flagged")
 
 
 func _test_mouse_rebind() -> void:

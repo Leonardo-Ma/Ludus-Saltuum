@@ -384,14 +384,6 @@ move_right={
 "axis": 0,
 "axis_value": 1.0,
 "script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 14,
-"pressure": 0.0,
-"pressed": true,
-"script": null
 ), Object(InputEventKey,
 "resource_local_to_scene": false,
 "resource_name": "",
@@ -437,14 +429,6 @@ move_forward={
 "axis": 1,
 "axis_value": -1.0,
 "script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 11,
-"pressure": 0.0,
-"pressed": true,
-"script": null
 ), Object(InputEventKey,
 "resource_local_to_scene": false,
 "resource_name": "",
@@ -489,14 +473,6 @@ move_backward={
 "device": -1,
 "axis": 1,
 "axis_value": 1.0,
-"script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 12,
-"pressure": 0.0,
-"pressed": true,
 "script": null
 ), Object(InputEventKey,
 "resource_local_to_scene": false,
@@ -602,14 +578,6 @@ move_left={
 "axis": 0,
 "axis_value": -1.0,
 "script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 13,
-"pressure": 0.0,
-"pressed": true,
-"script": null
 ), Object(InputEventKey,
 "resource_local_to_scene": false,
 "resource_name": "",
@@ -630,7 +598,7 @@ move_left={
 )]
 }
 guard={
-"deadzone": 0.5,
+"deadzone": 0.2,
 "events": [Object(InputEventMouseButton,
 "resource_local_to_scene": false,
 "resource_name": "",
@@ -649,13 +617,12 @@ guard={
 "pressed": false,
 "double_click": false,
 "script": null
-), Object(InputEventJoypadButton,
+), Object(InputEventJoypadMotion,
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
-"button_index": 7,
-"pressure": 0.0,
-"pressed": false,
+"axis": 4,
+"axis_value": 1.0,
 "script": null
 )]
 }
@@ -678,12 +645,13 @@ interact={
 "location": 0,
 "echo": false,
 "script": null
-), Object(InputEventJoypadMotion,
+), Object(InputEventJoypadButton,
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
-"axis": 4,
-"axis_value": 1.0,
+"button_index": 3,
+"pressure": 0.0,
+"pressed": true,
 "script": null
 )]
 }
@@ -789,7 +757,7 @@ dash={
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
-"button_index": 10,
+"button_index": 1,
 "pressure": 0.0,
 "pressed": false,
 "script": null
@@ -995,7 +963,7 @@ return_to_checkpoint={
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
-"button_index": 1,
+"button_index": 12,
 "pressure": 0.0,
 "pressed": true,
 "script": null
@@ -1024,7 +992,7 @@ skip_level={
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
-"button_index": 3,
+"button_index": 14,
 "pressure": 0.0,
 "pressed": true,
 "script": null
@@ -1110,7 +1078,7 @@ crouch={
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
-"button_index": 8,
+"button_index": 7,
 "pressure": 0.0,
 "pressed": false,
 "script": null
