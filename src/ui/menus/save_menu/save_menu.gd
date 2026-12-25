@@ -62,11 +62,9 @@ func _refresh_all() -> void:
 	for entry: SaveCatalog.SaveEntry in entries:
 		ordered_rows.append(current[entry.playthrough_id])
 	for i: int in ordered_rows.size():
-		var load_button: UIButton = ordered_rows[i].get_load_button()
-		var above: Control = ordered_rows[i - 1].get_load_button() if i > 0 else _new_playthrough
-		var below: Control = ordered_rows[i + 1].get_load_button() if i + 1 < ordered_rows.size() else _new_playthrough
-		load_button.focus_neighbor_top = load_button.get_path_to(above)
-		load_button.focus_neighbor_bottom = load_button.get_path_to(below)
+		var above: UIButton = ordered_rows[i - 1].get_load_button() if i > 0 else _new_playthrough
+		var below: UIButton = ordered_rows[i + 1].get_load_button() if i + 1 < ordered_rows.size() else _new_playthrough
+		ordered_rows[i].link_rows(above, below)
 	if not ordered_rows.is_empty():
 		var first_button: UIButton = ordered_rows[0].get_load_button()
 		var last_button: UIButton = ordered_rows[-1].get_load_button()

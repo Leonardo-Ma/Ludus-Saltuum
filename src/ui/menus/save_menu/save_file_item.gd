@@ -21,7 +21,7 @@ var _rename_with_keyboard: bool = false
 
 @onready var _play_button: UIButton = %PlayButton
 @onready var _delete_button: UIButton = %DeleteButton
-@onready var _rename_button: Button = %RenameButton
+@onready var _rename_button: UIButton = %RenameButton
 @onready var _selection_outline: Panel = %SelectionOutline
 @onready var _preview: TextureRect = %Preview
 @onready var _fallback_preview: Texture2D = _preview.texture
@@ -83,6 +83,12 @@ func get_load_button() -> UIButton:
 ## Exposes actions that reveal this row when focused
 func get_focus_controls() -> Array[Control]:
 	return [_play_button, _rename_button, _delete_button]
+
+
+## Links row edges to neighboring rows, Rename is topmost action and Play is lowest
+func link_rows(above: UIButton, below: UIButton) -> void:
+	_rename_button.focus_neighbor_top = _rename_button.get_path_to(above)
+	_play_button.focus_neighbor_bottom = _play_button.get_path_to(below)
 
 
 func link_history(button: UIButton) -> void:

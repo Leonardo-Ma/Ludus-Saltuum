@@ -226,7 +226,7 @@ func _test_save_row_actions() -> void:
 	_press_joypad(JOY_BUTTON_A)
 	slot.get_load_button().press()
 	assert(loaded == [entry.playthrough_id, entry.playthrough_id, entry.playthrough_id], "Save row missed its playthrough in " + name)
-	var rename_button: Button = slot.get_node(^"%RenameButton")
+	var rename_button: UIButton = slot.get_node(^"%RenameButton")
 	var name_label: Label = slot.get_node(^"%SaveNameValueLabel")
 	var delete_button: UIButton = slot.get_node("%DeleteButton")
 	assert(
@@ -249,6 +249,19 @@ func _test_save_row_actions() -> void:
 	assert(delete_button.has_focus(), "Right did not focus delete in " + name)
 	_press_joypad(JOY_BUTTON_DPAD_LEFT)
 	assert(slot.get_load_button().has_focus(), "Left did not focus play in " + name)
+	_press_joypad(JOY_BUTTON_DPAD_UP)
+	assert(rename_button.has_focus(), "Up from play did not focus rename in " + name)
+	_press_joypad(JOY_BUTTON_DPAD_RIGHT)
+	assert(delete_button.has_focus(), "Right from rename did not focus delete in " + name)
+	_press_joypad(JOY_BUTTON_DPAD_UP)
+	assert(rename_button.has_focus(), "Up from delete did not focus rename in " + name)
+	_press_joypad(JOY_BUTTON_DPAD_DOWN)
+	assert(slot.get_load_button().has_focus(), "Down from rename did not focus play in " + name)
+	slot.get_load_button().release_focus()
+	# Connected gamepad would make hover leave focus alone
+	InputDeviceManager._set_active_device(InputDeviceManager._KEYBOARD_MOUSE_ID)
+	rename_button.mouse_entered.emit()
+	assert(rename_button.has_focus(), "Hover did not focus rename in " + name)
 	slot.queue_free()
 
 

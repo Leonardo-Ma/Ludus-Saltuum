@@ -235,7 +235,7 @@ func _test_saves_deleted_outside_game(browser: SaveMenu, popups: PopupsManager, 
 func _test_rename_from_browser(row: SaveFileItem, popups: PopupsManager, playthrough_id: int) -> void:
 	var slot_index: int = SaveManager.get_latest_slot(playthrough_id)
 	var before: SaveData = SaveManager.get_slot_data(slot_index)
-	var rename_button: Button = row.get_node(^"%RenameButton")
+	var rename_button: UIButton = row.get_node(^"%RenameButton")
 	var popup: SaveNamePopup = popups.get_node(^"%SaveNamePopup")
 	var name_input: LineEdit = popup.get_node(^"%NameInput")
 	var confirm: Button = popup.get_node(^"%ConfirmButton")
@@ -659,7 +659,12 @@ func _test_save_browser_focus_navigation(viewport: SubViewport, browser: SaveMen
 	assert(second.get_global_rect().end.y > playthrough_scroll.get_global_rect().end.y, "Playthrough list did not overflow below in " + name)
 	await _navigate_and_assert_revealed(viewport, KEY_DOWN, playthrough_scroll, second, second.get_load_button())
 	assert(first.get_global_rect().position.y < playthrough_scroll.get_global_rect().position.y, "Playthrough list did not overflow above in " + name)
+	await _navigate_and_assert_revealed(viewport, KEY_UP, playthrough_scroll, second, second._rename_button)
+	await _navigate_and_assert_revealed(viewport, KEY_LEFT, playthrough_scroll, second, second.get_load_button())
+	await _navigate_and_assert_revealed(viewport, KEY_UP, playthrough_scroll, second, second._rename_button)
 	await _navigate_and_assert_revealed(viewport, KEY_UP, playthrough_scroll, first, first.get_load_button())
+	await _navigate_and_assert_revealed(viewport, KEY_UP, playthrough_scroll, first, first._rename_button)
+	await _navigate_and_assert_revealed(viewport, KEY_DOWN, playthrough_scroll, first, first.get_load_button())
 
 	history_source.focus_load()
 	await get_tree().process_frame
