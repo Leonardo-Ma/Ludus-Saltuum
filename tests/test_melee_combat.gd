@@ -828,6 +828,12 @@ func _test_lifecycle(player: PlayerEntity, animation: AnimationController) -> vo
 	_attack_component.reset_cooldown()
 	input.attack_pressed.emit()
 	assert(_attack_component.can_attack() and not animation.is_action_running(AnimKeys.Action.MELEE), "Dead input spent cooldown in " + name)
+
+	var weapon_visual: WeaponVisual = player.get_node(^"%WeaponVisual")
+	var trail: Trail3D = weapon_visual.swing_trail
+	assert(trail.process_mode == Node.PROCESS_MODE_INHERIT, "Swings before death never enabled trail in " + name)
+	player.revive()
+	assert(trail.process_mode == Node.PROCESS_MODE_DISABLED, "Trail kept processing during zero scale respawn pose in " + name)
 #endregion
 
 

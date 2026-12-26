@@ -14,6 +14,7 @@ var _instance: Node3D
 var _swing_trail_active: bool
 
 @onready var _animation: AnimationController = %AnimationController
+@onready var _health: HealthComponent = %HealthComponent
 
 
 func _ready() -> void:
@@ -49,16 +50,18 @@ func replace_weapon_visual(weapon: WeaponAsset) -> void:
 func set_swing_trail_enabled(enabled: bool) -> void:
 	if not Engine.is_editor_hint() and _animation.is_action_running(AnimKeys.Action.MELEE):
 		_swing_trail_active = enabled
+		if enabled:
+			# Keep generated trail bounds out of editor saves
+			swing_trail.process_mode = Node.PROCESS_MODE_INHERIT
 		swing_trail.emitting = enabled and _instance != null
 
 
 func _setup_swing_trail() -> void:
 	assert(swing_trail, "Swing trail missing in " + name)
 	assert(_animation, "AnimationController missing in " + name)
-	# Keep generated trail bounds out of editor saves
-	swing_trail.process_mode = Node.PROCESS_MODE_INHERIT
 	_animation.action_finished.connect(_on_action_ended)
 	_animation.action_interrupted.connect(_on_action_ended)
+	_health.revived.connect(_on_revived)
 
 
 func _clear_swing_trail() -> void:
@@ -89,4 +92,11 @@ func _on_action_ended(action: AnimKeys.Action) -> void:
 	if action == AnimKeys.Action.MELEE:
 		_swing_trail_active = false
 		swing_trail.emitting = false
+
+
+## Respawn clip starts with bones at zero scale, which processing trail cannot invert even when not emitting [br]
+## Next swing enables processing again
+func _on_revived() -> void:
+	_clear_swing_trail()
+	swing_trail.process_mode = Node.PROCESS_MODE_DISABLED
 #endregion
