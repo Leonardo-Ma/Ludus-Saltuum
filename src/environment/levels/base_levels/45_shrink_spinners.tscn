@@ -24,7 +24,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 11)
 
 [node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_exit")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 66)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 66.5)
 
 [node name="SpinnerLane" type="Node3D" parent="." unique_id=225687370]
 

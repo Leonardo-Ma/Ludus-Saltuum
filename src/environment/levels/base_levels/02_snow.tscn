@@ -17,7 +17,7 @@ features = Array[int]([1])
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("3_jxsmh")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0.5)
 
 [node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("4_8fhhw")]
 unique_name_in_owner = true

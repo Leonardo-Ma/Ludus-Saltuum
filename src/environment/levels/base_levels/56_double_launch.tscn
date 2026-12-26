@@ -29,7 +29,7 @@ required_skill = Array[ExtResource("2_skill_definition")]([ExtResource("3_double
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("4_entrance")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 10.5)
 
 [node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("5_exit")]
 unique_name_in_owner = true

@@ -31,11 +31,11 @@ features = Array[int]([15])
 
 [node name="EntranceTrigger" parent="." unique_id=360000002 instance=ExtResource("2_entrance")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0.75)
 
 [node name="ExitTrigger" parent="." unique_id=360000003 instance=ExtResource("3_exit")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 185.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 1.5, 187.55)
 
 [node name="SpaceZone" type="Node3D" parent="." unique_id=360000004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 91.25)

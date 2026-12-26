@@ -15,7 +15,7 @@ min_score = 30
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_yoy7s")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -0.5)
 
 [node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_k52tl")]
 unique_name_in_owner = true

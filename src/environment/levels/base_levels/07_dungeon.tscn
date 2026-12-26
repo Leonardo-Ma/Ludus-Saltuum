@@ -343,7 +343,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
 
 [node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_o8plj")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 55.5)
 
 [node name="Barbarian" parent="." unique_id=280064195 instance=ExtResource("5_v0l6h")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0838919, 0.12219049, 8.40078)

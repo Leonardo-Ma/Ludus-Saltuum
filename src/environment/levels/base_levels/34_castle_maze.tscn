@@ -128,11 +128,11 @@ features = Array[int]([4, 10])
 
 [node name="EntranceTrigger" parent="." unique_id=340000002 instance=ExtResource("2_entrance")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -1)
 
 [node name="ExitTrigger" parent="." unique_id=340000003 instance=ExtResource("3_exit")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 120)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 123)
 
 [node name="ApproachPlatform" parent="." unique_id=340000004 instance=ExtResource("5_stone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.726, 2.4683769)

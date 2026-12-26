@@ -36,7 +36,7 @@ unlocks_skill = ExtResource("25_dgbcr")
 
 [node name="EntranceTrigger" parent="." unique_id=398426260 instance=ExtResource("2_mxovo")]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -1)
 
 [node name="ExitTrigger" parent="." unique_id=133090523 instance=ExtResource("3_8f1hd")]
 unique_name_in_owner = true
