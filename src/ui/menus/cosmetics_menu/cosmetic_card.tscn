@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://cj4aarbpr2nbv" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/3_gear/shield-02.png" id="11_reduction"]
 [ext_resource type="Texture2D" uid="uid://b0mjdtfcu0v1r" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/3_gear/sword.png" id="12_damage"]
 [ext_resource type="Texture2D" uid="uid://boj68sx67cn8w" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/9_media/fast_forward.png" id="13_speed"]
+[ext_resource type="Texture2D" uid="uid://db2lwtuluauel" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/modified_icons/lock.png" id="14_blocked"]
 
 [sub_resource type="World3D" id="World3D_pf6m2"]
 environment = ExtResource("3_k5mty")
@@ -201,6 +202,7 @@ expand_icon = true
 script = ExtResource("7_3q51y")
 owned_texture = ExtResource("7_ampx7")
 equipped_texture = ExtResource("8_ampx7")
+blocked_texture = ExtResource("14_blocked")
 owned_icon_alignment = 1
 affordable_font_color = Color(1, 1, 1, 1)
 unaffordable_font_color = Color(0.9411765, 0.5019608, 0.5019608, 1)

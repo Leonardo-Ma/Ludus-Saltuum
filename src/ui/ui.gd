@@ -17,6 +17,7 @@ var _player: PlayerEntity
 @onready var _hud: HUDView = %HUD
 @onready var _overlays: OverlaysView = %Overlays
 @onready var _environment_fade: EnvironmentFadeOverlay = %EnvironmentFade
+@onready var _demo_end_transition: DemoEndTransitionPresenter = %DemoEndTransitionPresenter
 @onready var _popups: PopupsManager = %Popups
 @onready var _debug: DebugView = %DebugInterface
 @onready var _text_keyboard: TextKeyboard = %TextKeyboard
@@ -26,6 +27,7 @@ func _ready() -> void:
 	UIManager.register_ui(self)
 
 	present(ApplicationStateManager.get_current_state())
+	_demo_end_transition.covered.connect(_show_state.bind(ApplicationStateManager.GameState.DEMO_END))
 	SettingsManager.hud_settings_changed.connect(_refresh_hud_visibility)
 	PossessionManager.controlled_entity_changed.connect(_on_controlled_entity_changed)
 	_on_controlled_entity_changed(PossessionManager.controlled_entity)
@@ -46,7 +48,13 @@ func _process(delta: float) -> void:
 #region Presentation
 ## Menus show screen registered for state, HUD / overlays / popups only while playing
 ## Open popups are closed by PopupsManager on state change
+## Demo ending keeps last gameplay view until its transition covers it
 func present(state: ApplicationStateManager.GameState) -> void:
+	if state != ApplicationStateManager.GameState.DEMO_END:
+		_show_state(state)
+
+
+func _show_state(state: ApplicationStateManager.GameState) -> void:
 	var is_playing: bool = state == ApplicationStateManager.GameState.PLAYING
 	_menus.show_screen(state)
 	set_process(_menus.visible)

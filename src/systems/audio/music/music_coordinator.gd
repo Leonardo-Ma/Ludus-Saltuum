@@ -48,7 +48,8 @@ func _refresh() -> void:
 
 
 func _resolve_state() -> MusicController.MusicState:
-	if not ApplicationStateManager.has_active_run():
+	var is_demo_over: bool = ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.DEMO_END)
+	if is_demo_over or not ApplicationStateManager.has_active_run():
 		return MusicController.MusicState.MAIN_MENU
 
 	match GameplayStateManager.get_current_mode():

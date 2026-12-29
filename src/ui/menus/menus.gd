@@ -12,6 +12,7 @@ var _active_screen: MenuScreen
 @onready var _pause_menu: PauseMenuView = %PauseMenu
 @onready var _cosmetics_menu: CosmeticsMenuView = %CosmeticsMenu
 @onready var _settings_menu: SettingsMenuView = %SettingsMenu
+@onready var _demo_end_menu: DemoEndMenuView = %DemoEndMenu
 
 
 func _ready() -> void:
@@ -45,3 +46,4 @@ func bind_player_features(economy: EconomyController, cosmetics: CosmeticsContro
 	_pause_menu.bind_cosmetics(cosmetics)
 	_cosmetics_menu.bind_player_features(economy, cosmetics)
 	_settings_menu.bind_skills(skills)
+	_demo_end_menu.bind_economy(economy)

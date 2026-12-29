@@ -169,11 +169,37 @@ func load_from_slot(slot_index: int) -> bool:
 	if data == null:
 		return false
 	request_save_block(BlockSource.LOADING)
-	var applied: bool = _apply_snapshot(data)
-	if not applied:
-		_report_load_issues(["%s - Gameplay validation rejected snapshot" % result.path])
+	var applied: bool = false
+	if not _keep_newer_recovery(data):
+		_report_load_issues(["%s - Loading would lose newer progress, no autosave slot could keep it" % result.path])
+	else:
+		applied = _apply_snapshot(data)
+		if not applied:
+			_report_load_issues(["%s - Gameplay validation rejected snapshot" % result.path])
 	release_save_block(BlockSource.LOADING)
 	return applied
+
+
+## Next pause overwrites recovery slot, so progress newer than [param loaded] is copied to timed history first
+func _keep_newer_recovery(loaded: SaveData) -> bool:
+	var playthrough_id: int = loaded.playthrough_id
+	var recovery: SaveData = get_slot_data(SaveCatalog.auto_slot_id(playthrough_id, SaveCatalog.RECOVERY_NUMBER))
+	if recovery == null or SaveCatalog.compare_snapshot_revisions(recovery, loaded) <= 0:
+		return true
+	for entry: SaveCatalog.SaveEntry in get_autosaves(playthrough_id):
+		if entry.auto_number != SaveCatalog.RECOVERY_NUMBER and entry.modified_at_usec == recovery.save_modified_at_usec:
+			return true
+
+	var loaded_slot: int = loaded.get_slot_index()
+	recovery.auto_save_number = _repository.next_auto_number(
+		playthrough_id,
+		func(slot_index: int) -> bool:
+			return slot_index != loaded_slot and _can_write_slot(slot_index),
+	)
+	if recovery.auto_save_number < 1 or not _repository.store.persist_copy(recovery.get_slot_index(), recovery):
+		return false
+	_publish_write(recovery)
+	return true
 
 
 func _apply_snapshot(data: SaveData) -> bool:
@@ -344,7 +370,12 @@ func save_for_quit() -> void:
 
 
 func _try_save_automatic() -> void:
-	if ApplicationStateManager.is_quitting() or _finishing_local_shutdown or _writer.is_busy() or not _can_save():
+	if ApplicationStateManager.is_quitting() or _finishing_local_shutdown:
+		return
+	# Leaving run drops pending recovery, so newest progress cannot wait behind older write
+	if _autosave.is_recovery_pending():
+		_finish_pending_write()
+	if _writer.is_busy() or not _can_save():
 		return
 	if _autosave.is_recovery_pending():
 		var number: int = _get_recovery_number()

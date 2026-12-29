@@ -162,7 +162,29 @@ func _test_cosmetics(ui: UIView, economy: EconomyController) -> void:
 	assert(not button.has_theme_color_override(&"font_disabled_color"), "Unbound cosmetic retained affordability color in " + name)
 	PossessionManager.set_controlled_player(controlled_player)
 	_test_off_hand_shop(cosmetics_menu, economy, cosmetics)
+	_test_demo_lock(weapon_cards, cosmetics)
 	_test_character_shop(cosmetics_menu, controlled_player)
+
+
+func _test_demo_lock(cards: CosmeticSlotTab, cosmetics: CosmeticsController) -> void:
+	cosmetics._is_demo = true
+	cosmetics.owned_changed.emit()
+	var locked_count: int = 0
+	for card: CosmeticCard in cards.get_children():
+		var button: BuyCosmeticButton = card.get_node(^"%BuyCosmetic")
+		var preview: SubViewportContainer = card.get_node(^"%SubViewportContainer")
+		var is_locked: bool = cosmetics.is_blocked(card.asset)
+		var is_dark: bool = preview.modulate == card.locked_preview_tint
+		locked_count += int(is_locked)
+		assert(is_dark == is_locked, "Preview of %s did not match demo lock in %s" % [card.asset.cosmetic_id, name])
+		assert((button.icon == button.blocked_texture) == is_locked, "Button of %s did not match demo lock in %s" % [card.asset.cosmetic_id, name])
+	assert(locked_count > 0, "Demo locked no weapon in " + name)
+
+	cosmetics._is_demo = false
+	cosmetics.owned_changed.emit()
+	for card: CosmeticCard in cards.get_children():
+		var preview: SubViewportContainer = card.get_node(^"%SubViewportContainer")
+		assert(preview.modulate == Color.WHITE, "Unlocked %s stayed dark in %s" % [card.asset.cosmetic_id, name])
 
 
 func _test_off_hand_shop(menu: CosmeticsMenuView, economy: EconomyController, cosmetics: CosmeticsController) -> void:

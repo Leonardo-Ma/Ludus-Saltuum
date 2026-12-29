@@ -41,6 +41,8 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	var is_alive: bool = _player.health.current_health > 0
 	var simulate_physics: bool = is_active and is_alive
 	var is_run_paused: bool = new_state == PlayerEntity.PlayerState.INACTIVE and ApplicationStateManager.has_active_run()
+	# Demo ending fades last gameplay view out, losing player or camera before that would cut to empty background
+	var keep_view: bool = is_active or (is_run_paused and ApplicationStateManager.is_in_state(ApplicationStateManager.GameState.DEMO_END))
 	var keep_body_collidable: bool = is_alive and (is_active or is_run_paused)
 	var can_control: bool = simulate_physics and not _player.is_respawning
 	_gameplay_control_enabled = can_control
@@ -58,12 +60,12 @@ func set_state(new_state: PlayerEntity.PlayerState) -> void:
 	_player.hurtbox.set_deferred("monitorable", can_control)
 	_player.hitbox.set_deferred("monitoring", can_control)
 	_player.hitbox.set_deferred("monitorable", can_control)
-	_camera.set_active(is_active)
+	_camera.set_active(keep_view)
 	_camera.set_process_input(can_control)
 	_camera.set_process_unhandled_input(can_control)
 	_camera.set_process(can_control)
 	_player.set_physics_process(simulate_physics)
-	_player.visible = is_active
+	_player.visible = keep_view
 	_skills.set_input_enabled(can_control)
 	if is_active and PossessionManager.controlled_entity != _player:
 		PossessionManager.set_controlled_player(_player)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ScreenTransitionPreset" format=3 uid="uid://8eufa335w0d1"]
+
+[ext_resource type="Script" uid="uid://dwupoiwf8nobu" path="res://src/ui/overlays/screen_transition/screen_transition_preset.gd" id="1_preset"]
+
+[sub_resource type="Curve" id="Curve_fade"]
+_data = [Vector2(0, 0), 0.0, 0.6667, 0, 1, Vector2(1, 0.6667), 0.6667, 0.0, 1, 0]
+point_count = 2
+
+[resource]
+script = ExtResource("1_preset")
+duration = 4.0
+ease_in_curve = SubResource("Curve_fade")
+width = 2.0
+shape_feathering = 1.0

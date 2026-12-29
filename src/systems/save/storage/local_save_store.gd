@@ -43,6 +43,14 @@ func persist(slot_index: int, data: SaveData, reuse_unchanged_primary: bool = fa
 	return persisted
 
 
+## Keeps revision of [param data], so copy of older progress does not pass as newest save
+func persist_copy(slot_index: int, data: SaveData) -> bool:
+	_commit_lock.lock()
+	var persisted: bool = _load_retirements() and _persist_snapshot(slot_index, data, false, false)
+	_commit_lock.unlock()
+	return persisted
+
+
 func _persist_snapshot(slot_index: int, data: SaveData, reuse_unchanged_primary: bool, update_gameplay_revision: bool = true) -> bool:
 	if (
 		data.get_slot_index() != slot_index or not SaveCatalog.has_valid_slot_identity(data)

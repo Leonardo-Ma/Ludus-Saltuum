@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ScreenTransitionPreset" format=3 uid="uid://ccpnlqwtqmuql"]
+
+[ext_resource type="Script" uid="uid://dwupoiwf8nobu" path="res://src/ui/overlays/screen_transition/screen_transition_preset.gd" id="1_preset"]
+
+[resource]
+script = ExtResource("1_preset")
+duration = 1.0
+width = 0.43
+sweep_direction = Vector2(1, -1)
+shape = 1
+shape_tiling = 16.0

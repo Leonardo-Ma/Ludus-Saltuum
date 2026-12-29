@@ -1,10 +1,11 @@
 class_name BuyCosmeticButton
 extends UIButton
 
-## Displays purchase and equip state for one cosmetic
+## Displays purchase and equip state for one cosmetic, blocked one leads to store page
 
 @export var owned_texture: Texture2D
 @export var equipped_texture: Texture2D
+@export var blocked_texture: Texture2D
 @export var owned_icon_alignment: HorizontalAlignment
 @export var affordable_font_color: Color
 @export var unaffordable_font_color: Color
@@ -25,6 +26,9 @@ func _button_ready() -> void:
 
 func _button_pressed() -> void:
 	if not disabled and is_instance_valid(_cosmetics) and is_instance_valid(_economy) and _card != null and _card.asset != null:
+		if _cosmetics.is_blocked(_card.asset):
+			SteamWorks.open_store_page()
+			return
 		_cosmetics.buy_or_equip(_card.asset.cosmetic_id)
 
 
@@ -55,6 +59,15 @@ func _update_button() -> void:
 		remove_theme_color_override("font_color")
 		remove_theme_color_override("font_disabled_color")
 		disabled = true
+		return
+
+	var is_blocked: bool = _cosmetics.is_blocked(asset)
+	_card.set_locked(is_blocked)
+	if is_blocked:
+		icon = blocked_texture
+		icon_alignment = owned_icon_alignment
+		text = ""
+		disabled = false
 		return
 
 	var cosmetic_id: StringName = asset.cosmetic_id

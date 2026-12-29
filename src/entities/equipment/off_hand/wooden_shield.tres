@@ -10,3 +10,4 @@ equipment = ExtResource("2_equipment")
 cosmetic_id = &"off_hand.wooden_shield"
 display_name = "Wooden Shield"
 price = 150
+available_in_demo = true

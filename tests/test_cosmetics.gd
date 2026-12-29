@@ -6,6 +6,7 @@ const COSMETIC_CATALOGS: CosmeticCatalog = preload("uid://fcuvxgh84u61") # cosme
 const KNIGHT_CHARACTER: CharacterEntityAsset = preload("uid://c6f3xuf0j77dc") # knight.tres
 const MAGE_CHARACTER: CharacterEntityAsset = preload("uid://cq06jgmjen48") # mage.tres
 const TEST_PLAYTHROUGH_ID: int = 120
+const DEMO_BLOCKED_SHARE: float = 0.7
 
 const KNIGHT: StringName = &"character.knight"
 const MAGE: StringName = &"character.mage"
@@ -33,6 +34,8 @@ func run_tests() -> void:
 	_test_ids_survive_save_slot()
 	_test_cheapest_unowned_price()
 	_test_assets_sorted_by_price()
+	_test_demo_catalog_share()
+	_test_demo_blocks_purchase()
 
 	_restore_slot()
 
@@ -255,6 +258,46 @@ func _test_assets_sorted_by_price() -> void:
 	for asset: CosmeticAsset in slot_catalog.get_assets_by_price():
 		prices.append(asset.price)
 	assert(prices == [0, 100], "CosmeticSlotCatalog: expected assets sorted by price, got %s" % str(prices))
+
+
+## Fails when catalog grows, so demo share gets reviewed with every new cosmetic
+func _test_demo_catalog_share() -> void:
+	var controller: CosmeticsController = CosmeticsController.new()
+	controller.catalog = COSMETIC_CATALOGS
+	var assets: Array[CosmeticAsset] = COSMETIC_CATALOGS.get_all_assets()
+	assert(not assets.any(controller.is_blocked), "Full game blocked cosmetics in " + name)
+
+	controller._is_demo = true
+	var blocked: Array[CosmeticAsset] = assets.filter(controller.is_blocked)
+	assert(
+		blocked.size() == roundi(assets.size() * DEMO_BLOCKED_SHARE),
+		"Demo blocks %d of %d cosmetics, expected 70%% in %s" % [blocked.size(), assets.size(), name],
+	)
+	for asset: CosmeticAsset in blocked:
+		assert(not asset.is_default, "Demo blocked slot default %s in %s" % [asset.cosmetic_id, name])
+
+	controller.free()
+
+
+func _test_demo_blocks_purchase() -> void:
+	var controller: CosmeticsController = _make_controller()
+	var economy: EconomyController = EconomyController.new()
+	economy.gold = 1000
+	controller._economy_controller = economy
+	controller._is_demo = true
+	controller.catalog.get_asset(MAGE).available_in_demo = true
+
+	assert(controller.get_cheapest_unowned_price() == 250, "Demo reminder counted blocked cosmetic in " + name)
+	assert(not controller.buy_or_equip(STEEL_SWORD), "Demo sold blocked cosmetic in " + name)
+	assert(economy.gold == 1000 and not controller.owns(STEEL_SWORD), "Blocked purchase changed gold or ownership in " + name)
+	assert(controller.buy_or_equip(MAGE) and economy.gold == 750, "Demo refused available cosmetic in " + name)
+
+	controller.set_acquired_ids([STEEL_SWORD])
+	assert(controller.buy_or_equip(STEEL_SWORD), "Demo blocked cosmetic owned in loaded save in " + name)
+	assert(economy.gold == 750, "Owned cosmetic was charged again in " + name)
+
+	controller.free()
+	economy.free()
 
 
 func _backup_slot() -> void:

@@ -19,6 +19,7 @@ var _acquired_ids: Array[StringName] = []
 ## Missing key means slot default
 var _equipped_ids: Dictionary[CosmeticAsset.Slot, StringName] = { }
 
+var _is_demo: bool = OS.has_feature("demo")
 var _reminder_pending: bool = false
 var _cooldown_timer: SceneTreeTimer = null
 
@@ -49,6 +50,11 @@ func acquire(cosmetic_id: StringName) -> void:
 func owns(cosmetic_id: StringName) -> bool:
 	var asset: CosmeticAsset = catalog.find_asset(cosmetic_id)
 	return asset != null and (asset.is_default or cosmetic_id in _acquired_ids)
+
+
+## Demo sells only part of catalog, cosmetics owned through loaded save stay usable
+func is_blocked(asset: CosmeticAsset) -> bool:
+	return _is_demo and not asset.available_in_demo and not owns(asset.cosmetic_id)
 
 
 func get_acquired_ids() -> Array[StringName]:
@@ -90,6 +96,8 @@ func get_equipped_id(slot: CosmeticAsset.Slot) -> StringName:
 ## Validates affordability and equips owned or newly acquired cosmetic
 func buy_or_equip(cosmetic_id: StringName) -> bool:
 	var asset: CosmeticAsset = catalog.get_asset(cosmetic_id)
+	if is_blocked(asset):
+		return false
 	if not owns(cosmetic_id):
 		if not _economy_controller.remove_gold(asset.price):
 			return false
@@ -138,11 +146,11 @@ func _set_equipped(asset: CosmeticAsset) -> void:
 
 
 #region Affordable visual highlight warning
-## NO_PRICE when no unowned cosmetic costs at least MIN_REMINDER_PRICE
+## NO_PRICE when no unowned and unblocked cosmetic costs at least MIN_REMINDER_PRICE
 func get_cheapest_unowned_price() -> int:
 	var cheapest_price: int = NO_PRICE
 	for asset: CosmeticAsset in catalog.get_all_assets():
-		if owns(asset.cosmetic_id) or asset.price < MIN_REMINDER_PRICE:
+		if owns(asset.cosmetic_id) or is_blocked(asset) or asset.price < MIN_REMINDER_PRICE:
 			continue
 		if cheapest_price == NO_PRICE or asset.price < cheapest_price:
 			cheapest_price = asset.price

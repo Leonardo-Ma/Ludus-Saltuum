@@ -2,7 +2,7 @@ extends Node
 
 ## Application state machine; Coordinates UI, pause, menus, and quit
 ## Handles high-level application states, not gameplay-specific modes
-## Root states (MAIN_MENU, PLAYING, PAUSED) via request_*, overlay menus stack on top via request_open_menu, pop via request_close_menu
+## Root states (MAIN_MENU, PLAYING, PAUSED, DEMO_END) via request_*, overlay menus stack on top via request_open_menu, pop via request_close_menu
 ## Emits signals for state transitions
 
 signal state_changed(new_state: GameState, previous_state: GameState)
@@ -25,6 +25,7 @@ enum GameState {
 	ACHIEVEMENTS_MENU = 5,
 	COSMETICS_MENU = 6,
 	CREDITS_MENU = 7,
+	DEMO_END = 8,
 }
 
 ## Overlay menu to states it can be opened from
@@ -94,7 +95,7 @@ func _on_root_state_entered(new_state: GameState, previous_state: GameState) -> 
 			else:
 				gameplay_started.emit()
 
-		GameState.PAUSED:
+		GameState.PAUSED, GameState.DEMO_END:
 			PauseManager.request_pause(PauseManager.Source.GAMEPLAY, self)
 			gameplay_paused.emit()
 
@@ -120,7 +121,7 @@ func is_gameplay_active() -> bool:
 
 ## Reports whether gameplay exists underneath any overlay
 func has_active_run() -> bool:
-	return _root_state in [GameState.PLAYING, GameState.PAUSED]
+	return _root_state in [GameState.PLAYING, GameState.PAUSED, GameState.DEMO_END]
 
 
 func is_in_overlay_menu() -> bool:
@@ -128,7 +129,7 @@ func is_in_overlay_menu() -> bool:
 
 
 func is_in_menu() -> bool:
-	return _current_state == GameState.MAIN_MENU or is_in_overlay_menu()
+	return _current_state in [GameState.MAIN_MENU, GameState.DEMO_END] or is_in_overlay_menu()
 
 
 func is_in_settings() -> bool:
@@ -157,6 +158,14 @@ func request_pause() -> void:
 func request_resume() -> void:
 	assert(_current_state == GameState.PAUSED, "Can only resume from PAUSED, current: " + GameState.find_key(_current_state))
 	_change_root_state(GameState.PLAYING)
+
+
+## Ends run for good, only main menu follows
+func request_demo_end() -> void:
+	if _quit_in_progress:
+		return
+	assert(_current_state == GameState.PLAYING, "Can only end demo from PLAYING, current: " + GameState.find_key(_current_state))
+	_change_root_state(GameState.DEMO_END)
 
 
 func request_main_menu() -> void:

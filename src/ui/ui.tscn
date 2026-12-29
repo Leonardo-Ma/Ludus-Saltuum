@@ -21,6 +21,9 @@
 [ext_resource type="PackedScene" uid="uid://bapvsqksml318" path="res://src/ui/overlays/achievement_toast/achievement_toast.tscn" id="19_achievement_toast"]
 [ext_resource type="Shader" uid="uid://job7divx3qp" path="res://src/ui/overlays/grayscale/grayscale.gdshader" id="20_grayscale_shader"]
 [ext_resource type="Script" uid="uid://ddttyvdbetggu" path="res://src/ui/overlays/grayscale/grayscale_overlay.gd" id="21_grayscale_script"]
+[ext_resource type="Script" uid="uid://b81vhk4fcdxbv" path="res://src/ui/overlays/screen_transition/demo_end_transition_presenter.gd" id="22_demo_end"]
+[ext_resource type="Resource" uid="uid://8eufa335w0d1" path="res://src/ui/overlays/screen_transition/resources/fade_black.tres" id="23_fade"]
+[ext_resource type="Resource" uid="uid://ccpnlqwtqmuql" path="res://src/ui/overlays/screen_transition/resources/diamond_black.tres" id="24_diamond_black"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_grayscale"]
 shader = ExtResource("20_grayscale_shader")
@@ -93,6 +96,13 @@ layout_mode = 1
 script = ExtResource("12_respawn")
 _screen_transitions = NodePath("../ScreenTransitions")
 _presets = Array[ExtResource("13_preset")]([ExtResource("14_diamond"), ExtResource("15_circle"), ExtResource("16_triangle"), ExtResource("17_ink")])
+
+[node name="DemoEndTransitionPresenter" type="Node" parent="Transitions" node_paths=PackedStringArray("_screen_transitions")]
+unique_name_in_owner = true
+script = ExtResource("22_demo_end")
+_screen_transitions = NodePath("../ScreenTransitions")
+_fade_preset = ExtResource("23_fade")
+_wipe_preset = ExtResource("24_diamond_black")
 
 [node name="Popups" parent="." unique_id=1969549540 instance=ExtResource("8_cx7gx")]
 unique_name_in_owner = true

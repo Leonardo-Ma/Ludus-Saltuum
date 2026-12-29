@@ -49,6 +49,7 @@
 [ext_resource type="Script" uid="uid://do2dmhq62t8ys" path="res://src/entities/components/combat/cast_controller.gd" id="cast_controller"]
 [ext_resource type="Script" uid="uid://ci5fdj2uwdx3p" path="res://src/entities/components/combat/combat_noise_emitter.gd" id="combat_noise_emitter"]
 [ext_resource type="Resource" uid="uid://bgdv4xkrfy3vg" path="res://src/entities/equipment/weapons/stone_sword.tres" id="default_weapon"]
+[ext_resource type="Script" uid="uid://wbq2djewk73t" path="res://src/entities/player/components/demo_score_limiter.gd" id="demo_score_limiter"]
 [ext_resource type="Script" uid="uid://hybe6jg03frl" path="res://src/entities/components/combat/evasion_controller.gd" id="evasion_controller"]
 [ext_resource type="Script" uid="uid://d31dgkpq7j54g" path="res://src/entities/components/fall_recovery_controller.gd" id="fall_recovery_controller"]
 [ext_resource type="Resource" uid="uid://ehw4urrr1taf" path="res://src/entities/vfx/impact/flesh_impact_profile.tres" id="flesh_impact_profile"]
@@ -573,6 +574,13 @@ parameters/body/crouching/blend_position = Vector2(0, 0)
 parameters/body/crouching/observer = null
 parameters/body/standing/blend_position = Vector2(0, 0)
 parameters/body/standing/observer = null
+parameters/upper_body_actions/combat/block_attack/contact/add_amount = 0.0
+parameters/upper_body_speed/scale = 1.0
+parameters/upper_body/active = false
+parameters/upper_body/internal_active = false
+parameters/upper_body/request = 0
+parameters/upper_body/observer = null
+parameters/full_body_actions/combat/block_attack/contact/add_amount = 0.0
 parameters/full_body_speed/scale = 1.0
 parameters/full_body/active = false
 parameters/full_body/internal_active = false
@@ -829,6 +837,10 @@ script = ExtResource("29_skills")
 [node name="PlayerSaveController" type="Node" parent="Progression" unique_id=1311394959]
 unique_name_in_owner = true
 script = ExtResource("29_2cmg6")
+
+[node name="DemoScoreLimiter" type="Node" parent="Progression" unique_id=889141002]
+unique_name_in_owner = true
+script = ExtResource("demo_score_limiter")
 
 [node name="Lifecycle" type="Node" parent="." unique_id=1830557303]
 

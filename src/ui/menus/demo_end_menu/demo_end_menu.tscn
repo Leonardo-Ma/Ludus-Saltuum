@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://cx0g5agwp6gaa"]
+
+[ext_resource type="Theme" uid="uid://cikfldg8du084" path="res://src/ui/themes/base_theme.tres" id="1_theme"]
+[ext_resource type="Script" uid="uid://dftgjr1mjnawy" path="res://src/ui/menus/demo_end_menu/demo_end_menu.gd" id="2_view"]
+[ext_resource type="PackedScene" uid="uid://cmk8do3b2s784" path="res://src/ui/menus/shared/title_label_animated.tscn" id="3_title"]
+[ext_resource type="PackedScene" uid="uid://bgc5cfaenuqdj" path="res://src/ui/shared/score/score.tscn" id="4_score"]
+[ext_resource type="PackedScene" uid="uid://c530qg2t7m8ht" path="res://src/ui/menus/shared/steam_wishlist_button.tscn" id="5_wishlist"]
+[ext_resource type="Texture2D" uid="uid://7p2j8n842i0a" path="res://src/ui/assets/neobi_game_icon_pack_1.4_padding_256_white/8_ui/cross.png" id="6_cross"]
+[ext_resource type="Script" uid="uid://buikwklv2j3ub" path="res://src/ui/menus/pause_menu/quit_main_menu.gd" id="7_quit"]
+[ext_resource type="PackedScene" uid="uid://b6ednpu0kwboc" path="res://src/ui/shared/grab_focus_on_visible.tscn" id="8_focus"]
+
+[node name="DemoEndMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_view")
+state = 8
+
+[node name="Content" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 25.0
+offset_top = 25.0
+offset_right = -25.0
+offset_bottom = -25.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="TitleLabelAnimated" parent="Content" instance=ExtResource("3_title")]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Score" parent="Content" instance=ExtResource("4_score")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="ActionsSpace" type="MarginContainer" parent="Content"]
+custom_minimum_size = Vector2(0, 313)
+layout_mode = 2
+
+[node name="Actions" type="VBoxContainer" parent="Content/ActionsSpace"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="SteamWishlistButton" parent="Content/ActionsSpace/Actions" instance=ExtResource("5_wishlist")]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="ReturnButton" type="Button" parent="Content/ActionsSpace/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 128)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"DangerIconButton"
+icon = ExtResource("6_cross")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("7_quit")
+
+[node name="FocusOnVisible" parent="Content/ActionsSpace/Actions/ReturnButton" instance=ExtResource("8_focus")]

@@ -606,8 +606,41 @@ func _test_save_browser(playthrough_id: int, recovery_slot: int, player: PlayerE
 	older_item.play_button.pressed.emit()
 	assert(economy.gold == older_snapshot.player.gold and economy.gold != 450, "History row missed its specific snapshot in " + name)
 
+	_test_older_load_keeps_newest_progress(playthrough_id, economy)
 	_test_new_game_from_pause(browser, economy, player.health)
 	viewport.queue_free()
+
+
+func _test_older_load_keeps_newest_progress(playthrough_id: int, economy: EconomyController) -> void:
+	const NEWEST_GOLD: int = 455
+	economy.gold = NEWEST_GOLD
+	ApplicationStateManager.request_pause()
+	ApplicationStateManager.request_main_menu()
+	var history: Array[SaveCatalog.SaveEntry] = SaveManager.get_autosaves(playthrough_id)
+	var recovery: SaveCatalog.SaveEntry = history[0]
+	var oldest: SaveCatalog.SaveEntry = history[-1]
+	assert(recovery.gold == NEWEST_GOLD and oldest.gold != NEWEST_GOLD, "Newest progress was not in recovery slot in " + name)
+
+	for _attempt: int in 2:
+		assert(SaveManager.load_from_slot(oldest.slot_index), "Oldest autosave could not resume in " + name)
+		assert(SaveManager.get_slot_data(oldest.slot_index).player.gold == oldest.gold, "Newest progress replaced loaded autosave in " + name)
+		assert(_count_autosaves_with_gold(playthrough_id, NEWEST_GOLD) == 2, "Newest progress was not kept once in history in " + name)
+		assert(SaveManager.get_latest_slot(playthrough_id) == recovery.slot_index, "Kept progress passed as newer save in " + name)
+
+	ApplicationStateManager.request_play_from_save()
+	ApplicationStateManager.request_pause()
+	SaveManager._finish_pending_write()
+	assert(SaveManager.get_slot_data(recovery.slot_index).player.gold == oldest.gold, "Pause after older load missed recovery slot in " + name)
+	assert(_count_autosaves_with_gold(playthrough_id, NEWEST_GOLD) == 1, "Pause after older load deleted newest progress in " + name)
+	ApplicationStateManager.request_resume()
+
+
+func _count_autosaves_with_gold(playthrough_id: int, gold: int) -> int:
+	var count: int = 0
+	for entry: SaveCatalog.SaveEntry in SaveManager.get_autosaves(playthrough_id):
+		if SaveManager.get_slot_data(entry.slot_index).player.gold == gold:
+			count += 1
+	return count
 
 
 func _test_hidden_preview_refresh(browser: SaveMenu, row: SaveFileItem, slot_index: int) -> void:

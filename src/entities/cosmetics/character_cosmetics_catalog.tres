@@ -56,6 +56,7 @@ script = ExtResource("character_cosmetic")
 character = ExtResource("7_ufcfw")
 cosmetic_id = &"character.rogue"
 display_name = "Rogue"
+available_in_demo = true
 
 [resource]
 script = ExtResource("2_m8yur")

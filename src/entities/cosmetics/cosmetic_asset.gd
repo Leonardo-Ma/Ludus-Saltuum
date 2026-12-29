@@ -17,6 +17,8 @@ enum Slot {
 @export var price: int
 ## Owned and equipped from the start, exactly one per slot in use
 @export var is_default: bool = false
+## Slot defaults are always available
+@export var available_in_demo: bool = false
 
 
 @abstract func get_slot() -> Slot

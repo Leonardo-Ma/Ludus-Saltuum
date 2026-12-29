@@ -71,6 +71,7 @@ weapon = ExtResource("3_3aug0")
 cosmetic_id = &"weapon.stone_axe"
 display_name = "Stone Axe"
 price = 80
+available_in_demo = true
 
 [sub_resource type="Resource" id="Cosmetic_stone_axe_double_face"]
 resource_name = "stone_axe_double_face.tres"
@@ -119,6 +120,7 @@ weapon = ExtResource("13_o2dir")
 cosmetic_id = &"weapon.stone_spear"
 display_name = "Stone Spear"
 price = 80
+available_in_demo = true
 
 [sub_resource type="Resource" id="Cosmetic_stone_spiked_club"]
 resource_name = "stone_spiked_club.tres"
@@ -167,6 +169,7 @@ weapon = ExtResource("19_gv0w8")
 cosmetic_id = &"weapon.wood_quarterstaff"
 display_name = "Wood Quarterstaff"
 price = 70
+available_in_demo = true
 
 [sub_resource type="Resource" id="Cosmetic_wood_sword"]
 resource_name = "wood_sword.tres"
@@ -175,6 +178,7 @@ weapon = ExtResource("20_uuink")
 cosmetic_id = &"weapon.wood_sword"
 display_name = "Wood Sword"
 price = 10
+available_in_demo = true
 
 [sub_resource type="Resource" id="Cosmetic_skeleton_staff"]
 resource_name = "skeleton_staff.tres"

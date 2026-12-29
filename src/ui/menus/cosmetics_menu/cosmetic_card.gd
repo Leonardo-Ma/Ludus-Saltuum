@@ -10,6 +10,7 @@ signal asset_changed
 	set(value):
 		asset = value
 		asset_changed.emit()
+@export var locked_preview_tint: Color = Color(0.25, 0.25, 0.25)
 
 ## Purchase button whose focus reveals this card
 @onready var _buy_button: BuyCosmeticButton = %BuyCosmetic
@@ -36,6 +37,11 @@ func bind_player_features(economy: EconomyController, cosmetics: CosmeticsContro
 ## Exposes controls that reveal this card when focused
 func get_focus_controls() -> Array[Control]:
 	return [_buy_button]
+
+
+## Darkens preview of cosmetic missing from demo
+func set_locked(locked: bool) -> void:
+	_preview.modulate = locked_preview_tint if locked else Color.WHITE
 
 
 func _refresh() -> void:
