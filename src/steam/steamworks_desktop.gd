@@ -80,6 +80,11 @@ func request_small_avatar() -> void:
 	Steam.getPlayerAvatar(Steam.AVATAR_SMALL)
 
 
+## False while player has overlay turned off or it failed to start
+func is_overlay_enabled() -> bool:
+	return Steam.isOverlayEnabled()
+
+
 func activate_overlay_to_web_page(url: String) -> void:
 	Steam.activateGameOverlayToWebPage(url)
 

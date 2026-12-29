@@ -9,6 +9,8 @@ signal text_keyboard_dismissed
 signal cloud_file_read_completed(bytes: PackedByteArray)
 signal cloud_file_write_completed(succeeded: bool)
 
+const STORE_URL: String = "https://store.steampowered.com/app/4832410/Ludus_Saltuum/"
+
 var steam_enabled: bool = false
 
 # TODO Consider adding a steam provider abstract script and change the type to that
@@ -47,9 +49,12 @@ func request_small_avatar() -> void:
 		_provider.request_small_avatar()
 
 
-func activate_overlay_to_web_page(url: String) -> void:
-	if steam_enabled:
-		_provider.activate_overlay_to_web_page(url)
+## Opens full game page in Steam overlay, or in browser when overlay cannot show it
+func open_store_page() -> void:
+	if steam_enabled and _provider.is_overlay_enabled():
+		_provider.activate_overlay_to_web_page(STORE_URL)
+	else:
+		OS.shell_open(STORE_URL)
 
 
 ## Opens Steam's floating keyboard for a field measured in game-window pixels
